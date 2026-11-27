@@ -145,7 +145,7 @@ chat.turn                                   root (agent)
   id as the graph's thread) and `langfuse.user.id` (the user resolved from the bearer token) and puts them in OpenTelemetry baggage;
   `LangfuseTraceAttributesProcessor` copies them onto each child span because Langfuse v4 evaluates them per
   observation. For the same reason it stamps `langfuse.environment` on every span: without it the generations
-  showed up as `default` while their root was `local` or `eval`. The final `intent` is added as a tag next to `l1-copilot` and `agent`. All turns of a conversation
+  showed up as `default` while their root was `local`. The final `intent` is added as a tag next to `l1-copilot` and `agent`. All turns of a conversation
   therefore show up as one Langfuse Session, which is the only place the thread can be read (conversations live in
   a `BoundedMemorySaver`, in the pod's memory).
 - **Root input/output.** Input is the user message; output is the reply after the `<thought>` blocks are stripped.
@@ -173,6 +173,8 @@ SDK instead: experiment id (SHA-256 of project, dataset and run name, as the Pyt
 dataset id, item id, expected output and item metadata. They travel in baggage and
 `LangfuseTraceAttributesProcessor` copies them onto the `gemini.chat` generation, so its cost counts for the
 experiment. Each trace gets the `router_correct` and `router_guarded_correct` boolean scores.
+The test forces the `sdk-experiment` environment (the one the official SDK uses): Langfuse's default Tracing view
+hides it, so the eval cases are read under Experiments, Datasets and Scores and stay out of the app's own traces.
 
 ## 8. Verification without `@SpringBootTest`
 

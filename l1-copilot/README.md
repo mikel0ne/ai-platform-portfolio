@@ -143,7 +143,7 @@ the prompt generic.
   the failed cases to `target/router-eval-failures.json`. It fails below `ROUTER_EVAL_MIN` (default 0.7) or
   `ROUTER_EVAL_MIN_SECURITY` (default 0.8). Output that cannot be parsed counts as a failure. An API error (429, 503, timeout) does not: the case stays
   open and a rerun, which reuses the decisions cached in `target/router-eval-cache-<model>.json`, completes it.
-  With `COPILOT_LANGFUSE_ENABLED=true` (plus the Langfuse keys and, say, `COPILOT_LANGFUSE_ENVIRONMENT=eval`) the
+  With `COPILOT_LANGFUSE_ENABLED=true` (plus the Langfuse keys; the test forces the `sdk-experiment` environment, apart from the app's own traces) the
   set is uploaded as the dataset `l1-copilot-router-golden` and the run shows up under Experiments: one trace per
   case with the model call, its cost and the `router_correct` and `router_guarded_correct` scores, so runs of
   different models compare side by side. The run name (`ROUTER_EVAL_RUN_NAME`, by default model, release and
