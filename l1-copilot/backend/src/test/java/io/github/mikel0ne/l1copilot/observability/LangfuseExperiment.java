@@ -3,6 +3,7 @@ package io.github.mikel0ne.l1copilot.observability;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.api.baggage.BaggageBuilder;
+import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
@@ -39,8 +40,13 @@ public final class LangfuseExperiment {
     private static final JsonMapper JSON = new JsonMapper();
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final String EXPERIMENT = "langfuse.experiment.";
+    private static final AttributeKey<String> VERSION = AttributeKey.stringKey("langfuse.version");
 
     private record Item(String expectedOutput, String metadata) {
+    }
+
+    // The comment is the reader's explanation of a failure; null leaves the score without one.
+    public record Result(boolean passed, String comment) {
     }
 
     private final LangfuseProperties properties;
@@ -117,6 +123,7 @@ public final class LangfuseExperiment {
                 .setAttribute(LangfuseAttributes.ENVIRONMENT, properties.environment())
                 .setAttribute(LangfuseAttributes.RELEASE, properties.release())
                 .setAttribute(LangfuseAttributes.TRACE_TAGS, tags)
+                .setAttribute(VERSION, runMetadata.getOrDefault("model", "unknown"))
                 .startSpan();
         if (properties.isCaptureContent()) {
             span.setAttribute(LangfuseAttributes.OBSERVATION_INPUT, String.valueOf(input));
@@ -168,7 +175,7 @@ public final class LangfuseExperiment {
             }
         }
 
-        public void complete(String output, Map<String, String> metadata, Map<String, Boolean> results) {
+        public void complete(String output, Map<String, String> metadata, Map<String, Result> results) {
             if (properties.isCaptureContent()) {
                 span.setAttribute(LangfuseAttributes.OBSERVATION_OUTPUT, output);
             }
@@ -179,8 +186,8 @@ public final class LangfuseExperiment {
             if (traceId == null || !enabled()) {
                 return;
             }
-            results.forEach((name, value) -> scores.send(traceId, name, value ? 1 : 0,
-                    LangfuseScoreGateway.BOOLEAN, null));
+            results.forEach((name, result) -> scores.send(traceId, name, result.passed() ? 1 : 0,
+                    LangfuseScoreGateway.NUMERIC, result.comment()));
         }
 
         public void abandon(String reason) {

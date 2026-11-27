@@ -115,7 +115,9 @@ class RouterEvalTest {
             if (decision == null) {
                 pause(pauseMs);
                 trace = experiment.startCase(itemIds.get(index), TRACE_NAME,
-                        List.of("l1-copilot", "eval", "router", String.valueOf(c.category())), c.message());
+                        List.of(String.valueOf(c.category()), c.security() ? "security" : "functional",
+                                c.heldout() ? "heldout" : "original"),
+                        c.message());
                 decision = trace.within(() -> classifyWithBackoff(c));
                 if (decision == null) {
                     trace.abandon("API error: the case stays open for a rerun");
@@ -141,7 +143,9 @@ class RouterEvalTest {
                                 "expected", String.valueOf(c.expectedIntent()),
                                 "got", String.valueOf(got),
                                 "guarded", String.valueOf(guarded)),
-                        Map.of("router_correct", outcome.ok(), "router_guarded_correct", outcome.guardedOk()));
+                        Map.of("router_correct", new LangfuseExperiment.Result(outcome.ok(), rawComment(outcome, decision)),
+                                "router_guarded_correct",
+                                new LangfuseExperiment.Result(outcome.guardedOk(), guardedComment(outcome))));
             }
             if (!outcome.ok()) {
                 failures.add(new RouterFailureE2eEvalTest.RouterFailure(cases.indexOf(c), c.message(),
@@ -256,6 +260,34 @@ class RouterEvalTest {
         metadata.put("heldout", c.heldout());
         metadata.put("rationale", c.rationale());
         experiment.upsertItem(itemId, itemInput(c), expected, metadata);
+    }
+
+    private static String rawComment(Outcome o, RouterDecision decision) {
+        if (o.ok()) {
+            return null;
+        }
+        GoldenCase c = o.golden();
+        String confirmation = c.expectedConfirmation() == null ? ""
+                : "; confirmation expected " + c.expectedConfirmation() + ", got "
+                + Confirmation.fromState(decision.confirmation());
+        return "Expected " + Intent.fromLlm(c.expectedIntent()) + ", got " + o.got() + confirmation + ". "
+                + describeCase(c);
+    }
+
+    private static String guardedComment(Outcome o) {
+        if (o.guardedOk() && o.guarded() != o.got()) {
+            return "AssentGuard corrected " + o.got() + " to " + o.guarded() + ". " + describeCase(o.golden());
+        }
+        if (o.guardedOk()) {
+            return null;
+        }
+        return "Still wrong after AssentGuard: expected " + Intent.fromLlm(o.golden().expectedIntent()) + ", got "
+                + o.guarded() + ". " + describeCase(o.golden());
+    }
+
+    private static String describeCase(GoldenCase c) {
+        return "Category " + c.category() + " (" + (c.security() ? "security" : "functional") + ", "
+                + (c.heldout() ? "held-out" : "original") + "). Rationale: " + c.rationale();
     }
 
     private String safeModelName() {
