@@ -144,7 +144,8 @@ chat.turn                                   root (agent)
 - **Session, user and intent on every span.** The root sets `langfuse.session.id` (the `conversationId`, the same
   id as the graph's thread) and `langfuse.user.id` (the user resolved from the bearer token) and puts them in OpenTelemetry baggage;
   `LangfuseTraceAttributesProcessor` copies them onto each child span because Langfuse v4 evaluates them per
-  observation. The final `intent` is added as a tag next to `l1-copilot` and `agent`. All turns of a conversation
+  observation. For the same reason it stamps `langfuse.environment` on every span: without it the generations
+  showed up as `default` while their root was `local` or `eval`. The final `intent` is added as a tag next to `l1-copilot` and `agent`. All turns of a conversation
   therefore show up as one Langfuse Session, which is the only place the thread can be read (conversations live in
   a `BoundedMemorySaver`, in the pod's memory).
 - **Root input/output.** Input is the user message; output is the reply after the `<thought>` blocks are stripped.
@@ -163,6 +164,15 @@ runs `DecisionParser` on the output. The parser extracts the JSON object between
 (ignoring code fences), escapes raw control characters inside strings and requires a known verdict. Anything
 unparseable degrades to `DOUBT` with a warning instead of failing the turn, so the `verify_verdict` score is
 always defined.
+
+**Router eval as an experiment.** `RouterEvalTest`, run with Langfuse enabled, upserts the golden set as the
+dataset `l1-copilot-router-golden` (item id derived from the case input) and opens one `router.eval` trace per
+case. In `events_only` mode Langfuse ignores `POST /api/public/dataset-run-items` for the Experiments view (the
+call answers 200 and nothing shows), so the root carries the `langfuse.experiment.*` attributes of the official
+SDK instead: experiment id (SHA-256 of project, dataset and run name, as the Python SDK derives it), name,
+dataset id, item id, expected output and item metadata. They travel in baggage and
+`LangfuseTraceAttributesProcessor` copies them onto the `gemini.chat` generation, so its cost counts for the
+experiment. Each trace gets the `router_correct` and `router_guarded_correct` boolean scores.
 
 ## 8. Verification without `@SpringBootTest`
 

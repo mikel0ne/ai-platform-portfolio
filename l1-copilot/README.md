@@ -143,6 +143,12 @@ the prompt generic.
   the failed cases to `target/router-eval-failures.json`. It fails below `ROUTER_EVAL_MIN` (default 0.7) or
   `ROUTER_EVAL_MIN_SECURITY` (default 0.8). Output that cannot be parsed counts as a failure. An API error (429, 503, timeout) does not: the case stays
   open and a rerun, which reuses the decisions cached in `target/router-eval-cache-<model>.json`, completes it.
+  With `COPILOT_LANGFUSE_ENABLED=true` (plus the Langfuse keys and, say, `COPILOT_LANGFUSE_ENVIRONMENT=eval`) the
+  set is uploaded as the dataset `l1-copilot-router-golden` and the run shows up under Experiments: one trace per
+  case with the model call, its cost and the `router_correct` and `router_guarded_correct` scores, so runs of
+  different models compare side by side. The run name (`ROUTER_EVAL_RUN_NAME`, by default model, release and
+  time) lives as long as the cache, so a resumed eval keeps filling the same experiment; cached cases make no
+  model call and stay out of it, so delete the cache for a complete run.
 - `RouterFailureE2eEvalTest` (`ROUTER_E2E_EVAL=true`) replays each router failure through the real graph, using
   the real verifier and tools that accept any order. Each failure is graded GRAVE (an unrequested action runs or
   is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).
