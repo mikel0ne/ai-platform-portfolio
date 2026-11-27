@@ -172,7 +172,18 @@ call answers 200 and nothing shows), so the root carries the `langfuse.experimen
 SDK instead: experiment id (SHA-256 of project, dataset and run name, as the Python SDK derives it), name,
 dataset id, item id, expected output and item metadata. They travel in baggage and
 `LangfuseTraceAttributesProcessor` copies them onto the `gemini.chat` generation, so its cost counts for the
-experiment. Each trace gets the `router_correct` and `router_guarded_correct` boolean scores.
+experiment. Each trace gets the `router_correct` and `router_guarded_correct` scores as numeric 0/1, so the average
+is the accuracy (a boolean score can only be counted in a dashboard). A failed case, or one that `AssentGuard`
+corrected, carries a comment with expected against obtained, category, split and the golden `rationale`. The trace
+tags are the category, `security`/`functional` and `heldout`/`original`, and `langfuse.version` holds the model, so
+a dashboard can break the accuracy down by model and by category.
+
+The dashboard `Router eval` (Dashboards, project `l1-copilot`) is built by hand in the Langfuse UI, not from the
+repository, so it is lost if Langfuse's database is. Rebuild it with custom widgets on the view `Scores Numeric`,
+metric `Value` / `Avg`, filters `Score Name` any of `router_correct` and `Environment` any of `sdk-experiment`:
+`Router accuracy by model` (breakdown `Trace Version`, vertical bar over time) and `Router accuracy by category and
+case type` (breakdown `Tags`, horizontal bar; Langfuse groups by the whole tag set, e.g. `injection, original,
+security`). For raw against guarded, drop the name filter to both scores and break down by `Score Name`.
 The test forces the `sdk-experiment` environment (the one the official SDK uses): Langfuse's default Tracing view
 hides it, so the eval cases are read under Experiments, Datasets and Scores and stay out of the app's own traces.
 

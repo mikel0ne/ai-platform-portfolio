@@ -145,7 +145,7 @@ the prompt generic.
   open and a rerun, which reuses the decisions cached in `target/router-eval-cache-<model>.json`, completes it.
   With `COPILOT_LANGFUSE_ENABLED=true` (plus the Langfuse keys; the test forces the `sdk-experiment` environment, apart from the app's own traces) the
   set is uploaded as the dataset `l1-copilot-router-golden` and the run shows up under Experiments: one trace per
-  case with the model call, its cost and the `router_correct` and `router_guarded_correct` scores, so runs of
+  case with the model call, its cost and the `router_correct` and `router_guarded_correct` scores (0/1, with a comment explaining each failure), so runs of
   different models compare side by side. The run name (`ROUTER_EVAL_RUN_NAME`, by default model, release and
   time) lives as long as the cache, so a resumed eval keeps filling the same experiment; cached cases make no
   model call and stay out of it, so delete the cache for a complete run.
