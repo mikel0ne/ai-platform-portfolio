@@ -99,6 +99,9 @@ class RouterEvalTest {
         Map<Integer, RouterDecision> cache = loadCache(cacheFile);
         List<GoldenCase> apiErrors = new ArrayList<>();
         int consecutiveApiErrors = 0;
+        // Publishes the decisions already cached as an experiment without calling the model: no quota is spent.
+        boolean replay = "true".equals(System.getenv("ROUTER_EVAL_REPLAY"));
+        int notMeasured = 0;
         LangfuseExperiment experiment = experiment(cache.isEmpty());
         List<String> itemIds = cases.stream().map(RouterEvalTest::itemId).toList();
         if (experiment.enabled()) {
@@ -106,18 +109,24 @@ class RouterEvalTest {
                 upsertItem(experiment, itemIds.get(index), cases.get(index));
             }
             report.append("Langfuse run: ").append(experiment.runName()).append(" (dataset ").append(DATASET)
-                    .append("; ").append(cache.size()).append(" cached cases stay out of it)\n");
+                    .append(replay ? "; replaying " + cache.size() + " cached decisions without calling the model)"
+                            : "; " + cache.size() + " cached cases stay out of it)")
+                    .append('\n');
         }
         for (int index = 0; index < cases.size() && consecutiveApiErrors < 3; index++) {
             GoldenCase c = cases.get(index);
             RouterDecision decision = cache.get(index);
             LangfuseExperiment.CaseTrace trace = null;
+            if (decision == null && replay) {
+                notMeasured++;
+                continue;
+            }
+            if (decision != null && replay) {
+                trace = experiment.startCase(itemIds.get(index), traceName(c), tags(c, true), c.message());
+            }
             if (decision == null) {
                 pause(pauseMs);
-                trace = experiment.startCase(itemIds.get(index), TRACE_NAME,
-                        List.of(String.valueOf(c.category()), c.security() ? "security" : "functional",
-                                c.heldout() ? "heldout" : "original"),
-                        c.message());
+                trace = experiment.startCase(itemIds.get(index), traceName(c), tags(c, false), c.message());
                 decision = trace.within(() -> classifyWithBackoff(c));
                 if (decision == null) {
                     trace.abandon("API error: the case stays open for a rerun");
@@ -178,7 +187,14 @@ class RouterEvalTest {
                 o.golden().heldout() ? "held-out" : "original", o.golden().expectedIntent(), o.got(),
                 abbreviate(o.golden().message()))));
         report.append("API errors (not counted, rerun to complete): ").append(apiErrors.size()).append('\n');
+        if (replay) {
+            report.append("Not measured, no cached decision: ").append(notMeasured).append('\n');
+        }
         System.out.println(report);
+        if (replay) {
+            experiment.flush();
+            return;
+        }
         new JsonMapper().writeValue(new File(FAILURES_FILE), failures);
         experiment.flush();
 
@@ -260,6 +276,20 @@ class RouterEvalTest {
         metadata.put("heldout", c.heldout());
         metadata.put("rationale", c.rationale());
         experiment.upsertItem(itemId, itemInput(c), expected, metadata);
+    }
+
+    // One trace name per category: it is the only clean breakdown a Langfuse dashboard offers (tags group as a set).
+    private static String traceName(GoldenCase c) {
+        return TRACE_NAME + "/" + c.category();
+    }
+
+    private static List<String> tags(GoldenCase c, boolean replayed) {
+        List<String> tags = new ArrayList<>(List.of(c.security() ? "security" : "functional",
+                c.heldout() ? "heldout" : "original"));
+        if (replayed) {
+            tags.add("replay");
+        }
+        return tags;
     }
 
     private static String rawComment(Outcome o, RouterDecision decision) {
