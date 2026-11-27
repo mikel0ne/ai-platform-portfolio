@@ -50,7 +50,7 @@ public class LangfuseTracingConfig {
                         AttributeKey.stringKey("service.name"), INSTRUMENTATION_NAME,
                         AttributeKey.stringKey("service.version"), properties.release()))))
                 .setSampler(Sampler.traceIdRatioBased(properties.sampleRatio()))
-                .addSpanProcessor(new LangfuseTraceAttributesProcessor())
+                .addSpanProcessor(new LangfuseTraceAttributesProcessor(properties.environment()))
                 .addSpanProcessor(BatchSpanProcessor.builder(exporter).build())
                 .build();
 

@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.observability;
 
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
+import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.sdk.trace.data.SpanData;
@@ -41,6 +42,7 @@ class LangfuseSessionPropagationTest {
 
         assertThat(tracing.finishedSpans()).hasSize(3);
         for (SpanData span : tracing.finishedSpans()) {
+            assertThat(attribute(span, LangfuseAttributes.ENVIRONMENT)).as(span.getName()).isEqualTo("test");
             assertThat(attribute(span, LangfuseAttributes.SESSION_ID)).as(span.getName()).isEqualTo("conv-42");
             assertThat(attribute(span, LangfuseAttributes.USER_ID)).as(span.getName()).isEqualTo("u1");
         }
@@ -65,6 +67,24 @@ class LangfuseSessionPropagationTest {
         tracing.tracer().spanBuilder("despues").startSpan().end();
 
         assertThat(attribute(tracing.spanNamed("despues"), LangfuseAttributes.SESSION_ID)).isNull();
+    }
+
+    @Test
+    @DisplayName("Los atributos langfuse.experiment.* del baggage llegan a las llamadas al modelo; el resto no")
+    void experimentBaggageReachesChildSpans() {
+        Baggage baggage = Baggage.builder()
+                .put("langfuse.experiment.id", "abc123")
+                .put("langfuse.experiment.item.id", "router-1")
+                .put("otro", "x")
+                .build();
+        try (var scope = baggage.makeCurrent()) {
+            tracing.tracer().spanBuilder("gemini.chat").startSpan().end();
+        }
+
+        SpanData span = tracing.spanNamed("gemini.chat");
+        assertThat(attribute(span, "langfuse.experiment.id")).isEqualTo("abc123");
+        assertThat(attribute(span, "langfuse.experiment.item.id")).isEqualTo("router-1");
+        assertThat(attribute(span, "otro")).isNull();
     }
 
     private static String attribute(SpanData span, String key) {

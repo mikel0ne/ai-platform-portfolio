@@ -13,7 +13,7 @@ final class LangfuseTestTracer implements AutoCloseable {
 
     private final InMemorySpanExporter exporter = InMemorySpanExporter.create();
     private final SdkTracerProvider provider = SdkTracerProvider.builder()
-            .addSpanProcessor(new LangfuseTraceAttributesProcessor())
+            .addSpanProcessor(new LangfuseTraceAttributesProcessor("test"))
             .addSpanProcessor(SimpleSpanProcessor.create(exporter))
             .build();
 
