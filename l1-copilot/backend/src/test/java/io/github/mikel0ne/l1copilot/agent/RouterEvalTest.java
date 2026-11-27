@@ -152,8 +152,8 @@ class RouterEvalTest {
                                 "expected", String.valueOf(c.expectedIntent()),
                                 "got", String.valueOf(got),
                                 "guarded", String.valueOf(guarded)),
-                        Map.of("router_correct", new LangfuseExperiment.Result(outcome.ok(), rawComment(outcome, decision)),
-                                "router_guarded_correct",
+                        Map.of("router_accuracy", new LangfuseExperiment.Result(outcome.ok(), rawComment(outcome, decision)),
+                                "router_guarded_accuracy",
                                 new LangfuseExperiment.Result(outcome.guardedOk(), guardedComment(outcome))));
             }
             if (!outcome.ok()) {

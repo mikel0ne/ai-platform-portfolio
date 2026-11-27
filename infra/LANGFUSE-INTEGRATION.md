@@ -172,22 +172,29 @@ call answers 200 and nothing shows), so the root carries the `langfuse.experimen
 SDK instead: experiment id (SHA-256 of project, dataset and run name, as the Python SDK derives it), name,
 dataset id, item id, expected output and item metadata. They travel in baggage and
 `LangfuseTraceAttributesProcessor` copies them onto the `gemini.chat` generation, so its cost counts for the
-experiment. Each trace gets the `router_correct` and `router_guarded_correct` scores as numeric 0/1, so the average
-is the accuracy (a boolean score can only be counted in a dashboard). A failed case, or one that `AssentGuard`
+experiment. Each trace gets the `router_accuracy` and `router_guarded_accuracy` scores as numeric 100 or 0, so the average
+is the accuracy (a boolean score can only be counted in a dashboard, and a 0/1 average shows as 0.9). A failed case, or one that `AssentGuard`
 corrected, carries a comment with expected against obtained, category, split and the golden `rationale`. The trace
 name is `router.eval/<category>` (the only clean per-category breakdown a Langfuse dashboard offers, because tags
 group as a whole set), the tags are `security`/`functional` and `heldout`/`original`, and `langfuse.version` holds
 the model. `ROUTER_EVAL_REPLAY=true` publishes the decisions already cached as a run, tagged `replay`, without
 calling the model: it spends no quota and skips the cases that have no cached decision.
 
-The dashboard `Router eval` (Dashboards, project `l1-copilot`) is built by hand in the Langfuse UI, not from the
-repository, so it is lost if Langfuse's database is. Langfuse has no gauge: the widgets are bars and numbers, and a
-0/1 average reads as a fraction (0.86 = 86%). Rebuild it with custom widgets on the view `Scores Numeric`, metric
-`Value` / `Avg`, filters `Score Name` any of `router_correct` and `Environment` any of `sdk-experiment`:
-`Router accuracy by model` (breakdown `Trace Version`, vertical bar over time), `Router accuracy by category`
-(breakdown `Trace Name`, horizontal bar) and `Router accuracy by category and case type` (breakdown `Tags`, which
-now gives `security, original`, `security, heldout`, `functional, original`... plus `replay`). For raw against
-guarded, drop the name filter to both scores and break down by `Score Name`.
+The dashboard `Router eval` (Dashboards, project `l1-copilot`) is built in the Langfuse UI, not from the repository,
+so it is lost if Langfuse's database is. Langfuse has no gauge: the widgets are numbers, bars, a pivot table and a time
+series, and a 100-or-0 average reads directly as a percentage. It has a row of six numbers (accuracy, accuracy with
+`AssentGuard`, security, functional, held-out and cases evaluated), accuracy by category, a pivot of raw against guarded
+by category, failed cases by category, accuracy by model and by case type, accuracy by model over time, and, from the
+model calls themselves, latency p95, cost and failed calls per model. At the top, `Filters` takes `Version` (the model,
+typed), `Trace Name` (`router.eval/<category>`), `Tags` (`security`, `functional`, `heldout`, `original`) and `Score
+Name`; set the date range to more than one day, because the default shows only today.
+
+To rebuild it, create the widgets as custom charts on the view `Scores Numeric` (metric `Value` / `Avg`; count for the
+case counts) with the filters `Score Name` any of `router_accuracy` (`router_guarded_accuracy` for the guarded number)
+and `Environment` any of `sdk-experiment`, with the breakdown `Trace Name` (category), `Trace Version` (model) or `Tags`
+(case type); the three model-call widgets use the view `Observations` with the breakdown `Provided Model Name`. The
+same can be done faster through the UI's own tRPC endpoints `dashboardWidgets.create` and
+`dashboard.updateDashboardDefinition` (internal API, it may change between Langfuse versions).
 
 The test forces the `sdk-experiment` environment (the one the official SDK uses): Langfuse's default Tracing view
 hides it, so the eval cases are read under Experiments, Datasets and Scores and stay out of the app's own traces.

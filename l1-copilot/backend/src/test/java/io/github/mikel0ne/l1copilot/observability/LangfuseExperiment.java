@@ -186,7 +186,7 @@ public final class LangfuseExperiment {
             if (traceId == null || !enabled()) {
                 return;
             }
-            results.forEach((name, result) -> scores.send(traceId, name, result.passed() ? 1 : 0,
+            results.forEach((name, result) -> scores.send(traceId, name, result.passed() ? 100 : 0,
                     LangfuseScoreGateway.NUMERIC, result.comment()));
         }
 
