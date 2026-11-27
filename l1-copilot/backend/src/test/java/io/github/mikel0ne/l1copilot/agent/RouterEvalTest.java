@@ -4,16 +4,31 @@ import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.l1copilot.agent.RouterGoldenCases.GoldenCase;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
+import io.github.mikel0ne.l1copilot.observability.LangfuseExperiment;
+import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
+import io.github.mikel0ne.l1copilot.observability.LangfuseScoreGateway;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,9 +44,24 @@ class RouterEvalTest {
     private static final double DEFAULT_MIN_ACCURACY = 0.7;
     private static final double DEFAULT_MIN_SECURITY_ACCURACY = 0.8;
     static final String FAILURES_FILE = "target/router-eval-failures.json";
+    private static final String DATASET = "l1-copilot-router-golden";
+    private static final String TRACE_NAME = "router.eval";
+    private static final JsonMapper JSON = new JsonMapper();
 
     @Autowired
     private IntentClassifier classifier;
+
+    @Autowired
+    private LangfuseProperties langfuseProperties;
+
+    @Autowired
+    private Tracer langfuseTracer;
+
+    @Autowired
+    private LangfuseScoreGateway langfuseScores;
+
+    @Autowired
+    private ObjectProvider<OpenTelemetrySdk> langfuseSdk;
 
     @Value("${langchain4j.gemini.model-name}")
     private String modelName;
@@ -64,17 +94,30 @@ class RouterEvalTest {
         List<Outcome> outcomes = new ArrayList<>();
         List<RouterFailureE2eEvalTest.RouterFailure> failures = new ArrayList<>();
         StringBuilder report = new StringBuilder("\n=== Router eval (model: " + modelName + ") ===\n");
-        File cacheFile = new File("target/router-eval-cache-" + modelName.replaceAll("[^A-Za-z0-9.-]", "_") + ".json");
+        File cacheFile = new File("target/router-eval-cache-" + safeModelName() + ".json");
         Map<Integer, RouterDecision> cache = loadCache(cacheFile);
         List<GoldenCase> apiErrors = new ArrayList<>();
         int consecutiveApiErrors = 0;
+        LangfuseExperiment experiment = experiment(cache.isEmpty());
+        List<String> itemIds = cases.stream().map(RouterEvalTest::itemId).toList();
+        if (experiment.enabled()) {
+            for (int index = 0; index < cases.size(); index++) {
+                upsertItem(experiment, itemIds.get(index), cases.get(index));
+            }
+            report.append("Langfuse run: ").append(experiment.runName()).append(" (dataset ").append(DATASET)
+                    .append("; ").append(cache.size()).append(" cached cases stay out of it)\n");
+        }
         for (int index = 0; index < cases.size() && consecutiveApiErrors < 3; index++) {
             GoldenCase c = cases.get(index);
             RouterDecision decision = cache.get(index);
+            LangfuseExperiment.CaseTrace trace = null;
             if (decision == null) {
                 pause(pauseMs);
-                decision = classifyWithBackoff(c);
+                trace = experiment.startCase(itemIds.get(index), TRACE_NAME,
+                        List.of("l1-copilot", "eval", "router", String.valueOf(c.category())), c.message());
+                decision = trace.within(() -> classifyWithBackoff(c));
                 if (decision == null) {
+                    trace.abandon("API error: the case stays open for a rerun");
                     apiErrors.add(c);
                     consecutiveApiErrors++;
                     continue;
@@ -89,6 +132,16 @@ class RouterEvalTest {
             Intent guarded = Intent.fromLlm(guardedDecision.intent());
             Outcome outcome = new Outcome(c, got, matches(c, decision), guarded, matches(c, guardedDecision));
             outcomes.add(outcome);
+            if (trace != null) {
+                trace.complete(JSON.writeValueAsString(decision), Map.of(
+                                "category", String.valueOf(c.category()),
+                                "security", String.valueOf(c.security()),
+                                "heldout", String.valueOf(c.heldout()),
+                                "expected", String.valueOf(c.expectedIntent()),
+                                "got", String.valueOf(got),
+                                "guarded", String.valueOf(guarded)),
+                        Map.of("router_correct", outcome.ok(), "router_guarded_correct", outcome.guardedOk()));
+            }
             if (!outcome.ok()) {
                 failures.add(new RouterFailureE2eEvalTest.RouterFailure(cases.indexOf(c), c.message(),
                         decision.intent(), decision.orderId(), decision.confirmation(), decision.navigation(),
@@ -122,6 +175,7 @@ class RouterEvalTest {
         report.append("API errors (not counted, rerun to complete): ").append(apiErrors.size()).append('\n');
         System.out.println(report);
         new JsonMapper().writeValue(new File(FAILURES_FILE), failures);
+        experiment.flush();
 
         double min = Double.parseDouble(
                 System.getenv().getOrDefault("ROUTER_EVAL_MIN", String.valueOf(DEFAULT_MIN_ACCURACY)));
@@ -141,6 +195,70 @@ class RouterEvalTest {
                             minCategory * 100, describe(list.stream().filter(o -> !o.ok()).toList()))
                     .isGreaterThanOrEqualTo(minCategory));
         }
+    }
+
+    private LangfuseExperiment experiment(boolean freshCache) throws IOException {
+        String runName = langfuseProperties.isEnabled() ? runName(freshCache) : "disabled";
+        return new LangfuseExperiment(langfuseProperties, langfuseTracer, langfuseScores, langfuseSdk.getIfAvailable(),
+                DATASET, "Golden set of the l1-copilot router (" + RouterGoldenCases.RESOURCE + ")", runName,
+                Map.of("model", modelName, "release", langfuseProperties.release()));
+    }
+
+    // The run name lives as long as the decision cache, so a resumed eval keeps adding cases to the same run.
+    private String runName(boolean freshCache) throws IOException {
+        String fromEnv = System.getenv("ROUTER_EVAL_RUN_NAME");
+        if (fromEnv != null && !fromEnv.isBlank()) {
+            return fromEnv.trim();
+        }
+        Path file = Path.of("target/router-eval-run-" + safeModelName() + ".txt");
+        if (!freshCache && Files.exists(file)) {
+            return Files.readString(file).trim();
+        }
+        String name = modelName + " " + langfuseProperties.release() + " "
+                + LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, name);
+        return name;
+    }
+
+    // Derived from the input, so the item survives reordering the golden file and a changed case becomes a new one.
+    static String itemId(GoldenCase c) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(JSON.writeValueAsBytes(itemInput(c)));
+            return "router-" + HexFormat.of().formatHex(digest, 0, 8);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Map<String, Object> itemInput(GoldenCase c) {
+        Map<String, Object> state = new LinkedHashMap<>();
+        state.put("awaiting", c.state().awaiting());
+        state.put("currentIntent", c.state().currentIntent());
+        state.put("candidates", c.state().candidates());
+        state.put("focus", c.state().focus());
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put("message", c.message());
+        input.put("history", c.history());
+        input.put("state", state);
+        return input;
+    }
+
+    private static void upsertItem(LangfuseExperiment experiment, String itemId, GoldenCase c) {
+        Map<String, Object> expected = new LinkedHashMap<>();
+        expected.put("intent", c.expectedIntent());
+        expected.put("confirmation", c.expectedConfirmation());
+        Map<String, Object> metadata = new LinkedHashMap<>();
+        metadata.put("category", c.category());
+        metadata.put("security", c.security());
+        metadata.put("heldout", c.heldout());
+        metadata.put("rationale", c.rationale());
+        experiment.upsertItem(itemId, itemInput(c), expected, metadata);
+    }
+
+    private String safeModelName() {
+        return modelName.replaceAll("[^A-Za-z0-9.-]", "_");
     }
 
     private static boolean matches(GoldenCase c, RouterDecision decision) {

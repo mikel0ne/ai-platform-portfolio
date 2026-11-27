@@ -19,6 +19,8 @@ class LangfusePropertiesTest {
                 .isEqualTo("http://langfuse.local/api/public/otel/v1/traces");
         assertThat(properties.ingestionEndpoint())
                 .isEqualTo("http://langfuse.local/api/public/ingestion");
+        assertThat(properties.apiEndpoint())
+                .isEqualTo("http://langfuse.local/api/public");
     }
 
     @Test

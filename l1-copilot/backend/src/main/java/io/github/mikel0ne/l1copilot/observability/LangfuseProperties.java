@@ -52,8 +52,10 @@ public record LangfuseProperties(
     }
 
     public String ingestionEndpoint() {
-        return endpoint.endsWith(OTEL_PATH)
-                ? endpoint.substring(0, endpoint.length() - OTEL_PATH.length()) + "/ingestion"
-                : endpoint + "/ingestion";
+        return apiEndpoint() + "/ingestion";
+    }
+
+    public String apiEndpoint() {
+        return endpoint.endsWith(OTEL_PATH) ? endpoint.substring(0, endpoint.length() - OTEL_PATH.length()) : endpoint;
     }
 }
