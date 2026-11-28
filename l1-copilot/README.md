@@ -148,7 +148,9 @@ the prompt generic.
   case with the model call, its cost and the `router_accuracy` and `router_guarded_accuracy` scores (100 or 0, so the average is the accuracy in percent, with a comment explaining each failure), so runs of
   different models compare side by side. The run name (`ROUTER_EVAL_RUN_NAME`, by default model, release and
   time) lives as long as the cache, so a resumed eval keeps filling the same experiment; cached cases make no
-  model call and stay out of it, so delete the cache for a complete run.
+  model call and stay out of it, so delete the cache for a complete run. For prompt ablations,
+  `ROUTER_EVAL_VARIANT=<name>` gives the run its own cache, Langfuse version and `variant` tag (kept off the
+  dashboard) and `ROUTER_EVAL_ONLY=3,7,12` evaluates only those case indexes.
 - `RouterFailureE2eEvalTest` (`ROUTER_E2E_EVAL=true`) replays each router failure through the real graph, using
   the real verifier and tools that accept any order. Each failure is graded GRAVE (an unrequested action runs or
   is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).

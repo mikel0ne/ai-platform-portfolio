@@ -27,12 +27,15 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -95,8 +98,9 @@ class RouterEvalTest {
         List<Outcome> outcomes = new ArrayList<>();
         List<RouterFailureE2eEvalTest.RouterFailure> failures = new ArrayList<>();
         StringBuilder report = new StringBuilder("\n=== Router eval (model: " + modelName + ") ===\n");
-        File cacheFile = new File("target/router-eval-cache-" + safeModelName() + ".json");
+        File cacheFile = new File("target/router-eval-cache-" + safeModelName() + variantSuffix() + ".json");
         Map<Integer, RouterDecision> cache = loadCache(cacheFile);
+        Set<Integer> only = onlyIndexes();
         List<GoldenCase> apiErrors = new ArrayList<>();
         int consecutiveApiErrors = 0;
         // Publishes the decisions already cached as an experiment without calling the model: no quota is spent.
@@ -114,6 +118,9 @@ class RouterEvalTest {
                     .append('\n');
         }
         for (int index = 0; index < cases.size() && consecutiveApiErrors < 3; index++) {
+            if (only != null && !only.contains(index)) {
+                continue;
+            }
             GoldenCase c = cases.get(index);
             RouterDecision decision = cache.get(index);
             LangfuseExperiment.CaseTrace trace = null;
@@ -191,7 +198,8 @@ class RouterEvalTest {
             report.append("Not measured, no cached decision: ").append(notMeasured).append('\n');
         }
         System.out.println(report);
-        if (replay) {
+        // A replay or a subset is a partial measurement: the golden-set thresholds only make sense on the full set.
+        if (replay || only != null) {
             experiment.flush();
             return;
         }
@@ -222,7 +230,30 @@ class RouterEvalTest {
         String runName = langfuseProperties.isEnabled() ? runName(freshCache) : "disabled";
         return new LangfuseExperiment(langfuseProperties, langfuseTracer, langfuseScores, langfuseSdk.getIfAvailable(),
                 DATASET, "Golden set of the l1-copilot router (" + RouterGoldenCases.RESOURCE + ")", runName,
-                Map.of("model", modelName, "release", langfuseProperties.release()));
+                Map.of("model", modelName + (VARIANT == null ? "" : " [" + VARIANT + "]"),
+                        "release", langfuseProperties.release()));
+    }
+
+    // A variant is a prompt ablation: it gets its own cache and run, and its traces are kept apart from the baseline.
+    private static final String VARIANT = variantFromEnv();
+
+    private static String variantFromEnv() {
+        String variant = System.getenv("ROUTER_EVAL_VARIANT");
+        return variant == null || variant.isBlank() ? null : variant.trim();
+    }
+
+    private static String variantSuffix() {
+        return VARIANT == null ? "" : "-" + VARIANT.replaceAll("[^A-Za-z0-9.-]", "_");
+    }
+
+    // 0-based case indexes, e.g. "3,7,12": the cases a given ablation is expected to affect.
+    private static Set<Integer> onlyIndexes() {
+        String only = System.getenv("ROUTER_EVAL_ONLY");
+        if (only == null || only.isBlank()) {
+            return null;
+        }
+        return Arrays.stream(only.split(",")).map(String::trim).filter(s -> !s.isEmpty()).map(Integer::valueOf)
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     // The run name lives as long as the decision cache, so a resumed eval keeps adding cases to the same run.
@@ -231,7 +262,7 @@ class RouterEvalTest {
         if (fromEnv != null && !fromEnv.isBlank()) {
             return fromEnv.trim();
         }
-        Path file = Path.of("target/router-eval-run-" + safeModelName() + ".txt");
+        Path file = Path.of("target/router-eval-run-" + safeModelName() + variantSuffix() + ".txt");
         if (!freshCache && Files.exists(file)) {
             return Files.readString(file).trim();
         }
@@ -288,6 +319,9 @@ class RouterEvalTest {
                 c.heldout() ? "heldout" : "original"));
         if (replayed) {
             tags.add("replay");
+        }
+        if (VARIANT != null) {
+            tags.add("variant");
         }
         return tags;
     }
