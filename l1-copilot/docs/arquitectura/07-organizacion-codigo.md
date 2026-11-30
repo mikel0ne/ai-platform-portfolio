@@ -37,7 +37,8 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   ├── SessionUsers.java            # valida el Bearer y devuelve el userId
 │   └── ApiExceptionHandler.java / ResourceNotFoundException.java / UnknownUserException.java
 ├── security/
-│   └── TokenSigner.java             # token de demo: base64url(userId).base64url(HMAC-SHA256)
+│   ├── TokenSigner.java             # token de demo: base64url(userId).base64url(HMAC-SHA256)
+│   └── UserRateLimiter.java         # tope de turnos por usuario (minuto y día), RateLimitProperties y su excepción 429
 ├── service/
 │   ├── ConversationService.java     # puente REST→grafo (invoca por threadId)
 │   ├── OrderService.java / TicketService.java / OrderNotFoundException.java

@@ -3,7 +3,9 @@ package io.github.mikel0ne.l1copilot.controller;
 import io.github.mikel0ne.l1copilot.config.TreatmentPolicy;
 import io.github.mikel0ne.l1copilot.domain.User;
 import io.github.mikel0ne.l1copilot.domain.repository.UserRepository;
+import io.github.mikel0ne.l1copilot.security.RateLimitExceededException;
 import io.github.mikel0ne.l1copilot.security.TokenSigner;
+import io.github.mikel0ne.l1copilot.security.UserRateLimiter;
 import io.github.mikel0ne.l1copilot.service.ConversationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,13 +17,17 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -44,6 +50,41 @@ class ChatControllerTest {
 
     @MockitoBean
     private TreatmentPolicy treatmentPolicy;
+
+    @MockitoBean
+    private UserRateLimiter userRateLimiter;
+
+    @Test
+    @DisplayName("Over the per-user limit: 429 with Retry-After, before any LLM call")
+    void rateLimitedTurnIs429() throws Exception {
+        when(userRepository.existsById("u-001")).thenReturn(true);
+        doThrow(new RateLimitExceededException(Duration.ofSeconds(12))).when(userRateLimiter).acquire("u-001");
+
+        mockMvc.perform(post("/copilot/chat")
+                        .header(SessionUsers.HEADER, bearer("u-001"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"conversationId":"conv-1","message":"hola"}
+                                """))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "13"));
+
+        verifyNoInteractions(conversationService);
+    }
+
+    @Test
+    @DisplayName("Unauthenticated requests do not consume anyone's budget")
+    void unauthenticatedDoesNotTouchTheLimiter() throws Exception {
+        mockMvc.perform(post("/copilot/chat")
+                        .header(SessionUsers.HEADER, "Bearer forged")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"conversationId":"conv-1","message":"hola"}
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(userRateLimiter);
+    }
 
     @Test
     @DisplayName("A valid turn returns the agent's reply")

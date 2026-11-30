@@ -91,6 +91,11 @@ copilot:
     transient-delay: 2s
     max-transient-delay: 20s
     rate-limit-max-wait: 70s
+  # Per-user cap on chat turns (each one costs several LLM calls); over the limit the API answers 429 + Retry-After.
+  rate-limit:
+    enabled: true
+    max-per-minute: 10
+    max-per-day: 150
   # Signs the demo session tokens; empty generates a random secret at startup. Only from the environment.
   auth:
     token-secret: ${COPILOT_AUTH_TOKEN_SECRET:}

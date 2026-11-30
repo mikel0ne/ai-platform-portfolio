@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.domain.repository.UserRepository;
 import io.github.mikel0ne.l1copilot.dto.ChatRequest;
 import io.github.mikel0ne.l1copilot.dto.ChatResponse;
 import io.github.mikel0ne.l1copilot.dto.UserDto;
+import io.github.mikel0ne.l1copilot.security.UserRateLimiter;
 import io.github.mikel0ne.l1copilot.service.ConversationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +30,7 @@ public class ChatController {
     private final UserRepository userRepository;
     private final TreatmentPolicy treatmentPolicy;
     private final SessionUsers sessionUsers;
+    private final UserRateLimiter userRateLimiter;
 
     @Operation(summary = "One conversation turn with the agent",
             description = "Sends a user message; the same conversationId keeps the state across turns")
@@ -36,6 +38,7 @@ public class ChatController {
     public ChatResponse chat(@RequestHeader(SessionUsers.HEADER) String authorization,
                              @Valid @RequestBody ChatRequest request) {
         String owner = sessionUsers.requireKnown(authorization);
+        userRateLimiter.acquire(owner);
         ConversationService.ChatResult result =
                 conversationService.chat(owner, request.conversationId(), request.message());
         return new ChatResponse(request.conversationId(), result.reply(), result.intent(),

@@ -89,6 +89,13 @@ Other choices visible in the code:
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back
   off 2 s, 4 s, 8 s; a per-minute 429 waits the window the provider reports (70 s at most); a daily 429 or an
   invalid request fails at once. Gemma's free tier (16,000 input tokens per minute) needs it.
+- **Per-user rate limit** (`copilot.rate-limit`): every turn costs several LLM calls, so a user gets 10 turns per
+  minute and 150 per day (sliding windows, in memory). Past that the API answers `429` with `Retry-After`
+  before any model call. It runs after authentication, so forged tokens never spend anyone's budget.
+- **The ticket writer omits instead of relaying**: the customer's text is fenced in `<texto_cliente>` and the
+  prompt tells the model to drop orders to agents, claimed approvals and unrelated compensations. On the
+  injection eval (`INJECTION_EVAL=true`) it relayed 0 of 10 attacks, against 4 of 4 for the earlier prompt and
+  6 of 10 for a version that only labelled the text as the customer's claim.
 
 ## Stack
 
@@ -183,7 +190,8 @@ constant time. It stops anyone from impersonating a user by editing a header, bu
 and no revocation: real authentication is out of scope. The secret comes from `COPILOT_AUTH_TOKEN_SECRET`
 (`copilot.auth.token-secret`); when it is empty a random one is generated at startup, so tokens do not survive a
 restart and the frontend sends the user back to the login on the resulting 401. Missing, invalid or
-unknown-user tokens get 401.
+unknown-user tokens get 401. `POST /api/copilot/chat` also answers `429` with a `Retry-After` header (seconds)
+when the user exceeds the rate limit above.
 
 ## Notes
 

@@ -1,9 +1,12 @@
 package io.github.mikel0ne.l1copilot.controller;
 
+import io.github.mikel0ne.l1copilot.security.RateLimitExceededException;
 import io.github.mikel0ne.l1copilot.service.ConversationService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,6 +34,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UnknownUserException.class)
     ProblemDetail unknownUser(UnknownUserException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Unauthenticated user");
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    ResponseEntity<ProblemDetail> rateLimited(RateLimitExceededException ex) {
+        long seconds = Math.max(1, ex.retryAfter().toSeconds() + 1);
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+                "Too many messages, try again in " + seconds + " seconds");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(body);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)

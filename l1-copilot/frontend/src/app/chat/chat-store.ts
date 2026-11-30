@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { ChatApiService } from '../core/chat-api.service';
@@ -51,17 +52,22 @@ export class ChatStore {
           ...m,
           { from: 'agent', text: r.reply, intent: r.intent, at: new Date(), orders: r.orders, ordersSelectable: r.ordersSelectable, tickets: r.tickets, returns: r.returns, confirm: r.confirm },
         ]),
-        error: () => this.messages.update(m => [
+        error: (e: unknown) => this.messages.update(m => [
           ...m,
-          {
-            from: 'agent',
-            text: this.formal
-              ? 'Ahora mismo no puedo atenderle, inténtelo de nuevo en unos minutos.'
-              : 'Ahora mismo no puedo atenderte, inténtalo de nuevo en unos minutos.',
-            at: new Date(),
-          },
+          { from: 'agent', text: this.failureText(e), at: new Date() },
         ]),
       });
+  }
+
+  private failureText(error: unknown): string {
+    if (error instanceof HttpErrorResponse && error.status === 429) {
+      return this.formal
+        ? 'Está enviando mensajes demasiado rápido. Espere unos segundos e inténtelo de nuevo.'
+        : 'Estás enviando mensajes demasiado rápido. Espera unos segundos e inténtalo de nuevo.';
+    }
+    return this.formal
+      ? 'Ahora mismo no puedo atenderle, inténtelo de nuevo en unos minutos.'
+      : 'Ahora mismo no puedo atenderte, inténtalo de nuevo en unos minutos.';
   }
 
   newConversation(name: string, formal = false): void {

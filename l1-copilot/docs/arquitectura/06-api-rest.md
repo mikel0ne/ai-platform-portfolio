@@ -138,6 +138,7 @@ public class ChatController {
 | Token ausente, manipulado o de un usuario inexistente | 401 | "Unauthenticated user" (o "Missing session header Authorization") |
 | Ticket o devolución inexistente o ajeno | 404 | mensaje del recurso |
 | Error interno (BD, grafo) | 500 | "Error processing the message" (sin detalles internos; se loguean con `conversationId`) |
+| Usuario por encima del límite de turnos (`copilot.rate-limit`: 10 por minuto, 150 por día) | 429 + cabecera `Retry-After` (segundos) | "Too many messages, try again in N seconds" |
 | Gemini no disponible / cuota | 503 | "The assistant is unavailable, try again in a few minutes" |
 
 ```java

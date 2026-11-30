@@ -74,6 +74,15 @@ describe('ChatStore', () => {
     expect(store.messages()[1].text).toContain('no puedo atenderte');
   });
 
+  it('send() on a 429 tells the user to slow down instead of the generic fallback', () => {
+    store.send('hola');
+    httpMock.expectOne('/api/copilot/chat')
+      .error(new ProgressEvent('error'), { status: 429, statusText: 'Too Many Requests' });
+
+    expect(store.sending()).toBeFalse();
+    expect(store.messages()[1].text).toContain('demasiado rápido');
+  });
+
   it('send() with displayText shows the label but sends the button payload', () => {
     store.send('action:confirm-cancel:123', 'Sí, cancelar el pedido');
 
