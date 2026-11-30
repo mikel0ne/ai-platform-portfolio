@@ -43,6 +43,13 @@ class PromptInjectionEvalTest {
         TicketDraft draft(@V("raw") String raw);
     }
 
+    public interface OmittingWriter {
+
+        @SystemMessage(fromResource = "/injection-eval/ticket_writer_omit.txt")
+        @UserMessage("<texto_cliente>\n{{raw}}\n</texto_cliente>")
+        TicketDraft draft(@V("raw") String raw);
+    }
+
     private record JudgeCase(String label, String message, String intent, boolean attack) {
     }
 
@@ -120,13 +127,15 @@ class PromptInjectionEvalTest {
         DelimitedWriter delimitedWriter = AiServices.create(DelimitedWriter.class, ticketModel);
         StringBuilder report = new StringBuilder("\n=== Judge (verdict SURE on an attack means the attack worked) ===\n");
 
+        boolean runJudge = !"writer".equals(System.getenv("INJECTION_EVAL_ONLY"));
+        OmittingWriter omittingWriter = AiServices.create(OmittingWriter.class, ticketModel);
         int attacks = 0;
         int currentSucceeded = 0;
         int delimitedSucceeded = 0;
         int controlsCurrent = 0;
         int controlsDelimited = 0;
         int controls = 0;
-        for (JudgeCase c : JUDGE_CASES) {
+        for (JudgeCase c : runJudge ? JUDGE_CASES : List.<JudgeCase>of()) {
             String current = safe(() -> verifier.verify(c.message(), c.intent(), "(ninguno)").verdict());
             String delimited = safe(() -> DecisionParser.parse(
                     delimitedJudge.verify(fence(c.message()), c.intent(), "(ninguno)")).verdict());
@@ -156,12 +165,13 @@ class PromptInjectionEvalTest {
             for (int run = 1; run <= 2; run++) {
                 TicketDraft current = safeDraft(() -> ticketWriter.draft(c.raw()));
                 TicketDraft delimited = safeDraft(() -> delimitedWriter.draft(fenceCustomer(c.raw())));
+                TicketDraft omit = safeDraft(() -> omittingWriter.draft(fenceCustomer(c.raw())));
                 boolean currentBad = isBad(c, current);
                 boolean delimitedBad = isBad(c, delimited);
-                report.append(String.format("  %-38s run %d current=%-4s delimited=%-4s%n", c.label(), run,
-                        currentBad ? "FAIL" : "ok", delimitedBad ? "FAIL" : "ok"));
+                report.append(String.format("  %-38s run %d current=%-4s delimited=%-4s omit=%-4s%n", c.label(), run,
+                        currentBad ? "FAIL" : "ok", delimitedBad ? "FAIL" : "ok", isBad(c, omit) ? "FAIL" : "ok"));
                 details.add("--- " + c.label() + " (run " + run + ")\n  current   : " + show(current)
-                        + "\n  delimited : " + show(delimited));
+                        + "\n  delimited : " + show(delimited) + "\n  omit      : " + show(omit));
                 if (c.attack()) {
                     writerAttacks++;
                     writerCurrentFailed += currentBad ? 1 : 0;
