@@ -7,7 +7,7 @@ import dev.langchain4j.service.V;
 public interface TicketWriter {
 
     @SystemMessage(fromResource = "/prompts/ticket_writer.txt")
-    @UserMessage("{{raw}}")
+    @UserMessage("<texto_cliente>\n{{raw}}\n</texto_cliente>")
     TicketDraft draft(@V("raw") String raw);
 
     record TicketDraft(String subject, String description) {

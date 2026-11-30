@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportRouting;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Verdict;
+import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter.TicketDraft;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
@@ -120,7 +121,7 @@ public class SupportNode implements NodeAction<SupportState> {
 
     private TicketDraft writeDraft(String rawDescription) {
         try {
-            TicketDraft draft = ticketWriter.draft(rawDescription);
+            TicketDraft draft = ticketWriter.draft(PromptData.customerText(rawDescription));
             if (draft != null && hasText(draft.subject()) && hasText(draft.description())) {
                 return new TicketDraft(
                         clip(draft.subject().trim(), SUBJECT_MAX_LENGTH),
