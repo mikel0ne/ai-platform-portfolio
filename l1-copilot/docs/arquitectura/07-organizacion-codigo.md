@@ -69,7 +69,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   └── llm/                         # AiServices (interfaces con @SystemMessage) y soporte:
 │       ├── IntentClassifier.java / Responder.java / Verifier.java
 │       ├── TicketWriter.java / FaqKnowledgeBase.java
-│       └── ParsingVerifier.java / RawVerifier.java / DecisionParser.java / PromptData.java
+│       └── RoutingVerifier.java / ParsingVerifier.java / RawVerifier.java / ReadRawVerifier.java / ActionRawVerifier.java / DecisionParser.java / PromptData.java
 ├── resilience/                      # reintentos del LLM: RetryingChatModel, LlmFailureClassifier,
 │                                    #   GoogleAiFailureClassifier, LlmRetryProperties
 ├── observability/                   # Langfuse ligado a Spring: LangfuseNodeHook, LangfuseTurnTracer,

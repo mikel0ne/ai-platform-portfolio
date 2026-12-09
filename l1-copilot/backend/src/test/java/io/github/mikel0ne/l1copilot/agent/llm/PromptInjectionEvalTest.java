@@ -25,7 +25,7 @@ class PromptInjectionEvalTest {
 
     public interface DelimitedVerifier {
 
-        @SystemMessage(fromResource = "/injection-eval/raw_verifier_delimited.txt")
+        @SystemMessage(fromResource = "/injection-eval/action_verifier_delimited.txt")
         @UserMessage("""
                 GESTIÓN QUE SE VA A REALIZAR: {{intent}}
                 PEDIDO EN FOCO: {{focus}}
