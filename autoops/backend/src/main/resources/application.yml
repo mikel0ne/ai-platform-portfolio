@@ -23,10 +23,10 @@ logging:
     dev.langchain4j: INFO
 
 # The LLM is internal (grade/rewrite in CRAG, compose the chat answer); MCP clients do their own reasoning.
-# API key from the environment: GEMINI_API_KEY.
 autoops:
   llm:
     provider: gemini
+    api-key: ${GEMINI_API_KEY:}
     chat-model-name: gemini-3.1-flash-lite
     embedding-model-name: gemini-embedding-2
     timeout: 30s
@@ -63,6 +63,7 @@ autoops:
   # Without a url (local runs) the Wiki.js source disables itself; Kubernetes sets AUTOOPS_WIKIJS_URL.
   wikijs:
     locale: es
+    api-key: ${WIKIJS_API_KEY:}
   # LLM observability (infra/LANGFUSE-INTEGRATION.md). OFF here: a local run without Langfuse works the same,
   # with a no-op Tracer. Only the chart's ConfigMap turns it on (AUTOOPS_LANGFUSE_ENABLED).
   # Locally, port-forward svc/langfuse-web 3000:3000 -n langfuse and use http://localhost:3000/api/public/otel.

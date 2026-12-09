@@ -11,7 +11,6 @@ import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
 import io.opentelemetry.api.trace.Tracer;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,10 +26,9 @@ public class GeminiModelConfig {
     @Bean
     @Lazy
     @Primary
-    public EmbeddingModel embeddingModel(LlmProperties props,
-                                         @Value("${GEMINI_API_KEY:}") String apiKey) {
+    public EmbeddingModel embeddingModel(LlmProperties props) {
         return GoogleAiEmbeddingModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
                 .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT)
                 .timeout(props.timeout())
@@ -40,10 +38,9 @@ public class GeminiModelConfig {
 
     @Bean("queryEmbeddingModel")
     @Lazy
-    public EmbeddingModel queryEmbeddingModel(LlmProperties props,
-                                              @Value("${GEMINI_API_KEY:}") String apiKey) {
+    public EmbeddingModel queryEmbeddingModel(LlmProperties props) {
         return GoogleAiEmbeddingModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
                 .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
                 .timeout(props.timeout())
@@ -54,10 +51,9 @@ public class GeminiModelConfig {
     @Bean
     @Lazy
     public ChatModel chatModel(LlmProperties props, CacheProperties cacheProps, FileCacheManager cache,
-                               Tracer langfuseTracer, LangfuseProperties langfuseProps,
-                               @Value("${GEMINI_API_KEY:}") String apiKey) {
+                               Tracer langfuseTracer, LangfuseProperties langfuseProps) {
         ChatModel model = GoogleAiGeminiChatModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.chatModelName())
                 .temperature(props.temperature())
                 .timeout(props.timeout())

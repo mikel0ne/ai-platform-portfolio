@@ -10,6 +10,7 @@ import java.time.Duration;
 @ConfigurationProperties("autoops.llm")
 public record LlmProperties(
         @NotBlank String provider,
+        String apiKey,
         @NotBlank String chatModelName,
         @NotBlank String embeddingModelName,
         Duration timeout,

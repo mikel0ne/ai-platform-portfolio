@@ -57,6 +57,7 @@ public record LlmProperties(
 autoops:
   llm:
     provider: gemini
+    api-key: ${GEMINI_API_KEY:}                # el valor llega del entorno; el código solo lee la propiedad
     chat-model-name: gemini-3.1-flash-lite     # mayor cuota gratuita; uso interno
     embedding-model-name: gemini-embedding-2 # free tier real (text-embedding-004 no está disponible)
     timeout: 30s
@@ -64,7 +65,7 @@ autoops:
     temperature: 0.2                            # bajo: reformular/redactar, no creatividad
 ```
 
-La API key **no** va en YAML: variable de entorno `GEMINI_API_KEY` (en K8s, desde el Secret `autoops-llm-secret`).
+El YAML declara la propiedad `autoops.llm.api-key` sin valor real: por defecto se resuelve desde la variable de entorno `GEMINI_API_KEY` (en K8s, desde el Secret `autoops-llm-secret`), pero puede sobrescribirse como cualquier otra propiedad. El código solo lee `LlmProperties.apiKey()`.
 
 ## 3. Implementación por proveedor: un `@Configuration` condicional
 
@@ -78,10 +79,9 @@ public class GeminiModelConfig {
     @Bean
     @Lazy      // la clave solo hace falta al usar el modelo, no al arrancar
     @Primary   // inyección sin cualificar (p. ej. en tests) recibe este
-    public EmbeddingModel embeddingModel(LlmProperties props,
-                                         @Value("${GEMINI_API_KEY:}") String apiKey) {
+    public EmbeddingModel embeddingModel(LlmProperties props) {
         return GoogleAiEmbeddingModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
                 .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT)
                 .timeout(props.timeout())
@@ -91,10 +91,9 @@ public class GeminiModelConfig {
 
     @Bean("queryEmbeddingModel")
     @Lazy
-    public EmbeddingModel queryEmbeddingModel(LlmProperties props,
-                                              @Value("${GEMINI_API_KEY:}") String apiKey) {
+    public EmbeddingModel queryEmbeddingModel(LlmProperties props) {
         return GoogleAiEmbeddingModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
                 .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
                 .timeout(props.timeout())
@@ -104,9 +103,9 @@ public class GeminiModelConfig {
 
     @Bean
     @Lazy
-    public ChatModel chatModel(LlmProperties props, /* caché, Langfuse… */ @Value("${GEMINI_API_KEY:}") String apiKey) {
+    public ChatModel chatModel(LlmProperties props, /* caché, Langfuse… */) {
         ChatModel model = GoogleAiGeminiChatModel.builder()
-                .apiKey(apiKey)
+                .apiKey(props.apiKey())
                 .modelName(props.chatModelName())
                 .temperature(props.temperature())
                 .timeout(props.timeout())

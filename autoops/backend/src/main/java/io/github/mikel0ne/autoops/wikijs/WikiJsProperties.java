@@ -5,7 +5,7 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties("autoops.wikijs")
-public record WikiJsProperties(String url, String publicUrl, String locale) {
+public record WikiJsProperties(String url, String publicUrl, String locale, String apiKey) {
     public WikiJsProperties {
         if (locale == null || locale.isBlank()) locale = "es";
     }
