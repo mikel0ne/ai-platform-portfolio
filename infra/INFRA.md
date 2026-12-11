@@ -27,6 +27,41 @@
 
 ---
 
+## Arranque y parada bajo demanda (`scripts/stack/`)
+
+Todo el stack del portfolio, registry incluido (solo lo usa este stack), queda **aparcado** por
+defecto con Rancher Desktop y el plano de control de k3s en marcha, y se arranca cuando hace falta.
+Cada `.bat` (doble clic) lanza el `.ps1` del mismo nombre y deja la ventana abierta; la lógica
+común está en `common.ps1`.
+
+| Lanzador | Qué hace |
+|---|---|
+| `start-portfolio.bat` | Arranca Rancher Desktop si está parado (`rdctl start` sin flags: usa la configuración guardada) y espera al nodo Ready; levanta el registry y espera a `https://registry.local/v2/_catalog`; después el portfolio por etapas, esperando a cada una: cert-manager → bases de datos (Postgres de `infra`, Postgres/Redis/S3 de Langfuse) → Weaviate + reranker → ClickHouse + Keeper → operador de ClickHouse → Langfuse web/worker → Loki/Grafana/Promtail → Wiki.js → apps (AutoOps, L1 Copilot). Termina con una tabla de grupos Ready y las URLs con su health |
+| `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager y, al final, el registry |
+| `start-registry.bat` | Solo Rancher + registry (por ejemplo, para un `deploy.sh` sin levantar el resto) |
+| `stop-registry.bat` | Solo el registry; avisa y no hace nada si hay pods del portfolio corriendo, salvo `stop-registry.bat -Force` |
+| `status.bat` | Estado de Rancher, registry, cada grupo (Running/Parked) con la memoria de sus pods, memoria del nodo y de la VM |
+| `stop-all.bat` | Pide confirmación (y/N), aparca portfolio y registry y apaga Rancher Desktop (`rdctl shutdown`) |
+
+- **Aparcado** = Deployments y StatefulSets a 0 réplicas, Promtail (DaemonSet) con un `nodeSelector`
+  imposible y CronJobs suspendidos. Las réplicas originales se guardan en la anotación
+  `parking/replicas` de cada workload; el arranque las restaura y la quita. Nunca se borran PVCs
+  (tampoco `registry-data`), PVs, Secrets ni releases de Helm: los datos se conservan. Los scripts
+  son idempotentes.
+- Los workloads se descubren del cluster (todo salvo `kube-system` y `registry`); uno nuevo en un
+  namespace desconocido cae en el grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
+  solo pasan a Ready cuando el operador marca su readiness gate: se esperan junto al operador.
+- **Memoria** (medida en `status`): con todo en marcha la VM usa ~6-7 GiB (los pods llegan a
+  ~7,5 GiB según `kubectl top` tras horas de uso; los mayores son Langfuse, Weaviate + reranker,
+  ClickHouse y las apps); aparcado baja a ~2,5 GiB (k3s, Traefik, kube-system).
+- **`stop-all`** libera toda la memoria de la VM de Rancher Desktop: también se para el contenedor
+  de ollama y cualquier otro contenedor Docker. Al volver a arrancar Rancher, todo sigue aparcado
+  hasta `start-portfolio`.
+- Un `helm upgrade` o `deploy.sh` sobre un release aparcado lo vuelve a escalar: arrancar antes con
+  `start-portfolio` (o al menos `start-registry` para empujar imágenes).
+
+---
+
 ## Componentes instalados
 
 ### 1. Rancher Desktop
