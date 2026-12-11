@@ -14,7 +14,7 @@ fullnameOverride: ""
 
 image:
   repository: my-app
-  # Empty means the chart appVersion; deploy.sh always passes an explicit, unique tag.
+  # Required: the chart is shared, so it has no appVersion; deploy.sh passes the component version.
   tag: ""
   pullPolicy: IfNotPresent
 

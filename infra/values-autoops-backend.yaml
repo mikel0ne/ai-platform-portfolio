@@ -3,7 +3,7 @@
 # Chart: infra/charts/generic-app
 # =============================================================================
 # Deploy (orchestrated by infra/scripts/deploy.sh --project autoops):
-#   ./infra/scripts/deploy.sh --project autoops --component backend --tag 0.1.0
+#   ./infra/scripts/deploy.sh --project autoops --component backend
 #
 # The backend serves at the same time:
 #   - the MCP server over Streamable HTTP (/mcp)  <- Claude Code / Copilot
@@ -15,7 +15,7 @@
 
 image:
   repository: registry.local/autoops-backend
-  tag: "0.1.0"
+  # No tag here: deploy.sh always sets image.tag to the pom.xml / package.json version.
   pullPolicy: IfNotPresent
 
 replicaCount: 1

@@ -5,12 +5,12 @@
 # Angular SPA served by nginx. It calls POST /search; the Ingress routes
 # /search, /mcp and /actuator to the backend (setup-app-ingress.sh).
 # Deploy:
-#   ./infra/scripts/deploy.sh --project autoops --component frontend --tag 0.1.0
+#   ./infra/scripts/deploy.sh --project autoops --component frontend
 # =============================================================================
 
 image:
   repository: registry.local/autoops-frontend
-  tag: "0.1.0"
+  # No tag here: deploy.sh always sets image.tag to the pom.xml / package.json version.
   pullPolicy: IfNotPresent
 
 replicaCount: 1
