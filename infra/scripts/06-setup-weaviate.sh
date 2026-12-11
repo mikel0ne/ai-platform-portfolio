@@ -69,7 +69,7 @@ ok "Manifest applied"
 # =============================================================================
 # 3. Wait until Ready
 # =============================================================================
-step "Waiting for the reranker (downloads the model on first run, max. 300 s)..."
+step "Waiting for the reranker (model baked into the image; the first pull of ~2 GB is the slow part, max. 300 s)..."
 kubectl rollout status deployment/weaviate-reranker -n "$NS" --timeout=300s || \
   warn "The reranker is not ready yet; Weaviate starts anyway and will retry."
 
