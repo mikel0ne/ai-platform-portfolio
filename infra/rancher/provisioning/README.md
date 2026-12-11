@@ -1,0 +1,29 @@
+# Rancher Desktop provisioning scripts
+
+Rancher Desktop runs every `*.start` file in `%LOCALAPPDATA%\rancher-desktop\provisioning\`
+inside the `rancher-desktop` WSL distro at each start, in lexical order, before its services.
+This folder is the versioned copy; Rancher Desktop does not read it from here.
+
+| File | What it does |
+|---|---|
+| `docker-builder-gc.start` | If `/etc/docker/daemon.json` exists and has no `builder` key, inserts `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}}`. Caps the BuildKit build cache at 5 GB; images and containers are not affected |
+| `registry-hosts.start` | If the VM's `/etc/hosts` has no `registry.local`, appends `127.0.0.1 registry.local` (used by dockerd to push and by kubelet, through dockerd, to pull) |
+
+Why `registry-hosts.start` is needed: `/etc/wsl.conf` sets `generateHosts = false`, and at each start
+Rancher Desktop rewrites the VM's `/etc/hosts` from the `rancher-desktop-data` distro's `/etc/hosts`
+(empty by default) plus its own `host.rancher-desktop.internal` block. That runs before the provisioning
+scripts, so any line added by hand is lost and the script puts it back.
+
+Only `registry.local` is needed inside the VM. The other `*.local` names (`autoops`, `l1-copilot`,
+`grafana`, `wiki`, `postgres`, `langfuse`) are used from Windows only and go in the Windows hosts file
+(`infra/scripts/add-host.ps1`); pods reach services by their `*.svc.cluster.local` names.
+
+## Install
+
+Copy both files to `%LOCALAPPDATA%\rancher-desktop\provisioning\` (LF line endings) and restart Rancher Desktop.
+
+```powershell
+Copy-Item infra\rancher\provisioning\*.start "$env:LOCALAPPDATA\rancher-desktop\provisioning\"
+```
+
+Status: content and effect checked on the running VM on 2026-12-11; **not verified on a cold start**.

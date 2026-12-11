@@ -1,0 +1,3 @@
+#!/bin/sh
+# /etc/hosts is regenerated at each Rancher Desktop start; re-add registry.local
+grep -q registry.local /etc/hosts || echo "127.0.0.1 registry.local" >> /etc/hosts

@@ -194,12 +194,12 @@ Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fu
 
 #### Configuración del lado de Rancher Desktop (fuera del repo)
 
-Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). No están versionados: si se reinstala Rancher Desktop o se cambia de PC hay que recrearlos.
+Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). Copia versionada e instrucciones de instalación en [`rancher/provisioning/`](rancher/provisioning/README.md): si se reinstala Rancher Desktop o se cambia de PC, se copian de ahí.
 
 | Fichero | Qué hace | Por qué |
 |---|---|---|
 | `docker-builder-gc.start` | Si `/etc/docker/daemon.json` existe y no tiene la clave `builder`, inserta `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}}` al principio del objeto | Limita la caché de BuildKit a 5 GB. `05-setup-registry-ingress.sh` escribe la misma clave al regenerar `daemon.json` |
-| `registry-hosts.start` | Si `/etc/hosts` no contiene `registry.local`, añade `127.0.0.1 registry.local` | Rancher Desktop regenera `/etc/hosts` de la VM en cada arranque (`generateHosts = false` en `/etc/wsl.conf`: lo copia de la distro de datos en vez de dejar que WSL lo genere), así que la línea que añade `05-setup-registry-ingress.sh` no sobrevive a un reinicio |
+| `registry-hosts.start` | Si `/etc/hosts` no contiene `registry.local`, añade `127.0.0.1 registry.local` | Rancher Desktop regenera `/etc/hosts` de la VM en cada arranque (`generateHosts = false` en `/etc/wsl.conf`: lo reescribe con el `/etc/hosts` de la distro `rancher-desktop-data`, vacío, más su bloque `host.rancher-desktop.internal`, antes de ejecutar estos scripts), así que la línea que añade `05-setup-registry-ingress.sh` no sobrevive a un reinicio |
 
 Estado: contenido leído y efecto presente en la VM el 2026-12-11 (`daemon.json` con `builder`, `/etc/hosts` con `registry.local`); **no verificado en un arranque en frío**.
 
