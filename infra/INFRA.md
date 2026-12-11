@@ -11,7 +11,7 @@
 | Orquestación | Rancher Desktop (k3s) | ✅ Instalado |
 | Ingress | Traefik (incluido en k3s) | ✅ Instalado |
 | Package manager | Helm (incluido en Rancher Desktop) | ✅ Instalado |
-| Registry | `registry.local` vía Traefik (80/443) | ✅ Instalado |
+| Registry | `https://registry.local` vía Traefik (443) | ✅ Instalado |
 | Base de datos relacional | PostgreSQL 16 Alpine (namespace `infra`, compartida) | ✅ Instalado |
 | Base de datos vectorial | Weaviate 1.27 (namespace `infra`, compartida) | 🆕 `06-setup-weaviate.sh` |
 | Observabilidad (logs) | Loki + Promtail + Grafana (namespace `observability`) | 🆕 `07-setup-observability.sh` |
@@ -158,44 +158,61 @@ kubectl get secret postgres-credentials -n infra -o jsonpath='{.data}' | base64 
 
 - **Imagen**: `registry:2`
 - **Namespace**: `registry`
-- **Hostname canónico**: `registry.local` (sin puerto — vía Traefik)
-- **Puertos expuestos**:
-  - `http://registry.local` (Traefik entrypoint `web`, puerto 80)
-  - `https://registry.local` (Traefik entrypoint `websecure`, puerto 443, cert por defecto de Traefik — no verificado)
-  - `localhost:30500` (NodePort directo del Service, fallback)
-- **Almacenamiento**: PVC local
+- **Hostname canónico**: `registry.local` (sin puerto — vía Traefik). Es el nombre que usan `infra/projects/*.env`, los `values-*.yaml` y `reranker.yaml` para push y pull.
+- **Endpoints reales**:
+  - `https://registry.local` (Traefik entrypoint `websecure`, 443, certificado autofirmado por defecto de Traefik): **el que se usa**.
+  - `localhost:30500` (NodePort directo del Service, HTTP plano): alternativa; Docker trata `127.0.0.0/8` como inseguro sin configurar nada.
+  - `http://registry.local` responde **404**: la IngressRoute lleva `tls`, así que solo casa con HTTPS. No se usa en ningún script.
+- **Almacenamiento**: PVC `registry-data` (10 Gi, StorageClass `local-path`), en `/var/lib/rancher/k3s/storage` del disco de datos de Rancher Desktop. Hasta 2026-12-11 era un `hostPath` en `/tmp/registry-data` del disco raíz de la distro.
+- **Imágenes**: solo las propias (apps y `weaviate-reranker-cpu`); las de terceros se bajan de su registro de origen. Retención: las 5 versiones más altas por repositorio (ver *Persistencia y limpieza*).
 - **Scripts**:
-  - `scripts/02-setup-registry.sh` — Deployment + Service + PVC
-  - `scripts/05-setup-registry-ingress.sh` — IngressRoute Traefik, hosts file, daemon.json, k3s registries.yaml
-- **Estado**: ✅ Instalado y verificado (push + pull funcionando con imágenes del L1 Copilot)
+  - `scripts/02-setup-registry.sh` — PVC + Deployment (`strategy: Recreate`, el volumen es RWO) + Service NodePort
+  - `scripts/05-setup-registry-ingress.sh` — IngressRoute Traefik, hosts de la distro, daemon.json, k3s registries.yaml
+- **Estado**: ✅ Instalado y verificado (2026-12-11: push y pull por `registry.local`, pull de kubelet, migración a PVC con los mismos repositorios, tags y digests)
 
 #### Cómo lo usa Docker (host) y k3s (cluster)
 
-Para que `registry.local` funcione **sin puerto y sin TLS válido**, se han configurado:
+Rancher Desktop corre con el motor **moby** y k3s usa ese mismo dockerd como runtime (`docker://`, cri-dockerd): kubelet tira de las imágenes con la configuración de dockerd y ve su almacén de imágenes. Por eso un pod con `IfNotPresent` usa la imagen que ya esté en moby aunque no se haya subido al registry.
 
 | Componente | Fichero | Contenido relevante |
 |-----------|--------|--------------------|
-| Docker daemon (Rancher) | `/etc/docker/daemon.json` (dentro de la WSL `rancher-desktop`) | `"insecure-registries": ["registry.local"]` |
-| k3s containerd | `/etc/rancher/k3s/registries.yaml` | mirror y `tls.insecure_skip_verify: true` para `registry.local` |
+| Docker daemon (Rancher) | `/etc/docker/daemon.json` (dentro de la WSL `rancher-desktop`) | `"insecure-registries": ["registry.local"]`: prueba HTTPS primero y acepta el certificado autofirmado |
+| k3s containerd | `/etc/rancher/k3s/registries.yaml` | endpoint `https://registry.local` y `tls.insecure_skip_verify: true`. **Solo se lee con el motor containerd**; con moby no interviene |
 | Resolución DNS (host Windows) | `C:\Windows\System32\drivers\etc\hosts` | `127.0.0.1 registry.local` |
-| Resolución DNS (cluster k3s) | `/etc/hosts` dentro de la WSL `rancher-desktop` | `127.0.0.1 registry.local` |
-| Routing en Traefik | `IngressRoute registry/registry` | `Host(registry.local)` → svc `registry:5000`, entrypoints `web` y `websecure`, `tls: {}` |
+| Resolución DNS (distro) | `/etc/hosts` dentro de la WSL `rancher-desktop` | `127.0.0.1 registry.local` |
+| Routing en Traefik | `IngressRoute registry/registry` | `Host(registry.local)` → svc `registry:5000`, entrypoint `websecure`, `tls: {}` |
 
 > ⚠️ **Persistencia tras reset de Rancher Desktop**: `daemon.json`, `registries.yaml` y `/etc/hosts` viven dentro de la WSL `rancher-desktop` y se regeneran si haces *Reset Kubernetes* o *Factory Reset*. Vuelve a ejecutar `scripts/05-setup-registry-ingress.sh`.
+
+#### Persistencia y limpieza
+
+El PVC sobrevive a reinicios del pod, de k3s y de Rancher Desktop, y a que se regenere la distro `rancher-desktop`, porque `/var/lib` está en el disco de datos y no en el raíz. **No** sobrevive a perder ese disco o el estado de k3s: *Factory Reset*, desinstalar Rancher Desktop, *Reset Kubernetes* (rehace k3s; cuenta con perder los PVC) o `kubectl delete pvc registry-data` (la StorageClass `local-path` tiene `reclaimPolicy: Delete`, borra los datos). No hay copia de seguridad, a propósito (el disco no da para ello): tras cualquiera de esos casos las imágenes se reconstruyen desde su código fuente (las de las apps, con `deploy.sh --no-bump`).
+
+Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fuera de este repo) deja las 5 versiones más altas de cada repositorio (orden semver, no de subida), nunca borra un tag desplegado en el clúster ni uno que no sea semver, y después ejecuta `registry garbage-collect` y reinicia el registry para que el disco se libere de verdad. Sin `-Apply` solo lista lo que borraría.
+
+> ⛔ **Nunca** `registry garbage-collect --delete-untagged`. El 2026-12-11 dejó imágenes sin capas y se perdieron tags. La limpieza de arriba ejecuta `garbage-collect` sin esa opción.
+
+#### Configuración del lado de Rancher Desktop (fuera del repo)
+
+Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). No están versionados: si se reinstala Rancher Desktop o se cambia de PC hay que recrearlos.
+
+| Fichero | Qué hace | Por qué |
+|---|---|---|
+| `docker-builder-gc.start` | Si `/etc/docker/daemon.json` existe y no tiene la clave `builder`, inserta `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}}` al principio del objeto | Limita la caché de BuildKit a 5 GB. `05-setup-registry-ingress.sh` escribe la misma clave al regenerar `daemon.json` |
+| `registry-hosts.start` | Si `/etc/hosts` no contiene `registry.local`, añade `127.0.0.1 registry.local` | Rancher Desktop regenera `/etc/hosts` de la VM en cada arranque (`generateHosts = false` en `/etc/wsl.conf`: lo copia de la distro de datos en vez de dejar que WSL lo genere), así que la línea que añade `05-setup-registry-ingress.sh` no sobrevive a un reinicio |
+
+Estado: contenido leído y efecto presente en la VM el 2026-12-11 (`daemon.json` con `builder`, `/etc/hosts` con `registry.local`); **no verificado en un arranque en frío**.
 
 #### Comandos de prueba
 
 ```bash
-# Catálogo del registry (3 imágenes esperadas tras el primer deploy)
+# Catálogo y tags
 curl -sk https://registry.local/v2/_catalog
-# {"repositories":["hello-world","l1-copilot-backend","l1-copilot-frontend"]}
+curl -sk https://registry.local/v2/l1-copilot-backend/tags/list
 
 # Push manual
 docker tag hello-world:latest registry.local/hello-world:test
 docker push registry.local/hello-world:test
-
-# Lo que ve k3s al pull (desde dentro de la WSL rancher-desktop)
-wsl -d rancher-desktop crictl pull registry.local/hello-world:test
 ```
 
 ---
@@ -418,7 +435,7 @@ infra/
 - En Windows 11 build 26300 los `@SpringBootTest` no arrancan en local (`Selector.open()` falla con "Unable to establish loopback connection"); ejecútalos en un contenedor Linux con `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
 - El registry local solo consume recursos durante push/pull de imágenes.
 - Traefik gestiona el ingress sin configuración adicional.
-- Desde dentro del clúster, k3s pulla por `registry.local` (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).
+- Desde dentro del clúster, kubelet pulla `registry.local` a través de dockerd por HTTPS (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).
 
 ---
 

@@ -16,8 +16,10 @@
 bash infra/scripts/02-setup-registry.sh
 ```
 
-Despliega `registry:2` en el namespace `registry` con NodePort `30500` y configura el
-daemon Docker para tratar `localhost:30500` como registry inseguro (HTTP).
+Despliega `registry:2` en el namespace `registry` (PVC `registry-data`, Service NodePort
+`30500`). No toca la configuración del daemon Docker: el nombre `https://registry.local`
+lo configura después `infra/scripts/05-setup-registry-ingress.sh`, y `localhost:30500`
+(HTTP) queda como acceso directo, que Docker ya trata como inseguro por ser `127.0.0.0/8`.
 
 Verificación:
 

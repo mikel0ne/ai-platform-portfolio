@@ -2,6 +2,8 @@
 # =============================================================================
 # 02-setup-registry.sh
 # Deploys a local registry in k3s, reachable at localhost:30500.
+# Image data lives in the PVC `registry-data` (k3s local-path, under
+# /var/lib/rancher/k3s/storage on the Rancher Desktop data disk).
 # Requires Rancher Desktop with k3s running.
 # =============================================================================
 
@@ -9,6 +11,7 @@ set -euo pipefail
 
 REGISTRY_NAMESPACE="registry"
 REGISTRY_PORT="30500"
+REGISTRY_STORAGE="10Gi"
 
 step()  { echo -e "\n==> $*"; }
 ok()    { echo "    [ok] $*"; }
@@ -20,16 +23,8 @@ fail()  { echo "    [x]  $*"; exit 1; }
 # -----------------------------------------------------------------------------
 step "Checking requirements..."
 
-for cmd in kubectl docker; do
-  command -v "$cmd" &>/dev/null || fail "$cmd not found on PATH."
-done
-ok "kubectl and docker available"
-
-# jq (needed to edit daemon.json)
-if ! command -v jq &>/dev/null; then
-  warn "jq not found, installing..."
-  sudo apt-get install -y jq -qq
-fi
+command -v kubectl &>/dev/null || fail "kubectl not found on PATH."
+ok "kubectl available"
 
 kubectl cluster-info &>/dev/null || fail "k3s is not responding. Open Rancher Desktop and wait for the cluster to turn green."
 ok "k3s up"
@@ -52,6 +47,18 @@ fi
 step "Deploying the registry to k3s..."
 
 kubectl apply -f - <<EOF
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: registry-data
+  namespace: ${REGISTRY_NAMESPACE}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: ${REGISTRY_STORAGE}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -59,6 +66,10 @@ metadata:
   namespace: ${REGISTRY_NAMESPACE}
 spec:
   replicas: 1
+  # RWO volume: the old pod must release it before the new one mounts it.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       app: registry
@@ -80,9 +91,8 @@ spec:
               mountPath: /var/lib/registry
       volumes:
         - name: data
-          hostPath:
-            path: /tmp/registry-data
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: registry-data
 ---
 apiVersion: v1
 kind: Service
@@ -103,29 +113,7 @@ EOF
 ok "Manifest applied"
 
 # -----------------------------------------------------------------------------
-# 4. Configure Docker for an insecure registry
-# -----------------------------------------------------------------------------
-step "Configuring Docker for an insecure registry..."
-
-daemon_json="${HOME}/.docker/daemon.json"
-mkdir -p "$(dirname "$daemon_json")"
-
-if [ ! -f "$daemon_json" ]; then
-  echo '{}' > "$daemon_json"
-fi
-
-if ! grep -q "localhost:${REGISTRY_PORT}" "$daemon_json"; then
-  tmp=$(mktemp)
-  jq --arg r "localhost:${REGISTRY_PORT}" \
-    '."insecure-registries" = (."insecure-registries" // [] | . + [$r] | unique)' \
-    "$daemon_json" > "$tmp" && mv "$tmp" "$daemon_json"
-  ok "daemon.json updated"
-else
-  warn "Registry already configured as insecure, skipping."
-fi
-
-# -----------------------------------------------------------------------------
-# 5. Wait and verify
+# 4. Wait and verify
 # -----------------------------------------------------------------------------
 step "Waiting for the registry to be ready..."
 
@@ -141,17 +129,18 @@ else
 fi
 
 # -----------------------------------------------------------------------------
-# 6. Summary
+# 5. Summary
 # -----------------------------------------------------------------------------
 cat <<EOF
 
   Local registry deployed.
 
-  Usage:
+  Plain HTTP on the NodePort; Docker treats 127.0.0.0/8 as insecure by default,
+  so no daemon.json change is needed for this address:
     docker tag  my-image:tag  localhost:${REGISTRY_PORT}/my-image:tag
     docker push localhost:${REGISTRY_PORT}/my-image:tag
 
-  From inside the cluster:
-    image: registry.registry.svc.cluster.local:5000/my-image:tag
+  Next: 05-setup-registry-ingress.sh for the registry.local name that the
+  values files and infra/projects/*.env use.
 
 EOF

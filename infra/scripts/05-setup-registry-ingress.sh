@@ -4,17 +4,21 @@
 # Exposes the local registry as `registry.local` (no port).
 #
 # Result:
-#   http://registry.local           -- Traefik 'web' entrypoint (80)
-#   https://registry.local          -- Traefik 'websecure' entrypoint (443, default cert)
-#   localhost:30500                 -- direct NodePort (fallback)
+#   https://registry.local          -- Traefik 'websecure' (443, Traefik's self-signed
+#                                      default cert). The name the values files and
+#                                      infra/projects/*.env use for push and pull.
+#   localhost:30500                 -- direct NodePort, plain HTTP (fallback)
+#   http://registry.local answers 404: the route has `tls`, so it only matches HTTPS.
 #
 # How it works:
 #   - Traefik IngressRoute with Host(registry.local) -> svc registry:5000.
-#   - The Docker daemon (Rancher Desktop moby) trusts registry.local as an
-#     insecure registry, so it accepts Traefik's default self-signed cert.
-#   - k3s containerd does the same through /etc/rancher/k3s/registries.yaml.
+#   - The Docker daemon (Rancher Desktop moby) lists registry.local in
+#     insecure-registries: it tries HTTPS first and accepts the self-signed cert.
+#   - k3s runs on that same dockerd (container runtime docker://, cri-dockerd), so
+#     kubelet pulls with the daemon.json above. registries.yaml is only read if
+#     Rancher Desktop is switched to the containerd engine; it is written anyway.
 #   - /etc/hosts inside the rancher-desktop WSL distro maps 127.0.0.1 registry.local
-#     so containerd can resolve the host.
+#     so the daemon can resolve the host.
 #   - The Windows hosts file is updated with infra/scripts/add-registry-host.ps1.
 #
 # Requires:
@@ -47,9 +51,9 @@ have_wsl || fail "wsl(.exe) not found -- this script assumes Windows + Rancher D
 ok "Requirements OK"
 
 # =========================================================================
-# 1. Traefik IngressRoute on `web` + `websecure` with the default TLS cert
+# 1. Traefik IngressRoute on `websecure` with the default TLS cert
 # =========================================================================
-step "Applying the registry.local IngressRoute (web + websecure)..."
+step "Applying the registry.local IngressRoute (websecure)..."
 kubectl apply -n "$NS" -f - <<EOF
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
@@ -58,7 +62,6 @@ metadata:
   namespace: ${NS}
 spec:
   entryPoints:
-    - web
     - websecure
   routes:
     - kind: Rule
@@ -86,6 +89,12 @@ step "Marking registry.local as an insecure registry in the Docker daemon..."
 "${WSL_BIN}" -d rancher-desktop -e sh -c '
 cat > /etc/docker/daemon.json <<JSON
 {
+  "builder": {
+    "gc": {
+      "enabled": true,
+      "defaultKeepStorage": "5GB"
+    }
+  },
   "min-api-version": "1.41",
   "seccomp-profile": "/etc/rancher-desktop/seccomp.json",
   "features": {
@@ -101,14 +110,14 @@ ok "daemon.json written, HUP sent to dockerd"
 # =========================================================================
 # 4. /etc/rancher/k3s/registries.yaml: insecure mirror
 # =========================================================================
-step "Configuring k3s containerd for registry.local..."
+step "Configuring k3s containerd for registry.local (used only with the containerd engine)..."
 "${WSL_BIN}" -d rancher-desktop -e sh -c '
 mkdir -p /etc/rancher/k3s
 cat > /etc/rancher/k3s/registries.yaml <<YAML
 mirrors:
   registry.local:
     endpoint:
-      - "http://registry.local"
+      - "https://registry.local"
 configs:
   registry.local:
     tls:
