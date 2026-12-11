@@ -15,26 +15,37 @@
 # the RBAC when present, syncs the Secrets from the env files and runs an idempotent
 # helm upgrade --install.
 #
+# Versioning: each component uses only its own version file (backend/pom.xml outside
+# <parent>, frontend/package.json). By default the deploy bumps the LAST number in that
+# file (x.y.z -> x.y.(z+1)), builds, pushes and deploys that tag, so file, image tag and
+# release always match. --major bumps the middle number for a big change
+# (x.y.z -> x.(y+1).0); the first number is only changed by hand. A tag that already
+# exists in the registry is never rebuilt unless --overwrite-tag is passed.
+#
 # Usage:
-#   ./infra/scripts/deploy.sh --project autoops    --component backend
-#   ./infra/scripts/deploy.sh --project autoops    --component backend --bump minor
-#   ./infra/scripts/deploy.sh --project l1-copilot --component all --tag 1.0.2
+#   ./infra/scripts/deploy.sh --project autoops    --component all          # x.y.z -> x.y.(z+1) each
+#   ./infra/scripts/deploy.sh --project autoops    --component backend --major
 #   ./infra/scripts/deploy.sh --project autoops    --component frontend --skip-build
+#   ./infra/scripts/deploy.sh --project l1-copilot --component frontend --tag 1.0.2 --skip-build
 #   ./infra/scripts/deploy.sh --project autoops    --uninstall
 #
 # Flags:
 #   --project       Project name (required). infra/projects/<p>.env must exist
 #   --component     backend | frontend | all   (required unless --uninstall)
-#   --tag           Image tag (default: version from pom.xml/package.json)
-#   --bump          major | minor | patch   (bumps the manifest version and uses it as tag)
-#   --skip-build    No docker build/push, helm only
+#   --major         Big change: bump the middle number and reset the last (x.y.z -> x.(y+1).0)
+#   --no-bump       Build and deploy the current file version, only if that tag is not in the registry
+#   --skip-build    No bump, no docker build/push: deploys an existing tag as is
+#                   (the file version, or --tag); it must already be in the registry
+#   --tag           Explicit tag, single component only, never bumped
+#   --overwrite-tag Rebuild and push a tag that already exists in the registry
 #   --skip-secrets  Leaves the Kubernetes Secrets alone
 #   --allow-empty   An empty or missing Secret variable is a warning, not an error.
 #                   By default deploy.sh aborts, before touching the cluster, when a variable
 #                   mapped in SECRETS_<COMPONENT> is empty in the env files; variables listed in
 #                   OPTIONAL_SECRET_VARS (projects/<p>.env) only warn. An empty value never
 #                   overwrites a non-empty one already stored in the cluster Secret.
-#   --dry-run       Renders the chart with helm template, applies nothing
+#   --dry-run       Shows the tag, renders the chart with helm template; no file change,
+#                   no build, nothing applied
 #   --uninstall     helm uninstall of the releases and deletes the namespace
 # =============================================================================
 set -euo pipefail
@@ -52,15 +63,17 @@ warn() { printf '\033[1;33m!\033[0m %s\n' "$*" >&2; }
 err()  { printf '\033[1;31m✗\033[0m %s\n' "$*" >&2; }
 
 usage() {
-  sed -n '2,38p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed -n 's/^# \{0,1\}//p'
   exit 1
 }
 
 # ── Arguments ────────────────────────────────────────────────────────────────
 PROJECT=""
 COMPONENT=""
-TAG=""
-BUMP=""
+TAG_OVERRIDE=""
+MAJOR="false"
+NO_BUMP="false"
+OVERWRITE_TAG="false"
 SKIP_BUILD="false"
 SKIP_SECRETS="false"
 ALLOW_EMPTY="false"
@@ -71,8 +84,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --project)      PROJECT="${2:?--project needs a value}"; shift 2 ;;
     --component)    COMPONENT="${2:?--component needs a value}"; shift 2 ;;
-    --tag)          TAG="${2:?--tag needs a value}"; shift 2 ;;
-    --bump)         BUMP="${2:?--bump needs a value}"; shift 2 ;;
+    --tag)          TAG_OVERRIDE="${2:?--tag needs a value}"; shift 2 ;;
+    --major)        MAJOR="true"; shift ;;
+    --no-bump)      NO_BUMP="true"; shift ;;
+    --overwrite-tag) OVERWRITE_TAG="true"; shift ;;
+    --bump)         err "--bump was removed: every deploy bumps the last number; use --major, --no-bump or --skip-build"; exit 1 ;;
     --skip-build)   SKIP_BUILD="true"; shift ;;
     --skip-secrets) SKIP_SECRETS="true"; shift ;;
     --allow-empty)  ALLOW_EMPTY="true"; shift ;;
@@ -138,76 +154,134 @@ load_env() {
   set +a
 }
 
-# ── Automatic versioning ─────────────────────────────────────────────────────
+# ── Versioning ───────────────────────────────────────────────────────────────
+declare -A TAGS=() CURRENT_VERSION=() BUMPED=()
+
+manifest_path() {
+  case "$1" in
+    backend)  echo "${REPO_ROOT}/${PROJECT}/backend/pom.xml" ;;
+    frontend) echo "${REPO_ROOT}/${PROJECT}/frontend/package.json" ;;
+  esac
+}
+
 get_version_from_manifest() {
-  local component="$1"
-  local manifest_file
+  local component="$1" manifest_file
+  manifest_file="$(manifest_path "${component}")"
+  [[ -f "${manifest_file}" ]] || { err "${manifest_file} not found"; return 1; }
   case "${component}" in
     backend)
-      manifest_file="${REPO_ROOT}/${PROJECT}/backend/pom.xml"
-      [[ -f "${manifest_file}" ]] || { err "${manifest_file} not found"; return 1; }
-      sed -n 's|.*<version>\([^<]*\)</version>.*|\1|p' "${manifest_file}" | head -1
+      # The project's own <version>, never the one inside <parent> (Spring Boot's).
+      awk '/<parent>/{p=1} /<\/parent>/{p=0; next} !p && match($0, /<version>[^<]*<\/version>/) {
+             print substr($0, RSTART + 9, RLENGTH - 19); exit }' "${manifest_file}"
       ;;
     frontend)
-      manifest_file="${REPO_ROOT}/${PROJECT}/frontend/package.json"
-      [[ -f "${manifest_file}" ]] || { err "${manifest_file} not found"; return 1; }
-      sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${manifest_file}"
+      sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${manifest_file}" | head -1
       ;;
   esac
 }
 
 bump_version() {
-  local version="$1"
-  local bump_type="$2"
   local major minor patch
-  IFS='.' read -r major minor patch <<< "${version}"
-  patch=${patch:-0}
-
-  case "${bump_type}" in
-    major) major=$((major + 1)); minor=0; patch=0 ;;
-    minor) minor=$((minor + 1)); patch=0 ;;
-    patch) patch=$((patch + 1)) ;;
-    *) err "bump_type must be major|minor|patch"; return 1 ;;
+  IFS='.' read -r major minor patch <<< "${1%%-*}"
+  case "$2" in
+    major) echo "${major}.$((minor + 1)).0" ;;
+    patch) echo "${major}.${minor}.$((patch + 1))" ;;
   esac
-  echo "${major}.${minor}.${patch}"
+}
+
+# Only the root version and packages[""].version; dependencies are never touched.
+update_version_in_lockfile() {
+  local lock_file="$1" new_version="$2"
+  [[ -f "${lock_file}" ]] || return 0
+  awk -v v="${new_version}" '
+    /^    "": \{/ { root = 1 }
+    (!top || root) && sub(/"version"[[:space:]]*:[[:space:]]*"[^"]*"/, "\"version\": \"" v "\"") {
+      if (!top) top = 1; else root = 0
+    }
+    { print }' "${lock_file}" > "${lock_file}.tmp" && mv "${lock_file}.tmp" "${lock_file}"
 }
 
 update_version_in_manifest() {
-  local component="$1"
-  local new_version="$2"
-  local manifest_file
+  local component="$1" new_version="$2" manifest_file
+  manifest_file="$(manifest_path "${component}")"
   case "${component}" in
     backend)
-      manifest_file="${REPO_ROOT}/${PROJECT}/backend/pom.xml"
-      sed -i "0,/<version>[^<]*<\/version>/{s/<version>[^<]*<\/version>/<version>${new_version}<\/version>/}" "${manifest_file}"
-      ok "pom.xml version set to ${new_version}"
+      awk -v v="${new_version}" '/<parent>/{p=1} /<\/parent>/{p=0; print; next}
+           !p && !done && sub(/<version>[^<]*<\/version>/, "<version>" v "</version>") {done=1} {print}' \
+        "${manifest_file}" > "${manifest_file}.tmp" && mv "${manifest_file}.tmp" "${manifest_file}"
       ;;
     frontend)
-      manifest_file="${REPO_ROOT}/${PROJECT}/frontend/package.json"
-      sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"${new_version}\"/" "${manifest_file}"
-      ok "package.json version set to ${new_version}"
+      sed -i "0,/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/s//\"version\": \"${new_version}\"/" "${manifest_file}"
+      update_version_in_lockfile "$(dirname "${manifest_file}")/package-lock.json" "${new_version}"
       ;;
+  esac
+  ok "${manifest_file#"${REPO_ROOT}/"} version set to ${new_version}"
+}
+
+image_of() {
+  case "$1" in
+    backend)  echo "${IMAGE_BACKEND}"  ;;
+    frontend) echo "${IMAGE_FRONTEND}" ;;
   esac
 }
 
-apply_version_bump() {
-  local component="$1"
-  if [[ -z "${BUMP}" ]]; then
-    return
-  fi
-  log "Applying '${BUMP}' bump to ${component}"
-  local current_version
-  current_version=$(get_version_from_manifest "${component}") || return 1
-  local new_version
-  new_version=$(bump_version "${current_version}" "${BUMP}") || return 1
-  log "  ${current_version} → ${new_version}"
-  if [[ "${DRY_RUN}" == "true" ]]; then
-    warn "  (dry-run: manifest left unchanged)"
-  else
-    update_version_in_manifest "${component}" "${new_version}"
-  fi
-  TAG="${new_version}"
+# registry.local serves Traefik's self-signed certificate, hence -k.
+tag_exists_in_registry() {
+  local image="$1" tag="$2"
+  local host="${image%%/*}" repo="${image#*/}" code
+  code=$(curl -sk -o /dev/null -w '%{http_code}' -I \
+    -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+    "https://${host}/v2/${repo}/manifests/${tag}") || code="000"
+  case "${code}" in
+    200) return 0 ;;
+    404) return 1 ;;
+    *)   err "Registry ${host} answered HTTP ${code} for ${repo}:${tag}"; exit 1 ;;
+  esac
 }
+
+# Decides the tag of a component and checks it against the registry before anything is changed.
+plan_component() {
+  local component="$1" current tag image
+  current="$(get_version_from_manifest "${component}")" || exit 1
+  [[ "${current}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { err "Version '${current}' of ${component} is not x.y.z"; exit 1; }
+  CURRENT_VERSION[${component}]="${current}"
+  BUMPED[${component}]="false"
+  if [[ -n "${TAG_OVERRIDE}" ]]; then
+    tag="${TAG_OVERRIDE}"
+  elif [[ "${SKIP_BUILD}" == "true" || "${NO_BUMP}" == "true" ]]; then
+    tag="${current}"
+  else
+    if [[ "${MAJOR}" == "true" ]]; then
+      tag="$(bump_version "${current}" major)"
+    else
+      tag="$(bump_version "${current}" patch)"
+    fi
+    BUMPED[${component}]="true"
+  fi
+  [[ "${tag}" =~ ^[0-9A-Za-z_][0-9A-Za-z_.-]{0,127}$ ]] || { err "Invalid tag '${tag}' for ${component}"; exit 1; }
+  TAGS[${component}]="${tag}"
+  log "${component}: file ${current} → tag ${tag}"
+  [[ "${TAG_OVERRIDE}" == "" || "${tag}" == "${current}" ]] || \
+    warn "${component}: --tag ${tag} differs from the file version ${current}; file and tag are no longer aligned"
+
+  [[ "${DRY_RUN}" == "true" ]] && return 0
+  image="$(image_of "${component}")"
+  if [[ "${SKIP_BUILD}" == "true" ]]; then
+    tag_exists_in_registry "${image}" "${tag}" || { err "${image}:${tag} is not in the registry; deploy without --skip-build"; exit 1; }
+  elif tag_exists_in_registry "${image}" "${tag}" && [[ "${OVERWRITE_TAG}" != "true" ]]; then
+    err "${image}:${tag} already exists in the registry. Deploy it as is (--skip-build), or rebuild it with --overwrite-tag."
+    exit 1
+  fi
+}
+
+# A failed build must not leave the file ahead of the registry.
+PENDING_REVERT=""
+revert_pending_bump() {
+  [[ -n "${PENDING_REVERT}" ]] || return 0
+  warn "Build failed: restoring ${PENDING_REVERT} to ${CURRENT_VERSION[${PENDING_REVERT}]}"
+  update_version_in_manifest "${PENDING_REVERT}" "${CURRENT_VERSION[${PENDING_REVERT}]}"
+}
+trap revert_pending_bump EXIT
 
 # ── Namespace + RBAC ─────────────────────────────────────────────────────────
 ensure_namespace() {
@@ -334,7 +408,11 @@ build_and_push() {
     warn "--skip-build set, no docker build/push for '${component}'"
     return
   fi
-  local image dockerfile context
+  if [[ "${DRY_RUN}" == "true" ]]; then
+    warn "dry-run: no docker build/push for '${component}'"
+    return
+  fi
+  local image dockerfile context tag="${TAGS[${component}]}"
   case "${component}" in
     backend)
       image="${IMAGE_BACKEND}"
@@ -357,10 +435,10 @@ build_and_push() {
       cp "${REPO_ROOT}/docker/frontend-nginx.conf" "${REPO_ROOT}/${context}/nginx.conf"
       ;;
   esac
-  log "Build & push: ${image}:${TAG}  (context: ${context})"
+  log "Build & push: ${image}:${tag}  (context: ${context})"
   ( cd "${REPO_ROOT}" && docker build --build-context commons="${REPO_ROOT}/platform-commons" \
-      -t "${image}:${TAG}" -f "${dockerfile}" "${context}" )
-  ( cd "${REPO_ROOT}" && docker push "${image}:${TAG}" )
+      -t "${image}:${tag}" -f "${dockerfile}" "${context}" )
+  ( cd "${REPO_ROOT}" && docker push "${image}:${tag}" )
   ok "Image available in the local registry"
 }
 
@@ -379,7 +457,7 @@ helm_deploy() {
     helm template "${release}" "${CHART_DIR}" \
       --namespace "${NAMESPACE}" \
       -f "${values}" \
-      --set image.tag="${TAG}"
+      --set image.tag="${TAGS[${component}]}"
     ok "Template rendered (not applied)"
     return
   fi
@@ -390,7 +468,7 @@ helm_deploy() {
   helm upgrade --install "${release}" "${CHART_DIR}" \
     --namespace "${NAMESPACE}" \
     -f "${values}" \
-    --set image.tag="${TAG}" \
+    --set image.tag="${TAGS[${component}]}" \
     --force-conflicts \
     --wait --timeout 3m
   ok "Release '${release}' deployed"
@@ -410,9 +488,13 @@ uninstall_all() {
 deploy_component() {
   local component="$1"
   printf '\n\033[1;36m═══ %s · %s ═══\033[0m\n' "${PROJECT}" "${component^^}"
-  apply_version_bump "${component}"
+  if [[ "${BUMPED[${component}]}" == "true" && "${DRY_RUN}" != "true" ]]; then
+    PENDING_REVERT="${component}"
+    update_version_in_manifest "${component}" "${TAGS[${component}]}"
+  fi
   build_and_push "${component}"
-  sync_secrets   "${component}"
+  PENDING_REVERT=""
+  [[ "${DRY_RUN}" == "true" ]] || sync_secrets "${component}"
   helm_deploy    "${component}"
 }
 
@@ -422,34 +504,25 @@ main() {
     return
   fi
 
-  if [[ -n "${BUMP}" && -z "${TAG}" ]]; then
-    if ! [[ "${BUMP}" =~ ^(major|minor|patch)$ ]]; then
-      err "--bump must be major|minor|patch"; exit 1
-    fi
+  if [[ -n "${TAG_OVERRIDE}" && "${COMPONENT}" == "all" ]]; then
+    err "--tag applies to a single component (each one has its own version)"; exit 1
   fi
+  if [[ "${MAJOR}" == "true" && ( -n "${TAG_OVERRIDE}" || "${NO_BUMP}" == "true" || "${SKIP_BUILD}" == "true" ) ]]; then
+    err "--major bumps the version; it cannot be combined with --tag, --no-bump or --skip-build"; exit 1
+  fi
+  if [[ "${OVERWRITE_TAG}" == "true" && "${SKIP_BUILD}" == "true" ]]; then
+    err "--overwrite-tag rebuilds a tag; it cannot be combined with --skip-build"; exit 1
+  fi
+
+  local components=("${COMPONENT}")
+  [[ "${COMPONENT}" == "all" ]] && components=(backend frontend)
 
   load_env
-  case "${COMPONENT}" in
-    all) validate_secret_vars backend && validate_secret_vars frontend || exit 1 ;;
-    *)   validate_secret_vars "${COMPONENT}" || exit 1 ;;
-  esac
-  ensure_namespace
-
-  if [[ -z "${TAG}" && -z "${BUMP}" ]]; then
-    if [[ "${COMPONENT}" == "backend" || "${COMPONENT}" == "all" ]]; then
-      TAG=$(get_version_from_manifest backend) || TAG="0.0.0"
-      log "TAG taken from the backend: ${TAG}"
-    elif [[ "${COMPONENT}" == "frontend" ]]; then
-      TAG=$(get_version_from_manifest frontend) || TAG="0.0.0"
-      log "TAG taken from the frontend: ${TAG}"
-    fi
-  fi
-
-  case "${COMPONENT}" in
-    backend)  deploy_component backend  ;;
-    frontend) deploy_component frontend ;;
-    all)      deploy_component backend; deploy_component frontend ;;
-  esac
+  local c
+  for c in "${components[@]}"; do validate_secret_vars "${c}" || exit 1; done
+  for c in "${components[@]}"; do plan_component "${c}"; done
+  [[ "${DRY_RUN}" == "true" ]] || ensure_namespace
+  for c in "${components[@]}"; do deploy_component "${c}"; done
 
   printf '\n'
   ok "'${PROJECT}' deployed to namespace '${NAMESPACE}'"

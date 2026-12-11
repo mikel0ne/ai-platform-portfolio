@@ -337,6 +337,8 @@ bash infra/scripts/02-setup-registry.sh         # then 03..08, see infra/INFRA.m
 ./infra/scripts/setup-app-ingress.sh --project l1-copilot
 ```
 
+Each deploy bumps the last number of the version in the component's own `pom.xml` or `package.json` (`1.6.7 -> 1.6.8`) and uses it as the image tag; `--major` bumps the middle one for a big change (`1.6.7 -> 1.7.0`), the first one only changes by hand, and an existing tag is never rebuilt. Other flags (`--skip-build`, `--no-bump`) in [`infra/INFRA.md`](infra/INFRA.md).
+
 ## Repository layout
 
 ```
