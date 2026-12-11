@@ -67,7 +67,7 @@ build Angular).
 ## 2. Despliegue y verificación
 
 ```bash
-./infra/scripts/deploy.sh --project autoops --component all --tag 0.4.0
+./infra/scripts/deploy.sh --project autoops --component all
 kubectl get pods -n autoops          # autoops-backend-generic-app-... y autoops-frontend-generic-app-... Running
 ```
 

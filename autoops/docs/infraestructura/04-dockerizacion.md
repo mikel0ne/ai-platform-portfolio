@@ -11,9 +11,10 @@ Ninguna de las dos imágenes se construye a mano con `docker build`: las orquest
 para los paths exactos: `DOCKERFILE_BACKEND`/`CONTEXT_BACKEND`, `DOCKERFILE_FRONTEND`/`CONTEXT_FRONTEND`,
 `CORPUS_DIR`).
 
-Convención de etiquetado: `registry.local/autoops-<componente>:<tag>` (SemVer manual). Push al registry local
-vía `--tag`; `imagePullPolicy: IfNotPresent`. **`--tag` único por build** (mismo tag = el pod no se actualiza,
-ver §3).
+Convención de etiquetado: `registry.local/autoops-<componente>:<versión>`, con la versión del propio componente
+(`autoops/backend/pom.xml`, `autoops/frontend/package.json`). `deploy.sh` sube el último número en cada despliegue
+(`0.6.4 → 0.6.5`), así que cada build lleva un tag nuevo; `imagePullPolicy: IfNotPresent` (mismo tag = el pod no
+se actualiza, ver §3) y un tag ya existente en el registry no se reconstruye.
 
 ## 1. Dockerfile del backend
 
@@ -100,7 +101,7 @@ estructurado para Loki/Grafana, ver guía 07). El Service del chart expone el pu
 ## 3. Construcción y push (automatizado)
 
 ```bash
-./infra/scripts/deploy.sh --project autoops --component all --tag 0.4.0
+./infra/scripts/deploy.sh --project autoops --component all
 ```
 
 - El script hace `docker build` + `docker push registry.local/autoops-<componente>:<tag>` por cada componente,
@@ -112,7 +113,7 @@ estructurado para Loki/Grafana, ver guía 07). El Service del chart expone el pu
 
 ## 4. Ciclo de actualización
 
-`kubectl set image` no se usa a mano: el ciclo completo es `deploy.sh --tag <nuevo>` (rebuild + push + `helm
+`kubectl set image` no se usa a mano: el ciclo completo es `deploy.sh` (bump + rebuild + push + `helm
 upgrade`, que ya gestiona el `RollingUpdate`).
 
 > **Evitar `:latest`** y reutilizar etiquetas: con `IfNotPresent`, Kubernetes no re-descarga una etiqueta que ya

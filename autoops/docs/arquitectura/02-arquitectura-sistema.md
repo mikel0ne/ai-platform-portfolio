@@ -225,7 +225,7 @@ Reglas de dependencia: `MCP/Chat → {RAG, K8s, Observabilidad} → {Weaviate, L
   RAG de documentación.
 - **Consecuencias:** cambio de esquema en Weaviate → cualquier despliegue de esto exige **reindexar desde
   cero** (`POST /admin/vectorstore/drop` + `POST /admin/ingest` + `POST /admin/ingest/git?url=...`, con la cabecera
-  `X-Admin-Token`, o directamente `infra/scripts/ingest-autoops.sh --reset`) con un `--tag` de imagen único.
+  `X-Admin-Token`, o directamente `infra/scripts/ingest-autoops.sh --reset`) tras desplegar la versión nueva con `deploy.sh`.
 
 ### ADR-011 — Contexto en consulta: auto-merging de sección en vez de ventana de vecinos
 

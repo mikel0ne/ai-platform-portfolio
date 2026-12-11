@@ -30,7 +30,7 @@ Con `k9s` instalado, `k9s -n autoops` da todo lo anterior de forma interactiva.
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| Pod `ErrImageNeverPull`/`ImagePullBackOff` | Imagen no visible para el clúster (push a `registry.local` falló o tag no coincide) | `deploy.sh` sin `--skip-build`; comprobar `docker images`/`docker push` y el `--tag` usado |
+| Pod `ErrImageNeverPull`/`ImagePullBackOff` | Imagen no visible para el clúster (push a `registry.local` falló o tag no coincide) | `deploy.sh` sin `--skip-build`; comprobar `docker images`/`docker push` y el tag desplegado (`curl -sk https://registry.local/v2/autoops-backend/tags/list`) |
 | `autoops-backend-generic-app` `CrashLoopBackOff` al arrancar | No conecta a Weaviate | `kubectl logs --previous`. ¿`weaviate-0` Ready en el namespace **`infra`** (no `autoops`)? ¿host/puerto correctos? |
 | Readiness nunca pasa | Falta `GEMINI_API_KEY` o Weaviate no responde | `kubectl describe pod` + logs; verificar secret `autoops-llm-secret` y `weaviate` Ready |
 | El cliente MCP no lista tools | Endpoint `/mcp` no accesible o mal registrado | Probar `http://autoops.local/actuator/health`; revisar la URL `/mcp` y la cabecera `X-MCP-Token` en la config del cliente |
@@ -42,7 +42,7 @@ Con `k9s` instalado, `k9s -n autoops` da todo lo anterior de forma interactiva.
 | `/search` responde `429` | Superado el límite global de `SearchRateLimiter` (`autoops.search.max-requests-per-minute`, 30) | Esperar un minuto; el contador es global, no por cliente |
 | `/search` responde `503` | El modelo falla o su cuota se agotó (el backend lo traduce a 503, no a 500) | Revisar los logs (`Model failure`) y la cuota de Gemini |
 | Respuestas del LLM interno con `429` | Límite de la capa gratuita de Gemini | Esperar la ventana de cuota; el ConfigMap usa el alias `gemini-flash-lite-latest` (hoy `gemini-3.5-flash-lite`) con cuota diaria propia; reducir tamaño de lote en la ingesta |
-| Despliego imagen nueva y no cambia nada | Etiqueta reutilizada con `IfNotPresent` | `--tag` único en `deploy.sh` (guía 04 §3); nunca reutilizar tag |
+| Despliego imagen nueva y no cambia nada | Etiqueta reutilizada con `IfNotPresent` | `deploy.sh` sin flags sube la versión y saca un tag nuevo (guía 04 §3); nunca reutilizar tag |
 
 ## 3. Ingesta del corpus (poblar el RAG)
 

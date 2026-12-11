@@ -52,7 +52,7 @@ bash infra/scripts/07-setup-observability.sh    # Loki + Grafana (ns observabili
 #    falta alguna; WIKIJS_API_KEY es opcional) y las claves del proyecto Langfuse de AutoOps
 
 # 3. AutoOps
-bash infra/scripts/deploy.sh --project autoops --component all --tag 0.1.0   # --tag único por build
+bash infra/scripts/deploy.sh --project autoops --component all                # sube el último número de la versión de cada componente
 bash infra/scripts/setup-app-ingress.sh --project autoops    # http://autoops.local
 bash infra/scripts/ingest-autoops.sh                         # ingesta de la documentación del repo (GitHub) en Weaviate
 
