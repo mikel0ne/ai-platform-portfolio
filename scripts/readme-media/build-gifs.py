@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["pillow"]
+# ///
 """Builds the README GIFs from the PNGs written by l1-shots.mjs and autoops-shots.mjs.
 
 Usage: python build-gifs.py <shots-dir> <out-dir>
