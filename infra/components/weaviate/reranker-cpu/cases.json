@@ -1,0 +1,20 @@
+{
+  "tolerance": 0.01,
+  "cases": [
+    {
+      "query": "how do I reset my password",
+      "document": "To reset your password open Settings and click Forgot password.",
+      "expected": 7.027
+    },
+    {
+      "query": "how do I reset my password",
+      "document": "The cafeteria opens at 8am on weekdays.",
+      "expected": -11.233
+    },
+    {
+      "query": "how do I reset my password",
+      "document": "Password rules require 12 characters and one symbol.",
+      "expected": -6.45
+    }
+  ]
+}

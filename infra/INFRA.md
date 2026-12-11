@@ -213,6 +213,7 @@ wsl -d rancher-desktop crictl pull registry.local/hello-world:test
 
 ```bash
 bash infra/scripts/06-setup-weaviate.sh
+- **Reranker**: `components/weaviate/reranker.yaml`, imagen propia `registry.local/weaviate-reranker-cpu:1.0.0` (build solo CPU del `reranker-transformers` oficial a un commit fijo, modelo `cross-encoder/ms-marco-MiniLM-L-6-v2` dentro de la imagen; tag semver). Receta en `components/weaviate/reranker-cpu/`: `build.ps1 -Tag <semver> -Push` construye en moby y hace push a `https://registry.local`; `test.sh` (con `TAG=<semver>`) compara los scores con `cases.json`. La imagen **tiene que estar en el registry**: si falta, `06-setup-weaviate.sh` avisa y el pod queda en `ImagePullBackOff` en una instalación nueva.
 # Debug desde el host:
 kubectl port-forward svc/weaviate 8088:8080 -n infra
 # http://localhost:8088/v1/schema
@@ -364,7 +365,7 @@ infra/
 ├── charts/
 │   └── generic-app/                        # Chart Helm reusable Deployment+Service+Ingress
 ├── components/
-│   ├── weaviate/                           # Weaviate compartido (ns infra): weaviate.yaml + reranker.yaml
+│   ├── weaviate/                           # Weaviate compartido (ns infra): weaviate.yaml + reranker.yaml + reranker-cpu/ (receta de la imagen)
 │   └── langfuse/
 │       ├── langfuse-values.yaml            # Values del chart langfuse/langfuse (recursos recortados)
 │       └── langfuse-ingress.yaml           # Ingress de Traefik para langfuse.local

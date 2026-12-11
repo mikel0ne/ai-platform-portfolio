@@ -53,6 +53,12 @@ fi
 # 2. Apply Weaviate (PVC + StatefulSet + Service)
 # =============================================================================
 step "Applying reranker-transformers (used by the AutoOps RAG)..."
+# Own CPU-only image, not published anywhere: it must be built and pushed first (see reranker.yaml).
+reranker_image=$(grep -m1 'image:' "$RERANKER_MANIFEST" | awk '{print $2}')
+reranker_repo="${reranker_image#registry.local/}"
+if ! curl -sk "https://registry.local/v2/${reranker_repo%%:*}/tags/list" | grep -q "\"${reranker_image##*:}\""; then
+  warn "${reranker_image} is not in registry.local: the reranker pod will stay in ImagePullBackOff until it is pushed. Build and push it from Windows with: infra/components/weaviate/reranker-cpu/build.ps1 -Tag ${reranker_image##*:} -Push"
+fi
 kubectl apply -f "$RERANKER_MANIFEST"
 ok "Reranker applied"
 

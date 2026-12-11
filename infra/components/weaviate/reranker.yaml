@@ -29,7 +29,13 @@ spec:
     spec:
       containers:
         - name: reranker
-          image: cr.weaviate.io/semitechnologies/reranker-transformers:cross-encoder-ms-marco-MiniLM-L-6-v2
+          # CPU-only build of the official reranker (2 GB instead of 15 GB, same scores).
+          # Recipe in infra/components/weaviate/reranker-cpu/; build and push with
+          # `reranker-cpu/build.ps1 -Tag <semver> -Push` (verify with test.sh). kubelet
+          # runs on the Rancher Desktop dockerd, so IfNotPresent uses the copy already
+          # in that image store and pulls from the registry only when it is missing.
+          image: registry.local/weaviate-reranker-cpu:1.0.0
+          imagePullPolicy: IfNotPresent
           ports:
             - { containerPort: 8080, name: http }
           env:
