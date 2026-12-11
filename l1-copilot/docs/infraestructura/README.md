@@ -35,9 +35,9 @@ graph TB
 
 > **Flujo de despliegue real:** las apps se despliegan con el script genérico
 > [`infra/scripts/deploy.sh`](../../../infra/scripts/deploy.sh) `--project l1-copilot
-> --component <backend|frontend> --tag <tag>`, parametrizado por el descriptor
+> --component <backend|frontend>`, parametrizado por el descriptor
 > [`infra/projects/l1-copilot.env`](../../../infra/projects/l1-copilot.env). El script hace
-> namespace + Secrets + build + push + `helm upgrade --install` en un solo paso. La fuente
+> namespace + Secrets + bump de versión + build + push + `helm upgrade --install` en un solo paso. La fuente
 > de verdad cross-project de infraestructura es [`infra/INFRA.md`](../../../infra/INFRA.md).
 
 | Pieza | Cómo se instala | Notas |
@@ -81,9 +81,10 @@ bash l1-copilot/scripts/setup-l1-copilot-db.sh
 #    (git-ignored) a partir de infra/.env.local.example  → los sincroniza deploy.sh
 
 # 4. Despliegue de cada componente con el script genérico (namespace + secrets +
-#    build + push + helm, todo en uno). Pasar SIEMPRE un --tag único.
-bash infra/scripts/deploy.sh --project l1-copilot --component backend  --tag "$(date +%s)"
-bash infra/scripts/deploy.sh --project l1-copilot --component frontend --tag "$(date +%s)"
+#    build + push + helm, todo en uno). Cada uno sube el último número de su propia
+#    versión (pom.xml / package.json) y la usa como tag.
+bash infra/scripts/deploy.sh --project l1-copilot --component backend
+bash infra/scripts/deploy.sh --project l1-copilot --component frontend
 # (o los dos a la vez: --component all)
 
 # 5. Ingress de la app (frontend en "/", backend en "/api")

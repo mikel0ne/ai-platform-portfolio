@@ -26,24 +26,23 @@ kubectl rollout status deploy/registry -n registry
 curl -s http://localhost:30500/v2/_catalog        # {"repositories":[...]}
 ```
 
-Uso (en builds posteriores):
+Uso (en builds posteriores): no se construye a mano. `deploy.sh` sube el último número
+de la versión del componente (`l1-copilot/backend/pom.xml`, p. ej. `1.6.7 → 1.6.8`),
+construye y empuja `registry.local/l1-copilot-backend:<esa versión>` con el contexto correcto
+(`CONTEXT_BACKEND="l1-copilot/backend"`, declarado en `infra/projects/l1-copilot.env`):
 
 ```bash
-docker build --build-context commons=platform-commons \
-  -t registry.local/l1-copilot-backend:1.0.0 -f docker/backend.Dockerfile l1-copilot/backend
-docker push registry.local/l1-copilot-backend:1.0.0
+infra/scripts/deploy.sh --project l1-copilot --component backend
+curl -sk https://registry.local/v2/l1-copilot-backend/tags/list
 ```
 
-> En la práctica no se hace a mano: `infra/scripts/deploy.sh --project l1-copilot
-> --component backend --tag <tag>` ya construye y empuja con el contexto correcto
-> (`CONTEXT_BACKEND="l1-copilot/backend"`, declarado en `infra/projects/l1-copilot.env`).
-
-El hostname canónico es `registry.local` (sin puerto, vía Traefik 80/443). El
-NodePort `localhost:30500` sigue disponible como fallback. Para que esto funcione,
+El hostname canónico es `https://registry.local` (sin puerto, vía Traefik 443, certificado
+autofirmado; `http://registry.local` responde 404). El NodePort `localhost:30500` (HTTP)
+sigue disponible como fallback. Para que esto funcione,
 el script
 [`05-setup-registry-ingress.sh`](../../../infra/scripts/05-setup-registry-ingress.sh)
 configura:
-- IngressRoute Traefik `web` + `websecure` (cert por defecto) → svc `registry:5000`.
+- IngressRoute Traefik `websecure` (cert por defecto) → svc `registry:5000`.
 - `/etc/docker/daemon.json` y `/etc/rancher/k3s/registries.yaml` dentro de la WSL
   `rancher-desktop` con `registry.local` como `insecure-registry`.
 - `/etc/hosts` (tanto en Windows vía `add-registry-host.ps1` como en la WSL).

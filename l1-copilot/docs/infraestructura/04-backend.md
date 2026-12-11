@@ -12,17 +12,13 @@ en `http://l1-copilot.local/api/...` (incluyendo el actuator).
 [`docker/backend.Dockerfile`](../../../docker/backend.Dockerfile) — multi-stage (Maven con
 caché de dependencias → JRE 17 alpine, usuario no-root).
 
-```bash
-docker build --build-context commons=platform-commons \
-  -t registry.local/l1-copilot-backend:1.0.0 -f docker/backend.Dockerfile l1-copilot/backend
-docker push registry.local/l1-copilot-backend:1.0.0
-```
-
-> **El camino real es `deploy.sh`** (build + push + secrets + helm en uno):
-> `infra/scripts/deploy.sh --project l1-copilot --component backend --tag <tag>`. Usa el
-> contexto `l1-copilot/backend` declarado en `infra/projects/l1-copilot.env`. Los comandos
-> manuales de abajo describen lo que el script hace por dentro. **Pasar SIEMPRE un `--tag`
-> único** (mismo tag + `IfNotPresent` = el pod no se actualiza).
+La imagen no se construye a mano: **el camino real es `deploy.sh`** (bump + build + push +
+secrets + helm en uno). Sube el último número de la `<version>` de
+`l1-copilot/backend/pom.xml` (p. ej. `1.6.7 → 1.6.8`), construye
+`registry.local/l1-copilot-backend:<esa versión>` con el contexto `l1-copilot/backend`
+declarado en `infra/projects/l1-copilot.env` y la despliega con ese tag. Un tag que ya está
+en el registry no se reconstruye (mismo tag + `IfNotPresent` = el pod no se actualiza).
+Flags (`--major`, `--skip-build`, `--no-bump`) en [`infra/INFRA.md`](../../../infra/INFRA.md).
 
 > **Por qué push al registry y no `IfNotPresent` directo:** el modelo es multi-servicio
 > y debe funcionar igual si mañana hay dos nodos. El motor moby permitiría saltarse el
@@ -74,7 +70,7 @@ kubectl create secret generic postgres-credentials -n l1-copilot \
 Forma real (recomendada):
 
 ```bash
-infra/scripts/deploy.sh --project l1-copilot --component backend --tag <tag-único>
+infra/scripts/deploy.sh --project l1-copilot --component backend
 kubectl rollout status deploy/l1-copilot-backend -n l1-copilot --timeout=180s
 ```
 
@@ -82,7 +78,7 @@ Lo que hace por dentro con el chart `generic-app`:
 
 ```bash
 helm upgrade --install l1-copilot-backend infra/charts/generic-app \
-  -f infra/values-l1-copilot-backend.yaml --set image.tag=<tag-único>
+  -f infra/values-l1-copilot-backend.yaml --set image.tag=<versión del pom.xml>
 ```
 
 Puntos clave del values
@@ -141,8 +137,8 @@ del agente.
 ## Ciclo de actualización
 
 ```bash
-# Un solo comando: build + push + helm con un tag nuevo (NO reutilizar tag con IfNotPresent)
-infra/scripts/deploy.sh --project l1-copilot --component backend --tag "$(date +%s)"
+# Un solo comando: bump de versión + build + push + helm con ese tag nuevo
+infra/scripts/deploy.sh --project l1-copilot --component backend
 
 helm history l1-copilot-backend -n l1-copilot
 helm rollback l1-copilot-backend <rev> -n l1-copilot   # si hace falta

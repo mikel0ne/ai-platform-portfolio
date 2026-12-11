@@ -24,23 +24,18 @@ El `frontend-nginx.conf` hace dos cosas y solo dos:
 > de Traefik (guía 06). Así nginx no necesita conocer el backend. El proxy `/api` solo
 > existe en desarrollo con `ng serve`.
 
-Build y push:
-
-```bash
-docker build -t registry.local/l1-copilot-frontend:1.0.0 -f docker/frontend.Dockerfile l1-copilot/frontend
-docker push registry.local/l1-copilot-frontend:1.0.0
-```
-
-> El contexto de build es `l1-copilot/frontend` (declarado como `CONTEXT_FRONTEND` en
-> `infra/projects/l1-copilot.env`). En la práctica lo hace `deploy.sh`, que además copia
-> `docker/frontend-nginx.conf` al contexto antes de construir.
+Build y push: los hace `deploy.sh` (§2), no a mano. Sube el último número de la versión de
+`l1-copilot/frontend/package.json` (y de su `package-lock.json`), copia
+`docker/frontend-nginx.conf` al contexto `l1-copilot/frontend` (declarado como
+`CONTEXT_FRONTEND` en `infra/projects/l1-copilot.env`) y construye y empuja
+`registry.local/l1-copilot-frontend:<esa versión>`.
 
 ## 2. Desplegar
 
 Forma real (recomendada):
 
 ```bash
-infra/scripts/deploy.sh --project l1-copilot --component frontend --tag <tag-único>
+infra/scripts/deploy.sh --project l1-copilot --component frontend
 kubectl rollout status deploy/l1-copilot-frontend -n l1-copilot
 ```
 
@@ -48,7 +43,7 @@ Lo que hace por dentro con el chart `generic-app`:
 
 ```bash
 helm upgrade --install l1-copilot-frontend infra/charts/generic-app \
-  -f infra/values-l1-copilot-frontend.yaml --set image.tag=<tag-único>
+  -f infra/values-l1-copilot-frontend.yaml --set image.tag=<versión del package.json>
 ```
 
 Puntos clave del values
@@ -82,5 +77,5 @@ Angular.
 | Síntoma | Causa | Arreglo |
 |---|---|---|
 | 404 al refrescar `/chat` en el navegador | falta el SPA fallback | revisar que `frontend-nginx.conf` se copió a `/etc/nginx/conf.d/default.conf` |
-| Pantalla en blanco, 404 de JS en consola | `npm run build` con `baseHref` mal o copia de la carpeta equivocada (`dist/frontend` vs `dist/frontend/browser`) | inspeccionar la imagen: `docker run --rm -it localhost:30500/l1-copilot-frontend:1.0.0 ls /usr/share/nginx/html` |
+| Pantalla en blanco, 404 de JS en consola | `npm run build` con `baseHref` mal o copia de la carpeta equivocada (`dist/frontend` vs `dist/frontend/browser`) | inspeccionar la imagen: `docker run --rm -it localhost:30500/l1-copilot-frontend:<versión> ls /usr/share/nginx/html` |
 | Llamadas a `/api` devuelven 404 | se accede al Service `l1-copilot-frontend` directamente sin pasar por el Ingress | usar la URL del Ingress (guía 06); el frontend solo sabe servir estáticos |

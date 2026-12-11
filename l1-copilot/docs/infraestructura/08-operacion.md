@@ -29,8 +29,8 @@ guía 06; recuerda el `/api` del context-path).
 
 | Qué cambió | Pasos |
 |---|---|
-| Código backend | `infra/scripts/deploy.sh --project l1-copilot --component backend --tag <nuevo>` (build + push + helm; Recreate: ~30-60 s de corte, las conversaciones en memoria se pierden) |
-| Código frontend | `infra/scripts/deploy.sh --project l1-copilot --component frontend --tag <nuevo>` (rolling, sin corte) |
+| Código backend | `infra/scripts/deploy.sh --project l1-copilot --component backend` (bump + build + push + helm; Recreate: ~30-60 s de corte, las conversaciones en memoria se pierden) |
+| Código frontend | `infra/scripts/deploy.sh --project l1-copilot --component frontend` (bump + build + push + helm; rolling, sin corte) |
 | Values del chart (recursos, probes, env…) | editar `infra/values-l1-copilot-*.yaml` → volver a ejecutar `deploy.sh` para ese componente |
 | Esquema de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/schema-postgresql.sql` → `bash l1-copilot/scripts/setup-l1-copilot-db.sh` (CREATE TABLE IF NOT EXISTS; para cambios destructivos: `DROP TABLE` o `DROP DATABASE l1_copilot` y re-ejecutar) |
 | Seed de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/data-postgresql.sql` → `bash l1-copilot/scripts/seed-l1-copilot-db.sh` |
