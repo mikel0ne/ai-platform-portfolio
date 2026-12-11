@@ -458,30 +458,32 @@ El Ingress envía el path **sin reescribir**. El prefijo `/api` lo absorbe el ba
 
 Un único script bash **genérico** orquesta el ciclo completo (namespace → RBAC → Secrets → docker build/push → helm upgrade --install) sobre el chart `infra/charts/generic-app`. Lo específico de cada proyecto vive en `infra/projects/<project>.env`; los nombres de values/namespace/rbac/.env se derivan **por convención** del nombre de proyecto.
 
-**Versionado automático desde manifests:**
-- La versión se extrae automáticamente del `pom.xml` (backend) o `package.json` (frontend) si no se pasa `--tag`
-- Nuevo parámetro `--bump major|minor|patch` que incrementa la versión y actualiza el manifest
-  - `--bump major`: 1.2.3 → 2.0.0
-  - `--bump minor`: 1.2.3 → 1.3.0
-  - `--bump patch`: 1.2.3 → 1.2.4
+**Versionado: fichero, tag de imagen y release siempre alineados**
+- Cada componente usa **solo su propio fichero de versión**: `<p>/backend/pom.xml` (la `<version>` del proyecto, nunca la del `<parent>`) o `<p>/frontend/package.json`. El frontend nunca toma la versión del backend.
+- **Por defecto cada despliegue sube el último número** en ese fichero (`1.6.7 → 1.6.8`), construye, etiqueta con esa versión, hace push y despliega con ella. Si el build falla, el fichero vuelve a la versión anterior.
+- **Cambio grande**: `--major` sube el número del medio y pone a cero el último (`1.6.7 → 1.7.0`). El primer número solo se cambia a mano. El script nunca propone ni deduce la subida de los commits.
+- **Un tag que ya está en el registry no se reconstruye** salvo con `--overwrite-tag` (con `IfNotPresent`, un tag reescrito no cambia los pods que ya lo tienen y deja tags mutables). La comprobación se hace antes de tocar el fichero o el clúster.
+- Desplegar sin subir versión: `--skip-build` (despliega tal cual un tag que ya existe: el del fichero o `--tag`) o `--no-bump` (construye la versión actual del fichero solo si ese tag aún no está en el registry).
+- La versión vive solo en `pom.xml` / `package.json` (y en el `package-lock.json`, que sigue al `package.json`). Los `values-<p>-*.yaml` no llevan `image.tag` y el chart no tiene `appVersion`: el chart exige `image.tag` y `deploy.sh` siempre lo pasa.
+- `--tag` es explícito y solo para un componente; no se combina con `--component all` ni con `--major`. El antiguo `--bump` ya no existe.
 
 ```bash
 # Desde la raíz del repo (Git Bash de Windows):
 
-# Usa versión actual del manifest (recomendado — sin sorpresas manuales)
+# Lo normal: último número de cada componente, cada uno con su versión
+./infra/scripts/deploy.sh --project autoops --component all
 ./infra/scripts/deploy.sh --project autoops --component backend
 
-# Bump automático: incrementa versión + actualiza pom.xml/package.json
-./infra/scripts/deploy.sh --project autoops --component backend --bump minor
-./infra/scripts/deploy.sh --project autoops --component frontend --bump patch
+# Cambio grande: número del medio (x.y.z → x.(y+1).0)
+./infra/scripts/deploy.sh --project autoops --component backend --major
 
-# Override manual (legacy)
-./infra/scripts/deploy.sh --project autoops --component all --tag 0.1.1
-./infra/scripts/deploy.sh --project l1-copilot --component frontend --tag 1.0.2
+# Redesplegar sin versión nueva
+./infra/scripts/deploy.sh --project autoops --component frontend --skip-build            # tag del fichero, ya en el registry
+./infra/scripts/deploy.sh --project l1-copilot --component frontend --tag 1.0.2 --skip-build
+./infra/scripts/deploy.sh --project autoops --component backend --no-bump               # solo si ese tag no existe
 
-# Simulación (no modifica manifests)
-./infra/scripts/deploy.sh --project autoops --component backend --bump minor --dry-run
-./infra/scripts/deploy.sh --project autoops --component backend --dry-run
+# Simulación: muestra el tag y renderiza el chart; no toca ficheros, no construye
+./infra/scripts/deploy.sh --project autoops --component all --dry-run
 
 # Limpieza
 ./infra/scripts/deploy.sh --project autoops --uninstall
@@ -499,9 +501,9 @@ Run configs equivalentes en IntelliJ (`.run/`), todas vía `run-sh-gitbash.cmd`:
 - **autoops · Backend / Frontend** y **l1-copilot · Backend / Frontend / …** → run de desarrollo local (mvn/ng).
 - **l1-copilot · Reset DB (seed)** → `l1-copilot/scripts/seed-l1-copilot-db.sh`
 
-> **No necesitas acordarte de actualizar versiones manualmente:** `--bump` actualiza pom.xml/package.json automáticamente. Si usas `--tag` sin `--bump`, la versión queda desalineada (no recomendado).
+> Las run configs de despliegue no pasan flags, así que suben el último número: tras desplegar, el `pom.xml`/`package.json` modificado se commitea con el resto del cambio.
 >
-> **Trampa del tag fijo + `IfNotPresent`**: con `registry.local` local, redesplegar con el **mismo** tag no repulea la imagen ni recrea el pod. Por eso `--bump` automático es útil: siempre saca un tag nuevo.
+> **Trampa del tag fijo + `IfNotPresent`**: redesplegar con el **mismo** tag no repulea la imagen ni recrea el pod. Por eso el despliegue por defecto saca siempre un tag nuevo y `deploy.sh` se niega a reescribir uno existente sin `--overwrite-tag`.
 
 Todas pasan por el wrapper `infra/scripts/run-sh-gitbash.cmd`, que invoca el `.sh` con el Git Bash de Windows (no WSL — necesitamos los .exe de Rancher Desktop y psql nativos). Detalles del wrapper:
 
