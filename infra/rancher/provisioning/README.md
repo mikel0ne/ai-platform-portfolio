@@ -20,10 +20,14 @@ Only `registry.local` is needed inside the VM. The other `*.local` names (`autoo
 
 ## Install
 
-Copy both files to `%LOCALAPPDATA%\rancher-desktop\provisioning\` (LF line endings) and restart Rancher Desktop.
+`../install-provisioning.ps1` is the only installer: it copies each `*.start` that is missing or different
+(with LF line endings) and reports the rest as up to date, so it can run any number of times. `-Check` only
+reports and exits 1 if a copy is missing or different; the PC maintenance script (`limpiar-maquina.ps1`) calls
+it that way and runs the installer only when they differ. Changes apply at the next Rancher Desktop start.
 
 ```powershell
-Copy-Item infra\rancher\provisioning\*.start "$env:LOCALAPPDATA\rancher-desktop\provisioning\"
+pwsh infra\rancher\install-provisioning.ps1          # install what differs
+pwsh infra\rancher\install-provisioning.ps1 -Check   # report only
 ```
 
 Status: verified on cold starts (`rdctl shutdown`, then Rancher Desktop opened normally, not elevated) on 2026-12-11 and 2026-12-12. On 2026-12-12 a limit of `40GB` written on purpose to `/var/lib/docker-builder-keep-storage` showed up in the regenerated `daemon.json` (then set back to 35 GB), and the rewritten `/etc/hosts` had `registry.local` again. Not verified after a Factory Reset.
