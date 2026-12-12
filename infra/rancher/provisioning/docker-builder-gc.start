@@ -1,4 +1,12 @@
 #!/bin/sh
-if [ -f /etc/docker/daemon.json ] && ! grep -q '"builder"' /etc/docker/daemon.json; then
-  sed -i '1s/{/{\n  "builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}},/' /etc/docker/daemon.json
+# BuildKit cache cap. The start launchers (infra/rancher/set-builder-cache-limit.ps1) write the size of the
+# images all stacks need, plus margin, to the data disk; dockerd and the API are not ready here to compute it.
+LIMIT=$(cat /var/lib/docker-builder-keep-storage 2>/dev/null)
+echo "$LIMIT" | grep -qE '^[0-9]+GB$' || LIMIT=35GB
+f=/etc/docker/daemon.json
+[ -f "$f" ] || exit 0
+if grep -q '"defaultKeepStorage"' "$f"; then
+  sed -i "s/\"defaultKeepStorage\": *\"[^\"]*\"/\"defaultKeepStorage\": \"$LIMIT\"/" "$f"
+elif ! grep -q '"builder"' "$f"; then
+  sed -i "1s/{/{\n  \"builder\": {\"gc\": {\"enabled\": true, \"defaultKeepStorage\": \"$LIMIT\"}},/" "$f"
 fi

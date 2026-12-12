@@ -92,7 +92,7 @@ cat > /etc/docker/daemon.json <<JSON
   "builder": {
     "gc": {
       "enabled": true,
-      "defaultKeepStorage": "5GB"
+      "defaultKeepStorage": "35GB"
     }
   },
   "min-api-version": "1.41",

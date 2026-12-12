@@ -34,6 +34,9 @@ function Invoke-StartPortfolio {
     Write-Step 'Resuming CronJobs parked by stop-portfolio'
     Set-CronJobsSuspended (Get-PortfolioNamespaces) $false
 
+    Write-Step 'Docker build cache limit'
+    & (Get-Process -Id $PID).Path -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot '..\..\infra\rancher\set-builder-cache-limit.ps1')
+
     Write-Step 'Portfolio state'
     Show-GroupTable
     Write-Step 'URLs'

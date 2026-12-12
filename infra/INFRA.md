@@ -51,15 +51,15 @@ común está en `common.ps1`.
 - Los workloads se descubren del cluster, salvo los namespaces de `$ExcludedNamespaces` en
   `common.ps1`: los del sistema (`kube-system`, `kube-public`, `kube-node-lease`), `registry` (se
   gestiona aparte) y los de otros stacks (`$OtherStackNamespaces`: `ai-lab`, con sus propios
-  lanzadores en `ai-lab/scripts/k8s-*`). Los lanzadores del portfolio nunca arrancan ni aparcan
+  lanzadores en `ai-lab/scripts/` (`start-ai-lab`, `stop-ai-lab`, `status-ai-lab`); ai-lab ya no tiene Docker Compose). Los lanzadores del portfolio nunca arrancan ni aparcan
   `ai-lab`; `status` lo muestra como otro stack. Uno nuevo en un namespace desconocido cae en el
   grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
   solo pasan a Ready cuando el operador marca su readiness gate: se esperan junto al operador.
 - **Memoria** (medida en `status`): con todo en marcha la VM usa ~6-7 GiB (los pods llegan a
   ~7,5 GiB según `kubectl top` tras horas de uso; los mayores son Langfuse, Weaviate + reranker,
   ClickHouse y las apps); aparcado baja a ~2,5 GiB (k3s, Traefik, kube-system).
-- **`stop-all`** libera toda la memoria de la VM de Rancher Desktop: también se para el contenedor
-  de ollama, cualquier otro contenedor Docker y los pods de `ai-lab`, que no se aparcan. Al volver a arrancar Rancher, todo sigue aparcado
+- **`stop-all`** libera toda la memoria de la VM de Rancher Desktop: también se paran
+  cualquier contenedor Docker y los pods de `ai-lab` que estén en marcha, que no se aparcan. Al volver a arrancar Rancher, todo sigue aparcado
   hasta `start-portfolio`.
 - Un `helm upgrade` o `deploy.sh` sobre un release aparcado lo vuelve a escalar: arrancar antes con
   `start-portfolio` (o al menos `start-registry` para empujar imágenes).
@@ -231,13 +231,33 @@ Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fu
 
 > ⛔ **Nunca** `registry garbage-collect --delete-untagged`. El 2026-12-11 dejó imágenes sin capas y se perdieron tags. La limpieza de arriba ejecuta `garbage-collect` sin esa opción.
 
+#### Docker: caché de build e imágenes
+
+Medido el 2026-12-12 en la VM (`docker system df -v`, almacén de imágenes de containerd): todas las imágenes que necesitan a la vez **todos** los stacks, aunque estén aparcados a 0 réplicas, ocupan **27,9 GB** sin contar dos veces las capas compartidas. Es prácticamente todo el almacén (38 imágenes, 27,89 GB, nada sobrante).
+
+| Stack | Imágenes | GB |
+|---|---|---|
+| `ai-lab` (Ollama 8,6, LiteLLM 3,8, judge 3,0, Postgres 0,4) | 4 | 15,8 |
+| `langfuse` | 7 | 5,0 |
+| `infra` (Weaviate, reranker 2,3, Postgres) | 3 | 2,9 |
+| `kube-system`, `cert-manager`, `clickhouse-operator`, sistema Rancher | 13 | 1,5 |
+| `observability`, `wiki`, `autoops`, `l1-copilot`, `registry` | 11 | 3,0 |
+
+(Una imagen que usan dos stacks cuenta en los dos; el total no.)
+
+- **No evictable**: esas imágenes. Si se borran, cambiar de un stack a otro obliga a volver a descargarlas (o, en `judge-zeroshot:1.0` y las de `registry.local`, a reconstruirlas). `limpiar-maquina.ps1` (fuera del repo) nunca las borra: conserva todo lo que declara la spec de los workloads, también a 0 réplicas.
+- **Evictable**: la caché de build de BuildKit, imágenes sin tag, bases de build viejas, tags sustituidos y contenedores parados fuera de Kubernetes.
+- **Límite de la caché de build: se ajusta solo** (35 GB el 2026-12-12): total de esas imágenes x1,25, redondeado hacia arriba a múltiplos de 5 GB, entre 10 y 50 GB. Ese límite solo poda la caché de build; **nunca borra imágenes de contenedores** ni las que usan los pods.
+- **Mecanismo**: el cálculo necesita dockerd y la API de Kubernetes, que no están listos cuando corre el provisioning. Por eso lo hace [`rancher/set-builder-cache-limit.ps1`](rancher/set-builder-cache-limit.ps1), que llaman `scripts/stack/start-portfolio.ps1` y `ai-lab/scripts/start-ai-lab.ps1` al arrancar: lee las imágenes de todos los Deployments, StatefulSets, DaemonSets, CronJobs, Jobs y pods (también a 0 réplicas) más `registry:2`, `judge-zeroshot:1.0` y las de sistema de Rancher; suma el almacén de imágenes menos lo exclusivo de las demás (las capas compartidas cuentan una vez); escribe el límite en `/var/lib/docker-builder-keep-storage` (disco de datos de la VM, sobrevive a reinicios) y en `daemon.json`. `docker-builder-gc.start` lee ese fichero en cada arranque de Rancher Desktop (35 GB si no existe) y lo aplica antes de que arranque dockerd, que es cuando cuenta.
+- **Disco de la VM**: imágenes (~28 GB) + caché de build (hasta 35 GB) + PVCs (modelos de Ollama ~3,4 GB, registry, bases de datos) ≈ 70 GB en el peor caso. El disco de datos de la VM tiene 1 TB virtual y ocupa 33,7 GB; el `ext4.vhdx` vive en C: (48 GB en disco; C: tenía 77 GB libres). Crece hasta lo usado y no vuelve a encoger sin `limpiar-maquina.ps1 -Docker -Apply` (compacta el vhdx).
+
 #### Configuración del lado de Rancher Desktop (fuera del repo)
 
 Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). Copia versionada e instrucciones de instalación en [`rancher/provisioning/`](rancher/provisioning/README.md): si se reinstala Rancher Desktop o se cambia de PC, se copian de ahí.
 
 | Fichero | Qué hace | Por qué |
 |---|---|---|
-| `docker-builder-gc.start` | Si `/etc/docker/daemon.json` existe y no tiene la clave `builder`, inserta `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}}` al principio del objeto | Limita la caché de BuildKit a 5 GB. `05-setup-registry-ingress.sh` escribe la misma clave al regenerar `daemon.json` |
+| `docker-builder-gc.start` | Lee el límite de `/var/lib/docker-builder-keep-storage` (35 GB si no existe) y lo pone en `defaultKeepStorage` de `/etc/docker/daemon.json`; si no hay clave `builder`, inserta `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "<límite>"}}` al principio del objeto | Limita la caché de BuildKit al tamaño de las imágenes de todos los stacks con margen (cálculo y mecanismo en *Docker: caché de build e imágenes*). `05-setup-registry-ingress.sh` escribe la misma clave al regenerar `daemon.json` |
 | `registry-hosts.start` | Si `/etc/hosts` no contiene `registry.local`, añade `127.0.0.1 registry.local` | Rancher Desktop regenera `/etc/hosts` de la VM en cada arranque (`generateHosts = false` en `/etc/wsl.conf`: lo reescribe con el `/etc/hosts` de la distro `rancher-desktop-data`, vacío, más su bloque `host.rancher-desktop.internal`, antes de ejecutar estos scripts), así que la línea que añade `05-setup-registry-ingress.sh` no sobrevive a un reinicio |
 
 Estado: contenido leído y efecto presente en la VM el 2026-12-11 (`daemon.json` con `builder`, `/etc/hosts` con `registry.local`); **no verificado en un arranque en frío**.

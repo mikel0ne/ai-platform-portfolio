@@ -6,7 +6,7 @@ This folder is the versioned copy; Rancher Desktop does not read it from here.
 
 | File | What it does |
 |---|---|
-| `docker-builder-gc.start` | If `/etc/docker/daemon.json` exists and has no `builder` key, inserts `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "5GB"}}`. Caps the BuildKit build cache at 5 GB; images and containers are not affected |
+| `docker-builder-gc.start` | Reads the limit from `/var/lib/docker-builder-keep-storage` (written by `../set-builder-cache-limit.ps1`, which the start launchers run: the images all stacks need x1.25, 10-50 GB; 35 GB if the file is missing) and sets `defaultKeepStorage` in `/etc/docker/daemon.json`, inserting the `builder` key if absent. Caps the BuildKit build cache only; images and containers are not affected (see `INFRA.md`) |
 | `registry-hosts.start` | If the VM's `/etc/hosts` has no `registry.local`, appends `127.0.0.1 registry.local` (used by dockerd to push and by kubelet, through dockerd, to pull) |
 
 Why `registry-hosts.start` is needed: `/etc/wsl.conf` sets `generateHosts = false`, and at each start
