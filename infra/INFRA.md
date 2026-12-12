@@ -249,11 +249,12 @@ Medido el 2026-12-12 en la VM (`docker system df -v`, almacén de imágenes de c
 - **Evictable**: la caché de build de BuildKit, imágenes sin tag, bases de build viejas, tags sustituidos y contenedores parados fuera de Kubernetes.
 - **Límite de la caché de build: se ajusta solo** (35 GB el 2026-12-12): total de esas imágenes x1,25, redondeado hacia arriba a múltiplos de 5 GB, entre 10 y 50 GB. Ese límite solo poda la caché de build; **nunca borra imágenes de contenedores** ni las que usan los pods.
 - **Mecanismo**: el cálculo necesita dockerd y la API de Kubernetes, que no están listos cuando corre el provisioning. Por eso lo hace [`rancher/set-builder-cache-limit.ps1`](rancher/set-builder-cache-limit.ps1), que llaman `scripts/stack/start-portfolio.ps1` y `ai-lab/scripts/start-ai-lab.ps1` al arrancar: lee las imágenes de todos los Deployments, StatefulSets, DaemonSets, CronJobs, Jobs y pods (también a 0 réplicas) más `registry:2`, `judge-zeroshot:1.0` y las de sistema de Rancher; suma el almacén de imágenes menos lo exclusivo de las demás (las capas compartidas cuentan una vez); escribe el límite en `/var/lib/docker-builder-keep-storage` (disco de datos de la VM, sobrevive a reinicios) y en `daemon.json`. `docker-builder-gc.start` lee ese fichero en cada arranque de Rancher Desktop (35 GB si no existe) y lo aplica antes de que arranque dockerd, que es cuando cuenta.
+- **Caché del cálculo**: medido el 2026-12-12, el cálculo completo tardaba ~11 s por arranque (3 ejecuciones: 11,1 / 11,5 / 10,9 s; lo caro eran ~35 `docker image inspect` sueltos y los dos `docker system df`). Ahora resuelve los IDs con un solo `docker images` y guarda en `/var/lib/docker-builder-keep-storage.state` (VM, disco de datos) el hash del conjunto de IDs de imagen necesarios, la fecha y los GB. Si el conjunto no ha cambiado **y** el resultado tiene menos de 7 días, reutiliza el límite sin tocar nada (~4,8 s contando el arranque de `pwsh`); si no, recalcula (~8 s). `-Force` recalcula siempre; un *Factory Reset* borra el estado y fuerza el recálculo.
 - **Disco de la VM**: imágenes (~28 GB) + caché de build (hasta 35 GB) + PVCs (modelos de Ollama ~3,4 GB, registry, bases de datos) ≈ 70 GB en el peor caso. El disco de datos de la VM tiene 1 TB virtual y ocupa 33,7 GB; el `ext4.vhdx` vive en C: (48 GB en disco; C: tenía 77 GB libres). Crece hasta lo usado y no vuelve a encoger sin `limpiar-maquina.ps1 -Docker -Apply` (compacta el vhdx).
 
 #### Configuración del lado de Rancher Desktop (fuera del repo)
 
-Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). Copia versionada e instrucciones de instalación en [`rancher/provisioning/`](rancher/provisioning/README.md): si se reinstala Rancher Desktop o se cambia de PC, se copian de ahí.
+Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Desktop ejecuta dentro de la VM en cada arranque, antes de sus servicios (los `*.start`, en orden léxico). Copia versionada e instrucciones en [`rancher/provisioning/`](rancher/provisioning/README.md). Este repo es el origen y [`rancher/install-provisioning.ps1`](rancher/install-provisioning.ps1) el único instalador: copia solo los que faltan o difieren (con fin de línea LF) y es idempotente; `-Check` solo informa. `limpiar-maquina.ps1` (fuera del repo) lo llama con `-Check` y solo instala si difieren. Si se reinstala Rancher Desktop o se cambia de PC, basta con ejecutarlo.
 
 | Fichero | Qué hace | Por qué |
 |---|---|---|
@@ -448,6 +449,7 @@ infra/
 │       └── langfuse-ingress.yaml           # Ingress de Traefik para langfuse.local
 ├── rancher/
 │   ├── provisioning/                       # Copia versionada de los *.start de Rancher Desktop (caché de build, hosts de la VM)
+│   ├── install-provisioning.ps1            # Instala los *.start en Rancher Desktop si difieren (-Check: solo informa)
 │   └── set-builder-cache-limit.ps1         # Calcula el límite de la caché de build (lo llaman los lanzadores de arranque)
 ├── observability/
 │   ├── loki-stack-values.yaml              # Values del chart grafana/loki-stack
