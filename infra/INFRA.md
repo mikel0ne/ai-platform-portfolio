@@ -227,7 +227,7 @@ Rancher Desktop corre con el motor **moby** y k3s usa ese mismo dockerd como run
 
 El PVC sobrevive a reinicios del pod, de k3s y de Rancher Desktop, y a que se regenere la distro `rancher-desktop`, porque `/var/lib` está en el disco de datos y no en el raíz. **No** sobrevive a perder ese disco o el estado de k3s: *Factory Reset*, desinstalar Rancher Desktop, *Reset Kubernetes* (rehace k3s; cuenta con perder los PVC) o `kubectl delete pvc registry-data` (la StorageClass `local-path` tiene `reclaimPolicy: Delete`, borra los datos). No hay copia de seguridad, a propósito (el disco no da para ello): tras cualquiera de esos casos las imágenes se reconstruyen desde su código fuente (las de las apps, con `deploy.sh --no-bump`).
 
-Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fuera de este repo) deja las 5 versiones más altas de cada repositorio (orden semver, no de subida), nunca borra un tag desplegado en el clúster ni uno que no sea semver, y después ejecuta `registry garbage-collect` y reinicia el registry para que el disco se libere de verdad. Sin `-Apply` solo lista lo que borraría.
+Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fuera de este repo) deja las 5 versiones más altas de cada repositorio (orden semver, no de subida), nunca borra un tag desplegado en el clúster ni uno que no sea semver, y después ejecuta `registry garbage-collect` y reinicia el registry para que el disco se libere de verdad. Si el registry está aparcado, lo arranca solo para la limpieza y lo vuelve a aparcar. Sin `-Apply` solo lista lo que borraría. Documentación del script: `README.md` en su carpeta (`MIO\proyectos\mantenimiento-pc`).
 
 > ⛔ **Nunca** `registry garbage-collect --delete-untagged`. El 2026-12-11 dejó imágenes sin capas y se perdieron tags. La limpieza de arriba ejecuta `garbage-collect` sin esa opción.
 
@@ -260,7 +260,7 @@ Dos scripts en `%LOCALAPPDATA%\rancher-desktop\provisioning\` que Rancher Deskto
 | `docker-builder-gc.start` | Lee el límite de `/var/lib/docker-builder-keep-storage` (35 GB si no existe) y lo pone en `defaultKeepStorage` de `/etc/docker/daemon.json`; si no hay clave `builder`, inserta `"builder": {"gc": {"enabled": true, "defaultKeepStorage": "<límite>"}}` al principio del objeto | Limita la caché de BuildKit al tamaño de las imágenes de todos los stacks con margen (cálculo y mecanismo en *Docker: caché de build e imágenes*). `05-setup-registry-ingress.sh` escribe la misma clave al regenerar `daemon.json` |
 | `registry-hosts.start` | Si `/etc/hosts` no contiene `registry.local`, añade `127.0.0.1 registry.local` | Rancher Desktop regenera `/etc/hosts` de la VM en cada arranque (`generateHosts = false` en `/etc/wsl.conf`: lo reescribe con el `/etc/hosts` de la distro `rancher-desktop-data`, vacío, más su bloque `host.rancher-desktop.internal`, antes de ejecutar estos scripts), así que la línea que añade `05-setup-registry-ingress.sh` no sobrevive a un reinicio |
 
-Estado: contenido leído y efecto presente en la VM el 2026-12-11 (`daemon.json` con `builder`, `/etc/hosts` con `registry.local`); **no verificado en un arranque en frío**.
+Estado: **verificado en arranque en frío** (`rdctl shutdown` y apertura normal, sin elevar) el 2026-12-11 y el 2026-12-12. El 2026-12-12, con `40GB` escrito a propósito en `/var/lib/docker-builder-keep-storage`, el `daemon.json` regenerado salió con `defaultKeepStorage: 40GB` (luego se devolvió a 35 GB) y `/etc/hosts`, reescrito en el arranque, volvió a tener `registry.local`. Sin verificar tras un *Factory Reset*.
 
 #### Comandos de prueba
 
@@ -399,7 +399,8 @@ Langfuse admite inicialización headless (`LANGFUSE_INIT_*`), pero solo crea **u
 ├── docker/                     # Dockerfiles genéricos (backend Java, frontend nginx) — compartidos
 ├── .run/                       # Run configs IntelliJ (prefijo por proyecto: «autoops · …»)
 ├── .github/                    # CI (backends, frontends, chart Helm, shellcheck) y Dependabot
-├── scripts/                    # scripts generales (start/stop local, verify-in-docker.sh)
+├── scripts/                    # scripts generales: stack/ (lanzadores start/stop/status del stack y del registry),
+│                               #   readme-media/ (capturas y GIFs del README), start/stop local, verify-in-docker.sh
 ├── wiki/                       # contenido y scripts de Wiki.js
 ├── docs/                       # imágenes y GIFs del README
 ├── README.md
@@ -445,6 +446,9 @@ infra/
 │   └── langfuse/
 │       ├── langfuse-values.yaml            # Values del chart langfuse/langfuse (recursos recortados)
 │       └── langfuse-ingress.yaml           # Ingress de Traefik para langfuse.local
+├── rancher/
+│   ├── provisioning/                       # Copia versionada de los *.start de Rancher Desktop (caché de build, hosts de la VM)
+│   └── set-builder-cache-limit.ps1         # Calcula el límite de la caché de build (lo llaman los lanzadores de arranque)
 ├── observability/
 │   ├── loki-stack-values.yaml              # Values del chart grafana/loki-stack
 │   └── grafana-ingress.yaml                # Ingress Traefik grafana.local
@@ -492,7 +496,7 @@ infra/
 ## Notas
 
 - En Windows 11 build 26300 los `@SpringBootTest` no arrancan en local (`Selector.open()` falla con "Unable to establish loopback connection"); ejecútalos en un contenedor Linux con `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
-- El registry local solo consume recursos durante push/pull de imágenes.
+- El registry está aparcado por defecto con el resto del portfolio: `start-registry.bat` basta para un `deploy.sh`.
 - Traefik gestiona el ingress sin configuración adicional.
 - Desde dentro del clúster, kubelet pulla `registry.local` a través de dockerd por HTTPS (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).
 

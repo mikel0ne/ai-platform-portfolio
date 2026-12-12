@@ -26,4 +26,4 @@ Copy both files to `%LOCALAPPDATA%\rancher-desktop\provisioning\` (LF line endin
 Copy-Item infra\rancher\provisioning\*.start "$env:LOCALAPPDATA\rancher-desktop\provisioning\"
 ```
 
-Status: content and effect checked on the running VM on 2026-12-11; **not verified on a cold start**.
+Status: verified on cold starts (`rdctl shutdown`, then Rancher Desktop opened normally, not elevated) on 2026-12-11 and 2026-12-12. On 2026-12-12 a limit of `40GB` written on purpose to `/var/lib/docker-builder-keep-storage` showed up in the regenerated `daemon.json` (then set back to 35 GB), and the rewritten `/etc/hosts` had `registry.local` again. Not verified after a Factory Reset.
