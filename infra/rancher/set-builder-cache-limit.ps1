@@ -3,12 +3,12 @@
 # which is not guaranteed while the provisioning scripts run. The value goes to a file on the VM data disk
 # that provisioning/docker-builder-gc.start reads at the next Rancher Desktop start, and to daemon.json now.
 param(
-    [string[]]$AlwaysKeepImages = @('registry:2', 'judge-zeroshot:1.0'),
+    [string[]]$AlwaysKeepImages = @('registry:2'),
     [string[]]$SystemImagePatterns = @('^rancher/', '^ghcr\.io/rancher-sandbox/'),
     [double]$Margin = 1.25,
     [int]$MinGB = 10,
     [int]$MaxGB = 50,
-    [int]$CacheDays = 7,
+    [int]$CacheDays = 30,
     [switch]$Force
 )
 $ErrorActionPreference = 'Continue'
