@@ -22,8 +22,9 @@ Only `registry.local` is needed inside the VM. The other `*.local` names (`autoo
 
 `../install-provisioning.ps1` is the only installer: it copies each `*.start` that is missing or different
 (with LF line endings) and reports the rest as up to date, so it can run any number of times. `-Check` only
-reports and exits 1 if a copy is missing or different; the PC maintenance script (`limpiar-maquina.ps1`) calls
-it that way and runs the installer only when they differ. Changes apply at the next Rancher Desktop start.
+reports and exits 1 if a copy is missing or different. The files are static, so this is a one-time manual step:
+run it again only after reinstalling Rancher Desktop, moving to another PC or changing a `*.start` here. Nothing
+checks it on every run. Changes apply at the next Rancher Desktop start.
 
 ```powershell
 pwsh infra\rancher\install-provisioning.ps1          # install what differs
