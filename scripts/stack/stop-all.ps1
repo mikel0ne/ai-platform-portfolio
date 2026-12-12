@@ -4,7 +4,8 @@ param()
 Write-Host ''
 Write-Host 'stop-all parks the portfolio and the registry, then shuts Rancher Desktop down (rdctl shutdown).' -ForegroundColor Yellow
 Write-Host 'That frees all the memory of the Rancher VM, and it also stops the ollama container' -ForegroundColor Yellow
-Write-Host 'and every other Docker container running in Rancher Desktop.' -ForegroundColor Yellow
+Write-Host 'and every other Docker container running in Rancher Desktop, and the pods of the' -ForegroundColor Yellow
+Write-Host "other stacks ($($OtherStackNamespaces -join ', ')), which are not parked." -ForegroundColor Yellow
 Write-Host 'Data is kept (PVCs and Docker volumes). Portfolio and registry stay parked when' -ForegroundColor Yellow
 Write-Host 'Rancher Desktop starts again, until start-portfolio.' -ForegroundColor Yellow
 $answer = Read-Host 'Stop everything? (y/N)'

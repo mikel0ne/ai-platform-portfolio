@@ -18,6 +18,15 @@ if ($reg.Count -eq 0) { Write-Warn 'not installed' } else {
 Write-Step 'Portfolio groups (MemMi = memory used by their pods)'
 Show-GroupTable -WithMemory
 
+Write-Step 'Other stacks (own launchers, never started or parked from here)'
+foreach ($ns in $OtherStackNamespaces) {
+    $other = @(Get-Workloads @($ns))
+    if ($other.Count -eq 0) { Write-Host "    $ns : other stack, no workloads"; continue }
+    $ready = @($other | Where-Object { $_.Desired -gt 0 -and $_.Ready -ge $_.Desired }).Count
+    $scaled = @($other | Where-Object { $_.Desired -gt 0 }).Count
+    Write-Host "    $ns : other stack, $ready/$($other.Count) Ready, $scaled/$($other.Count) scaled up ($((($other | ForEach-Object { $_.Name }) -join ', ')))"
+}
+
 Write-Step 'Memory'
 $top = & kubectl top node --no-headers 2>$null
 if ($LASTEXITCODE -eq 0) { Write-Host "    Kubernetes node : $(($top -split '\s+')[3]) used ($(($top -split '\s+')[4]))" }

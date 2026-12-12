@@ -40,7 +40,7 @@ común está en `common.ps1`.
 | `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager y, al final, el registry |
 | `start-registry.bat` | Solo Rancher + registry (por ejemplo, para un `deploy.sh` sin levantar el resto) |
 | `stop-registry.bat` | Solo el registry; avisa y no hace nada si hay pods del portfolio corriendo, salvo `stop-registry.bat -Force` |
-| `status.bat` | Estado de Rancher, registry, cada grupo (Running/Parked) con la memoria de sus pods, memoria del nodo y de la VM |
+| `status.bat` | Estado de Rancher, registry, cada grupo (Running/Parked) con la memoria de sus pods, los otros stacks (`ai-lab`) solo como información, memoria del nodo y de la VM |
 | `stop-all.bat` | Pide confirmación (y/N), aparca portfolio y registry y apaga Rancher Desktop (`rdctl shutdown`) |
 
 - **Aparcado** = Deployments y StatefulSets a 0 réplicas, Promtail (DaemonSet) con un `nodeSelector`
@@ -48,14 +48,18 @@ común está en `common.ps1`.
   `parking/replicas` de cada workload; el arranque las restaura y la quita. Nunca se borran PVCs
   (tampoco `registry-data`), PVs, Secrets ni releases de Helm: los datos se conservan. Los scripts
   son idempotentes.
-- Los workloads se descubren del cluster (todo salvo `kube-system` y `registry`); uno nuevo en un
-  namespace desconocido cae en el grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
+- Los workloads se descubren del cluster, salvo los namespaces de `$ExcludedNamespaces` en
+  `common.ps1`: los del sistema (`kube-system`, `kube-public`, `kube-node-lease`), `registry` (se
+  gestiona aparte) y los de otros stacks (`$OtherStackNamespaces`: `ai-lab`, con sus propios
+  lanzadores en `ai-lab/scripts/k8s-*`). Los lanzadores del portfolio nunca arrancan ni aparcan
+  `ai-lab`; `status` lo muestra como otro stack. Uno nuevo en un namespace desconocido cae en el
+  grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
   solo pasan a Ready cuando el operador marca su readiness gate: se esperan junto al operador.
 - **Memoria** (medida en `status`): con todo en marcha la VM usa ~6-7 GiB (los pods llegan a
   ~7,5 GiB según `kubectl top` tras horas de uso; los mayores son Langfuse, Weaviate + reranker,
   ClickHouse y las apps); aparcado baja a ~2,5 GiB (k3s, Traefik, kube-system).
 - **`stop-all`** libera toda la memoria de la VM de Rancher Desktop: también se para el contenedor
-  de ollama y cualquier otro contenedor Docker. Al volver a arrancar Rancher, todo sigue aparcado
+  de ollama, cualquier otro contenedor Docker y los pods de `ai-lab`, que no se aparcan. Al volver a arrancar Rancher, todo sigue aparcado
   hasta `start-portfolio`.
 - Un `helm upgrade` o `deploy.sh` sobre un release aparcado lo vuelve a escalar: arrancar antes con
   `start-portfolio` (o al menos `start-registry` para empujar imágenes).

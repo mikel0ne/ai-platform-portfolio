@@ -12,7 +12,8 @@ $CronJobAnnotation = 'parking/cronjob'
 $ParkNodeLabel = 'parking/parked'
 $RegistryNamespace = 'registry'
 $RegistryCatalogUrl = 'https://registry.local/v2/_catalog'
-$ExcludedNamespaces = @('kube-system', 'kube-public', 'kube-node-lease', $RegistryNamespace)
+$OtherStackNamespaces = @('ai-lab')
+$ExcludedNamespaces = @('kube-system', 'kube-public', 'kube-node-lease', $RegistryNamespace) + $OtherStackNamespaces
 
 # Start order is ascending Stage, stop order descending. The ClickHouse operator sits after
 # its StatefulSets so it is stopped first (it would scale them back) and started last; their
