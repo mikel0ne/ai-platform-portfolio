@@ -53,6 +53,6 @@ jobs:
       - run: helm lint infra/charts/generic-app
       - run: |
           for values in infra/values-*.yaml; do
-            helm template check infra/charts/generic-app -f "$values" --namespace check > /dev/null
+            helm template check infra/charts/generic-app -f "$values" --set image.tag=ci --namespace check > /dev/null
           done
       - run: shellcheck --severity=error infra/scripts/*.sh scripts/*.sh l1-copilot/scripts/*.sh wiki/scripts/*.sh
