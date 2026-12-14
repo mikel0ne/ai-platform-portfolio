@@ -285,7 +285,7 @@ function Get-RunningPortfolioPods {
     return @($data.items | Where-Object { $_.metadata.namespace -notin $ExcludedNamespaces })
 }
 
-# ai-lab also pulls its judge image from the registry.
+# ai-lab also pulls its judge image from the registry; only the manual stop-registry.ps1 checks it.
 function Get-RunningOtherStackPods {
     $data = Get-KubeJson get pods -A -o json --field-selector=status.phase=Running
     if (-not $data) { return @() }

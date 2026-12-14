@@ -29,19 +29,20 @@
 
 ## Arranque y parada bajo demanda (`scripts/stack/`)
 
-Todo el stack del portfolio, registry incluido (lo usan este stack y la imagen del juez de `ai-lab`), queda **aparcado** por
-defecto con Rancher Desktop y el plano de control de k3s en marcha, y se arranca cuando hace falta.
+Todo el stack del portfolio queda **aparcado** por defecto con Rancher Desktop y el plano de control de k3s en marcha, y se
+arranca cuando hace falta. El **registry está siempre encendido** (decidido el 2026-12-14): lo usan los dos stacks (este y la
+imagen del juez de `ai-lab`) y ningún script de parada lo aparca.
 Cada `.bat` (doble clic) lanza el `.ps1` del mismo nombre y deja la ventana abierta; la lógica
 común está en `common.ps1`.
 
 | Lanzador | Qué hace |
 |---|---|
 | `start-portfolio.bat` | Arranca Rancher Desktop si está parado (`rdctl start` sin flags: usa la configuración guardada) y espera al nodo Ready; levanta el registry y espera a `https://registry.local/v2/_catalog`; después el portfolio por etapas, esperando a cada una: cert-manager → bases de datos (Postgres de `infra`, Postgres/Redis/S3 de Langfuse) → Weaviate + reranker → ClickHouse + Keeper → operador de ClickHouse → Langfuse web/worker → Loki/Grafana/Promtail → Wiki.js → apps (AutoOps, L1 Copilot). Termina con una tabla de grupos Ready y las URLs con su health |
-| `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager y, al final, el registry, salvo que haya pods de `ai-lab` en marcha (entonces lo aparcará `stop-ai-lab`) |
+| `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager al final. El registry no se toca |
 | `start-registry.bat` | Solo Rancher + registry (por ejemplo, para un `deploy.sh` sin levantar el resto). `ai-lab` llama a su `.ps1` desde `start-ai-lab` e `install.ps1` |
-| `stop-registry.bat` | Solo el registry; avisa y no hace nada si hay pods del portfolio o de `ai-lab` corriendo, salvo `stop-registry.bat -Force`. `stop-ai-lab` lo llama al terminar si no hay pods del portfolio |
+| `stop-registry.ps1` | **Solo mantenimiento manual** (sin `.bat`, ningún lanzador lo llama): `pwsh scripts\stack\stop-registry.ps1`; avisa y no hace nada si hay pods del portfolio o de `ai-lab` corriendo, salvo `-Force`. Lo vuelve a levantar cualquier `start-*` |
 | `status.bat` | Estado de Rancher, registry, cada grupo (Running/Parked) con la memoria de sus pods, los otros stacks (`ai-lab`) solo como información, memoria del nodo y de la VM |
-| `stop-all.bat` | Pide confirmación (y/N), aparca portfolio y registry y apaga Rancher Desktop (`rdctl shutdown`) |
+| `stop-all.bat` | Pide confirmación (y/N), aparca el portfolio y apaga Rancher Desktop (`rdctl shutdown`); el registry vuelve solo al arrancar Rancher (sigue a 1 réplica) |
 
 - **Aparcado** = Deployments y StatefulSets a 0 réplicas, Promtail (DaemonSet) con un `nodeSelector`
   imposible y CronJobs suspendidos. Las réplicas originales se guardan en la anotación
@@ -52,9 +53,8 @@ común está en `common.ps1`.
   `common.ps1`: los del sistema (`kube-system`, `kube-public`, `kube-node-lease`), `registry` (se
   gestiona aparte) y los de otros stacks (`$OtherStackNamespaces`: `ai-lab`, con sus propios
   lanzadores en `ai-lab/scripts/` (`start-ai-lab`, `stop-ai-lab`, `status-ai-lab`); ai-lab ya no tiene Docker Compose). Los lanzadores del portfolio nunca arrancan ni aparcan
-  `ai-lab`; `status` lo muestra como otro stack. El registry es lo único compartido: lo aparca
-  la última de las dos pilas que se para (con el registry aparcado, los pods en marcha siguen
-  funcionando porque sus imágenes ya están en el dockerd del nodo). Uno nuevo en un namespace desconocido cae en el
+  `ai-lab`; `status` lo muestra como otro stack. El registry es lo único compartido y está
+  siempre encendido: los `start-*` de las dos pilas lo levantan si alguien lo paró a mano y esperan a que responda; los `stop-*` no lo tocan. Uno nuevo en un namespace desconocido cae en el
   grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
   solo pasan a Ready cuando el operador marca su readiness gate: se esperan junto al operador.
 - **Memoria** (medida en `status`): con todo en marcha la VM usa ~6-7 GiB (los pods llegan a
@@ -231,7 +231,7 @@ Rancher Desktop corre con el motor **moby** y k3s usa ese mismo dockerd como run
 
 El PVC sobrevive a reinicios del pod, de k3s y de Rancher Desktop, y a que se regenere la distro `rancher-desktop`, porque `/var/lib` está en el disco de datos y no en el raíz. **No** sobrevive a perder ese disco o el estado de k3s: *Factory Reset*, desinstalar Rancher Desktop, *Reset Kubernetes* (rehace k3s; cuenta con perder los PVC) o `kubectl delete pvc registry-data` (la StorageClass `local-path` tiene `reclaimPolicy: Delete`, borra los datos). No hay copia de seguridad, a propósito (el disco no da para ello): tras cualquiera de esos casos las imágenes se reconstruyen desde su código fuente (las de las apps, con `deploy.sh --no-bump`).
 
-Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fuera de este repo) deja las 5 versiones más altas de cada repositorio (orden semver, no de subida), nunca borra un tag desplegado en el clúster ni uno que no sea semver, y después ejecuta `registry garbage-collect` y reinicia el registry para que el disco se libere de verdad. Si el registry está aparcado, lo arranca solo para la limpieza y lo vuelve a aparcar. Sin `-Apply` solo lista lo que borraría. Documentación del script: `README.md` en su carpeta (`MIO\proyectos\mantenimiento-pc`).
+Retención: el script de mantenimiento del PC (`limpiar-maquina.ps1 -Docker`, fuera de este repo) deja las 5 versiones más altas de cada repositorio (orden semver, no de subida), nunca borra un tag desplegado en el clúster ni uno que no sea semver, y después ejecuta `registry garbage-collect` y reinicia el registry para que el disco se libere de verdad. Si alguien lo paró a mano, lo arranca solo para la limpieza y lo vuelve a dejar parado; si estaba encendido (lo normal), lo deja encendido. Sin `-Apply` solo lista lo que borraría. Documentación del script: `README.md` en su carpeta (`MIO\proyectos\mantenimiento-pc`).
 
 > ⛔ **Nunca** `registry garbage-collect --delete-untagged`. El 2026-12-11 dejó imágenes sin capas y se perdieron tags. La limpieza de arriba ejecuta `garbage-collect` sin esa opción.
 
@@ -502,7 +502,7 @@ infra/
 ## Notas
 
 - En Windows 11 build 26300 los `@SpringBootTest` no arrancan en local (`Selector.open()` falla con "Unable to establish loopback connection"); ejecútalos en un contenedor Linux con `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
-- El registry está aparcado por defecto con el resto del portfolio: `start-registry.bat` basta para un `deploy.sh`. `start-ai-lab` también lo arranca.
+- El registry está siempre encendido: un `deploy.sh` no necesita arrancar nada más. Si alguien lo paró a mano, `start-registry.bat` (o cualquier `start-*`) lo levanta.
 - Traefik gestiona el ingress sin configuración adicional.
 - Desde dentro del clúster, kubelet pulla `registry.local` a través de dockerd por HTTPS (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).
 
