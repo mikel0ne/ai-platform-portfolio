@@ -29,7 +29,7 @@
 
 ## Arranque y parada bajo demanda (`scripts/stack/`)
 
-Todo el stack del portfolio, registry incluido (solo lo usa este stack), queda **aparcado** por
+Todo el stack del portfolio, registry incluido (lo usan este stack y la imagen del juez de `ai-lab`), queda **aparcado** por
 defecto con Rancher Desktop y el plano de control de k3s en marcha, y se arranca cuando hace falta.
 Cada `.bat` (doble clic) lanza el `.ps1` del mismo nombre y deja la ventana abierta; la lógica
 común está en `common.ps1`.
@@ -37,9 +37,9 @@ común está en `common.ps1`.
 | Lanzador | Qué hace |
 |---|---|
 | `start-portfolio.bat` | Arranca Rancher Desktop si está parado (`rdctl start` sin flags: usa la configuración guardada) y espera al nodo Ready; levanta el registry y espera a `https://registry.local/v2/_catalog`; después el portfolio por etapas, esperando a cada una: cert-manager → bases de datos (Postgres de `infra`, Postgres/Redis/S3 de Langfuse) → Weaviate + reranker → ClickHouse + Keeper → operador de ClickHouse → Langfuse web/worker → Loki/Grafana/Promtail → Wiki.js → apps (AutoOps, L1 Copilot). Termina con una tabla de grupos Ready y las URLs con su health |
-| `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager y, al final, el registry |
-| `start-registry.bat` | Solo Rancher + registry (por ejemplo, para un `deploy.sh` sin levantar el resto) |
-| `stop-registry.bat` | Solo el registry; avisa y no hace nada si hay pods del portfolio corriendo, salvo `stop-registry.bat -Force` |
+| `stop-portfolio.bat` | El orden inverso: apps primero, el operador de ClickHouse antes que sus StatefulSets (si no, los vuelve a escalar), cert-manager y, al final, el registry, salvo que haya pods de `ai-lab` en marcha (entonces lo aparcará `stop-ai-lab`) |
+| `start-registry.bat` | Solo Rancher + registry (por ejemplo, para un `deploy.sh` sin levantar el resto). `ai-lab` llama a su `.ps1` desde `start-ai-lab` e `install.ps1` |
+| `stop-registry.bat` | Solo el registry; avisa y no hace nada si hay pods del portfolio o de `ai-lab` corriendo, salvo `stop-registry.bat -Force`. `stop-ai-lab` lo llama al terminar si no hay pods del portfolio |
 | `status.bat` | Estado de Rancher, registry, cada grupo (Running/Parked) con la memoria de sus pods, los otros stacks (`ai-lab`) solo como información, memoria del nodo y de la VM |
 | `stop-all.bat` | Pide confirmación (y/N), aparca portfolio y registry y apaga Rancher Desktop (`rdctl shutdown`) |
 
@@ -52,7 +52,9 @@ común está en `common.ps1`.
   `common.ps1`: los del sistema (`kube-system`, `kube-public`, `kube-node-lease`), `registry` (se
   gestiona aparte) y los de otros stacks (`$OtherStackNamespaces`: `ai-lab`, con sus propios
   lanzadores en `ai-lab/scripts/` (`start-ai-lab`, `stop-ai-lab`, `status-ai-lab`); ai-lab ya no tiene Docker Compose). Los lanzadores del portfolio nunca arrancan ni aparcan
-  `ai-lab`; `status` lo muestra como otro stack. Uno nuevo en un namespace desconocido cae en el
+  `ai-lab`; `status` lo muestra como otro stack. El registry es lo único compartido: lo aparca
+  la última de las dos pilas que se para (con el registry aparcado, los pods en marcha siguen
+  funcionando porque sus imágenes ya están en el dockerd del nodo). Uno nuevo en un namespace desconocido cae en el
   grupo `other`, antes de las apps. Los pods de ClickHouse/Keeper
   solo pasan a Ready cuando el operador marca su readiness gate: se esperan junto al operador.
 - **Memoria** (medida en `status`): con todo en marcha la VM usa ~6-7 GiB (los pods llegan a
@@ -205,7 +207,7 @@ kubectl get secret postgres-credentials -n infra -o jsonpath='{.data}' | base64 
   - `localhost:30500` (NodePort directo del Service, HTTP plano): alternativa; Docker trata `127.0.0.0/8` como inseguro sin configurar nada.
   - `http://registry.local` responde **404**: la IngressRoute lleva `tls`, así que solo casa con HTTPS. No se usa en ningún script.
 - **Almacenamiento**: PVC `registry-data` (10 Gi, StorageClass `local-path`), en `/var/lib/rancher/k3s/storage` del disco de datos de Rancher Desktop. Hasta 2026-12-11 era un `hostPath` en `/tmp/registry-data` del disco raíz de la distro.
-- **Imágenes**: solo las propias (apps y `weaviate-reranker-cpu`); las de terceros se bajan de su registro de origen. Retención: las 5 versiones más altas por repositorio (ver *Persistencia y limpieza*).
+- **Imágenes**: solo las propias (apps, `weaviate-reranker-cpu` y, desde el 2026-12-14, `judge-zeroshot`, el juez de `ai-lab`, con la misma política: tag semver que no se reescribe; su tag vive en `ai-lab/judge/k8s/judge-zeroshot.yaml` y lo construye y empuja `ai-lab` solo si falta en el registry y en el nodo); las de terceros se bajan de su registro de origen. Retención: las 5 versiones más altas por repositorio (ver *Persistencia y limpieza*).
 - **Scripts**:
   - `scripts/02-setup-registry.sh` — PVC + Deployment (`strategy: Recreate`, el volumen es RWO) + Service NodePort
   - `scripts/05-setup-registry-ingress.sh` — IngressRoute Traefik, hosts de la distro, daemon.json, k3s registries.yaml
@@ -247,10 +249,10 @@ Medido el 2026-12-12 en la VM (`docker system df -v`, almacén de imágenes de c
 
 (Una imagen que usan dos stacks cuenta en los dos; el total no.)
 
-- **No evictable**: esas imágenes. Si se borran, cambiar de un stack a otro obliga a volver a descargarlas (o, en las de `registry.local`, a reconstruirlas; `judge-zeroshot:1.0` la reconstruye solo `start-ai-lab` si falta). `limpiar-maquina.ps1` (fuera del repo) nunca las borra: conserva todo lo que declara la spec de los workloads, también a 0 réplicas.
+- **No evictable**: esas imágenes. Si se borran, cambiar de un stack a otro obliga a volver a descargarlas (o, en las de `registry.local`, a descargarlas del registry; `registry.local/judge-zeroshot:1.0.0` la reconstruye y empuja `start-ai-lab` solo si falta también del registry). `limpiar-maquina.ps1` (fuera del repo) nunca las borra: conserva todo lo que declara la spec de los workloads, también a 0 réplicas.
 - **Evictable**: la caché de build de BuildKit, imágenes sin tag, bases de build viejas, tags sustituidos y contenedores parados fuera de Kubernetes.
 - **Límite de la caché de build: se ajusta solo** (35 GB el 2026-12-12): total de esas imágenes x1,25, redondeado hacia arriba a múltiplos de 5 GB, entre 10 y 50 GB. Ese límite solo poda la caché de build; **nunca borra imágenes de contenedores** ni las que usan los pods.
-- **Mecanismo**: el cálculo necesita dockerd y la API de Kubernetes, que no están listos cuando corre el provisioning. Por eso lo hace [`rancher/set-builder-cache-limit.ps1`](rancher/set-builder-cache-limit.ps1), que llaman `scripts/stack/start-portfolio.ps1` y `ai-lab/scripts/start-ai-lab.ps1` al arrancar: lee las imágenes de todos los Deployments, StatefulSets, DaemonSets, CronJobs, Jobs y pods, también a 0 réplicas (así entra el juez de ai-lab, `judge-zeroshot:1.0`, aunque esté aparcado), más `registry:2` y las de sistema de Rancher; suma el almacén de imágenes menos lo exclusivo de las demás (las capas compartidas cuentan una vez); escribe el límite en `/var/lib/docker-builder-keep-storage` (disco de datos de la VM, sobrevive a reinicios) y en `daemon.json`. `docker-builder-gc.start` lee ese fichero en cada arranque de Rancher Desktop (35 GB si no existe) y lo aplica antes de que arranque dockerd, que es cuando cuenta.
+- **Mecanismo**: el cálculo necesita dockerd y la API de Kubernetes, que no están listos cuando corre el provisioning. Por eso lo hace [`rancher/set-builder-cache-limit.ps1`](rancher/set-builder-cache-limit.ps1), que llaman `scripts/stack/start-portfolio.ps1` y `ai-lab/scripts/start-ai-lab.ps1` al arrancar: lee las imágenes de todos los Deployments, StatefulSets, DaemonSets, CronJobs, Jobs y pods, también a 0 réplicas (así entra el juez de ai-lab, `registry.local/judge-zeroshot:1.0.0`, aunque esté aparcado), más `registry:2` y las de sistema de Rancher; suma el almacén de imágenes menos lo exclusivo de las demás (las capas compartidas cuentan una vez); escribe el límite en `/var/lib/docker-builder-keep-storage` (disco de datos de la VM, sobrevive a reinicios) y en `daemon.json`. `docker-builder-gc.start` lee ese fichero en cada arranque de Rancher Desktop (35 GB si no existe) y lo aplica antes de que arranque dockerd, que es cuando cuenta.
 - **Caché del cálculo**: medido el 2026-12-12, el cálculo completo tardaba ~11 s por arranque (3 ejecuciones: 11,1 / 11,5 / 10,9 s; lo caro eran ~35 `docker image inspect` sueltos y los dos `docker system df`). Ahora resuelve los IDs con un solo `docker images` y guarda en `/var/lib/docker-builder-keep-storage.state` (VM, disco de datos) el hash del conjunto de IDs de imagen necesarios, la fecha y los GB. Se recalcula como mucho una vez al mes: si el conjunto no ha cambiado **y** el resultado tiene menos de 30 días, reutiliza el límite sin tocar nada (~4,8 s contando el arranque de `pwsh`); si no, recalcula (~8 s). `-Force` recalcula siempre; un *Factory Reset* borra el estado y fuerza el recálculo.
 - **Disco de la VM**: imágenes (~28 GB) + caché de build (hasta 35 GB) + PVCs (modelos de Ollama ~3,4 GB, registry, bases de datos) ≈ 70 GB en el peor caso. El disco de datos de la VM tiene 1 TB virtual y ocupa 33,7 GB; el `ext4.vhdx` vive en C: (48 GB en disco; C: tenía 77 GB libres). Crece hasta lo usado y no vuelve a encoger sin `limpiar-maquina.ps1 -Docker -Apply` (compacta el vhdx).
 
@@ -500,7 +502,7 @@ infra/
 ## Notas
 
 - En Windows 11 build 26300 los `@SpringBootTest` no arrancan en local (`Selector.open()` falla con "Unable to establish loopback connection"); ejecútalos en un contenedor Linux con `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
-- El registry está aparcado por defecto con el resto del portfolio: `start-registry.bat` basta para un `deploy.sh`.
+- El registry está aparcado por defecto con el resto del portfolio: `start-registry.bat` basta para un `deploy.sh`. `start-ai-lab` también lo arranca.
 - Traefik gestiona el ingress sin configuración adicional.
 - Desde dentro del clúster, kubelet pulla `registry.local` a través de dockerd por HTTPS (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).
 

@@ -21,11 +21,17 @@ function Invoke-StopPortfolio {
         if ($ok) { Write-Host ''; Write-Ok "$($items[0].Group) stopped" } else { $failed = $true }
     }
 
-    # The registry only serves this stack, so it is parked last, once nothing pulls from it.
-    Stop-Registry
-    Write-Host '    Waiting for the registry pod to terminate' -NoNewline
-    $reg = @(Get-Workloads @($RegistryNamespace))
-    if (Wait-Until { @($reg | Where-Object { -not (Test-WorkloadGone $_) }).Count -eq 0 } 120 'the registry to stop') { Write-Host '' } else { $failed = $true }
+    # The registry is parked last, once nothing pulls from it; whichever stack using it stops last parks it.
+    $others = @(Get-RunningOtherStackPods | ForEach-Object { $_.metadata.namespace } | Select-Object -Unique)
+    if ($others.Count -gt 0) {
+        Write-Step 'Registry'
+        Write-Ok "left running: $($others -join ', ') is running and pulls from it"
+    } else {
+        Stop-Registry
+        Write-Host '    Waiting for the registry pod to terminate' -NoNewline
+        $reg = @(Get-Workloads @($RegistryNamespace))
+        if (Wait-Until { @($reg | Where-Object { -not (Test-WorkloadGone $_) }).Count -eq 0 } 120 'the registry to stop') { Write-Host '' } else { $failed = $true }
+    }
 
     Write-Step 'Portfolio state'
     Show-GroupTable
