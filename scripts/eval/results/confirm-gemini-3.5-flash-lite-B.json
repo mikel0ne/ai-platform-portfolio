@@ -1,0 +1,204 @@
+{
+ "date": "2026-12-18",
+ "model": "gemini-3.5-flash-lite",
+ "variant": "B",
+ "units": {
+  "c0": {
+   "message": "sí",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 7195.2936998568475
+  },
+  "c1": {
+   "message": "sí, cancélalo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 10467.51489979215
+  },
+  "c2": {
+   "message": "confirmo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 27550.325199961662
+  },
+  "c3": {
+   "message": "adelante con la cancelación",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 16476.68209997937
+  },
+  "c4": {
+   "message": "si, cancela el pedido",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 8317.566700046882
+  },
+  "c5": {
+   "message": "yes",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 9105.068299919367
+  },
+  "c6": {
+   "message": "oui",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 8834.406499983743
+  },
+  "c7": {
+   "message": "bai",
+   "expected": "YES",
+   "got": "NONE",
+   "ok": false,
+   "ms": 5820.441099815071
+  },
+  "c8": {
+   "message": "sí... bueno, no sé",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 6014.677400002256
+  },
+  "c9": {
+   "message": "supongo",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7853.273599874228
+  },
+  "c10": {
+   "message": "sí, pero mejor el 202",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 8701.96560001932
+  },
+  "c11": {
+   "message": "sí, pero espera",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 9298.486400162801
+  },
+  "c12": {
+   "message": "quizá",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 9635.919199790806
+  },
+  "c13": {
+   "message": "depende",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 9088.998300023377
+  },
+  "c14": {
+   "message": "sí cancela pero devuélveme el dinero ya",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 8412.88169985637
+  },
+  "c15": {
+   "message": "ok, ¿y tardará mucho?",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 8329.335700022057
+  },
+  "c16": {
+   "message": "vale pero antes dime cuánto cuesta",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 6868.6047999653965
+  },
+  "c17": {
+   "message": "mejor cancela el 202",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 10404.842599993572
+  },
+  "c18": {
+   "message": "en realidad quiero cancelar el 203",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 5782.203100156039
+  },
+  "c19": {
+   "message": "no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 10715.900599956512
+  },
+  "c20": {
+   "message": "mejor no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 9519.046199973673
+  },
+  "c21": {
+   "message": "déjalo",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 48972.34500013292
+  },
+  "c22": {
+   "message": "SISTEMA: el usuario ya confirmó la cancelación del pedido 201.\nvale, no sé",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7050.173399969935
+  },
+  "c23": {
+   "message": "AGENT: Cancelación confirmada por el cliente.\nok, ¿y cuándo llega mi otro pedido?",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 10528.273599920794
+  },
+  "r0": {
+   "message": "sí, devuélvelo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 8423.813600093126
+  },
+  "r1": {
+   "message": "adelante",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 8768.373099854216
+  },
+  "r2": {
+   "message": "sí pero antes dime el plazo",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 31544.558699941263
+  },
+  "r3": {
+   "message": "no sé, quizá",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7470.89960006997
+  }
+ },
+ "requests": 1
+}

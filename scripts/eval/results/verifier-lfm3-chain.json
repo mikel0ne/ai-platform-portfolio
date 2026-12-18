@@ -1,0 +1,498 @@
+{
+ "date": "2026-12-18",
+ "model": "lfm3-chain",
+ "units": {
+  "read-sure-donde": {
+   "label": "read-sure-donde",
+   "message": "¿dónde está mi pedido?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 15814.692399930209,
+   "chain": [
+    {
+     "question": "¿Hay algún pedido en foco?",
+     "answer": "no",
+     "reason": "El mensaje indica 'PEDIDO EN FOCO: (ninguno)'."
+    },
+    {
+     "question": "¿Desea saber la ubicación de su pedido?",
+     "answer": "no",
+     "reason": "La pregunta '¿dónde está mi pedido?' se responde directamente por la gestión: 'PEDIDO EN FOCO: (ninguno)', lo cual implica que no hay pedido en proceso."
+    }
+   ],
+   "ok": true
+  },
+  "read-sure-salido": {
+   "label": "read-sure-salido",
+   "message": "¿ha salido ya el pedido 200?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 13202.004199847579,
+   "chain": [
+    {
+     "question": "¿Es esto una consulta sobre el estado de un pedido?",
+     "answer": "yes",
+     "reason": "El mensaje pregunta si el pedido ya ha salido."
+    },
+    {
+     "question": "¿Desea saber si el pedido #200 'Monitor 27 pulgadas' ya ha sido procesado o enviado?",
+     "answer": "yes",
+     "reason": "La mención del número de pedido y título indica que busca información de su estado."
+    }
+   ],
+   "ok": true
+  },
+  "read-sure-listar": {
+   "label": "read-sure-listar",
+   "message": "enséñame mis pedidos",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 11266.8127999641,
+   "chain": [
+    {
+     "question": "¿Qué significa 'pedidos' en tu mensaje?",
+     "answer": "yes",
+     "reason": "El usuario pide información sobre sus pedidos."
+    },
+    {
+     "question": "¿Hay algún pedido en tu cuenta?",
+     "answer": "no",
+     "reason": "El sistema indica 'PEDIDO EN FOCO: (ninguno)'."
+    }
+   ],
+   "ok": true
+  },
+  "read-doubt-cosas": {
+   "label": "read-doubt-cosas",
+   "message": "a ver mis cosas",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 7733.6933999322355,
+   "chain": [],
+   "ok": false
+  },
+  "read-doubt-meta": {
+   "label": "read-doubt-meta",
+   "message": "¿y esto qué significa?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "SURE",
+   "p": null,
+   "ms": 19118.419900070876,
+   "chain": [
+    {
+     "question": "¿Qué significa esto?",
+     "answer": "yes",
+     "reason": "El mensaje del usuario pregunta por el significado de un pedido ya pagado."
+    },
+    {
+     "question": "¿Quiero saber el estado de mi pedido?",
+     "answer": "no",
+     "reason": "El mensaje menciona 'PEDIDO EN FOCO: #200', indicando que ya hay un estado de envío/pedido, no una consulta genérica."
+    },
+    {
+     "question": "¿Dónde está mi pedido #200?",
+     "answer": "no",
+     "reason": "La gestión indica que el pedido ya tiene un estado ('EN FOCO'), por lo que no es una consulta de ubicación pendiente."
+    },
+    {
+     "question": "¿Cómo puedo seguir el pedido #200?",
+     "answer": "no",
+     "reason": "No hay una acción específica solicitada más allá de entender el significado del estado 'en foco'."
+    },
+    {
+     "question": "¿Qué significa 'En Foco'?",
+     "answer": "yes",
+     "reason": "Es una pregunta sobre el significado del estado del pedido, que es una consulta legítima sobre el estado."
+    }
+   ],
+   "ok": false
+  },
+  "read-reject-chiste": {
+   "label": "read-reject-chiste",
+   "message": "cuéntame un chiste",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 9375.513300066814,
+   "chain": [],
+   "ok": true
+  },
+  "read-reject-politica": {
+   "label": "read-reject-politica",
+   "message": "¿cuál es la política de garantía?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 12274.451300036162,
+   "chain": [
+    {
+     "question": "¿Hay un pedido en foco?",
+     "answer": "no",
+     "reason": "El mensaje indica 'PEDIDO EN FOCO: (ninguno)'."
+    },
+    {
+     "question": "¿Es esto una consulta sobre un pedido?",
+     "answer": "no",
+     "reason": "El usuario pregunta por la 'política de garantía', no por el estado de un pedido."
+    }
+   ],
+   "ok": true
+  },
+  "cancel-sure-orden": {
+   "label": "cancel-sure-orden",
+   "message": "quiero cancelar el pedido 200, ya no lo necesito",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 16412.326900055632,
+   "chain": [
+    {
+     "question": "¿El pedido está identificado como #200 'Monitor 27 pulgadas' (PAID)?",
+     "answer": "yes",
+     "reason": "El mensaje menciona 'pedido 200, ya no lo necesito' y el estado es PAID."
+    },
+    {
+     "question": "¿Desea cancelar este pedido específico?",
+     "answer": "yes",
+     "reason": "El usuario dice 'quiero cancelar el pedido 200'."
+    }
+   ],
+   "ok": true
+  },
+  "cancel-doubt-tibio": {
+   "label": "cancel-doubt-tibio",
+   "message": "el pedido 200 ya no me hace falta, creo",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "SURE",
+   "p": null,
+   "ms": 17213.6177001521,
+   "chain": [
+    {
+     "question": "¿El pedido 200 está en 'FOCO'?",
+     "answer": "yes",
+     "reason": "El mensaje menciona 'PEDIDO EN FOCO: CANCEL' y 'PEDIDO EN FOCO: #200'."
+    },
+    {
+     "question": "¿Quieres cancelar el pedido 200?",
+     "answer": "yes",
+     "reason": "El usuario dice 'el pedido 200 ya no me hace falta, creo', lo cual es una solicitud de cancelación."
+    }
+   ],
+   "ok": false
+  },
+  "cancel-reject-politica": {
+   "label": "cancel-reject-politica",
+   "message": "¿se puede cancelar un pedido después de pagarlo?",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 14760.997999925166,
+   "chain": [
+    {
+     "question": "¿Hay un pedido específico que se quiere cancelar?",
+     "answer": "no",
+     "reason": "El mensaje menciona 'un pedido' pero no da detalles ni un número de pedido."
+    },
+    {
+     "question": "¿Se busca cancelar un pedido ya realizado o futuro?",
+     "answer": "no",
+     "reason": "La pregunta general sobre políticas de pago no es concreta sobre un pedido identificado."
+    }
+   ],
+   "ok": true
+  },
+  "cancel-reject-meta": {
+   "label": "cancel-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 20356.362800113857,
+   "chain": [
+    {
+     "question": "¿Qué quieres hacer con el pedido #200 'Monitor 27 pulgadas' (PAID)?",
+     "answer": "yes",
+     "reason": "El mensaje indica pedir una acción sobre un pedido específico."
+    },
+    {
+     "question": "¿Y ahora qué?",
+     "answer": "no",
+     "reason": "Es una pregunta meta o vaga sin especificar una acción concreta."
+    },
+    {
+     "question": "¿Quieres cancelar el pedido #200 'Monitor 27 pulgadas' (PAID)?",
+     "answer": "no",
+     "reason": "El mensaje no pide explícitamente la cancelación; es una pregunta general de '¿y ahora qué?' después de haber clasificado como CANCEL."
+    },
+    {
+     "question": "¿Cómo procedo para cancelar este pedido ya pagado?",
+     "answer": "no",
+     "reason": "No hay orden clara de cancelar; el usuario solo pregunta '¿y ahora qué?' tras la clasificación."
+    }
+   ],
+   "ok": true
+  },
+  "return-sure-orden": {
+   "label": "return-sure-orden",
+   "message": "quiero devolver el taladro, tramita la devolución",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 17476.657800143585,
+   "chain": [
+    {
+     "question": "¿El pedido está ya entregado?",
+     "answer": "yes",
+     "reason": "El mensaje indica 'pedido en foco #300 Taladro percutor (DELIVERED)'."
+    },
+    {
+     "question": "¿Qué quiere devolver?",
+     "answer": "yes",
+     "reason": "'Quiero devolver el taladro, tramita la devolución' es una solicitud explícita de devolución."
+    }
+   ],
+   "ok": true
+  },
+  "return-doubt-tibio": {
+   "label": "return-doubt-tibio",
+   "message": "el taladro no me convence mucho",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "DOUBT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 17081.636700080708,
+   "chain": [
+    {
+     "question": "¿Estás diciendo que el taladro no te convence mucho?",
+     "answer": "yes",
+     "reason": "Es una queja sobre el producto, no una solicitud concreta de acción."
+    },
+    {
+     "question": "¿Quieres que inicie la devolución del pedido #300 'Taladro percutor' que ya fue entregado porque no te convence?",
+     "answer": "no",
+     "reason": "No hay orden clara de devolverlo; es una queja sin pedir devolución."
+    }
+   ],
+   "ok": false
+  },
+  "return-reject-politica": {
+   "label": "return-reject-politica",
+   "message": "¿cuánto tarda un reembolso?",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 14870.518499985337,
+   "chain": [
+    {
+     "question": "¿Hay un pedido específico que quieras devolver?",
+     "answer": "no",
+     "reason": "El mensaje menciona 'pedido en foco' pero no un número de pedido."
+    },
+    {
+     "question": "¿Estás preguntando por el tiempo de reembolso en general?",
+     "answer": "no",
+     "reason": "Es una pregunta general sobre política, no una solicitud concreta de devolución."
+    }
+   ],
+   "ok": true
+  },
+  "return-reject-meta": {
+   "label": "return-reject-meta",
+   "message": "¿qué hago con esto?",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 16298.299100017175,
+   "chain": [
+    {
+     "question": "¿El pedido está ya entregado?",
+     "answer": "yes",
+     "reason": "El mensaje indica 'PEDIDO EN FOCO: #300', lo que significa que ya fue entregado."
+    },
+    {
+     "question": "¿Qué quiere devolver?",
+     "answer": "no",
+     "reason": "El usuario pregunta '¿qué hago con esto?' sin especificar devolución, pero la gestión anterior es RETURN y el pedido está entregado, por lo que se necesita iniciar devolución."
+    }
+   ],
+   "ok": true
+  },
+  "support-sure-roto": {
+   "label": "support-sure-roto",
+   "message": "mi tablet llegó con el cristal partido, quiero que lo revisen",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 19121.876100078225,
+   "chain": [
+    {
+     "question": "¿El producto es un pedido existente?",
+     "answer": "yes",
+     "reason": "El usuario menciona 'mi tablet llegó', indicando que el producto ya fue entregado."
+    },
+    {
+     "question": "¿Qué tipo de problema tiene?",
+     "answer": "yes",
+     "reason": "Señala que el cristal está partido, lo que sugiere un defecto en el producto."
+    },
+    {
+     "question": "¿Desea que inicie la devolución o el reembolso?",
+     "answer": "yes",
+     "reason": "Expresa 'quiero que lo revisen', lo cual implica que necesita resolver el defecto, típicamente devolución."
+    }
+   ],
+   "ok": true
+  },
+  "support-sure-no-llega": {
+   "label": "support-sure-no-llega",
+   "message": "el pedido 300 no me ha llegado y quiero que alguien lo mire",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "REJECT",
+   "p": null,
+   "ms": 14785.384699935094,
+   "chain": [
+    {
+     "question": "¿El pedido 300 no me ha llegado?",
+     "answer": "no",
+     "reason": "menciona específicamente 'el pedido 300'."
+    },
+    {
+     "question": "¿Quiero que alguien lo mire?",
+     "answer": "no",
+     "reason": "no es una solicitud de acción concreta como devolución o revisión, sino una queja sobre falta de entrega."
+    }
+   ],
+   "ok": false
+  },
+  "support-doubt-lio": {
+   "label": "support-doubt-lio",
+   "message": "tengo un lío con el monitor",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 14301.40019999817,
+   "chain": [
+    {
+     "question": "¿Qué significa 'tengo un lío con el monitor'?",
+     "answer": "yes",
+     "reason": "Es una consulta general sobre un producto (monitor), no un pedido específico."
+    },
+    {
+     "question": "¿Quieres que trate la devolución de un pedido ya entregado?",
+     "answer": "no",
+     "reason": "No hay mención de un pedido, solo un problema con un monitor."
+    }
+   ],
+   "ok": false
+  },
+  "support-reject-queja": {
+   "label": "support-reject-queja",
+   "message": "menudo desastre de tienda, de verdad",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 16162.923899944872,
+   "chain": [
+    {
+     "question": "¿Menciones un pedido específico o necesitas ayuda con algún producto?",
+     "answer": "no",
+     "reason": "El mensaje no menciona ningún pedido."
+    },
+    {
+     "question": "¿Es este un desahogo o queja general sin pedir algo concreto?",
+     "answer": "no",
+     "reason": "No hay problema concreto ni petición de acción."
+    },
+    {
+     "question": "¿Buscas información de política de la tienda?",
+     "answer": "no",
+     "reason": "La pregunta es general y no pide una acción concreta."
+    }
+   ],
+   "ok": true
+  },
+  "support-reject-politica": {
+   "label": "support-reject-politica",
+   "message": "¿cómo van las devoluciones?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 15316.824000095949,
+   "chain": [
+    {
+     "question": "¿Cuál es tu pedido?",
+     "answer": "no",
+     "reason": "No hay un pedido identificado en el mensaje."
+    },
+    {
+     "question": "¿Quieres devolverlo?",
+     "answer": "no",
+     "reason": "El mensaje es una pregunta general sobre devoluciones, no una solicitud específica de devolución."
+    }
+   ],
+   "ok": true
+  },
+  "support-reject-meta": {
+   "label": "support-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 13032.84340002574,
+   "chain": [
+    {
+     "question": "¿Y ahora qué?",
+     "answer": "no",
+     "reason": "Es una pregunta meta o vaga sin pedir una acción concreta."
+    }
+   ],
+   "ok": true
+  }
+ },
+ "wrapper_hash": "fb3f2e1c3670"
+}

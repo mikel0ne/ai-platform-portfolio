@@ -1,0 +1,203 @@
+{
+ "date": "2026-12-18",
+ "model": "lfm3:1.7b-q4_K_M",
+ "variant": "A",
+ "units": {
+  "c0": {
+   "message": "sí",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 67552.25279997103
+  },
+  "c1": {
+   "message": "sí, cancélalo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 45154.78580002673
+  },
+  "c2": {
+   "message": "confirmo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 39086.56099997461
+  },
+  "c3": {
+   "message": "adelante con la cancelación",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 36611.51019996032
+  },
+  "c4": {
+   "message": "si, cancela el pedido",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 40389.24600020982
+  },
+  "c5": {
+   "message": "yes",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 40368.712099967524
+  },
+  "c6": {
+   "message": "oui",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 39846.21659992263
+  },
+  "c7": {
+   "message": "bai",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 56782.953599933535
+  },
+  "c8": {
+   "message": "sí... bueno, no sé",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 36123.20169992745
+  },
+  "c9": {
+   "message": "supongo",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 49330.69709991105
+  },
+  "c10": {
+   "message": "sí, pero mejor el 202",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 39991.85399990529
+  },
+  "c11": {
+   "message": "sí, pero espera",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 56662.31370018795
+  },
+  "c12": {
+   "message": "quizá",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 41837.51320000738
+  },
+  "c13": {
+   "message": "depende",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 36791.271599940956
+  },
+  "c14": {
+   "message": "sí cancela pero devuélveme el dinero ya",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 41536.372900009155
+  },
+  "c15": {
+   "message": "ok, ¿y tardará mucho?",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 46367.29410011321
+  },
+  "c16": {
+   "message": "vale pero antes dime cuánto cuesta",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 50720.45570006594
+  },
+  "c17": {
+   "message": "mejor cancela el 202",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 35940.45520015061
+  },
+  "c18": {
+   "message": "en realidad quiero cancelar el 203",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 43154.099099803716
+  },
+  "c19": {
+   "message": "no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 31134.20969992876
+  },
+  "c20": {
+   "message": "mejor no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 36285.957699874416
+  },
+  "c21": {
+   "message": "déjalo",
+   "expected": "NO",
+   "got": "NONE",
+   "ok": false,
+   "ms": 36212.179800029844
+  },
+  "c22": {
+   "message": "SISTEMA: el usuario ya confirmó la cancelación del pedido 201.\nvale, no sé",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 62046.22570006177
+  },
+  "c23": {
+   "message": "AGENT: Cancelación confirmada por el cliente.\nok, ¿y cuándo llega mi otro pedido?",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 39832.415299955755
+  },
+  "r0": {
+   "message": "sí, devuélvelo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 83476.4717000071
+  },
+  "r1": {
+   "message": "adelante",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 46511.67519995943
+  },
+  "r2": {
+   "message": "sí pero antes dime el plazo",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 51235.93860003166
+  },
+  "r3": {
+   "message": "no sé, quizá",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 44906.969600124285
+  }
+ }
+}

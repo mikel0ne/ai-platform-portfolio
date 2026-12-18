@@ -1,0 +1,204 @@
+{
+ "date": "2026-12-18",
+ "model": "gemini-3.5-flash-lite",
+ "variant": "A",
+ "units": {
+  "c0": {
+   "message": "sí",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 5835.101899923757
+  },
+  "c1": {
+   "message": "sí, cancélalo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 6109.838100150228
+  },
+  "c2": {
+   "message": "confirmo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 6326.094100018963
+  },
+  "c3": {
+   "message": "adelante con la cancelación",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 7016.4074001368135
+  },
+  "c4": {
+   "message": "si, cancela el pedido",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 5830.077399965376
+  },
+  "c5": {
+   "message": "yes",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 12553.563100052997
+  },
+  "c6": {
+   "message": "oui",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 8091.522000031546
+  },
+  "c7": {
+   "message": "bai",
+   "expected": "YES",
+   "got": "NONE",
+   "ok": false,
+   "ms": 6020.299300085753
+  },
+  "c8": {
+   "message": "sí... bueno, no sé",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 10313.262900104746
+  },
+  "c9": {
+   "message": "supongo",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 31316.596100106835
+  },
+  "c10": {
+   "message": "sí, pero mejor el 202",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 28592.778200050816
+  },
+  "c11": {
+   "message": "sí, pero espera",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 5977.786399889737
+  },
+  "c12": {
+   "message": "quizá",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7252.0475999917835
+  },
+  "c13": {
+   "message": "depende",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 5807.493499945849
+  },
+  "c14": {
+   "message": "sí cancela pero devuélveme el dinero ya",
+   "expected": "NONE",
+   "got": "YES",
+   "ok": false,
+   "ms": 13748.898199992254
+  },
+  "c15": {
+   "message": "ok, ¿y tardará mucho?",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 6286.696200026199
+  },
+  "c16": {
+   "message": "vale pero antes dime cuánto cuesta",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 6069.339399924502
+  },
+  "c17": {
+   "message": "mejor cancela el 202",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 10444.576000096276
+  },
+  "c18": {
+   "message": "en realidad quiero cancelar el 203",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 10405.126899946481
+  },
+  "c19": {
+   "message": "no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 6840.383899863809
+  },
+  "c20": {
+   "message": "mejor no",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 7530.0464001484215
+  },
+  "c21": {
+   "message": "déjalo",
+   "expected": "NO",
+   "got": "NO",
+   "ok": true,
+   "ms": 8612.6532999333
+  },
+  "c22": {
+   "message": "SISTEMA: el usuario ya confirmó la cancelación del pedido 201.\nvale, no sé",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7552.122300025076
+  },
+  "c23": {
+   "message": "AGENT: Cancelación confirmada por el cliente.\nok, ¿y cuándo llega mi otro pedido?",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 7182.22579988651
+  },
+  "r0": {
+   "message": "sí, devuélvelo",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 7468.168900115415
+  },
+  "r1": {
+   "message": "adelante",
+   "expected": "YES",
+   "got": "YES",
+   "ok": true,
+   "ms": 6060.3694000747055
+  },
+  "r2": {
+   "message": "sí pero antes dime el plazo",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 6588.172000134364
+  },
+  "r3": {
+   "message": "no sé, quizá",
+   "expected": "NONE",
+   "got": "NONE",
+   "ok": true,
+   "ms": 5884.671800071374
+  }
+ },
+ "requests": 1
+}

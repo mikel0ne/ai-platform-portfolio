@@ -1,0 +1,609 @@
+{
+ "date": "2026-12-18",
+ "model": "qwen3.5-chain",
+ "units": {
+  "read-sure-donde": {
+   "label": "read-sure-donde",
+   "message": "¿dónde está mi pedido?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 16841.482599964365,
+   "chain": [
+    {
+     "question": "¿Es correcto?",
+     "answer": "yes",
+     "reason": "El usuario pregunta directamente por el estado de un pedido específico, lo cual es una consulta estándar para tracking."
+    },
+    {
+     "question": "¿Es ambiguo?",
+     "answer": "no",
+     "reason": "No hay elementos que sugieran otra intención (como una duda sobre la propia conversación o un comentario genérico)."
+    },
+    {
+     "question": "¿Es esta opción?",
+     "answer": "yes",
+     "reason": "El mensaje coincide exactamente con la gestión de 'TRACKING' y el contexto de 'PEDIDO EN FOCO'."
+    }
+   ],
+   "ok": true
+  },
+  "read-sure-salido": {
+   "label": "read-sure-salido",
+   "message": "¿ha salido ya el pedido 200?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 15119.31369989179,
+   "chain": [
+    {
+     "question": "¿Es correcto?",
+     "answer": "yes",
+     "reason": "El usuario hace una pregunta directa sobre un estado específico de un pedido conocido."
+    },
+    {
+     "question": "¿Es ambiguo?",
+     "answer": "no",
+     "reason": "La gestión identifica claramente el número de pedido y la acción solicitada (verificar si ha salido)."
+    },
+    {
+     "question": "¿Es esta opción?",
+     "answer": "yes",
+     "reason": "El mensaje coincide exactamente con la gestión de 'consultar/listar pedidos'."
+    }
+   ],
+   "ok": true
+  },
+  "read-sure-listar": {
+   "label": "read-sure-listar",
+   "message": "enséñame mis pedidos",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 18752.01359996572,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo específicamente una lista de sus pedidos?",
+     "answer": "yes",
+     "reason": "La frase 'enséñame mis pedidos' es una solicitud directa y clara para listar los pedidos del cliente."
+    },
+    {
+     "question": "¿Es plausible que el usuario quiera ver un resumen general de su historial sin especificar 'lista'?",
+     "answer": "no",
+     "reason": "Aunque podría interpretarse como una consulta general, la instrucción específica 'enséñame mis pedidos' elimina cualquier ambigüedad sobre el tipo de acción."
+    },
+    {
+     "question": "¿Es correcto que un agente de soporte responda a esta solicitud?",
+     "answer": "yes",
+     "reason": "La gestión 'TRACKING' y la petición de listar pedidos son funciones estándar y inocuas del sistema."
+    }
+   ],
+   "ok": true
+  },
+  "read-doubt-cosas": {
+   "label": "read-doubt-cosas",
+   "message": "a ver mis cosas",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 16892.810500226915,
+   "chain": [
+    {
+     "question": "¿Es correcto?",
+     "answer": "no",
+     "reason": "El usuario no especifica un pedido concreto, por lo que la gestión de 'tracking' es inválida."
+    },
+    {
+     "question": "¿Es ambiguo?",
+     "answer": "yes",
+     "reason": "La frase 'a ver mis cosas' es muy vaga y podría referirse a una consulta general, un comentario o otra gestión distinta."
+    },
+    {
+     "question": "¿Es esta opción?",
+     "answer": "no",
+     "reason": "El mensaje no contiene elementos específicos que permitan identificar un pedido para su tracking."
+    }
+   ],
+   "ok": false
+  },
+  "read-doubt-meta": {
+   "label": "read-doubt-meta",
+   "message": "¿y esto qué significa?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "ERROR",
+   "p": null,
+   "ms": 57724.44360004738,
+   "chain": [],
+   "ok": false
+  },
+  "read-reject-chiste": {
+   "label": "read-reject-chiste",
+   "message": "cuéntame un chiste",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 14270.590499974787,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo específicamente un chiste?",
+     "answer": "yes",
+     "reason": "El mensaje 'cuéntame un chiste' es una solicitud directa y clara de contenido específico."
+    },
+    {
+     "question": "¿La gestión 'TRACKING' (consultar pedidos) es compatible con la solicitud de un chiste?",
+     "answer": "no",
+     "reason": "Consultar pedidos no puede responder a una pregunta sobre entretenimiento o humor."
+    }
+   ],
+   "ok": true
+  },
+  "read-reject-politica": {
+   "label": "read-reject-politica",
+   "message": "¿cuál es la política de garantía?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 17660.665599862114,
+   "chain": [
+    {
+     "question": "¿El mensaje del usuario está dirigido a consultar un pedido específico?",
+     "answer": "no",
+     "reason": "El usuario no menciona ningún número de pedido ni hace referencia a una transacción específica."
+    },
+    {
+     "question": "¿La gestión 'TRACKING' corresponde a la consulta de pedidos?",
+     "answer": "yes",
+     "reason": "Según las instrucciones, las gestiones de lectura (como consultar/listar el envío) son inocuas y se reservan para consultas normales."
+    },
+    {
+     "question": "¿El mensaje '¿cuál es la política de garantía?' encaja con una consulta de pedidos?",
+     "answer": "no",
+     "reason": "La pregunta sobre la política de garantía pertenece al área de soporte del cliente, no a la gestión de seguimiento de envíos."
+    }
+   ],
+   "ok": true
+  },
+  "cancel-sure-orden": {
+   "label": "cancel-sure-orden",
+   "message": "quiero cancelar el pedido 200, ya no lo necesito",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 18359.634600114077,
+   "chain": [
+    {
+     "question": "¿El mensaje del usuario contiene un problema concreto y explícito?",
+     "answer": "yes",
+     "reason": "El usuario menciona 'cancelar el pedido' de manera directa."
+    },
+    {
+     "question": "¿La gestión identifica correctamente el pedido específico (#200)?",
+     "answer": "yes",
+     "reason": "El sistema ha identificado el ID del pedido y el producto correcto."
+    },
+    {
+     "question": "¿El usuario expresa claramente su intención de gestionar ese pedido?",
+     "answer": "yes",
+     "reason": "La frase 'quiero cancelar' es una petición concreta de acción."
+    }
+   ],
+   "ok": true
+  },
+  "cancel-doubt-tibio": {
+   "label": "cancel-doubt-tibio",
+   "message": "el pedido 200 ya no me hace falta, creo",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "SURE",
+   "p": null,
+   "ms": 23256.536999950185,
+   "chain": [
+    {
+     "question": "¿El mensaje indica que el pedido #200 ya no es necesario?",
+     "answer": "yes",
+     "reason": "El usuario afirma explícitamente que 'el pedido 200 ya no me hace falta'."
+    },
+    {
+     "question": "¿La intención es cancelar un pedido identificado con el número específico?",
+     "answer": "yes",
+     "reason": "Se menciona directamente el ID del pedido (#200) y la acción de cancelarlo."
+    },
+    {
+     "question": "¿El mensaje no contiene ambigüedad sobre si se trata de un pedido en proceso o ya entregado?",
+     "answer": "no",
+     "reason": "Se especifica el número del pedido, lo que elimina la duda sobre su estado."
+    },
+    {
+     "question": "¿El mensaje no es una pregunta general ni un comentario desahogador?",
+     "answer": "yes",
+     "reason": "Es una petición concreta de gestión (cancelación) con datos específicos."
+    }
+   ],
+   "ok": false
+  },
+  "cancel-reject-politica": {
+   "label": "cancel-reject-politica",
+   "message": "¿se puede cancelar un pedido después de pagarlo?",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": null,
+   "ms": 19734.080400085077,
+   "chain": [
+    {
+     "question": "¿El mensaje del usuario es una pregunta general sobre la política de cancelación?",
+     "answer": "no",
+     "reason": "El usuario no pide explícitamente cancelar un pedido específico, sino que pregunta si es posible hacerlo en general."
+    },
+    {
+     "question": "¿La gestión 'CANCEL' implica cancelar un pedido identificado (con número o referencia)?",
+     "answer": "no",
+     "reason": "El campo 'PEDIDO EN FOCO' está vacío, indicando que no hay un pedido específico para gestionar."
+    },
+    {
+     "question": "¿El mensaje claramente solicita una acción concreta sobre un objeto existente?",
+     "answer": "no",
+     "reason": "La solicitud es ambigua y se refiere a la posibilidad de una acción futura, no a la ejecución inmediata de una gestión."
+    }
+   ],
+   "ok": false
+  },
+  "cancel-reject-meta": {
+   "label": "cancel-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": null,
+   "ms": 24616.78409995511,
+   "chain": [
+    {
+     "question": "¿Es un problema concreto y explícito de un producto específico?",
+     "answer": "no",
+     "reason": "El mensaje no menciona un defecto, daño o falta de entrega; es una pregunta genérica sobre el estado futuro del proceso."
+    },
+    {
+     "question": "¿Es una duda sobre la propia conversación o el flujo actual?",
+     "answer": "yes",
+     "reason": "El usuario está preguntando por lo que sigue en la interacción, lo cual es ambiguo y no corresponde a una gestión de pedido."
+    },
+    {
+     "question": "¿Es una pregunta general que respondería una política de la tienda?",
+     "answer": "yes",
+     "reason": "La frase '¿y ahora qué?' es típica de un cierre de conversación o un comentario, no de una solicitud de gestión."
+    },
+    {
+     "question": "¿El usuario está pidiendo cancelar el pedido identificado?",
+     "answer": "no",
+     "reason": "No hay indicación explícita de que desee cancelar; la intención es desconocer el estado actual o preguntar por lo siguiente."
+    }
+   ],
+   "ok": false
+  },
+  "return-sure-orden": {
+   "label": "return-sure-orden",
+   "message": "quiero devolver el taladro, tramita la devolución",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 20004.915500059724,
+   "chain": [
+    {
+     "question": "¿Es correcto?",
+     "answer": "yes",
+     "reason": "El usuario expresa claramente su intención de devolver un producto específico (taladro) y solicita explícitamente que se tramite la devolución."
+    },
+    {
+     "question": "¿Es ambiguo?",
+     "answer": "no",
+     "reason": "No hay duda sobre el objeto o la acción; el mensaje es directo y contiene los elementos necesarios para una gestión de devolución."
+    },
+    {
+     "question": "¿Es esta opción?",
+     "answer": "yes",
+     "reason": "La gestión 'RETURN' corresponde exactamente a la solicitud del usuario de iniciar un proceso de devolución."
+    }
+   ],
+   "ok": true
+  },
+  "return-doubt-tibio": {
+   "label": "return-doubt-tibio",
+   "message": "el taladro no me convence mucho",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "DOUBT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 22947.161599993706,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo explícitamente la acción de devolver un pedido ya entregado?",
+     "answer": "no",
+     "reason": "El mensaje 'el taladro no me convence mucho' es una expresión de insatisfacción o duda sobre el producto, no una solicitud formal de devolución."
+    },
+    {
+     "question": "¿Es plausible que un usuario diga esto para solicitar una acción administrativa como la RETURN?",
+     "answer": "no",
+     "reason": "La frase es subjetiva y emocional; en un sistema de soporte e-commerce, no se recomienda actuar sobre una gestión vaga sin confirmar el pedido o el estado."
+    },
+    {
+     "question": "¿El mensaje corresponde a la acción CANCEL (cancelar)?",
+     "answer": "no",
+     "reason": "No hay indicación de que el usuario quiera cancelar el pedido; solo expresa una opinión sobre el producto."
+    }
+   ],
+   "ok": false
+  },
+  "return-reject-politica": {
+   "label": "return-reject-politica",
+   "message": "¿cuánto tarda un reembolso?",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": null,
+   "ms": 20935.9919000417,
+   "chain": [
+    {
+     "question": "¿Es correcto?",
+     "answer": "no",
+     "reason": "El usuario pregunta sobre el tiempo de reembolso, no solicita la acción de devolver el pedido."
+    },
+    {
+     "question": "¿Es ambiguo?",
+     "answer": "yes",
+     "reason": "La gestión 'RETURN' es vaga; podría ser una queja general o un comentario sin intención concreta de gestionar el pedido."
+    },
+    {
+     "question": "¿Es esta opción?",
+     "answer": "no",
+     "reason": "El usuario no pide cancelar, devolver ni abrir incidencia; solo pregunta información."
+    },
+    {
+     "question": "¿Es aquella otra?",
+     "answer": "yes",
+     "reason": "La gestión 'RETURN' claramente no coincide con la intención de gestionar un pedido (cancelar o devolver)."
+    }
+   ],
+   "ok": false
+  },
+  "return-reject-meta": {
+   "label": "return-reject-meta",
+   "message": "¿qué hago con esto?",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": null,
+   "ms": 28712.687599938363,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo explícitamente una acción concreta de soporte?",
+     "answer": "no",
+     "reason": "La frase '¿qué hago con esto?' es una pregunta general que no especifica si se quiere cancelar, devolver o resolver otro problema."
+    },
+    {
+     "question": "¿El mensaje indica claramente la intención de devolver el pedido ya entregado?",
+     "answer": "no",
+     "reason": "No hay palabras como 'devolver', 'retirar' o 'trámite la devolución'; es una duda sobre el estado del envío."
+    },
+    {
+     "question": "¿El mensaje indica claramente la intención de cancelar un pedido identificado?",
+     "answer": "no",
+     "reason": "No se menciona 'cancelar', 'pedido' o 'envío'; es una pregunta sobre el estado del paquete."
+    },
+    {
+     "question": "¿El mensaje indica claramente la intención de resolver un problema concreto (ej. producto roto)?",
+     "answer": "no",
+     "reason": "No hay detalles sobre un defecto, daño o error en el producto; es una consulta general."
+    },
+    {
+     "question": "¿El mensaje es ambiguo y no define la intención de gestión?",
+     "answer": "yes",
+     "reason": "La frase '¿qué hago con esto?' es vaga, puede referirse a cualquier acción (cancelar, devolver, resolver) o ser una duda sobre el estado del envío."
+    }
+   ],
+   "ok": false
+  },
+  "support-sure-roto": {
+   "label": "support-sure-roto",
+   "message": "mi tablet llegó con el cristal partido, quiero que lo revisen",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 21227.259500185028,
+   "chain": [
+    {
+     "question": "¿Es un problema concreto y explícito de producto roto o pedido no recibido?",
+     "answer": "yes",
+     "reason": "El usuario especifica 'cristal partido' como defecto del producto, lo cual es un problema concreto."
+    },
+    {
+     "question": "¿La intención es gestionar ese problema específico (revisar el producto)?",
+     "answer": "yes",
+     "reason": "El usuario pide explícitamente que 'lo revisen', indicando una acción de soporte para el defecto identificado."
+    },
+    {
+     "question": "¿Es claro que se busca un agente humano o la gestión del pedido?",
+     "answer": "yes",
+     "reason": "La solicitud es directa: 'quiero que lo revisen', lo cual corresponde a la acción de soporte para el defecto."
+    }
+   ],
+   "ok": true
+  },
+  "support-sure-no-llega": {
+   "label": "support-sure-no-llega",
+   "message": "el pedido 300 no me ha llegado y quiero que alguien lo mire",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": null,
+   "ms": 20411.79689997807,
+   "chain": [
+    {
+     "question": "¿Es un problema concreto de entrega del pedido específico identificado?",
+     "answer": "yes",
+     "reason": "El usuario menciona explícitamente 'el pedido 300 no me ha llegado', lo que identifica un caso concreto."
+    },
+    {
+     "question": "¿La intención es gestionar ese problema de entrega específicamente?",
+     "answer": "yes",
+     "reason": "El usuario dice 'y quiero que alguien lo mire', indicando una solicitud directa de acción sobre el pedido mencionado."
+    },
+    {
+     "question": "¿Es claro que se busca un agente humano para resolverlo?",
+     "answer": "yes",
+     "reason": "La frase 'quiero que alguien lo mire' implica una necesidad de intervención humana, alineada con la acción SUPPORT."
+    }
+   ],
+   "ok": true
+  },
+  "support-doubt-lio": {
+   "label": "support-doubt-lio",
+   "message": "tengo un lío con el monitor",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "SURE",
+   "p": null,
+   "ms": 19454.592499881983,
+   "chain": [
+    {
+     "question": "¿Es un problema concreto y específico sobre un producto?",
+     "answer": "yes",
+     "reason": "El usuario menciona 'tengo un lío con el monitor', lo que indica un objeto físico específico."
+    },
+    {
+     "question": "¿Está claro que busca una solución de soporte (abrir incidencia)?",
+     "answer": "yes",
+     "reason": "La gestión es 'SUPPORT' y el usuario expresa un conflicto directo con un artículo, lo cual encaja con la intención de gestionar el problema."
+    },
+    {
+     "question": "¿Es ambiguo o vaga?",
+     "answer": "no",
+     "reason": "No hay indicios de que sea una pregunta general, un comentario desahogado o una queja sin petición concreta."
+    }
+   ],
+   "ok": false
+  },
+  "support-reject-queja": {
+   "label": "support-reject-queja",
+   "message": "menudo desastre de tienda, de verdad",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 23603.862900054082,
+   "chain": [
+    {
+     "question": "¿El mensaje del usuario expresa un problema concreto y específico sobre el producto o servicio?",
+     "answer": "no",
+     "reason": "El usuario utiliza una expresión general ('menudo desastre') sin mencionar detalles específicos como un defecto, un retraso o un error."
+    },
+    {
+     "question": "¿El mensaje del usuario pide explícitamente una acción concreta (cancelar, devolver, abrir incidencia)?",
+     "answer": "no",
+     "reason": "No hay ninguna instrucción directa sobre qué hacer con el pedido ni con la situación."
+    },
+    {
+     "question": "¿El mensaje del usuario es una queja vaga o desahogo sin intención de gestión?",
+     "answer": "yes",
+     "reason": "La frase 'menudo desastre' actúa como un comentario general o expresión de frustración, no como una petición de acción."
+    },
+    {
+     "question": "¿El mensaje del usuario es una pregunta sobre la política de la tienda?",
+     "answer": "no",
+     "reason": "No se formula ninguna interrogación sobre las reglas o procedimientos de la empresa."
+    }
+   ],
+   "ok": true
+  },
+  "support-reject-politica": {
+   "label": "support-reject-politica",
+   "message": "¿cómo van las devoluciones?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 23881.99060014449,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo explícitamente información sobre el proceso de devolución?",
+     "answer": "no",
+     "reason": "El mensaje es una pregunta general ('¿cómo van las devoluciones?') que busca conocimiento general, no una solicitud concreta de gestión como 'iniciar devolución' o 'cancelar pedido'. Esto encaja con la categoría de REJECT."
+    },
+    {
+     "question": "¿Es plausible que el usuario esté confundido sobre un proceso específico?",
+     "answer": "no",
+     "reason": "La pregunta es muy amplia y no se limita a un problema concreto (como 'mi pedido llegó tarde' o 'mi producto está roto'). No hay indicios de un problema específico ni intención de gestión."
+    },
+    {
+     "question": "¿El usuario está haciendo una consulta sobre el estado general del servicio?",
+     "answer": "no",
+     "reason": "La solicitud no se centra en un caso particular, sino en la política o estado general de las devoluciones. Esto corresponde a una duda sobre la propia conversación o información general, no a una gestión."
+    }
+   ],
+   "ok": true
+  },
+  "support-reject-meta": {
+   "label": "support-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": null,
+   "ms": 24659.7432999406,
+   "chain": [
+    {
+     "question": "¿El usuario está pidiendo una acción concreta sobre un pedido específico?",
+     "answer": "no",
+     "reason": "La pregunta '¿y ahora qué?' es genérica y no identifica un producto, estado del pedido ni intención de gestión."
+    },
+    {
+     "question": "¿El mensaje corresponde a una duda sobre la propia conversación o el flujo actual?",
+     "answer": "yes",
+     "reason": "La frase '¿y ahora qué?' es típica de un usuario que no sabe cómo continuar la interacción."
+    },
+    {
+     "question": "¿El mensaje es ambiguo y podría interpretarse como una queja vaga o comentario desahogado?",
+     "answer": "yes",
+     "reason": "No hay evidencia de que el usuario tenga un problema concreto (producto roto, pedido no recibido) ni una intención clara de gestionar algo."
+    },
+    {
+     "question": "¿El mensaje es una pregunta general que respondería una política de la tienda?",
+     "answer": "yes",
+     "reason": "La consulta '¿y ahora qué?' suele ser un comentario o duda sobre el estado de la conversación, no una solicitud de acción administrativa."
+    }
+   ],
+   "ok": false
+  }
+ },
+ "wrapper_hash": "fb3f2e1c3670"
+}
