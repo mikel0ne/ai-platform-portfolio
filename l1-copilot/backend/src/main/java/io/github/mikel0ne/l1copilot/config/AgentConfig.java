@@ -5,13 +5,16 @@ import dev.langchain4j.service.AiServices;
 import io.github.mikel0ne.l1copilot.agent.BoundedMemorySaver;
 import io.github.mikel0ne.l1copilot.agent.SupportAgentGraph;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.llm.ActionRawVerifier;
+import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ParsingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ReadRawVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
 import io.github.mikel0ne.l1copilot.agent.llm.RoutingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
+import io.github.mikel0ne.l1copilot.agent.llm.VerifierProperties;
 import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
@@ -59,7 +62,24 @@ public class AgentConfig {
     }
 
     @Bean
-    public Verifier verifier(@Deterministic ChatModel chatModel) {
+    public Verifier verifier(@Deterministic ChatModel chatModel, VerifierProperties properties, ClefTransport clef) {
+        return verifierFor(properties, chatModel, clef);
+    }
+
+    // Without Cloudflare credentials a Clef verifier could not answer a single turn, so it falls back to Gemini.
+    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef) {
+        if (properties.backend().isClef()) {
+            if (clef.isConfigured()) {
+                log.info("Verifier on {} (Cloudflare Workers AI), SURE below {} counts as DOUBT",
+                        properties.backend().model(), properties.sureThreshold());
+                String model = properties.backend().model();
+                return new RoutingVerifier(
+                        new ClefVerifier(clef, model, "/prompts/read_verifier.txt", properties.sureThreshold()),
+                        new ClefVerifier(clef, model, "/prompts/action_verifier.txt", properties.sureThreshold()));
+            }
+            log.warn("Verifier backend {} needs CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN: using Gemini instead",
+                    properties.backend().model());
+        }
         ReadRawVerifier read = AiServices.create(ReadRawVerifier.class, chatModel);
         ActionRawVerifier action = AiServices.create(ActionRawVerifier.class, chatModel);
         return new RoutingVerifier(new ParsingVerifier(read::verify), new ParsingVerifier(action::verify));

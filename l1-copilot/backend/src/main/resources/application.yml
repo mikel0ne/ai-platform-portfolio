@@ -105,7 +105,15 @@ copilot:
     threshold: 0.005
     timeout: 2500ms
     max-consecutive-blocks: 3
-  # Cloudflare Workers AI (Clef), shared by the safety judge and, when enabled, the verifier. Only from the environment.
+  # Verifier backend: gemini (the deterministic langchain4j model above, the current default) or clef-2 (Cloudflare Workers AI,
+  # the same prompts asked as a typed choice question). With clef-2 a SURE whose probability is under sure-threshold counts as
+  # DOUBT: in the 21-case evaluation the only error that let something doubtful through scored 0.687 and every correct SURE
+  # scored 0.947 or more, a small sample still to validate. To switch, set backend: clef-2; it needs CLOUDFLARE_* and without
+  # them falls back to gemini.
+  verifier:
+    backend: gemini
+    sure-threshold: 0.9
+  # Cloudflare Workers AI (Clef), shared by the safety judge and the verifier when it runs on clef-2. Only from the environment.
   cloudflare:
     account-id: ${CLOUDFLARE_ACCOUNT_ID:}
     api-token: ${CLOUDFLARE_API_TOKEN:}
