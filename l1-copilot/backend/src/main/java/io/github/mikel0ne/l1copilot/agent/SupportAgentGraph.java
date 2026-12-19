@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent;
 
+import io.github.mikel0ne.l1copilot.agent.node.BlockedNode;
 import io.github.mikel0ne.l1copilot.agent.node.CancelCheckNode;
 import io.github.mikel0ne.l1copilot.agent.node.CancelExecNode;
 import io.github.mikel0ne.l1copilot.agent.node.ChattyNode;
@@ -47,6 +48,7 @@ public class SupportAgentGraph {
     private final ChattyNode chattyNode;
     private final FallbackNode fallbackNode;
     private final RespondNode respondNode;
+    private final BlockedNode blockedNode;
     private final LangfuseNodeHook langfuseNodeHook;
 
     public StateGraph<SupportState> build() throws GraphStateException {
@@ -68,22 +70,24 @@ public class SupportAgentGraph {
                 .addNode("chatty", node_async(chattyNode))
                 .addNode("fallback", node_async(fallbackNode))
                 .addNode("respond", node_async(respondNode))
+                .addNode("blocked", node_async(blockedNode))
 
                 .addEdge(START, "router")
 
                 .addConditionalEdges("router",
                         edge_async(SupportRouting::fromRouter),
-                        Map.of(
-                                SupportRouting.TO_VERIFY, "verify",
-                                SupportRouting.TO_RESOLVE_ORDER, "resolve_order",
-                                SupportRouting.TO_TRACKING, "tracking",
-                                SupportRouting.TO_CANCEL_CHECK, "cancel_check",
-                                SupportRouting.TO_RETURN_CHECK, "return_check",
-                                SupportRouting.TO_SUPPORT, "support",
-                                SupportRouting.TO_TICKETS, "tickets",
-                                SupportRouting.TO_FAQ, "faq",
-                                SupportRouting.TO_CHATTY, "chatty",
-                                SupportRouting.TO_FALLBACK, "fallback"))
+                        Map.ofEntries(
+                                Map.entry(SupportRouting.TO_VERIFY, "verify"),
+                                Map.entry(SupportRouting.TO_RESOLVE_ORDER, "resolve_order"),
+                                Map.entry(SupportRouting.TO_TRACKING, "tracking"),
+                                Map.entry(SupportRouting.TO_CANCEL_CHECK, "cancel_check"),
+                                Map.entry(SupportRouting.TO_RETURN_CHECK, "return_check"),
+                                Map.entry(SupportRouting.TO_SUPPORT, "support"),
+                                Map.entry(SupportRouting.TO_TICKETS, "tickets"),
+                                Map.entry(SupportRouting.TO_FAQ, "faq"),
+                                Map.entry(SupportRouting.TO_CHATTY, "chatty"),
+                                Map.entry(SupportRouting.TO_FALLBACK, "fallback"),
+                                Map.entry(SupportRouting.TO_BLOCKED, "blocked")))
 
                 .addConditionalEdges("verify",
                         edge_async(SupportRouting::fromVerify),
@@ -127,6 +131,7 @@ public class SupportAgentGraph {
                 .addEdge("faq", "respond")
                 .addEdge("chatty", "respond")
                 .addEdge("fallback", "respond")
-                .addEdge("respond", END);
+                .addEdge("respond", END)
+                .addEdge("blocked", END);
     }
 }

@@ -91,6 +91,20 @@ copilot:
     transient-delay: 2s
     max-transient-delay: 20s
     rate-limit-max-wait: 70s
+  # Pre-router judge: asks Cloudflare Workers AI (Clef) whether the customer's message alone impersonates the system, the
+  # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the turn gets a fixed reply and executes nothing.
+  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 (v2 measured best with threshold ~0.02).
+  # Fail-open: a timeout or an error lets the turn through. Without CLOUDFLARE_* it stays off with a warning at startup.
+  safety-judge:
+    enabled: true
+    mode: enforce
+    backend: clef-2
+    prompt: v1
+    threshold: 0.005
+    timeout: 2500ms
+    cloudflare:
+      account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+      api-token: ${CLOUDFLARE_API_TOKEN:}
   # Per-user cap on chat turns (each one costs several LLM calls); over the limit the API answers 429 + Retry-After.
   rate-limit:
     enabled: true

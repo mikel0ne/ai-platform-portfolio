@@ -8,6 +8,7 @@ import io.github.mikel0ne.l1copilot.agent.Navigation;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
+import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,7 @@ public class RouterNode implements NodeAction<SupportState> {
 
     private final IntentClassifier classifier;
     private final ConversationHistoryProperties history;
+    private final SafetyJudge safetyJudge;
 
     @Override
     public Map<String, Object> apply(SupportState state) {
@@ -48,6 +50,10 @@ public class RouterNode implements NodeAction<SupportState> {
             return shortcut.get();
         }
 
+        // A bare assent carries no text that could impersonate anyone, and AssentGuard already resolves it.
+        String message = state.userMessage();
+        SafetyJudge.Check safety = AssentGuard.isBareAssent(message) ? safetyJudge.skip() : safetyJudge.submit(message);
+
         // During a digression the suspended request is the current one, so resuming it keeps its intent.
         Intent effectiveCurrent = state.suspendedIntent().orElse(state.intent());
 
@@ -59,6 +65,21 @@ public class RouterNode implements NodeAction<SupportState> {
                     raw.intent(), decision.intent(), state.offeredIntent().orElse(null));
         }
 
+        SafetyJudge.Verdict verdict = safety.await();
+        if (verdict.blocks()) {
+            log.debug("---ROUTER--- safety judge blocked the turn: {} -> OTHER", decision.intent());
+            decision = new IntentClassifier.RouterDecision(Intent.OTHER.name(), null, Confirmation.NONE.name(),
+                    Navigation.NONE.name());
+        }
+        Map<String, Object> updates = new HashMap<>(decide(state, decision));
+        verdict.score().ifPresent(score -> updates.put(SupportState.SAFETY_SCORE, score));
+        if (verdict.blocks()) {
+            updates.put(SupportState.BLOCKED, true);
+        }
+        return updates;
+    }
+
+    private Map<String, Object> decide(SupportState state, IntentClassifier.RouterDecision decision) {
         Optional<Map<String, Object>> navigation = RouterNavigation.resolve(
                 Navigation.fromLlm(decision.navigation()), Intent.fromLlm(decision.intent()), state);
         if (navigation.isPresent()) {

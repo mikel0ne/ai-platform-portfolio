@@ -42,6 +42,10 @@ public class SupportState extends AgentState {
     public static final String ORDER_CARDS = "orderCards";
     public static final String TICKET_CARDS = "ticketCards";
     public static final String RETURN_CARDS = "returnCards";
+    public static final String BLOCKED = "blocked";
+    public static final String SAFETY_SCORE = "safetyScore";
+
+    static final double NO_SAFETY_SCORE = -1.0;
 
     // Compacting in batches instead of trimming every turn; older turns are never read by the prompts.
     static final int COMPACT_ABOVE_TURNS = 20;
@@ -66,7 +70,9 @@ public class SupportState extends AgentState {
             Map.entry(TICKET_CARDS, List.of()),
             Map.entry(RETURN_CARDS, List.of()),
             Map.entry(PENDING_CANCEL_ID, 0L),
-            Map.entry(PENDING_RETURN_ID, 0L));
+            Map.entry(PENDING_RETURN_ID, 0L),
+            Map.entry(BLOCKED, false),
+            Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
 
     static List<Turn> appendCapped(List<Turn> stored, List<Turn> added) {
         List<Turn> all = new ArrayList<>(stored == null ? List.of() : stored);
@@ -187,6 +193,16 @@ public class SupportState extends AgentState {
 
     public boolean resolved() {
         return this.value(RESOLVED, false);
+    }
+
+    public boolean blocked() {
+        return this.value(BLOCKED, false);
+    }
+
+    public Optional<Double> safetyScore() {
+        return this.<Number>value(SAFETY_SCORE)
+                .map(Number::doubleValue)
+                .filter(score -> score >= 0);
     }
 
     public List<OrderCardDto> orderCards() {

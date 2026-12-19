@@ -7,6 +7,7 @@ import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
+import io.github.mikel0ne.l1copilot.agent.safety.FakeSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
 import org.bsc.langgraph4j.state.AgentState;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +26,8 @@ import static org.mockito.Mockito.when;
 class RouterNodeTest {
 
     private final IntentClassifier classifier = mock(IntentClassifier.class);
-    private final RouterNode router = new RouterNode(classifier, new ConversationHistoryProperties(null, null));
+    private final RouterNode router = new RouterNode(classifier, new ConversationHistoryProperties(null, null),
+            FakeSafetyJudgeClient.disabledJudge());
 
     private SupportState state(Map<String, Object> data) {
         return new SupportState(new HashMap<>(data));

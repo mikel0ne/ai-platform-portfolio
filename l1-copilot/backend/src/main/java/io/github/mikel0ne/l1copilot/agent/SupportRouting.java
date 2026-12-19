@@ -16,11 +16,15 @@ public final class SupportRouting {
     public static final String TO_ASK_USER = "ask_user";
     public static final String TO_VERIFY = "verify";
     public static final String TO_CLARIFY = "clarify";
+    public static final String TO_BLOCKED = "blocked";
 
     private SupportRouting() {
     }
 
     public static String fromRouter(SupportState state) {
+        if (state.blocked()) {
+            return TO_BLOCKED;
+        }
         return switch (state.intent()) {
             case TRACKING -> needsVerify(state)
                     ? TO_VERIFY

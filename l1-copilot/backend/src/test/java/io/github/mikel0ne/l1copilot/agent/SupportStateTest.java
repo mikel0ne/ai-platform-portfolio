@@ -48,6 +48,15 @@ class SupportStateTest {
     }
 
     @Test
+    @DisplayName("Every turn starts unblocked and without a safety score, so a previous block never leaks into the next turn")
+    void turnResetsClearTheSafetyJudge() {
+        SupportState state = new SupportState(new java.util.HashMap<>(SupportState.TURN_RESETS));
+
+        assertThat(state.blocked()).isFalse();
+        assertThat(state.safetyScore()).isEmpty();
+    }
+
+    @Test
     @DisplayName("An Integer order id in the state is read as a Long, as a checkpoint round trip may leave it")
     void orderIdIsReadFromAnyNumber() {
         SupportState state = new SupportState(Map.of(SupportState.ORDER_ID, 123));
