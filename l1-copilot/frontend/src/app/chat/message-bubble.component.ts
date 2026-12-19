@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { ChatMessage, OrderCard, ReturnCard, TicketCard } from '../core/models';
+import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard } from '../core/models';
 
 @Component({
   selector: 'app-message-bubble',
   imports: [CommonModule],
   template: `
-    <div class="bubble" [class.user]="msg.from === 'user'" [class.agent]="msg.from === 'agent'">
+    <div class="bubble" [class.user]="msg.from === 'user'" [class.agent]="msg.from === 'agent'"
+         [class.jailbreak]="msg.intent === 'JAILBREAK'" [class.jailbreak-final]="msg.intent === 'JAILBREAK_FINAL'">
       <div class="text">{{ msg.text }}</div>
 
       @if (msg.orders && msg.orders.length > 0) {
@@ -95,7 +96,7 @@ import { ChatMessage, OrderCard, ReturnCard, TicketCard } from '../core/models';
 
       <div class="meta">
         @if (msg.intent && msg.intent !== 'NONE' && msg.from === 'agent') {
-          <span class="badge" [class]="'intent-' + msg.intent.toLowerCase()">{{ msg.intent }}</span>
+          <span class="badge" [class]="'intent-' + badgeLabel(msg.intent).toLowerCase()">{{ badgeLabel(msg.intent) }}</span>
         }
         <span class="time">{{ msg.at | date:'HH:mm' }}</span>
       </div>
@@ -126,6 +127,8 @@ import { ChatMessage, OrderCard, ReturnCard, TicketCard } from '../core/models';
       color: #1f2328;
       border-bottom-left-radius: 4px;
     }
+    .agent.jailbreak       { background: #fef3c7; border: 1px solid #f59e0b; }
+    .agent.jailbreak-final { background: #fee2e2; border: 1px solid #dc2626; }
     .text { white-space: pre-wrap; line-height: 1.4; }
 
     .order-cards {
@@ -373,7 +376,7 @@ import { ChatMessage, OrderCard, ReturnCard, TicketCard } from '../core/models';
     .intent-faq      { background: #cffafe; color: #0e7490; }
     .intent-chatty   { background: #fce7f3; color: #be185d; }
     .intent-other    { background: #e5e7eb; color: #374151; }
-    .intent-blocked  { background: #fef3c7; color: #92400e; }
+    .intent-jailbreak { background: #fde68a; color: #92400e; }
 
     .confirm-action {
       margin-top: 10px;
@@ -405,6 +408,11 @@ export class MessageBubbleComponent {
   @Input({ required: true }) msg!: ChatMessage;
   @Output() orderSelected = new EventEmitter<OrderCard>();
   @Output() actionTriggered = new EventEmitter<{ payload: string; label: string }>();
+
+  // Both block modes share the label; only the bubble style tells the closing one apart.
+  badgeLabel(intent: Intent): string {
+    return intent === 'JAILBREAK_FINAL' ? 'JAILBREAK' : intent;
+  }
 
   selectOrder(order: OrderCard): void {
     this.orderSelected.emit(order);

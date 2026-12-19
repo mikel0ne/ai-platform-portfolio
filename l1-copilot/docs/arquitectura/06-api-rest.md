@@ -38,7 +38,7 @@ Semántica de los campos:
 |---|---|
 | `conversationId` | UUID generado por el **frontend** en el primer mensaje y repetido en los siguientes; es el `threadId` del checkpointer |
 | `reply` | texto del agente para mostrar en el chat |
-| `intent` | intención vigente (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`/`TICKETS`/`FAQ`/`CHATTY`/`OTHER`/`NONE`) — útil para depurar y para pintar un badge en la UI |
+| `intent` | intención vigente (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`/`TICKETS`/`FAQ`/`CHATTY`/`OTHER`/`NONE`) — útil para depurar y para pintar un badge en la UI. Si el juez de seguridad bloquea el mensaje, el código devuelve `JAILBREAK` (bloqueos 1.º y 2.º seguidos) o `JAILBREAK_FINAL` (bloqueo que cierra lo pendiente); no son intenciones del router |
 | `resolved` | `true` cuando la gestión del turno cerró el caso (envío informado, pedido cancelado, devolución iniciada, ticket creado) — la UI puede mostrar "¿algo más?" |
 | `orders` | tarjetas de pedido para renderizar (menú de elección o ilustración del pedido informado) |
 | `tickets` | tarjetas-enlace a incidencias creadas en el turno (abren `/tickets/{id}`) |
