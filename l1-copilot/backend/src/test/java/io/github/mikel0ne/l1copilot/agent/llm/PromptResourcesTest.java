@@ -40,7 +40,7 @@ class PromptResourcesTest {
 
     @Test
     void router_prompt_and_its_blocks_are_valid_utf8_with_their_variables() throws IOException {
-        String full = resource(IntentPromptAssembler.FULL_PROMPT);
+        String full = new IntentPromptAssembler().completeTemplate();
         assertThat(full).isNotBlank().doesNotContain("\uFFFD", "\u00C3", "\u00C2")
                 .contains("{{currentIntent}}", "{{awaiting}}", "{{candidates}}", "{{focusOrder}}");
         for (Awaiting awaiting : Awaiting.values()) {

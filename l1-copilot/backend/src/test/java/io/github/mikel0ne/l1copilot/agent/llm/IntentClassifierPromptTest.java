@@ -101,7 +101,7 @@ class IntentClassifierPromptTest {
         String system = captured.stream().filter(SystemMessage.class::isInstance)
                 .map(m -> ((SystemMessage) m).text()).findFirst().orElseThrow().toLowerCase(Locale.ROOT);
 
-        assertQuotesNoGoldenCase(system, "intent_classifier.txt");
+        assertQuotesNoGoldenCase(system, "the assembled router prompt");
     }
 
     @Test

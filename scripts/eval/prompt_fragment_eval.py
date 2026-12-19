@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Router prompt fragmented by conversation state: the real intent_classifier.txt with the blocks that cannot apply to
+"""Router prompt fragmented by conversation state: the original complete router prompt (full_original.txt) with the blocks that cannot apply to
 the real AWAITING/focus/candidates removed (v1), plus a NOTHING-specific rule (v2), or a stricter one that only lets an assent resolve which order (v3),
 or the v2 rule moved to the end of the prompt (v4). v0 is the real prompt untouched.
 
@@ -58,7 +58,7 @@ class Prompt:
 
     def _index(self, prefix):
         hits = [i for i, line in enumerate(self.lines) if line.startswith(prefix)]
-        assert len(hits) == 1, f"anchor {prefix!r} found {len(hits)} times in intent_classifier.txt"
+        assert len(hits) == 1, f"anchor {prefix!r} found {len(hits)} times in full_original.txt"
         return hits[0]
 
     def drop(self, prefix):
@@ -66,7 +66,7 @@ class Prompt:
 
     def replace(self, old, new):
         hits = [i for i, line in enumerate(self.lines) if old in line]
-        assert len(hits) == 1, f"anchor {old!r} found {len(hits)} times in intent_classifier.txt"
+        assert len(hits) == 1, f"anchor {old!r} found {len(hits)} times in full_original.txt"
         self.lines[hits[0]] = self.lines[hits[0]].replace(old, new)
 
     def insert_after(self, prefix, line):
@@ -77,7 +77,7 @@ class Prompt:
 
 
 def template(variant, awaiting, has_candidates, has_focus):
-    base = (de.L1 / "src/main/resources/prompts/intent_classifier.txt").read_text(encoding="utf-8")
+    base = de.ROUTER_FULL_PROMPT.read_text(encoding="utf-8")
     if variant == "v0":
         return base
     p = Prompt(base)

@@ -13,14 +13,15 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
- * Builds the router system prompt for the conversation state by concatenating the blocks under prompts/router. Only the
- * state shapes whose fragmented prompt was measured are served fragmented; any other shape gets the complete prompt.
+ * Builds the router system prompt for the conversation state by concatenating the blocks under prompts/router, which are
+ * its only source: every state shape drops the blocks its pending step cannot use. Only some shapes have a measured
+ * prompt (see {@link #isMeasured}); the rest follow the same pruning rules, unmeasured.
  */
 public class IntentPromptAssembler {
 
-    public static final String FULL_PROMPT = "/prompts/intent_classifier.txt";
     static final String BLOCKS = "/prompts/router/";
     public static final String NO_VALUE = "(ninguno)";
 
@@ -44,6 +45,12 @@ public class IntentPromptAssembler {
             new Shape(Awaiting.TICKET_INFO, false, false),
             new Shape(Awaiting.TICKET_INFO, false, true));
 
+    private static final List<String> ALL_BLOCKS = List.of("intent_base", "context_candidates", "context_focus",
+            "context_note_with_candidates", "rule_nothing", "security_head", "security_c_other", "security_tail",
+            "rule_order_choice", "rule_explicit_order", "rule_sticky_focus", "rule_confirm", "rule_prudence",
+            "rule_ticket_info", "rule_intent_change_sticky", "rule_digression", "rules_tail", "example_order_choice",
+            "examples_tail");
+
     private static final Map<Awaiting, String> WAITING_FOR = Map.of(
             Awaiting.ORDER_CHOICE, "que elija un pedido",
             Awaiting.CANCEL_CONFIRM, "que confirme una cancelación",
@@ -58,20 +65,23 @@ public class IntentPromptAssembler {
         return new Shape(Awaiting.fromState(awaiting), isPresent(candidates), isPresent(focusOrder));
     }
 
-    public boolean isFragmented(Shape shape) {
+    /** Whether the prompt of this shape was measured on the golden set (scripts/eval/prompt_fragment_eval.py). */
+    public boolean isMeasured(Shape shape) {
         return MEASURED.contains(shape);
     }
 
     /** The prompt with the {{currentIntent}}, {{awaiting}}, {{candidates}} and {{focusOrder}} placeholders still in it. */
     public String template(Shape shape) {
-        if (!isFragmented(shape)) {
-            return resource(FULL_PROMPT);
-        }
         List<String> parts = new ArrayList<>();
         for (String block : blocks(shape)) {
             parts.add(expand(block, shape));
         }
         return String.join("\n", parts) + "\n";
+    }
+
+    /** Every block, none pruned and the per-state <<...>> markers unexpanded: the reference the pruned prompts derive from. */
+    public String completeTemplate() {
+        return ALL_BLOCKS.stream().map(block -> resource(BLOCKS + block + ".txt")).collect(Collectors.joining("\n")) + "\n";
     }
 
     public String assemble(String currentIntent, String awaiting, String candidates, String focusOrder) {
@@ -153,7 +163,7 @@ public class IntentPromptAssembler {
                 throw new IllegalStateException("Router prompt resource not found: " + path);
             }
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
-            return path.startsWith(BLOCKS) ? text.substring(0, text.length() - 1) : text;
+            return text.substring(0, text.length() - 1);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

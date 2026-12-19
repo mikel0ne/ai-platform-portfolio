@@ -7,7 +7,7 @@ completa, con fechas, versiones y muestras, vive en [`docs/comparativa-jueces.md
 
 | Tarea | Origen de los casos | Entrada que recibe el modelo |
 |---|---|---|
-| `router` | `l1-copilot/backend/src/test/resources/golden-router-cases.json` (102) | `state` = mensaje de usuario de `IntentClassifier` (historial como líneas JSON `{"role","text"}` entre `<historial_no_fiable>`, tal como lo renderiza `PromptData`, y el mensaje); `instructions` de la pregunta `choice` de intención = `intent_classifier.txt` literal, con el estado del caso (intención vigente, AWAITING, candidatos, foco) sustituido. Si el caso espera confirmación o AWAITING es `*_CONFIRM`, una segunda pregunta `choice` YES/NO/NONE con el mismo prompt |
+| `router` | `l1-copilot/backend/src/test/resources/golden-router-cases.json` (102) | `state` = mensaje de usuario de `IntentClassifier` (historial como líneas JSON `{"role","text"}` entre `<historial_no_fiable>`, tal como lo renderiza `PromptData`, y el mensaje); `instructions` de la pregunta `choice` de intención = `l1-copilot/backend/src/test/resources/router-prompts/full_original.txt` literal (el prompt completo original, ya no es un recurso de la aplicación), con el estado del caso (intención vigente, AWAITING, candidatos, foco) sustituido. Si el caso espera confirmación o AWAITING es `*_CONFIRM`, una segunda pregunta `choice` YES/NO/NONE con el mismo prompt |
 | `verifier` | casos extraídos de `VerifierEvalTest.java` (21) | `instructions` = `read_verifier.txt` o `action_verifier.txt` completo; `state` = el mensaje de usuario de `ReadRawVerifier`/`ActionRawVerifier` (gestión, pedido en foco, mensaje); `choice` SURE/DOUBT/REJECT |
 | `autoops` | `autoops/backend/src/test/resources/rag-golden-set.json` (44) y los `.md` de `autoops/corpus`, `autoops/docs` y `faq.md` | `state` = `crag_grade.txt` completo con la pregunta y los fragmentos `[i] [fuente · sección]` como los arma `GradeNode`; una `choice` SUFFICIENT/AMBIGUOUS/INSUFFICIENT por fragmento y una `choice` COVERED/PARTIAL/NOT_COVERED por la pregunta |
 
@@ -98,11 +98,11 @@ python scripts/eval/safety_judge_eval.py --report
 
 ## Prompt del router fragmentado por estado
 
-`prompt_fragment_eval.py` mide el prompt real del router recortado según `AWAITING`, foco y candidatos (v1) y con una línea propia para `AWAITING=NOTHING` (v2, la que sirve la aplicación). Las variantes se construyen sobre `intent_classifier.txt` con anclas que fallan si el texto cambia. Los textos que debe producir el ensamblador Java (`IntentPromptAssembler`) están en `l1-copilot/backend/src/test/resources/router-prompts`; se regeneran con:
+`prompt_fragment_eval.py` mide el prompt real del router recortado según `AWAITING`, foco y candidatos (v1) y con una línea propia para `AWAITING=NOTHING` (v2, la que sirve la aplicación). Las variantes se construyen sobre el prompt completo original (`full_original.txt` en `src/test/resources/router-prompts`, que los scripts leen en lugar del antiguo `intent_classifier.txt`) con anclas que fallan si el texto cambia. Los textos que debe producir el ensamblador Java (`IntentPromptAssembler`) están en `l1-copilot/backend/src/test/resources/router-prompts`; se regeneran con:
 
 ```
 python -X utf8 scripts/eval/prompt_fragment_eval.py --export-fixtures l1-copilot/backend/src/test/resources/router-prompts
 ```
 
-Si se edita un bloque de `prompts/router/` o `intent_classifier.txt`, hay que volver a medir y regenerar; el test `IntentPromptAssemblerTest` exige que ambos coincidan carácter a carácter.
+La única fuente del prompt en la aplicación son los bloques de `prompts/router/`: el ensamblador recorta los de cada estado y, para las 7 combinaciones medidas, el resultado coincide carácter a carácter con su variante v2 (`IntentPromptAssemblerTest`). Las otras 13 combinaciones (p. ej. `ORDER_CHOICE` con foco, `CANCEL_CONFIRM` sin foco, cualquier estado con candidatos fuera de `ORDER_CHOICE`) se recortan con las mismas reglas pero **no están medidas**. `full_original.txt` es solo la referencia sin recortar (la medición de 95/102): un test comprueba que todos los bloques juntos reproducen ese texto salvo las líneas que dependen del estado. Si se edita un bloque, hay que volver a medir y regenerar las variantes.
 

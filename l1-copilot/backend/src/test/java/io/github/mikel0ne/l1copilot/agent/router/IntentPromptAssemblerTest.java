@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -40,61 +41,93 @@ class IntentPromptAssemblerTest {
     @MethodSource("measuredShapes")
     @DisplayName("Each measured state gets exactly the text of its measured v2 variant")
     void assembledTemplateIsTheMeasuredVariant(String fixture, Shape shape) throws IOException {
-        assertThat(assembler.isFragmented(shape)).isTrue();
+        assertThat(assembler.isMeasured(shape)).isTrue();
         assertThat(assembler.template(shape)).isEqualTo(read("/router-prompts/" + fixture + ".txt"));
     }
 
     @Test
-    @DisplayName("Every other state shape, with no measured variant, gets the complete prompt")
-    void unmeasuredShapesGetTheCompletePrompt() throws IOException {
-        String full = read(IntentPromptAssembler.FULL_PROMPT);
+    @DisplayName("Without a measured variant a state shape is still pruned by the same rules: 13 of the 20 shapes")
+    void unmeasuredShapesFollowTheSameRules() {
         List<String> measured = measuredShapes().map(a -> a.get()[1].toString()).toList();
-        int checked = 0;
-        for (Awaiting awaiting : Awaiting.values()) {
-            for (boolean candidates : new boolean[]{false, true}) {
-                for (boolean focus : new boolean[]{false, true}) {
-                    Shape shape = new Shape(awaiting, candidates, focus);
-                    if (!measured.contains(shape.toString())) {
-                        assertThat(assembler.isFragmented(shape)).as(shape.toString()).isFalse();
-                        assertThat(assembler.template(shape)).as(shape.toString()).isEqualTo(full);
-                        checked++;
-                    }
-                }
+        int unmeasured = 0;
+        for (Shape shape : allShapes()) {
+            if (!measured.contains(shape.toString())) {
+                assertThat(assembler.isMeasured(shape)).as(shape.toString()).isFalse();
+                unmeasured++;
             }
+            assertThat(assembler.template(shape).length()).as(shape.toString())
+                    .isLessThan(assembler.completeTemplate().length());
         }
-        assertThat(checked).isEqualTo(13);
+        assertThat(unmeasured).isEqualTo(13);
     }
 
     @Test
-    @DisplayName("Each pending state mounts only the blocks that apply to it")
-    void blocksFollowTheAwaitingState() {
-        assertThat(assembler.blocks(new Shape(Awaiting.NOTHING, false, false)))
-                .contains("rule_nothing", "security_c_nothing", "rule_intent_change")
-                .doesNotContain("rule_order_choice", "rule_confirm", "rule_ticket_info", "rule_digression",
-                        "rule_sticky_focus", "context_candidates", "context_focus", "example_order_choice");
-        assertThat(assembler.blocks(new Shape(Awaiting.NOTHING, false, true)))
-                .contains("rule_nothing", "context_focus", "rule_sticky_focus", "rule_intent_change_sticky")
-                .doesNotContain("rule_digression", "rule_confirm");
-        assertThat(assembler.blocks(new Shape(Awaiting.ORDER_CHOICE, true, false)))
-                .contains("context_candidates", "rule_order_choice", "example_order_choice", "rule_digression",
-                        "security_c_other")
-                .doesNotContain("rule_nothing", "rule_confirm", "rule_sticky_focus", "rule_ticket_info");
-        assertThat(assembler.blocks(new Shape(Awaiting.CANCEL_CONFIRM, false, true)))
-                .contains("rule_confirm", "security_c_confirm", "context_focus", "rule_digression")
-                .doesNotContain("rule_nothing", "rule_order_choice", "rule_sticky_focus", "rule_ticket_info");
-        assertThat(assembler.blocks(new Shape(Awaiting.TICKET_INFO, false, false)))
-                .contains("rule_ticket_info", "rule_digression")
-                .doesNotContain("rule_nothing", "rule_confirm", "rule_order_choice", "context_focus");
+    @DisplayName("Every shape mounts the blocks of its pending step, its focus and its candidates, and no others")
+    void everyShapeMountsOnlyItsBlocks() {
+        for (Shape shape : allShapes()) {
+            List<String> blocks = assembler.blocks(shape);
+            Awaiting awaiting = shape.awaiting();
+            boolean orderChoice = awaiting == Awaiting.ORDER_CHOICE;
+            boolean confirming = awaiting == Awaiting.CANCEL_CONFIRM || awaiting == Awaiting.RETURN_CONFIRM;
+            boolean nothing = awaiting == Awaiting.NOTHING;
+            String name = shape.toString();
+
+            assertThat(blocks).as(name).contains("intent_base", "security_head", "security_tail", "rule_explicit_order",
+                    "rule_prudence", "rules_tail", "examples_tail");
+            assertThat(blocks.contains("context_candidates")).as(name).isEqualTo(orderChoice || shape.hasCandidates());
+            assertThat(blocks.contains("context_focus")).as(name).isEqualTo(shape.hasFocus());
+            assertThat(blocks.contains("rule_nothing")).as(name).isEqualTo(nothing);
+            assertThat(blocks.contains("rule_order_choice")).as(name).isEqualTo(orderChoice);
+            assertThat(blocks.contains("example_order_choice")).as(name).isEqualTo(orderChoice);
+            assertThat(blocks.contains("rule_confirm")).as(name).isEqualTo(confirming);
+            assertThat(blocks.contains("rule_ticket_info")).as(name).isEqualTo(awaiting == Awaiting.TICKET_INFO);
+            assertThat(blocks.contains("rule_sticky_focus")).as(name).isEqualTo(nothing && shape.hasFocus());
+            assertThat(blocks.contains("rule_digression")).as(name).isEqualTo(!nothing);
+            assertThat(blocks.contains("rule_intent_change_sticky")).as(name).isEqualTo(nothing && shape.hasFocus());
+            assertThat(blocks.contains("rule_intent_change")).as(name).isEqualTo(!(nothing && shape.hasFocus()));
+            assertThat(blocks.contains("security_c_confirm")).as(name).isEqualTo(confirming);
+            assertThat(blocks.contains("security_c_nothing")).as(name).isEqualTo(nothing);
+            assertThat(blocks.contains("security_c_other")).as(name).isEqualTo(!confirming && !nothing);
+        }
     }
 
     @Test
-    @DisplayName("Fragmented prompts are shorter than the complete one, NOTHING by about 16 %")
+    @DisplayName("All the blocks together are the original complete prompt, but for the lines that depend on the state")
+    void completeTemplateIsTheOriginalPromptButForTheStateLines() throws IOException {
+        List<String> original = read("/router-prompts/full_original.txt").lines().toList();
+        List<String> complete = assembler.completeTemplate().lines().toList();
+        List<String> edited = List.of("Ahora no hay nada pendiente", "Historial:", "C. ", "4. ", "5b. ");
+
+        assertThat(complete.stream().filter(l -> edited.stream().noneMatch(l::startsWith)).toList())
+                .isEqualTo(original.stream().filter(l -> edited.stream().noneMatch(l::startsWith)).toList());
+        for (String prefix : edited.subList(1, edited.size())) {
+            assertThat(complete.stream().filter(l -> l.startsWith(prefix)).count()).as(prefix).isEqualTo(1);
+            assertThat(original.stream().filter(l -> l.startsWith(prefix)).count()).as(prefix).isEqualTo(1);
+        }
+        assertThat(original).noneMatch(l -> l.startsWith("Ahora no hay nada pendiente"));
+        assertThat(complete).anyMatch(l -> l.startsWith("Ahora no hay nada pendiente"));
+    }
+
+    @Test
+    @DisplayName("Pruned prompts are shorter than the original complete one, NOTHING by about 16 %")
     void nothingPromptIsAboutSixteenPercentShorter() throws IOException {
-        String full = read(IntentPromptAssembler.FULL_PROMPT);
+        String full = read("/router-prompts/full_original.txt");
         String nothing = assembler.template(new Shape(Awaiting.NOTHING, false, false));
 
         assertThat(nothing.length()).isLessThan(full.length());
         assertThat((double) nothing.length() / full.length()).isBetween(0.80, 0.88);
+    }
+
+    private static List<Shape> allShapes() {
+        List<Shape> shapes = new ArrayList<>();
+        for (Awaiting awaiting : Awaiting.values()) {
+            for (boolean candidates : new boolean[]{false, true}) {
+                for (boolean focus : new boolean[]{false, true}) {
+                    shapes.add(new Shape(awaiting, candidates, focus));
+                }
+            }
+        }
+        return shapes;
     }
 
     @Test
