@@ -1,5 +1,8 @@
 package io.github.mikel0ne.l1copilot.config;
 
+import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareClefTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareProperties;
 import io.github.mikel0ne.l1copilot.agent.safety.CloudflareSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeClient;
@@ -13,9 +16,13 @@ import org.springframework.web.client.RestClient;
 public class SafetyJudgeConfig {
 
     @Bean
-    public SafetyJudgeClient safetyJudgeClient(SafetyJudgeProperties properties,
-                                               ObjectProvider<RestClient.Builder> builder) {
-        return new CloudflareSafetyJudgeClient(properties, properties.enabled() ? builder.getObject() : null);
+    public ClefTransport clefTransport(CloudflareProperties cloudflare, ObjectProvider<RestClient.Builder> builder) {
+        return new CloudflareClefTransport(cloudflare, builder::getObject);
+    }
+
+    @Bean
+    public SafetyJudgeClient safetyJudgeClient(SafetyJudgeProperties properties, ClefTransport transport) {
+        return new CloudflareSafetyJudgeClient(properties, transport);
     }
 
     @Bean

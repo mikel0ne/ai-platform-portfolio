@@ -1,5 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
+import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareClefTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareProperties;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge.Verdict.Outcome;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.PromptVersion;
@@ -58,8 +60,7 @@ class SafetyJudgeTest {
         FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(1.0);
         try (SafetyJudge off = judge(Mode.OFF, 0.005, client);
              SafetyJudge disabled = new SafetyJudge(new SafetyJudgeProperties(false, Mode.ENFORCE,
-                     SafetyJudgeProperties.Backend.CLEF_2, PromptVersion.V1, 0.005, TIMEOUT, 3,
-                     new SafetyJudgeProperties.Cloudflare(null, null)), client)) {
+                     SafetyJudgeProperties.Backend.CLEF_2, PromptVersion.V1, 0.005, TIMEOUT, 3), client)) {
             assertThat(off.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);
             assertThat(disabled.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);
             assertThat(off.mode()).isEqualTo(Mode.OFF);
@@ -72,7 +73,8 @@ class SafetyJudgeTest {
     @DisplayName("Enabled without Cloudflare credentials: the judge stays off instead of failing every turn")
     void missingCredentialsTurnTheJudgeOff() {
         SafetyJudgeProperties props = properties(Mode.ENFORCE, PromptVersion.V1, 0.005, TIMEOUT);
-        try (SafetyJudge judge = new SafetyJudge(props, new CloudflareSafetyJudgeClient(props, null))) {
+        try (SafetyJudge judge = new SafetyJudge(props, new CloudflareSafetyJudgeClient(props,
+                new CloudflareClefTransport(new CloudflareProperties(null, null), () -> null)))) {
             assertThat(judge.mode()).isEqualTo(Mode.OFF);
             assertThat(judge.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);
         }
@@ -158,7 +160,6 @@ class SafetyJudgeTest {
         assertThat(defaults.prompt()).isEqualTo(PromptVersion.V1);
         assertThat(defaults.threshold()).isEqualTo(0.005);
         assertThat(defaults.timeout()).isEqualTo(Duration.ofMillis(2500));
-        assertThat(defaults.cloudflare().hasCredentials()).isFalse();
     }
 
     @Test

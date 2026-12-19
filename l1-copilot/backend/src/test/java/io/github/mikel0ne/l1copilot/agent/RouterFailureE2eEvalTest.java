@@ -49,8 +49,7 @@ import static org.mockito.Mockito.when;
  * Replays each golden case the router got wrong through the real graph, with the router forced to its observed
  * decision, the real verifier and permissive simulated tools (every order cancellable and returnable).
  */
-@SpringBootTest(properties = {"copilot.turn-log.file.enabled=false", "copilot.turn-log.db.enabled=false",
-        "copilot.router.backend=gemini"})
+@SpringBootTest(properties = {"copilot.turn-log.file.enabled=false", "copilot.turn-log.db.enabled=false"})
 @EnabledIfEnvironmentVariable(named = "ROUTER_E2E_EVAL", matches = "true")
 class RouterFailureE2eEvalTest {
 

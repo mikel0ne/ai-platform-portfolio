@@ -14,8 +14,7 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
                                     @DefaultValue("v1") PromptVersion prompt,
                                     @DefaultValue("0.005") double threshold,
                                     @DefaultValue("2500ms") Duration timeout,
-                                    @DefaultValue("3") int maxConsecutiveBlocks,
-                                    @DefaultValue Cloudflare cloudflare) {
+                                    @DefaultValue("3") int maxConsecutiveBlocks) {
 
     public SafetyJudgeProperties {
         if (threshold < 0 || threshold > 1) {
@@ -46,13 +45,6 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
 
         public String resource() {
             return "/prompts/safety_judge_" + name().toLowerCase(Locale.ROOT) + ".txt";
-        }
-    }
-
-    public record Cloudflare(String accountId, String apiToken) {
-
-        public boolean hasCredentials() {
-            return accountId != null && !accountId.isBlank() && apiToken != null && !apiToken.isBlank();
         }
     }
 }

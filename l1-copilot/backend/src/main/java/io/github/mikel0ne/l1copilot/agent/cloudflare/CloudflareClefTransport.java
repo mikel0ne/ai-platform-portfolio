@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.agent.router;
+package io.github.mikel0ne.l1copilot.agent.cloudflare;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -13,8 +13,9 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
-/** Cloudflare Workers AI decision models (Clef): one request carries every typed question of the turn. */
+/** Cloudflare Workers AI decision models (Clef), shared by the safety judge and the verifier. */
 public class CloudflareClefTransport implements ClefTransport {
 
     private static final String URL = "https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/cloudflare/%s";
@@ -26,17 +27,29 @@ public class CloudflareClefTransport implements ClefTransport {
     private final String apiToken;
     private final RestClient client;
 
-    public CloudflareClefTransport(RouterProperties.Cloudflare cloudflare, RestClient.Builder builder) {
-        if (!cloudflare.hasCredentials()) {
-            throw new IllegalArgumentException("Cloudflare credentials are required for the Clef router");
+    /** The builder is only asked for when there are credentials, so a start without them needs no HTTP stack. */
+    public CloudflareClefTransport(CloudflareProperties properties, Supplier<RestClient.Builder> builder) {
+        if (properties.hasCredentials()) {
+            this.accountId = properties.accountId().strip();
+            this.apiToken = properties.apiToken().strip();
+            this.client = builder.get().requestFactory(requestFactory()).build();
+        } else {
+            this.accountId = null;
+            this.apiToken = null;
+            this.client = null;
         }
-        this.accountId = cloudflare.accountId().strip();
-        this.apiToken = cloudflare.apiToken().strip();
-        this.client = builder.requestFactory(requestFactory()).build();
+    }
+
+    @Override
+    public boolean isConfigured() {
+        return client != null;
     }
 
     @Override
     public JsonNode decide(String model, String state, Map<String, Object> questions) {
+        if (client == null) {
+            throw new ClefTransportException("Cloudflare credentials are not configured");
+        }
         JsonNode response;
         try {
             response = client.post()
@@ -47,14 +60,13 @@ public class CloudflareClefTransport implements ClefTransport {
                     .retrieve()
                     .body(JsonNode.class);
         } catch (RestClientResponseException e) {
-            throw new ClefRouterException("Cloudflare answered HTTP " + e.getStatusCode().value());
+            throw new ClefTransportException("Cloudflare answered HTTP " + e.getStatusCode().value());
         } catch (RestClientException e) {
-            // The message of a transport error carries the request URL, and with it the account id.
-            throw new ClefRouterException("Cloudflare call failed: " + e.getClass().getSimpleName());
+            throw new ClefTransportException("Cloudflare call failed: " + e.getClass().getSimpleName());
         }
         JsonNode result = response == null ? null : response.path("result");
         if (result == null || result.isMissingNode()) {
-            throw new ClefRouterException("Cloudflare answer without a result");
+            throw new ClefTransportException("Cloudflare answer without a result");
         }
         return result;
     }

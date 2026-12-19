@@ -35,8 +35,7 @@ import static org.mockito.Mockito.when;
 
         "copilot.turn-log.file.enabled=false",
         "copilot.turn-log.db.enabled=false",
-        "copilot.safety-judge.enabled=false",
-        "copilot.router.backend=gemini"})
+        "copilot.safety-judge.enabled=false"})
 @Transactional
 class SupportAgentFlowTest {
 

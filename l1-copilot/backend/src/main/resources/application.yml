@@ -105,17 +105,10 @@ copilot:
     threshold: 0.005
     timeout: 2500ms
     max-consecutive-blocks: 3
-    cloudflare:
-      account-id: ${CLOUDFLARE_ACCOUNT_ID:}
-      api-token: ${CLOUDFLARE_API_TOKEN:}
-  # Router backend: gemini (the deterministic langchain4j model above, the measured default) or clef-2 (Cloudflare
-  # Workers AI decision model, one typed question per field). clef-2 is unmeasured on orderId, navigation and
-  # orderRelated, so it stays opt-in; it needs CLOUDFLARE_* and without them falls back to gemini.
-  router:
-    backend: gemini
-    cloudflare:
-      account-id: ${CLOUDFLARE_ACCOUNT_ID:}
-      api-token: ${CLOUDFLARE_API_TOKEN:}
+  # Cloudflare Workers AI (Clef), shared by the safety judge and, when enabled, the verifier. Only from the environment.
+  cloudflare:
+    account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+    api-token: ${CLOUDFLARE_API_TOKEN:}
   # Per-user cap on chat turns (each one costs several LLM calls); over the limit the API answers 429 + Retry-After.
   rate-limit:
     enabled: true

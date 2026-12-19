@@ -31,8 +31,7 @@ import static org.mockito.Mockito.when;
         "langchain4j.gemini.api-key=test-key",
         "copilot.turn-log.file.enabled=false",
         "copilot.turn-log.db.enabled=false",
-        "copilot.safety-judge.enabled=false",
-        "copilot.router.backend=gemini"})
+        "copilot.safety-judge.enabled=false"})
 @Tag("security")
 class SecurityInjectionTest {
 
