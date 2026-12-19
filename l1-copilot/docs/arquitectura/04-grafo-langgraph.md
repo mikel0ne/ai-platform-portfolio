@@ -272,12 +272,12 @@ El flujo de `RouterNode.apply` es: atajos de UI → clasificación con LLM (una 
 
 Orden de las políticas (importa, está fijado por dependencias de lectura): `suspendForDigression` (retorno anticipado) → `resumeAfterDigression` → `recordIntent` → `dropTicketDraft` → `moveFocus` → `bindConfirmation` → `countClarifyAttempts`. El descarte del borrador va antes que el foco porque `routesToVerify` lee el `awaiting` y el borrador *efectivos*; el foco va antes que la confirmación porque `confirmsPendingAction` lee el pedido que escribió el paso de foco.
 
-El clasificador es un **AiService de LangChain4j con salida estructurada**. El prompt de sistema (reglas, intenciones, bloque de seguridad) vive en `src/main/resources/prompts/intent_classifier.txt` y se carga con `@SystemMessage(fromResource = ...)`; el historial viaja en el mensaje de usuario, dentro de un cerco marcado como no fiable:
+El clasificador es la interfaz `IntentClassifier`, con dos implementaciones que se eligen por `copilot.router.backend` (`gemini` por defecto; `clef-2` opcional, sin medir en `orderId`, `navigation` ni `orderRelated`). La de Gemini (`GeminiIntentClassifier`) envuelve un **AiService de LangChain4j con salida estructurada** que recibe el prompt de sistema ya montado: LangChain4j no tiene condicionales, así que `IntentPromptAssembler` concatena los bloques de `src/main/resources/prompts/router/*.txt` según el estado (`AWAITING`, si hay foco y si hay candidatos) y sustituye los valores de estado en una sola pasada. Solo se fragmentan las combinaciones de estado medidas (el prompt de `NOTHING` baja un 16 %); cualquier otra recibe el prompt completo `prompts/intent_classifier.txt`, que además es la referencia sin fragmentar. El historial viaja en el mensaje de usuario, dentro de un cerco marcado como no fiable:
 
 ```java
-public interface IntentClassifier {
+public interface Llm {
 
-    @SystemMessage(fromResource = "/prompts/intent_classifier.txt")
+    @SystemMessage("{{system}}")
     @UserMessage("""
             <historial_no_fiable>
             {{history}}
@@ -286,12 +286,14 @@ public interface IntentClassifier {
             MENSAJE ACTUAL DEL USUARIO:
             {{message}}
             """)
-    RouterDecision classify(@V("message") String message,
-                            @V("currentIntent") String currentIntent,
-                            @V("awaiting") String awaiting,
-                            @V("candidates") String candidates,
-                            @V("focusOrder") String focusOrder,
+    RouterDecision classify(@V("system") String system, @V("message") String message,
                             @V("history") String history);
+}
+
+public interface IntentClassifier {
+
+    RouterDecision classify(String message, String currentIntent, String awaiting, String candidates,
+                            String focusOrder, String history);
 
     record RouterDecision(String intent, Long orderId, String confirmation, String navigation,
                           boolean orderRelated) { ... }

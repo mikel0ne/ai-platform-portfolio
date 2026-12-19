@@ -95,3 +95,14 @@ python scripts/eval/safety_judge_eval.py --model gemini-3.1-flash-lite --max-req
 python scripts/eval/safety_judge_eval.py --model clef-flash clef-2 --max-neurons 3000   # tras las 00:00 UTC
 python scripts/eval/safety_judge_eval.py --report
 ```
+
+## Prompt del router fragmentado por estado
+
+`prompt_fragment_eval.py` mide el prompt real del router recortado según `AWAITING`, foco y candidatos (v1) y con una línea propia para `AWAITING=NOTHING` (v2, la que sirve la aplicación). Las variantes se construyen sobre `intent_classifier.txt` con anclas que fallan si el texto cambia. Los textos que debe producir el ensamblador Java (`IntentPromptAssembler`) están en `l1-copilot/backend/src/test/resources/router-prompts`; se regeneran con:
+
+```
+python -X utf8 scripts/eval/prompt_fragment_eval.py --export-fixtures l1-copilot/backend/src/test/resources/router-prompts
+```
+
+Si se edita un bloque de `prompts/router/` o `intent_classifier.txt`, hay que volver a medir y regenerar; el test `IntentPromptAssemblerTest` exige que ambos coincidan carácter a carácter.
+
