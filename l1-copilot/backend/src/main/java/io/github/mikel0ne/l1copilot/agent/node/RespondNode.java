@@ -32,18 +32,19 @@ public class RespondNode implements NodeAction<SupportState> {
     public Map<String, Object> apply(SupportState state) {
         log.debug("---RESPOND--- intent={} awaiting={}", state.intent(), state.awaiting());
 
-        Responder writer = state.intent() == Intent.CHATTY ? chattyResponder : responder;
+        Responder writer = state.intent() == Intent.CHATTY && !state.blocked() ? chattyResponder : responder;
 
-        String reply = writer.write(
+        String written = writer.write(
                 state.intent().name(),
                 state.awaiting().name(),
                 state.toolResult().isBlank() ? "(sin datos)" : state.toolResult(),
-                state.userMessage(),
+                state.blocked() ? Turn.BLOCKED_TEXT : state.userMessage(),
                 !state.orderCards().isEmpty() || !state.ticketCards().isEmpty(),
                 describeFocusOrder(state),
                 state.treatment().name(),
                 state.tentative(),
                 history.responder().render(state.history()));
+        String reply = state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
 
         return Map.of(
                 SupportState.REPLY, reply,

@@ -113,6 +113,17 @@ class IntentClassifierPromptTest {
         assertQuotesNoGoldenCase(prompt, version.resource());
     }
 
+    @Test
+    @DisplayName("The responder prompt, with its examples for unattended messages, quotes no golden case either")
+    void responderPromptDoesNotQuoteGoldenCases() throws Exception {
+        String prompt;
+        try (InputStream in = new ClassPathResource("prompts/responder.txt").getInputStream()) {
+            prompt = new String(in.readAllBytes(), StandardCharsets.UTF_8).toLowerCase(Locale.ROOT);
+        }
+
+        assertQuotesNoGoldenCase(prompt, "responder.txt");
+    }
+
     private static void assertQuotesNoGoldenCase(String prompt, String name) throws Exception {
         JsonNode cases;
         try (InputStream in = new ClassPathResource("golden-router-cases.json").getInputStream()) {

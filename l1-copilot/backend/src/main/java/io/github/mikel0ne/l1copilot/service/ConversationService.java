@@ -28,8 +28,9 @@ import java.util.Map;
 @Slf4j
 public class ConversationService {
 
-    // Only code sets it: it is no Intent, so no LLM output can ever produce it.
-    public static final String BLOCKED_INTENT = "BLOCKED";
+    // Only code sets them from the judge's verdict: they are no Intent, so no LLM output can ever produce them.
+    public static final String JAILBREAK_MODE = "JAILBREAK";
+    public static final String JAILBREAK_FINAL_MODE = "JAILBREAK_FINAL";
 
     private final CompiledGraph<SupportState> supportAgent;
     private final UserRepository userRepository;
@@ -95,14 +96,21 @@ public class ConversationService {
 
         trace.complete(state, reply, orders.size(), tickets.size());
 
+        String intent = mode(state);
         turnLogger.record(new TurnLogger.TurnLog(
                 conversationId, userId, message,
-                state.intent().name(), state.awaiting().name(), state.orderId().orElse(null),
+                intent, state.awaiting().name(), state.orderId().orElse(null),
                 orders.size(), tickets.size(), state.resolved(), reply, trace.traceId()));
 
-        String intent = state.blocked() ? BLOCKED_INTENT : state.intent().name();
         return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);
+    }
+
+    private static String mode(SupportState state) {
+        if (!state.blocked()) {
+            return state.intent().name();
+        }
+        return state.blockFinal() ? JAILBREAK_FINAL_MODE : JAILBREAK_MODE;
     }
 
     // The conversation id comes from the client, so the checkpoint is keyed by user too.

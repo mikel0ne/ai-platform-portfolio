@@ -131,7 +131,7 @@ public class SupportAgentGraph {
                 .addEdge("faq", "respond")
                 .addEdge("chatty", "respond")
                 .addEdge("fallback", "respond")
-                .addEdge("respond", END)
-                .addEdge("blocked", END);
+                .addEdge("blocked", "respond")
+                .addEdge("respond", END);
     }
 }
