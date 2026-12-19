@@ -108,6 +108,14 @@ copilot:
     cloudflare:
       account-id: ${CLOUDFLARE_ACCOUNT_ID:}
       api-token: ${CLOUDFLARE_API_TOKEN:}
+  # Router backend: clef-2 (Cloudflare Workers AI decision model, one typed question per field of the decision) or
+  # gemini (the deterministic langchain4j model above). clef-2 needs CLOUDFLARE_*; without them it falls back to gemini.
+  # Clef 2 measured ~75 neurons a call with the intent question alone (free tier: 10,000 a day): a demo, not traffic.
+  router:
+    backend: clef-2
+    cloudflare:
+      account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+      api-token: ${CLOUDFLARE_API_TOKEN:}
   # Per-user cap on chat turns (each one costs several LLM calls); over the limit the API answers 429 + Retry-After.
   rate-limit:
     enabled: true

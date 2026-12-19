@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // The environment the official SDK uses for experiments keeps eval traces apart from the app's own.
-@SpringBootTest(properties = "copilot.langfuse.environment=sdk-experiment")
+@SpringBootTest(properties = {"copilot.langfuse.environment=sdk-experiment", "copilot.router.backend=gemini"})
 @EnabledIfEnvironmentVariable(named = "ROUTER_EVAL", matches = "true")
 class RouterEvalTest {
 
