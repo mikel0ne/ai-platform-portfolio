@@ -10,7 +10,7 @@ export interface LoginResponse {
   token: string;
 }
 
-export type Intent = 'TRACKING' | 'CANCEL' | 'RETURN' | 'SUPPORT' | 'TICKETS' | 'FAQ' | 'CHATTY' | 'OTHER' | 'NONE';
+export type Intent = 'TRACKING' | 'CANCEL' | 'RETURN' | 'SUPPORT' | 'TICKETS' | 'FAQ' | 'CHATTY' | 'OTHER' | 'BLOCKED' | 'NONE';
 
 export interface ConfirmAction {
   orderId: number;

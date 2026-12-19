@@ -74,6 +74,7 @@ public class LangfuseTurnTracer {
             metadata("verdict", state.verdict().name());
             metadata("orderId", String.valueOf(state.orderId().orElse(null)));
             metadata("resolved", String.valueOf(state.resolved()));
+            metadata("blocked", String.valueOf(state.blocked()));
             metadata("treatment", state.treatment().name());
             metadata("ordersShown", String.valueOf(ordersShown));
             metadata("ticketsCreated", String.valueOf(ticketsCreated));
@@ -84,6 +85,8 @@ public class LangfuseTurnTracer {
                 scores.sendAsync(traceId, "verify_verdict", state.verdict().name(),
                         LangfuseScoreGateway.CATEGORICAL, null);
             }
+            state.safetyScore().ifPresent(score -> scores.sendAsync(traceId, "safety_judge", score,
+                    LangfuseScoreGateway.NUMERIC, state.blocked() ? "blocked" : null));
             scores.sendAsync(traceId, "resolved", state.resolved() ? 1 : 0,
                     LangfuseScoreGateway.BOOLEAN, null);
         }

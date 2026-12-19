@@ -373,6 +373,7 @@ import { ChatMessage, OrderCard, ReturnCard, TicketCard } from '../core/models';
     .intent-faq      { background: #cffafe; color: #0e7490; }
     .intent-chatty   { background: #fce7f3; color: #be185d; }
     .intent-other    { background: #e5e7eb; color: #374151; }
+    .intent-blocked  { background: #fef3c7; color: #92400e; }
 
     .confirm-action {
       margin-top: 10px;

@@ -28,6 +28,9 @@ import java.util.Map;
 @Slf4j
 public class ConversationService {
 
+    // Only code sets it: it is no Intent, so no LLM output can ever produce it.
+    public static final String BLOCKED_INTENT = "BLOCKED";
+
     private final CompiledGraph<SupportState> supportAgent;
     private final UserRepository userRepository;
     private final TreatmentPolicy treatmentPolicy;
@@ -97,7 +100,8 @@ public class ConversationService {
                 state.intent().name(), state.awaiting().name(), state.orderId().orElse(null),
                 orders.size(), tickets.size(), state.resolved(), reply, trace.traceId()));
 
-        return new ChatResult(reply, state.intent().name(),
+        String intent = state.blocked() ? BLOCKED_INTENT : state.intent().name();
+        return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);
     }
 
