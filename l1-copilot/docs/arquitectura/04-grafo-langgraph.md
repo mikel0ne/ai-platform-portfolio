@@ -252,6 +252,8 @@ public static String fromRouter(SupportState s) {
 
 Imports estáticos relevantes: `org.bsc.langgraph4j.StateGraph.START`, `...END`, `node_async`, `edge_async`, y las constantes `SupportRouting.TO_*`.
 
+El verificador (`Verifier`, usado por `VerifyNode`) tiene dos backends que se eligen por `copilot.verifier.backend`: `gemini` (por defecto, el modelo determinista de LangChain4j) y `clef-2` (Cloudflare Workers AI, con los mismos prompts `read_verifier.txt` / `action_verifier.txt` y el mismo veredicto, planteado como una pregunta tipada SURE/DOUBT/REJECT). Con Clef, un `SURE` cuya probabilidad queda por debajo de `copilot.verifier.sure-threshold` (0,9) cuenta como `DOUBT`; el umbral sale de 21 casos y está pendiente de validar con más. Si Cloudflare falla, el turno sigue el mismo camino que con un verificador Gemini caído; sin credenciales de Cloudflare se usa Gemini. El transporte HTTP es el mismo que usa el juez de seguridad.
+
 ## Contrato de los nodos
 
 Cada nodo es una clase Spring (`@Component`) que implementa `NodeAction<SupportState>`: recibe el estado y devuelve **solo las claves que actualiza** (LangGraph4j las fusiona según el `SCHEMA`).
