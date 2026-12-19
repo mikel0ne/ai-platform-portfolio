@@ -8,7 +8,14 @@ import io.github.mikel0ne.l1copilot.agent.router.RouterProperties.Backend;
 import io.github.mikel0ne.l1copilot.agent.router.RouterProperties.Cloudflare;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySource;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.web.client.RestClient;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -47,5 +54,24 @@ class RouterBackendSelectionTest {
     @DisplayName("The yml value clef-2 names the Cloudflare model clef-2")
     void backendNamesTheModel() {
         assertThat(Backend.CLEF_2.model()).isEqualTo("clef-2");
+    }
+
+    @Test
+    @DisplayName("Without configuration the router is Gemini")
+    void defaultBackendIsGemini() {
+        Binder binder = new Binder(new MapConfigurationPropertySource(Map.of()));
+
+        assertThat(binder.bindOrCreate("copilot.router", RouterProperties.class).backend()).isEqualTo(Backend.GEMINI);
+    }
+
+    @Test
+    @DisplayName("application.yml ships the router on Gemini, with Clef as an opt-in")
+    void shippedYmlRoutesWithGemini() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ClassPathResource("application.yml"));
+        ConfigurationPropertySource source = new MapConfigurationPropertySource(yaml.getObject());
+
+        assertThat(new Binder(source).bindOrCreate("copilot.router", RouterProperties.class).backend())
+                .isEqualTo(Backend.GEMINI);
     }
 }

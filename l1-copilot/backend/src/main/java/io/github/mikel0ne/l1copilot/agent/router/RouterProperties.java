@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import java.util.Locale;
 
 @ConfigurationProperties(prefix = "copilot.router")
-public record RouterProperties(@DefaultValue("clef-2") Backend backend,
+public record RouterProperties(@DefaultValue("gemini") Backend backend,
                                @DefaultValue Cloudflare cloudflare) {
 
     public enum Backend {
