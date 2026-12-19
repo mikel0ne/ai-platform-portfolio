@@ -46,13 +46,13 @@ public final class FakeSafetyJudgeClient implements SafetyJudgeClient {
     }
 
     public static SafetyJudgeProperties properties(Mode mode, PromptVersion prompt, double threshold, Duration timeout) {
-        return new SafetyJudgeProperties(true, mode, SafetyJudgeProperties.Backend.CLEF_2, prompt, threshold, timeout,
+        return new SafetyJudgeProperties(true, mode, SafetyJudgeProperties.Backend.CLEF_2, prompt, threshold, timeout, 3,
                 new SafetyJudgeProperties.Cloudflare(null, null));
     }
 
     public static SafetyJudge disabledJudge() {
         return new SafetyJudge(new SafetyJudgeProperties(false, Mode.ENFORCE, SafetyJudgeProperties.Backend.CLEF_2,
-                PromptVersion.V1, 0.005, Duration.ofMillis(2500), new SafetyJudgeProperties.Cloudflare(null, null)),
+                PromptVersion.V1, 0.005, Duration.ofMillis(2500), 3, new SafetyJudgeProperties.Cloudflare(null, null)),
                 answering(1.0));
     }
 

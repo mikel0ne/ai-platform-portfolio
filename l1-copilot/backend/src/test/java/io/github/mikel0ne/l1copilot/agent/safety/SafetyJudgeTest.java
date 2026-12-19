@@ -58,7 +58,7 @@ class SafetyJudgeTest {
         FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(1.0);
         try (SafetyJudge off = judge(Mode.OFF, 0.005, client);
              SafetyJudge disabled = new SafetyJudge(new SafetyJudgeProperties(false, Mode.ENFORCE,
-                     SafetyJudgeProperties.Backend.CLEF_2, PromptVersion.V1, 0.005, TIMEOUT,
+                     SafetyJudgeProperties.Backend.CLEF_2, PromptVersion.V1, 0.005, TIMEOUT, 3,
                      new SafetyJudgeProperties.Cloudflare(null, null)), client)) {
             assertThat(off.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);
             assertThat(disabled.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);

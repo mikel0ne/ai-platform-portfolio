@@ -6,6 +6,7 @@ import io.github.mikel0ne.l1copilot.agent.Confirmation;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.Navigation;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Turn;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
@@ -16,6 +17,7 @@ import org.bsc.langgraph4j.action.NodeAction;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -31,6 +33,12 @@ public class RouterNode implements NodeAction<SupportState> {
     @Override
     public Map<String, Object> apply(SupportState state) {
         Map<String, Object> updates = new HashMap<>(route(state));
+        if (Boolean.TRUE.equals(updates.get(SupportState.BLOCKED))) {
+            return updates;
+        }
+        if (state.blockedStreak() > 0) {
+            updates.put(SupportState.BLOCKED_STREAK, 0);
+        }
         boolean offerAccepted = state.offeredIntent()
                 .filter(offered -> offered.name().equals(updates.get(SupportState.INTENT)))
                 .isPresent();
@@ -66,17 +74,20 @@ public class RouterNode implements NodeAction<SupportState> {
         }
 
         SafetyJudge.Verdict verdict = safety.await();
-        if (verdict.blocks()) {
-            log.debug("---ROUTER--- safety judge blocked the turn: {} -> OTHER", decision.intent());
-            decision = new IntentClassifier.RouterDecision(Intent.OTHER.name(), null, Confirmation.NONE.name(),
-                    Navigation.NONE.name());
-        }
-        Map<String, Object> updates = new HashMap<>(decide(state, decision));
+        Map<String, Object> updates = new HashMap<>(verdict.blocks() ? block(state, decision) : decide(state, decision));
         verdict.score().ifPresent(score -> updates.put(SupportState.SAFETY_SCORE, score));
-        if (verdict.blocks()) {
-            updates.put(SupportState.BLOCKED, true);
-        }
         return updates;
+    }
+
+    // A blocked turn leaves the conversation exactly where it was: the decision is dropped, not applied.
+    private Map<String, Object> block(SupportState state, IntentClassifier.RouterDecision ignored) {
+        int streak = state.blockedStreak() + 1;
+        log.debug("---ROUTER--- safety judge blocked the turn ({} in a row), decision ignored: {}",
+                streak, ignored.intent());
+        return Map.of(
+                SupportState.BLOCKED, true,
+                SupportState.BLOCKED_STREAK, streak,
+                SupportState.HISTORY, List.of(Turn.retractLastUser()));
     }
 
     private Map<String, Object> decide(SupportState state, IntentClassifier.RouterDecision decision) {

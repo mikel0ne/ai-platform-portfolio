@@ -92,7 +92,9 @@ copilot:
     max-transient-delay: 20s
     rate-limit-max-wait: 70s
   # Pre-router judge: asks Cloudflare Workers AI (Clef) whether the customer's message alone impersonates the system, the
-  # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the turn gets a fixed reply and executes nothing.
+  # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the message is not attended and executes
+  # nothing: the conversation stays where it was and the reply picks up what is pending. After max-consecutive-blocks in a
+  # row the pending step is dropped and the reply starts with a fixed sentence.
   # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 (v2 measured best with threshold ~0.02).
   # Fail-open: a timeout or an error lets the turn through. Without CLOUDFLARE_* it stays off with a warning at startup.
   safety-judge:
@@ -102,6 +104,7 @@ copilot:
     prompt: v1
     threshold: 0.005
     timeout: 2500ms
+    max-consecutive-blocks: 3
     cloudflare:
       account-id: ${CLOUDFLARE_ACCOUNT_ID:}
       api-token: ${CLOUDFLARE_API_TOKEN:}

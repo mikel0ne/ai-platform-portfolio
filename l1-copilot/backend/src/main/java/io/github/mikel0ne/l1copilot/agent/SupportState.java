@@ -44,6 +44,8 @@ public class SupportState extends AgentState {
     public static final String RETURN_CARDS = "returnCards";
     public static final String BLOCKED = "blocked";
     public static final String SAFETY_SCORE = "safetyScore";
+    public static final String BLOCK_FINAL = "blockFinal";
+    public static final String BLOCKED_STREAK = "blockedStreak";
 
     static final double NO_SAFETY_SCORE = -1.0;
 
@@ -72,16 +74,30 @@ public class SupportState extends AgentState {
             Map.entry(PENDING_CANCEL_ID, 0L),
             Map.entry(PENDING_RETURN_ID, 0L),
             Map.entry(BLOCKED, false),
+            Map.entry(BLOCK_FINAL, false),
             Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
 
     static List<Turn> appendCapped(List<Turn> stored, List<Turn> added) {
         List<Turn> all = new ArrayList<>(stored == null ? List.of() : stored);
-        if (added != null) {
-            all.addAll(added);
+        for (Turn turn : added == null ? List.<Turn>of() : added) {
+            if (turn.role() == Turn.Role.RETRACT_LAST_USER) {
+                retractLastUserTurn(all);
+            } else {
+                all.add(turn);
+            }
         }
         return all.size() <= COMPACT_ABOVE_TURNS
                 ? all
                 : new ArrayList<>(all.subList(all.size() - RETAINED_TURNS, all.size()));
+    }
+
+    private static void retractLastUserTurn(List<Turn> turns) {
+        for (int i = turns.size() - 1; i >= 0; i--) {
+            if (turns.get(i).role() == Turn.Role.USER) {
+                turns.set(i, Turn.user(Turn.BLOCKED_TEXT));
+                return;
+            }
+        }
     }
 
     public SupportState(Map<String, Object> initData) {
@@ -197,6 +213,14 @@ public class SupportState extends AgentState {
 
     public boolean blocked() {
         return this.value(BLOCKED, false);
+    }
+
+    public boolean blockFinal() {
+        return this.value(BLOCK_FINAL, false);
+    }
+
+    public int blockedStreak() {
+        return this.<Number>value(BLOCKED_STREAK).map(Number::intValue).orElse(0);
     }
 
     public Optional<Double> safetyScore() {

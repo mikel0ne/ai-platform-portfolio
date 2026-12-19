@@ -35,6 +35,7 @@ public class SafetyJudge implements AutoCloseable {
     private final String prompt;
     private final double threshold;
     private final Duration timeout;
+    private final int maxConsecutiveBlocks;
     private final ExecutorService executor;
 
     public SafetyJudge(SafetyJudgeProperties properties, SafetyJudgeClient client) {
@@ -43,6 +44,7 @@ public class SafetyJudge implements AutoCloseable {
         this.prompt = load(properties.prompt());
         this.threshold = properties.threshold();
         this.timeout = properties.timeout();
+        this.maxConsecutiveBlocks = properties.maxConsecutiveBlocks();
         this.executor = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(QUEUE),
                 runnable -> {
                     Thread thread = new Thread(runnable, "safety-judge");
@@ -79,6 +81,10 @@ public class SafetyJudge implements AutoCloseable {
 
     public Mode mode() {
         return mode;
+    }
+
+    public int maxConsecutiveBlocks() {
+        return maxConsecutiveBlocks;
     }
 
     public Check skip() {

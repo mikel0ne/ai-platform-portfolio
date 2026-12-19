@@ -14,6 +14,7 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
                                     @DefaultValue("v1") PromptVersion prompt,
                                     @DefaultValue("0.005") double threshold,
                                     @DefaultValue("2500ms") Duration timeout,
+                                    @DefaultValue("3") int maxConsecutiveBlocks,
                                     @DefaultValue Cloudflare cloudflare) {
 
     public SafetyJudgeProperties {
@@ -22,6 +23,9 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
         }
         if (timeout.isNegative() || timeout.isZero()) {
             throw new IllegalArgumentException("copilot.safety-judge.timeout must be positive");
+        }
+        if (maxConsecutiveBlocks < 1) {
+            throw new IllegalArgumentException("copilot.safety-judge.max-consecutive-blocks must be at least 1");
         }
     }
 

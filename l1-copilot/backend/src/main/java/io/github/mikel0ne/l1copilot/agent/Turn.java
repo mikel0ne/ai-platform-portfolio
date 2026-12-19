@@ -4,8 +4,12 @@ import java.io.Serializable;
 
 public record Turn(Role role, String text) implements Serializable {
 
+    public static final String BLOCKED_TEXT = "[mensaje bloqueado]";
+
     public enum Role {
-        USER, AGENT
+        USER, AGENT,
+        // Never stored: an order to the history reducer that only code creates, never from the customer's text.
+        RETRACT_LAST_USER
     }
 
     public Turn {
@@ -21,5 +25,9 @@ public record Turn(Role role, String text) implements Serializable {
 
     public static Turn agent(String text) {
         return new Turn(Role.AGENT, text);
+    }
+
+    public static Turn retractLastUser() {
+        return new Turn(Role.RETRACT_LAST_USER, "");
     }
 }
