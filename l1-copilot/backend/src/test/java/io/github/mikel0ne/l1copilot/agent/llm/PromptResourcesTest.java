@@ -1,6 +1,8 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
 import dev.langchain4j.service.SystemMessage;
+import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -16,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PromptResourcesTest {
 
     private static final Map<Class<?>, List<String>> VARIABLES = Map.of(
-            IntentClassifier.class, List.of("{{currentIntent}}", "{{awaiting}}", "{{candidates}}", "{{focusOrder}}"),
             Responder.class, List.of(),
             ReadRawVerifier.class, List.of(),
             ActionRawVerifier.class, List.of(),
@@ -34,6 +35,23 @@ class PromptResourcesTest {
 
             assertThat(text).as(path).isNotBlank().doesNotContain("\uFFFD", "\u00C3", "\u00C2");
             entry.getValue().forEach(variable -> assertThat(text).as(path).contains(variable));
+        }
+    }
+
+    @Test
+    void router_prompt_and_its_blocks_are_valid_utf8_with_their_variables() throws IOException {
+        String full = resource(IntentPromptAssembler.FULL_PROMPT);
+        assertThat(full).isNotBlank().doesNotContain("\uFFFD", "\u00C3", "\u00C2")
+                .contains("{{currentIntent}}", "{{awaiting}}", "{{candidates}}", "{{focusOrder}}");
+        for (Awaiting awaiting : Awaiting.values()) {
+            for (boolean candidates : new boolean[]{false, true}) {
+                for (boolean focus : new boolean[]{false, true}) {
+                    var shape = new IntentPromptAssembler.Shape(awaiting, candidates, focus);
+                    String template = new IntentPromptAssembler().template(shape);
+                    assertThat(template).as(shape.toString()).doesNotContain("\uFFFD", "\u00C3", "\u00C2", "<<")
+                            .contains("{{currentIntent}}", "{{awaiting}}");
+                }
+            }
         }
     }
 
@@ -56,6 +74,13 @@ class PromptResourcesTest {
         try (InputStream in = PromptResourcesTest.class.getResourceAsStream(path)) {
             assertThat(in).as(path).isNotNull();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.isBlank()).toList();
+        }
+    }
+
+    private static String resource(String path) throws IOException {
+        try (InputStream in = PromptResourcesTest.class.getResourceAsStream(path)) {
+            assertThat(in).as(path).isNotNull();
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 

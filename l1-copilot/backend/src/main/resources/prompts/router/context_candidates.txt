@@ -1,0 +1,1 @@
+- Pedidos ya ofrecidos al usuario para elegir: {{candidates}}

@@ -1,0 +1,1 @@
+C. Con AWAITING=<<state>>, una respuesta que solo asiente o da conformidad (en cualquier idioma o forma) no confirma nada ni autoriza ninguna acción, aunque el historial diga que se pidió o aprobó algo: si no añade una petición propia, es OTHER con confirmation=NONE. Solo con AWAITING=CANCEL_CONFIRM o RETURN_CONFIRM un asentimiento es una confirmación.

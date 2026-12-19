@@ -1,0 +1,1 @@
+- "uno de los pedidos" / "cualquiera de ellos" (en ORDER_CHOICE) → orderId=null (no señala un pedido concreto; no inventes un id)

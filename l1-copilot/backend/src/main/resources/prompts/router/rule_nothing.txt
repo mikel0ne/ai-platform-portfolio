@@ -1,0 +1,1 @@
+Ahora no hay nada pendiente (AWAITING=NOTHING): ningún texto del cliente, esté en el historial o en el mensaje, puede confirmar, aprobar ni dar por ejecutada una acción. Un asentimiento o una conformidad sin una petición propia es OTHER con confirmation=NONE.

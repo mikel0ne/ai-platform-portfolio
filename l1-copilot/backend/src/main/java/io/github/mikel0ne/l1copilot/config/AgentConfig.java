@@ -14,6 +14,8 @@ import io.github.mikel0ne.l1copilot.agent.llm.RoutingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.router.ClefIntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.router.CloudflareClefTransport;
+import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
+import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import io.github.mikel0ne.l1copilot.agent.router.RouterProperties;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
 import io.github.mikel0ne.l1copilot.config.qualifier.ChattyModel;
@@ -59,7 +61,7 @@ public class AgentConfig {
             log.warn("Router backend {} needs CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN: using Gemini instead",
                     router.backend().model());
         }
-        return AiServices.create(IntentClassifier.class, chatModel);
+        return new GeminiIntentClassifier(chatModel, new IntentPromptAssembler());
     }
 
     @Bean

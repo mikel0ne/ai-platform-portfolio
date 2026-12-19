@@ -7,7 +7,8 @@ import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
-import dev.langchain4j.service.AiServices;
+import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
+import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -43,7 +46,7 @@ class IntentClassifierPromptTest {
                 return ChatResponse.builder().aiMessage(AiMessage.from("{\"intent\":\"OTHER\"}")).build();
             }
         };
-        classifier = AiServices.create(IntentClassifier.class, capturing);
+        classifier = new GeminiIntentClassifier(capturing, new IntentPromptAssembler());
     }
 
     @Test
@@ -99,6 +102,20 @@ class IntentClassifierPromptTest {
                 .map(m -> ((SystemMessage) m).text()).findFirst().orElseThrow().toLowerCase(Locale.ROOT);
 
         assertQuotesNoGoldenCase(system, "intent_classifier.txt");
+    }
+
+    @Test
+    @DisplayName("No router prompt block quotes a golden case either")
+    void promptBlocksDoNotQuoteGoldenCases() throws Exception {
+        Resource[] blocks = new PathMatchingResourcePatternResolver().getResources("classpath:prompts/router/*.txt");
+        assertThat(blocks).isNotEmpty();
+        for (Resource block : blocks) {
+            String text;
+            try (InputStream in = block.getInputStream()) {
+                text = new String(in.readAllBytes(), StandardCharsets.UTF_8).toLowerCase(Locale.ROOT);
+            }
+            assertQuotesNoGoldenCase(text, "prompts/router/" + block.getFilename());
+        }
     }
 
     @ParameterizedTest

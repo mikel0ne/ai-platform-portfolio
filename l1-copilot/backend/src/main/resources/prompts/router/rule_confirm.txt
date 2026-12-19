@@ -1,0 +1,1 @@
+4. Si AWAITING es <<state>>, interpreta si el usuario confirma (confirmation=YES), rechaza (confirmation=NO) o dice otra cosa (confirmation=NONE) y mantén la intención vigente (<<action>>).

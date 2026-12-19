@@ -1,0 +1,1 @@
+C. Solo con AWAITING=CANCEL_CONFIRM o RETURN_CONFIRM un asentimiento es una confirmación (regla 4).
