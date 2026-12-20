@@ -387,8 +387,6 @@ La skill `faq` (intención `FAQ`: preguntas generales sobre envíos, devolucione
 
 ### `resolve_order` — desambiguación proactiva
 
-Con intención `CANCEL` el listado y las tarjetas solo incluyen pedidos cancelables (`CREATED`/`PAID`, la misma regla que `cancel_check`); si el cliente tiene pedidos pero ninguno lo es, el Responder recibe el hecho «el cliente no tiene pedidos que se puedan cancelar» y no queda nada pendiente. Para el resto de intenciones se ofrecen todos.
-
 ```java
 List<OrderSummary> recent = orderService.getRecentOrders(state.userId());
 List<String> candidates = recent.stream().map(OrderCandidates::describe).toList();  // "#123 Portátil (IN_DELIVERY, pedido el ...)"
