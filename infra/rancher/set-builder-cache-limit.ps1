@@ -35,7 +35,7 @@ function ConvertTo-LocalRef([string]$ref) {
 
 $raw = & kubectl get pods,deployments,statefulsets,daemonsets,cronjobs,jobs -A -o json 2>$null
 if ($LASTEXITCODE -ne 0) { Write-Host '    [!]  builder cache: kubectl did not answer, limit left as is'; exit 0 }
-$refs = foreach ($o in (($raw -join "`n") | ConvertFrom-Json -Depth 100).items) {
+$refs = foreach ($o in (($raw -join "`n") | ConvertFrom-Json).items) {
     $spec = switch ($o.kind) { 'Pod' { $o.spec } 'CronJob' { $o.spec.jobTemplate.spec.template.spec } default { $o.spec.template.spec } }
     foreach ($c in @($spec.initContainers) + @($spec.containers) | Where-Object { $_ }) { $c.image }
 }
@@ -54,7 +54,7 @@ $unresolved = foreach ($ref in @($refs) + $AlwaysKeepImages | Sort-Object -Uniqu
 if ($unresolved) { foreach ($id in Invoke-Docker image inspect --format '{{.Id}}' @unresolved) { if ($id) { $needed["$id".Trim()] = $true } } }
 
 # The limit only depends on the needed image set: reuse it while that set is unchanged and the result is recent.
-$key = [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData(
+$key = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash(
         [Text.Encoding]::UTF8.GetBytes((($needed.Keys | Sort-Object) -join "`n")))).Replace('-', '').ToLower()
 $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $state = "$(& rdctl shell -- sh -c "cat $StateFile 2>/dev/null; echo; cat $ValueFile 2>/dev/null" 2>$null)".Split(' ', [StringSplitOptions]::RemoveEmptyEntries)
