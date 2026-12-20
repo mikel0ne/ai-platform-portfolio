@@ -167,7 +167,7 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-cancel-reset", "Quiero cancelar otro");
         assertThat(turn3.resolved()).isFalse();
-        assertThat(turn3.reply()).contains("#123").contains("#789").contains("CANCELLED");
+        assertThat(turn3.reply()).contains("no tiene pedidos que se puedan cancelar").doesNotContain("#456");
     }
 
     @Test
@@ -798,12 +798,20 @@ class SupportAgentFlowTest {
         verify(verifier, times(1)).verify(any(), any(), any(), any());
     }
 
+    // The seed leaves u-001 a single cancellable order, which the cancel flow resolves without offering a list.
+    private void makeSecondOrderCancellable() {
+        var shipped = orderRepository.findById(123L).orElseThrow();
+        shipped.setStatus(OrderStatus.PAID);
+        orderRepository.saveAndFlush(shipped);
+    }
+
     @Test
     @DisplayName("Card pick for a cancellation, then the confirm button: no router or verifier after the first turn")
     void cardPickThenConfirmCancelsWithoutRouterOrVerifier() {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
 
+        makeSecondOrderCancellable();
         var turn1 = conversationService.chat("u-001", "conv-pick-cancel", "quiero cancelar un pedido");
         assertThat(turn1.ordersSelectable()).isTrue();
 
@@ -825,6 +833,7 @@ class SupportAgentFlowTest {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
 
+        makeSecondOrderCancellable();
         conversationService.chat("u-001", "conv-pick-foreign", "quiero cancelar un pedido");
         var turn2 = conversationService.chat("u-001", "conv-pick-foreign", null, UiAction.PICK_ORDER, 200L);
 
