@@ -1,9 +1,5 @@
 package io.github.mikel0ne.l1copilot.config;
 
-import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.model.googleai.GeminiThinkingConfig;
-import dev.langchain4j.model.googleai.GeminiThinkingConfig.GeminiThinkingLevel;
-import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareClefTransport;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareProperties;
@@ -22,8 +18,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 
-import java.time.Duration;
-
 @Configuration
 @Slf4j
 public class SafetyJudgeConfig {
@@ -34,13 +28,20 @@ public class SafetyJudgeConfig {
     }
 
     @Bean
+    public GeminiFallbackModels geminiFallbackModels(LangChain4jProperties gemini) {
+        return new GeminiFallbackModels(gemini.apiKey());
+    }
+
+    @Bean
     public SafetyJudgeClient safetyJudgeClient(SafetyJudgeProperties properties, ClefTransport transport,
-                                               LangChain4jProperties gemini, CircuitBreakerProperties breaker) {
-        return safetyJudgeClientFor(properties, transport, gemini, breaker);
+                                               LangChain4jProperties gemini, GeminiFallbackModels fallbackModels,
+                                               CircuitBreakerProperties breaker) {
+        return safetyJudgeClientFor(properties, transport, gemini, fallbackModels, breaker);
     }
 
     static SafetyJudgeClient safetyJudgeClientFor(SafetyJudgeProperties properties, ClefTransport transport,
-                                                  LangChain4jProperties gemini, CircuitBreakerProperties breaker) {
+                                                  LangChain4jProperties gemini, GeminiFallbackModels fallbackModels,
+                                                  CircuitBreakerProperties breaker) {
         SafetyJudgeClient clef = new CloudflareSafetyJudgeClient(properties, transport);
         SafetyJudgeProperties.Fallback fallback = properties.fallback();
         if (!fallback.enabled() || !StringUtils.hasText(gemini.apiKey())) {
@@ -48,20 +49,8 @@ public class SafetyJudgeConfig {
         }
         log.info("Safety judge fallback: {} (circuit opens after {} failures for {} s)", fallback.model(),
                 breaker.failureThreshold(), breaker.openDuration().toSeconds());
-        return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModel(fallback, gemini)),
+        return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model())),
                 new FallbackCircuitBreaker("safety-judge", breaker));
-    }
-
-    // No retries of its own: the breaker already decides when to stop trusting a backend.
-    private static ChatModel fallbackModel(SafetyJudgeProperties.Fallback fallback, LangChain4jProperties gemini) {
-        return GoogleAiGeminiChatModel.builder()
-                .apiKey(gemini.apiKey())
-                .modelName(fallback.model())
-                .temperature(0.0)
-                .timeout(Duration.ofSeconds(10))
-                .maxRetries(0)
-                .thinkingConfig(GeminiThinkingConfig.builder().thinkingLevel(GeminiThinkingLevel.MINIMAL).build())
-                .build();
     }
 
     @Bean

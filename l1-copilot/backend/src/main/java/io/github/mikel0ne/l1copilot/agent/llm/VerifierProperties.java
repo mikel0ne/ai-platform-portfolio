@@ -12,7 +12,7 @@ public record VerifierProperties(@DefaultValue("clef-2") Backend backend,
                                  @DefaultValue Fallback fallback) {
 
     public VerifierProperties(Backend backend, double sureThreshold) {
-        this(backend, sureThreshold, new Fallback(true));
+        this(backend, sureThreshold, new Fallback(true, Fallback.DEFAULT_MODEL));
     }
 
     @ConstructorBinding
@@ -22,8 +22,22 @@ public record VerifierProperties(@DefaultValue("clef-2") Backend backend,
         }
     }
 
-    /** The Gemini verifier answers when Clef fails or its circuit is open. */
-    public record Fallback(@DefaultValue("true") boolean enabled) {
+    /** The Gemini model named here answers when Clef fails or its circuit is open, not the router's model. */
+    public record Fallback(@DefaultValue("true") boolean enabled,
+                           @DefaultValue(DEFAULT_MODEL) String model) {
+
+        public static final String DEFAULT_MODEL = "gemini-3.1-flash-lite";
+
+        public Fallback(boolean enabled) {
+            this(enabled, DEFAULT_MODEL);
+        }
+
+        @ConstructorBinding
+        public Fallback {
+            if (model == null || model.isBlank()) {
+                throw new IllegalArgumentException("copilot.verifier.fallback.model must not be blank");
+            }
+        }
     }
 
     public enum Backend {

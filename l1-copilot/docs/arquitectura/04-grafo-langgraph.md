@@ -519,12 +519,29 @@ pregunta tipada con probabilidades). Cada uno tiene un respaldo en Gemini detrá
 - **Semiabierto**: pasado ese tiempo, una sola llamada de prueba va a Clef; si responde bien el circuito se cierra, si falla se reabre.
 
 El respaldo del juez (`GeminiSafetyJudgeClient`, `copilot.safety-judge.fallback.model`, por defecto `gemini-3.1-flash-lite`,
-razonamiento mínimo, temperatura 0) recibe el mismo prompt V1/V2 y contesta SÍ/NO: SÍ cuenta como p=1,0 y NO como p=0,0, sin
-probabilidades intermedias, así que cualquier umbral lo marca igual. El del verificador es el verificador Gemini de siempre
-(`copilot.verifier.fallback.enabled`). Si fallan los dos, el juez sigue siendo fail-open y el verificador falla el turno como
+razonamiento mínimo, temperatura 0) recibe el mismo prompt (V1, V2 o V2B, según `copilot.safety-judge.prompt`) y contesta SÍ/NO: SÍ cuenta como p=1,0 y NO como p=0,0, sin
+probabilidades intermedias, así que cualquier umbral lo marca igual. El del verificador (`copilot.verifier.fallback.model`,
+mismo valor por defecto, mismos prompts, razonamiento mínimo y temperatura 0; se apaga con `copilot.verifier.fallback.enabled`)
+tampoco usa el modelo del router y el Responder. Si fallan los dos, el juez sigue siendo fail-open y el verificador falla el turno como
 modelo no disponible. Sin credenciales Cloudflare el juez queda apagado y el verificador usa Gemini directo, ambos con aviso.
 Los turnos atendidos por el respaldo llevan `judgeBackend` / `verifierBackend` = `gemini-fallback` en los metadatos de la traza
 Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN cada apertura y cierre del circuito.
+
+### Qué modelo gasta cada componente y cuántas llamadas por turno
+
+| Componente | Modelo | Llamadas por turno | Cuota que gasta |
+|---|---|---|---|
+| Juez de seguridad | Clef 2 (Cloudflare) | 1 por mensaje de texto libre (ninguna en acciones de botón) | neuronas de Cloudflare |
+| Router (`IntentClassifier`) | `langchain4j.gemini.model-name` | 1 por mensaje de texto libre | Gemini del modelo principal |
+| Verificador | Clef 2 (Cloudflare) | 1 solo en acciones frescas CANCEL / RETURN / SUPPORT | neuronas de Cloudflare |
+| Responder | `langchain4j.gemini.model-name` | 1 | Gemini del modelo principal |
+| Redactor de incidencias | `langchain4j.gemini.model-name` | 1 al redactar una incidencia | Gemini del modelo principal |
+| Respaldo del juez | `copilot.safety-judge.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
+| Respaldo del verificador | `copilot.verifier.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
+
+Los dos respaldos comparten un único cliente por nombre de modelo (`GeminiFallbackModels`): con el mismo modelo en los dos no se
+crea un cliente duplicado. Como el modelo de los respaldos es distinto del principal, una caída de Clef no agota la cuota del
+router ni del Responder.
 
 ## Observabilidad y testing del grafo
 

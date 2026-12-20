@@ -1,6 +1,8 @@
 package io.github.mikel0ne.l1copilot.config;
 
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.FallbackVerifier;
@@ -23,6 +25,9 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.mock;
 
 class VerifierBackendSelectionTest {
@@ -117,6 +122,35 @@ class VerifierBackendSelectionTest {
                 transport(true), new CircuitBreakerProperties(3, Duration.ofMinutes(5)));
 
         assertThat(branch(noFallback, "read")).isInstanceOf(ClefVerifier.class);
+    }
+
+    @Test
+    @DisplayName("When Clef fails the verifier asks the configured fallback model, never the router's one")
+    void fallbackUsesItsOwnModel() {
+        ChatModel router = mock(ChatModel.class);
+        ChatModel fallbackModel = mock(ChatModel.class);
+        ClefTransport failing = new ClefTransport() {
+            @Override
+            public JsonNode decide(String model, String state, Map<String, Object> questions) {
+                throw new ClefTransportException("HTTP 503");
+            }
+
+            @Override
+            public boolean isConfigured() {
+                return true;
+            }
+        };
+        Verifier verifier = AgentConfig.verifierFor(new VerifierProperties(Backend.CLEF_2, 0.9), router, fallbackModel,
+                failing, new CircuitBreakerProperties(3, Duration.ofMinutes(5)));
+
+        try {
+            verifier.verify("cancela el pedido", "CANCEL", "#1");
+        } catch (RuntimeException expected) {
+            // the mocked model returns nothing; only who was asked matters
+        }
+
+        verify(fallbackModel).chat(any(ChatRequest.class));
+        verify(router, never()).chat(any(ChatRequest.class));
     }
 
     private static boolean clefBranches(Verifier verifier) throws Exception {

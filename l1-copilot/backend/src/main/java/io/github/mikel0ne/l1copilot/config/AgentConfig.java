@@ -36,6 +36,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.util.StringUtils;
 
 @Configuration
 @Slf4j
@@ -66,16 +67,23 @@ public class AgentConfig {
 
     @Bean
     public Verifier verifier(@Deterministic ChatModel chatModel, VerifierProperties properties, ClefTransport clef,
-                             CircuitBreakerProperties breaker) {
-        return verifierFor(properties, chatModel, clef, breaker);
+                             CircuitBreakerProperties breaker, GeminiFallbackModels fallbackModels,
+                             LangChain4jProperties gemini) {
+        ChatModel fallbackModel = StringUtils.hasText(gemini.apiKey())
+                ? fallbackModels.get(properties.fallback().model())
+                : chatModel;
+        return verifierFor(properties, chatModel, fallbackModel, clef, breaker);
+    }
+
+    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef,
+                                CircuitBreakerProperties breakerProperties) {
+        return verifierFor(properties, chatModel, chatModel, clef, breakerProperties);
     }
 
     // Without Cloudflare credentials a Clef verifier could not answer a single turn, so it falls back to Gemini.
-    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef,
-                                CircuitBreakerProperties breakerProperties) {
-        ReadRawVerifier geminiRead = AiServices.create(ReadRawVerifier.class, chatModel);
-        ActionRawVerifier geminiAction = AiServices.create(ActionRawVerifier.class, chatModel);
-        Verifier gemini = new RoutingVerifier(new ParsingVerifier(geminiRead::verify), new ParsingVerifier(geminiAction::verify));
+    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ChatModel fallbackModel,
+                                ClefTransport clef, CircuitBreakerProperties breakerProperties) {
+        Verifier gemini = geminiVerifier(chatModel);
         if (!properties.backend().isClef()) {
             return gemini;
         }
@@ -86,7 +94,7 @@ public class AgentConfig {
         }
         log.info("Verifier on {} (Cloudflare Workers AI), SURE below {} counts as DOUBT, Gemini fallback {}",
                 properties.backend().model(), properties.sureThreshold(),
-                properties.fallback().enabled() ? "on" : "off");
+                properties.fallback().enabled() ? "on (" + properties.fallback().model() + ")" : "off");
         String model = properties.backend().model();
         Verifier clefRead = new ClefVerifier(clef, model, "/prompts/read_verifier.txt", properties.sureThreshold());
         Verifier clefAction = new ClefVerifier(clef, model, "/prompts/action_verifier.txt", properties.sureThreshold());
@@ -94,8 +102,15 @@ public class AgentConfig {
             return new RoutingVerifier(clefRead, clefAction);
         }
         FallbackCircuitBreaker breaker = new FallbackCircuitBreaker("verifier", breakerProperties);
-        return new RoutingVerifier(new FallbackVerifier(clefRead, gemini, breaker),
-                new FallbackVerifier(clefAction, gemini, breaker));
+        Verifier fallback = geminiVerifier(fallbackModel);
+        return new RoutingVerifier(new FallbackVerifier(clefRead, fallback, breaker),
+                new FallbackVerifier(clefAction, fallback, breaker));
+    }
+
+    private static Verifier geminiVerifier(ChatModel model) {
+        ReadRawVerifier read = AiServices.create(ReadRawVerifier.class, model);
+        ActionRawVerifier action = AiServices.create(ActionRawVerifier.class, model);
+        return new RoutingVerifier(new ParsingVerifier(read::verify), new ParsingVerifier(action::verify));
     }
 
     @Bean
