@@ -95,6 +95,8 @@ class SafetyJudgeFlowTest {
                 .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
     }
 
     @Test

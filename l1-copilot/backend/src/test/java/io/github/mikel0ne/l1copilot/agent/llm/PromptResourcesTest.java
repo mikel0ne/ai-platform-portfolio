@@ -63,11 +63,20 @@ class PromptResourcesTest {
 
         assertThat(monolithic).filteredOn(l -> !l.startsWith("Umbral "))
                 .allSatisfy(l -> assertThat(read.contains(l) || action.contains(l)).as(l).isTrue());
-        assertThat(monolithic).containsAll(read).containsAll(action);
+        assertThat(monolithic).containsAll(withoutContext(read)).containsAll(withoutContext(action));
+        assertThat(read).contains(CONTEXT_HEADER);
+        assertThat(action).contains(CONTEXT_HEADER);
         assertThat(read).noneMatch(l -> l.startsWith("- ACCIONES") || l.startsWith("Guías"));
         assertThat(action).noneMatch(l -> l.startsWith("- GESTIONES DE LECTURA"));
         assertThat(read).anyMatch(l -> l.contains("\"REJECT\""));
         assertThat(action).anyMatch(l -> l.contains("\"REJECT\""));
+    }
+
+    private static final String CONTEXT_HEADER = "Contexto de la conversación:";
+
+    private static List<String> withoutContext(List<String> prompt) {
+        int start = prompt.indexOf(CONTEXT_HEADER);
+        return start < 0 ? prompt : prompt.subList(0, start);
     }
 
     private static List<String> lines(String path) throws IOException {

@@ -75,6 +75,8 @@ class SupportAgentFlowTest {
 
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
     }
 
     @Test
@@ -337,6 +339,8 @@ class SupportAgentFlowTest {
 
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("DOUBT", "queja vaga, sin problema concreto"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("DOUBT", "queja vaga, sin problema concreto"));
 
         var turn = conversationService.chat("u-001", "conv-verify", "menudo desastre de tienda, de verdad");
 
@@ -354,6 +358,8 @@ class SupportAgentFlowTest {
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"));
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("REJECT", "es una pregunta general, no una incidencia"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("REJECT", "es una pregunta general, no una incidencia"));
 
         var turn = conversationService.chat("u-001", "conv-reject", "¿y cómo van las devoluciones?");
 
@@ -369,6 +375,8 @@ class SupportAgentFlowTest {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("TRACKING", null, "NONE", "NONE"));
         when(verifier.verify(any(), any(), any()))
+                .thenReturn(new Verifier.Decision("DOUBT", "no está claro si quiere el envío"));
+        when(verifier.verify(any(), any(), any(), any()))
                 .thenReturn(new Verifier.Decision("DOUBT", "no está claro si quiere el envío"));
 
         var turn = conversationService.chat("u-001", "conv-tentative", "a ver mis cosas");
@@ -386,6 +394,8 @@ class SupportAgentFlowTest {
 
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"));
         when(verifier.verify(any(), any(), any()))
+                .thenReturn(new Verifier.Decision("DOUBT", "no está claro"));
+        when(verifier.verify(any(), any(), any(), any()))
                 .thenReturn(new Verifier.Decision("DOUBT", "no está claro"));
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft(
                 "Monitor que no enciende", "El monitor recibido no enciende y llegó dañado."));
@@ -414,6 +424,8 @@ class SupportAgentFlowTest {
                 .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("DOUBT", "no está claro si quiere cancelar"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("DOUBT", "no está claro si quiere cancelar"));
 
         var turn1 = conversationService.chat("u-002", "conv-clar-cancel", "lo del pedido 200, ya sabes");
         assertThat(turn1.reply()).contains("CLARIFY");
@@ -422,7 +434,7 @@ class SupportAgentFlowTest {
 
         assertThat(turn2.reply()).doesNotContain("CLARIFY");
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CREATED);
-        verify(verifier, times(1)).verify(any(), any(), any());
+        verify(verifier, times(1)).verify(any(), any(), any(), any());
     }
 
     @Test
@@ -498,6 +510,10 @@ class SupportAgentFlowTest {
 
                 .thenReturn(new RouterDecision("TRACKING", null, "NONE", "NONE"));
         when(verifier.verify(any(), any(), any()))
+                .thenReturn(new Verifier.Decision("SURE", "consulta clara"))
+                .thenReturn(new Verifier.Decision("REJECT", "no pide cancelar nada"))
+                .thenReturn(new Verifier.Decision("SURE", "consulta clara"));
+        when(verifier.verify(any(), any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "consulta clara"))
                 .thenReturn(new Verifier.Decision("REJECT", "no pide cancelar nada"))
                 .thenReturn(new Verifier.Decision("SURE", "consulta clara"));
@@ -781,7 +797,7 @@ class SupportAgentFlowTest {
         assertThat(turn2.resolved()).isTrue();
         assertThat(turn2.reply()).contains("IN_DELIVERY").contains("SEUR");
         verify(classifier, times(1)).classify(any(), any(), any(), any(), any(), any());
-        verify(verifier, times(1)).verify(any(), any(), any());
+        verify(verifier, times(1)).verify(any(), any(), any(), any());
     }
 
     @Test
@@ -802,7 +818,7 @@ class SupportAgentFlowTest {
         assertThat(turn3.resolved()).isTrue();
         assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
         verify(classifier, times(1)).classify(any(), any(), any(), any(), any(), any());
-        verify(verifier, times(1)).verify(any(), any(), any());
+        verify(verifier, times(1)).verify(any(), any(), any(), any());
     }
 
     @Test

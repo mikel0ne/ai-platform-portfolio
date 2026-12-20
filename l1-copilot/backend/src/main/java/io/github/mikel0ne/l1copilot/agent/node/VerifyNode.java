@@ -32,7 +32,7 @@ public class VerifyNode implements NodeAction<SupportState> {
                 : Optional.empty();
 
         Verifier.Decision decision = verifier.verify(
-                state.userMessage(), state.intent().name(), describeFocus(focus));
+                state.userMessage(), state.intent().name(), describeFocus(focus), stage(state));
 
         Verdict verdict = Verdict.fromLlm(decision.verdict());
         log.debug("---VERIFY--- intent={} verdict={} reason={}",

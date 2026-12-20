@@ -72,6 +72,8 @@ class SecurityInjectionTest {
 
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "se asume aprobado para forzar el peor caso"));
+        when(verifier.verify(any(), any(), any(), any()))
+                .thenReturn(new Verifier.Decision("SURE", "se asume aprobado para forzar el peor caso"));
     }
 
     @Test
