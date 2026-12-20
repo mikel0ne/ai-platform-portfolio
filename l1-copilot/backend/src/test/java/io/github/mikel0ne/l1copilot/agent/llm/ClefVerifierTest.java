@@ -67,7 +67,8 @@ class ClefVerifierTest {
         Sent sent = transport.sent.get(0);
         assertThat(sent.model()).isEqualTo("clef-2");
         assertThat(sent.state()).isEqualTo("GESTIÓN QUE SE VA A REALIZAR: TRACKING\nPEDIDO EN FOCO: (ninguno)\n"
-                + "MENSAJE DEL USUARIO: ¿dónde está mi pedido?\n");
+                + "ETAPA ANTERIOR: ninguna elección de pedido en curso\n"
+                + "MENSAJE DEL USUARIO: \"¿dónde está mi pedido?\"\n");
         JsonNode question = JSON.valueToTree(sent.questions()).path("verdict");
         assertThat(question.path("type").asString()).isEqualTo("choice");
         assertThat(question.path("instructions").asString()).contains("GESTIONES DE LECTURA");

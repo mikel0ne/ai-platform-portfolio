@@ -29,7 +29,6 @@ public class ClefVerifier implements Verifier {
     }
 
     static final String QUESTION = "verdict";
-    static final String USER_TURN = "GESTIÓN QUE SE VA A REALIZAR: %s\nPEDIDO EN FOCO: %s\nMENSAJE DEL USUARIO: %s\n";
     static final Map<String, String> VERDICTS = verdicts();
 
     private static final Set<String> KNOWN = VERDICTS.keySet();
@@ -47,10 +46,10 @@ public class ClefVerifier implements Verifier {
     }
 
     @Override
-    public Decision verify(String message, String intent, String focus) {
+    public Decision verify(String message, String intent, String focus, Stage stage) {
         JsonNode result;
         try {
-            result = transport.decide(model, USER_TURN.formatted(intent, focus, message), questions());
+            result = transport.decide(model, VerifierTurn.render(message, intent, focus, stage), questions());
         } catch (ClefTransportException e) {
             throw new ClefVerifierException(e.getMessage());
         }

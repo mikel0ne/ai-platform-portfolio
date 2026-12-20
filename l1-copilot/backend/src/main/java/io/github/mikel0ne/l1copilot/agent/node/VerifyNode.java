@@ -56,6 +56,14 @@ public class VerifyNode implements NodeAction<SupportState> {
         });
     }
 
+    // The router has already cleared ORDER_CHOICE by now; the offered list survives until the proposed focus is committed.
+    static Verifier.Stage stage(SupportState state) {
+        boolean choosingAnOfferedOrder = state.proposedOrderId()
+                .filter(id -> OrderCandidates.lists(state.candidates(), id))
+                .isPresent();
+        return choosingAnOfferedOrder ? Verifier.Stage.orderChoice(state.intent().name()) : Verifier.Stage.NONE;
+    }
+
     private String describeFocus(Optional<OrderSummary> focus) {
         return focus
                 .map(o -> "#" + o.id() + " '" + o.description() + "' (" + o.status() + ")")

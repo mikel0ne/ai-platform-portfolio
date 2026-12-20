@@ -8,7 +8,7 @@ public class ParsingVerifier implements Verifier {
     private final RawVerifier raw;
 
     @Override
-    public Decision verify(String message, String intent, String focus) {
-        return DecisionParser.parse(raw.verify(message, intent, focus));
+    public Decision verify(String message, String intent, String focus, Stage stage) {
+        return DecisionParser.parse(raw.verify(VerifierTurn.render(message, intent, focus, stage)));
     }
 }

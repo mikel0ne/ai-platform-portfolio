@@ -9,12 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RoutingVerifierTest {
 
     private final RoutingVerifier routing = new RoutingVerifier(
-            (m, i, f) -> new Verifier.Decision("SURE", "read"),
-            (m, i, f) -> new Verifier.Decision("REJECT", "action"));
+            (m, i, f, s) -> new Verifier.Decision("SURE", "read " + s.orderChoiceFor()),
+            (m, i, f, s) -> new Verifier.Decision("REJECT", "action"));
 
     @Test
     void trackingGoesToTheReadJudge() {
-        assertThat(routing.verify("¿dónde está mi pedido?", "TRACKING", "(ninguno)").reason()).isEqualTo("read");
+        assertThat(routing.verify("¿dónde está mi pedido?", "TRACKING", "(ninguno)").reason()).isEqualTo("read null");
     }
 
     @ParameterizedTest
@@ -26,6 +26,12 @@ class RoutingVerifierTest {
     @Test
     void nullIntentGoesToTheActionJudge() {
         assertThat(routing.verify("x", null, "(ninguno)").reason()).isEqualTo("action");
+    }
+
+    @Test
+    void passesTheStageToTheJudge() {
+        assertThat(routing.verify("el 456", "TRACKING", "#456", Verifier.Stage.orderChoice("TRACKING")).reason())
+                .isEqualTo("read TRACKING");
     }
 
     @Test
