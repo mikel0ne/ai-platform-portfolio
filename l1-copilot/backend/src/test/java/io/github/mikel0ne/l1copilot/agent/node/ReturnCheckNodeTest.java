@@ -82,4 +82,17 @@ class ReturnCheckNodeTest {
         assertThat(updates).containsEntry(SupportState.RETURNABLE, true);
         assertThat(updates).containsEntry(SupportState.AWAITING, "NOTHING");
     }
+
+    @Test
+    @DisplayName("Awaiting confirmation: the fact says that nothing, label included, has been generated yet")
+    void confirmationPromptStatesNothingWasGenerated() {
+        ReturnCheck check = new ReturnCheck(7L, true, "DELIVERED", "Pedido #7 entregado");
+
+        Map<String, Object> updates = run(check, "NONE");
+
+        assertThat((String) updates.get(SupportState.TOOL_RESULT))
+                .contains("Todavía no se ha iniciado nada ni se ha generado ninguna etiqueta de devolución")
+                .contains("solo se generará si el usuario confirma");
+        assertThat(updates).containsEntry(SupportState.AWAITING, "RETURN_CONFIRM");
+    }
 }

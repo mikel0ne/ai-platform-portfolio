@@ -122,7 +122,7 @@ public class ConversationService {
         return userId + ":" + conversationId;
     }
 
-    private static ConfirmActionDto cancelConfirmation(long orderId, Treatment treatment) {
+    static ConfirmActionDto cancelConfirmation(long orderId, Treatment treatment) {
         String title = treatment == Treatment.USTED
                 ? String.format("¿Confirma la cancelación del pedido #%d?", orderId)
                 : String.format("¿Confirmas la cancelación del pedido #%d?", orderId);
@@ -134,14 +134,16 @@ public class ConversationService {
                 "No, conservarlo", UiAction.ABORT_CANCEL);
     }
 
-    private static ConfirmActionDto returnConfirmation(long orderId, Treatment treatment) {
+    static ConfirmActionDto returnConfirmation(long orderId, Treatment treatment) {
         String title = treatment == Treatment.USTED
                 ? String.format("¿Confirma que desea iniciar la devolución del pedido #%d?", orderId)
                 : String.format("¿Confirmas que quieres iniciar la devolución del pedido #%d?", orderId);
         return new ConfirmActionDto(
                 orderId,
                 title,
-                "Se generará una etiqueta de devolución para este pedido.",
+                treatment == Treatment.USTED
+                        ? "La etiqueta de devolución solo se generará si lo confirma."
+                        : "La etiqueta de devolución solo se generará si lo confirmas.",
                 "Sí, iniciar la devolución", UiAction.CONFIRM_RETURN,
                 "No, conservarlo", UiAction.ABORT_RETURN);
     }

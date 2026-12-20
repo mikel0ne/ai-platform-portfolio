@@ -93,7 +93,8 @@ public class ReturnCheckNode implements NodeAction<SupportState> {
             default -> {
                 updates.put(SupportState.TOOL_RESULT, String.format(
                         "%s. Hay que pedir al usuario que confirme con el botón que quiere iniciar la "
-                        + "devolución de este pedido.", check.description()));
+                        + "devolución de este pedido. Todavía no se ha iniciado nada ni se ha generado ninguna "
+                        + "etiqueta de devolución: solo se generará si el usuario confirma.", check.description()));
                 updates.put(SupportState.AWAITING, Awaiting.RETURN_CONFIRM.name());
                 updates.put(SupportState.PENDING_RETURN_ID, orderId);
             }
