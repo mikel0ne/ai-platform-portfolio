@@ -16,8 +16,8 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
             @if (msg.ordersSelectable) {
               <button type="button" class="order-card"
                       [class.chosen]="isChosen('PICK_ORDER', order.id)"
-                      [disabled]="!actionsEnabled"
-                      [attr.aria-disabled]="!actionsEnabled"
+                      [disabled]="!canAct()"
+                      [attr.aria-disabled]="!canAct()"
                       [attr.aria-pressed]="isChosen('PICK_ORDER', order.id)"
                       [attr.title]="disabledTitle('PICK_ORDER', order.id)"
                       (click)="selectOrder(order)">
@@ -90,8 +90,8 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
           <div class="confirm-buttons">
             <button type="button" class="btn-danger"
                     [class.chosen]="isChosen(msg.confirm.confirmAction, msg.confirm.orderId)"
-                    [disabled]="!actionsEnabled"
-                    [attr.aria-disabled]="!actionsEnabled"
+                    [disabled]="!canAct()"
+                    [attr.aria-disabled]="!canAct()"
                     [attr.aria-pressed]="isChosen(msg.confirm.confirmAction, msg.confirm.orderId)"
                     [attr.title]="disabledTitle(msg.confirm.confirmAction, msg.confirm.orderId)"
                     (click)="triggerAction(msg.confirm.confirmAction, msg.confirm.orderId, msg.confirm.confirmLabel)">
@@ -99,8 +99,8 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
             </button>
             <button type="button" class="btn-secondary"
                     [class.chosen]="isChosen(msg.confirm.cancelAction, msg.confirm.orderId)"
-                    [disabled]="!actionsEnabled"
-                    [attr.aria-disabled]="!actionsEnabled"
+                    [disabled]="!canAct()"
+                    [attr.aria-disabled]="!canAct()"
                     [attr.aria-pressed]="isChosen(msg.confirm.cancelAction, msg.confirm.orderId)"
                     [attr.title]="disabledTitle(msg.confirm.cancelAction, msg.confirm.orderId)"
                     (click)="triggerAction(msg.confirm.cancelAction, msg.confirm.orderId, msg.confirm.cancelLabel)">
@@ -440,18 +440,23 @@ export class MessageBubbleComponent {
   }
 
   disabledTitle(action: UiAction, orderId: number): string | null {
-    return this.actionsEnabled || this.isChosen(action, orderId)
+    if (this.isChosen(action, orderId)) return 'Opción elegida';
+    return this.canAct()
       ? null
       : 'Esta opción ya no está disponible porque la conversación ha avanzado';
   }
 
+  canAct(): boolean {
+    return this.actionsEnabled && !this.msg.chosen;
+  }
+
   selectOrder(order: OrderCard): void {
-    if (!this.actionsEnabled) return;
+    if (!this.canAct()) return;
     this.orderSelected.emit(order);
   }
 
   triggerAction(action: UiAction, orderId: number, label: string): void {
-    if (!this.actionsEnabled) return;
+    if (!this.canAct()) return;
     this.actionTriggered.emit({ action, orderId, label });
   }
 
