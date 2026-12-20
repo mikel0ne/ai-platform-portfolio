@@ -3,6 +3,7 @@ package io.github.mikel0ne.l1copilot.config;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
+import io.github.mikel0ne.l1copilot.agent.llm.FallbackVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.RoutingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
 import io.github.mikel0ne.l1copilot.agent.llm.VerifierProperties;
@@ -15,6 +16,9 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.JsonNode;
 
+import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
+
+import java.time.Duration;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,7 +44,8 @@ class VerifierBackendSelectionTest {
     }
 
     private Verifier select(Backend backend, boolean configured) {
-        return AgentConfig.verifierFor(new VerifierProperties(backend, 0.9), gemini, transport(configured));
+        return AgentConfig.verifierFor(new VerifierProperties(backend, 0.9), gemini, transport(configured),
+                new CircuitBreakerProperties(3, Duration.ofMinutes(5)));
     }
 
     @Test
@@ -66,26 +71,33 @@ class VerifierBackendSelectionTest {
     }
 
     @Test
-    @DisplayName("Without configuration the verifier is Gemini with a 0.9 threshold")
+    @DisplayName("Without configuration the verifier is clef-2 with a 0.9 threshold and the Gemini fallback on")
     void defaults() {
         VerifierProperties defaults = new Binder(new MapConfigurationPropertySource(Map.of()))
                 .bindOrCreate("copilot.verifier", VerifierProperties.class);
 
-        assertThat(defaults.backend()).isEqualTo(Backend.GEMINI);
+        assertThat(defaults.backend()).isEqualTo(Backend.CLEF_2);
         assertThat(defaults.sureThreshold()).isEqualTo(0.9);
+        assertThat(defaults.fallback().enabled()).isTrue();
     }
 
     @Test
-    @DisplayName("application.yml ships the verifier on Gemini; clef-2 is a one-line change")
-    void shippedYmlVerifiesWithGemini() {
+    @DisplayName("application.yml ships the verifier on clef-2 with the Gemini fallback and the shared circuit breaker")
+    void shippedYmlVerifiesWithClef() {
         YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("application.yml"));
         VerifierProperties shipped = new Binder(new MapConfigurationPropertySource(yaml.getObject()))
                 .bindOrCreate("copilot.verifier", VerifierProperties.class);
 
-        assertThat(shipped.backend()).isEqualTo(Backend.GEMINI);
+        CircuitBreakerProperties breaker = new Binder(new MapConfigurationPropertySource(yaml.getObject()))
+                .bindOrCreate("copilot.resilience.circuit-breaker", CircuitBreakerProperties.class);
+
+        assertThat(shipped.backend()).isEqualTo(Backend.CLEF_2);
         assertThat(shipped.sureThreshold()).isEqualTo(0.9);
+        assertThat(shipped.fallback().enabled()).isTrue();
         assertThat(Backend.CLEF_2.model()).isEqualTo("clef-2");
+        assertThat(breaker.failureThreshold()).isEqualTo(3);
+        assertThat(breaker.openDuration()).isEqualTo(Duration.ofMinutes(5));
     }
 
     @Test
@@ -94,11 +106,35 @@ class VerifierBackendSelectionTest {
         assertThatThrownBy(() -> new VerifierProperties(Backend.CLEF_2, 1.5)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    @DisplayName("clef-2 with the fallback wraps both branches in a FallbackVerifier; without it they are bare Clef")
+    void fallbackWrapsTheClefBranches() throws Exception {
+        assertThat(branch(select(Backend.CLEF_2, true), "read")).isInstanceOf(FallbackVerifier.class);
+        assertThat(branch(select(Backend.CLEF_2, true), "action")).isInstanceOf(FallbackVerifier.class);
+
+        Verifier noFallback = AgentConfig.verifierFor(
+                new VerifierProperties(Backend.CLEF_2, 0.9, new VerifierProperties.Fallback(false)), gemini,
+                transport(true), new CircuitBreakerProperties(3, Duration.ofMinutes(5)));
+
+        assertThat(branch(noFallback, "read")).isInstanceOf(ClefVerifier.class);
+    }
+
     private static boolean clefBranches(Verifier verifier) throws Exception {
-        var read = RoutingVerifier.class.getDeclaredField("read");
-        var action = RoutingVerifier.class.getDeclaredField("action");
-        read.setAccessible(true);
-        action.setAccessible(true);
-        return read.get(verifier) instanceof ClefVerifier && action.get(verifier) instanceof ClefVerifier;
+        return isClef(branch(verifier, "read")) && isClef(branch(verifier, "action"));
+    }
+
+    private static boolean isClef(Object branch) throws Exception {
+        if (branch instanceof FallbackVerifier) {
+            var primary = FallbackVerifier.class.getDeclaredField("primary");
+            primary.setAccessible(true);
+            return primary.get(branch) instanceof ClefVerifier;
+        }
+        return branch instanceof ClefVerifier;
+    }
+
+    private static Object branch(Verifier verifier, String name) throws Exception {
+        var field = RoutingVerifier.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(verifier);
     }
 }

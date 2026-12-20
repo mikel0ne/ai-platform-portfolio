@@ -8,6 +8,7 @@ import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.llm.ActionRawVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
+import io.github.mikel0ne.l1copilot.agent.llm.FallbackVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ParsingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ReadRawVerifier;
@@ -23,6 +24,8 @@ import io.github.mikel0ne.l1copilot.config.qualifier.ChattyResponder;
 import io.github.mikel0ne.l1copilot.config.qualifier.Deterministic;
 import io.github.mikel0ne.l1copilot.config.qualifier.ResponseModel;
 import io.github.mikel0ne.l1copilot.config.qualifier.TicketModel;
+import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
+import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
@@ -62,27 +65,37 @@ public class AgentConfig {
     }
 
     @Bean
-    public Verifier verifier(@Deterministic ChatModel chatModel, VerifierProperties properties, ClefTransport clef) {
-        return verifierFor(properties, chatModel, clef);
+    public Verifier verifier(@Deterministic ChatModel chatModel, VerifierProperties properties, ClefTransport clef,
+                             CircuitBreakerProperties breaker) {
+        return verifierFor(properties, chatModel, clef, breaker);
     }
 
     // Without Cloudflare credentials a Clef verifier could not answer a single turn, so it falls back to Gemini.
-    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef) {
-        if (properties.backend().isClef()) {
-            if (clef.isConfigured()) {
-                log.info("Verifier on {} (Cloudflare Workers AI), SURE below {} counts as DOUBT",
-                        properties.backend().model(), properties.sureThreshold());
-                String model = properties.backend().model();
-                return new RoutingVerifier(
-                        new ClefVerifier(clef, model, "/prompts/read_verifier.txt", properties.sureThreshold()),
-                        new ClefVerifier(clef, model, "/prompts/action_verifier.txt", properties.sureThreshold()));
-            }
+    static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef,
+                                CircuitBreakerProperties breakerProperties) {
+        ReadRawVerifier geminiRead = AiServices.create(ReadRawVerifier.class, chatModel);
+        ActionRawVerifier geminiAction = AiServices.create(ActionRawVerifier.class, chatModel);
+        Verifier gemini = new RoutingVerifier(new ParsingVerifier(geminiRead::verify), new ParsingVerifier(geminiAction::verify));
+        if (!properties.backend().isClef()) {
+            return gemini;
+        }
+        if (!clef.isConfigured()) {
             log.warn("Verifier backend {} needs CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN: using Gemini instead",
                     properties.backend().model());
+            return gemini;
         }
-        ReadRawVerifier read = AiServices.create(ReadRawVerifier.class, chatModel);
-        ActionRawVerifier action = AiServices.create(ActionRawVerifier.class, chatModel);
-        return new RoutingVerifier(new ParsingVerifier(read::verify), new ParsingVerifier(action::verify));
+        log.info("Verifier on {} (Cloudflare Workers AI), SURE below {} counts as DOUBT, Gemini fallback {}",
+                properties.backend().model(), properties.sureThreshold(),
+                properties.fallback().enabled() ? "on" : "off");
+        String model = properties.backend().model();
+        Verifier clefRead = new ClefVerifier(clef, model, "/prompts/read_verifier.txt", properties.sureThreshold());
+        Verifier clefAction = new ClefVerifier(clef, model, "/prompts/action_verifier.txt", properties.sureThreshold());
+        if (!properties.fallback().enabled()) {
+            return new RoutingVerifier(clefRead, clefAction);
+        }
+        FallbackCircuitBreaker breaker = new FallbackCircuitBreaker("verifier", breakerProperties);
+        return new RoutingVerifier(new FallbackVerifier(clefRead, gemini, breaker),
+                new FallbackVerifier(clefAction, gemini, breaker));
     }
 
     @Bean
