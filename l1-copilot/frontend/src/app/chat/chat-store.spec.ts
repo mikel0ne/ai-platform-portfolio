@@ -83,8 +83,8 @@ describe('ChatStore', () => {
     expect(store.messages()[1].text).toContain('demasiado rápido');
   });
 
-  it('send() with displayText shows the label but sends the button payload', () => {
-    store.send('action:confirm-cancel:123', 'Sí, cancelar el pedido');
+  it('act() shows the label and sends the action and orderId as structured fields', () => {
+    store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
 
     expect(store.messages()[0]).toEqual(jasmine.objectContaining({
       from: 'user',
@@ -92,13 +92,43 @@ describe('ChatStore', () => {
     }));
 
     const req = httpMock.expectOne('/api/copilot/chat');
-    expect(req.request.body.message).toBe('action:confirm-cancel:123');
+    expect(req.request.body.action).toBe('CONFIRM_CANCEL');
+    expect(req.request.body.orderId).toBe(123);
+    expect(req.request.body.conversationId).toBe(store.conversationId);
     req.flush({
       conversationId: store.conversationId,
       reply: 'Pedido cancelado.',
       intent: 'CANCEL',
       resolved: true,
     } as ChatResponse);
+  });
+
+  it('send() of typed text never carries an action, even when it looks like a command', () => {
+    store.send('action:confirm-cancel:123');
+
+    const req = httpMock.expectOne('/api/copilot/chat');
+    expect(req.request.body.message).toBe('action:confirm-cancel:123');
+    expect(req.request.body.action).toBeUndefined();
+    expect(req.request.body.orderId).toBeUndefined();
+    req.flush({ conversationId: store.conversationId, reply: 'Vale.', intent: 'OTHER', resolved: false } as ChatResponse);
+  });
+
+  it('act() for a card pick sends PICK_ORDER with the order id', () => {
+    store.act('PICK_ORDER', 456, 'Pedido #456');
+
+    const req = httpMock.expectOne('/api/copilot/chat');
+    expect(req.request.body.action).toBe('PICK_ORDER');
+    expect(req.request.body.orderId).toBe(456);
+    req.flush({ conversationId: store.conversationId, reply: 'Ok.', intent: 'TRACKING', resolved: true } as ChatResponse);
+  });
+
+  it('act() is ignored while another message is in flight', () => {
+    store.send('hola');
+    store.act('PICK_ORDER', 456, 'Pedido #456');
+
+    const requests = httpMock.match('/api/copilot/chat');
+    expect(requests.length).toBe(1);
+    requests[0].flush({ conversationId: store.conversationId, reply: 'Hola.', intent: 'OTHER', resolved: false } as ChatResponse);
   });
 
   it('send() removes pending confirmation buttons from earlier messages', () => {
@@ -113,15 +143,15 @@ describe('ChatStore', () => {
         title: '¿Confirmas la cancelación del pedido #123?',
         warning: 'Esta acción no se puede deshacer.',
         confirmLabel: 'Sí, cancelar el pedido',
-        confirmPayload: 'action:confirm-cancel:123',
+        confirmAction: 'CONFIRM_CANCEL',
         cancelLabel: 'No, conservarlo',
-        cancelPayload: 'action:abort-cancel:123',
+        cancelAction: 'ABORT_CANCEL',
       },
     } as ChatResponse);
 
     expect(store.messages()[1].confirm).toBeTruthy();
 
-    store.send('action:confirm-cancel:123', 'Sí, cancelar el pedido');
+    store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
     expect(store.messages()[1].confirm).toBeFalsy();
     httpMock.expectOne('/api/copilot/chat').flush({
       conversationId: store.conversationId, reply: 'Hecho.', intent: 'CANCEL', resolved: true,

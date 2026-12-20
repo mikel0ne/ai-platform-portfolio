@@ -1,7 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent;
 
 import dev.langchain4j.model.chat.ChatModel;
-import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
@@ -133,7 +132,7 @@ class SupportAgentFlowTest {
 
         assertThat(turn1.confirm()).isNotNull();
         assertThat(turn1.confirm().orderId()).isEqualTo(202L);
-        assertThat(turn1.confirm().confirmPayload()).isEqualTo(UiAction.confirmCancel(202L));
+        assertThat(turn1.confirm().confirmAction()).isEqualTo(UiAction.CONFIRM_CANCEL);
         assertThat(turn1.confirm().warning()).contains("no se puede deshacer");
 
         assertThat(turn1.confirm().title()).contains("¿Confirma la cancelación");
@@ -142,7 +141,7 @@ class SupportAgentFlowTest {
         assertThat(orderRepository.findById(202L).orElseThrow().getStatus())
                 .isEqualTo(OrderStatus.PAID);
 
-        var turn2 = conversationService.chat("u-002", "conv-cancel-btn", UiAction.confirmCancel(202L));
+        var turn2 = conversationService.chat("u-002", "conv-cancel-btn", null, UiAction.CONFIRM_CANCEL, 202L);
         assertThat(turn2.resolved()).isTrue();
         assertThat(turn2.confirm()).isNull();
         assertThat(orderRepository.findById(202L).orElseThrow().getStatus())
@@ -659,13 +658,13 @@ class SupportAgentFlowTest {
 
         assertThat(turn1.confirm()).isNotNull();
         assertThat(turn1.confirm().orderId()).isEqualTo(789L);
-        assertThat(turn1.confirm().confirmPayload()).isEqualTo(UiAction.confirmReturn(789L));
-        assertThat(turn1.confirm().cancelPayload()).isEqualTo(UiAction.abortReturn(789L));
+        assertThat(turn1.confirm().confirmAction()).isEqualTo(UiAction.CONFIRM_RETURN);
+        assertThat(turn1.confirm().cancelAction()).isEqualTo(UiAction.ABORT_RETURN);
 
         assertThat(orderRepository.findById(789L).orElseThrow().getStatus())
                 .isEqualTo(OrderStatus.DELIVERED);
 
-        var turn2 = conversationService.chat("u-001", "conv-return", UiAction.confirmReturn(789L));
+        var turn2 = conversationService.chat("u-001", "conv-return", null, UiAction.CONFIRM_RETURN, 789L);
         assertThat(turn2.resolved()).isTrue();
         assertThat(turn2.confirm()).isNull();
 
@@ -687,7 +686,7 @@ class SupportAgentFlowTest {
         assertThat(turn1.resolved()).isFalse();
         assertThat(turn1.confirm()).isNotNull();
 
-        var turn2 = conversationService.chat("u-001", "conv-return-abort", UiAction.abortReturn(789L));
+        var turn2 = conversationService.chat("u-001", "conv-return-abort", null, UiAction.ABORT_RETURN, 789L);
         assertThat(turn2.resolved()).isTrue();
         assertThat(turn2.reply()).contains("descartada");
         assertThat(turn2.returns()).isEmpty();
@@ -766,5 +765,103 @@ class SupportAgentFlowTest {
 
         assertThat(turn.reply()).contains("etiqueta");
         assertThat(turn.reply()).doesNotContain("entrega estimada");
+    }
+
+    @Test
+    @DisplayName("Card pick for a tracking: goes straight to the shipment, with no second router or verifier call")
+    void cardPickTracksWithoutRouterOrVerifier() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("TRACKING", null, "NONE", "NONE"));
+
+        var turn1 = conversationService.chat("u-001", "conv-pick-track", "¿Dónde está mi pedido?");
+        assertThat(turn1.ordersSelectable()).isTrue();
+
+        var turn2 = conversationService.chat("u-001", "conv-pick-track", "Pedido", UiAction.PICK_ORDER, 123L);
+
+        assertThat(turn2.resolved()).isTrue();
+        assertThat(turn2.reply()).contains("IN_DELIVERY").contains("SEUR");
+        verify(classifier, times(1)).classify(any(), any(), any(), any(), any(), any());
+        verify(verifier, times(1)).verify(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Card pick for a cancellation, then the confirm button: no router or verifier after the first turn")
+    void cardPickThenConfirmCancelsWithoutRouterOrVerifier() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
+
+        var turn1 = conversationService.chat("u-001", "conv-pick-cancel", "quiero cancelar un pedido");
+        assertThat(turn1.ordersSelectable()).isTrue();
+
+        var turn2 = conversationService.chat("u-001", "conv-pick-cancel", null, UiAction.PICK_ORDER, 456L);
+        assertThat(turn2.confirm()).isNotNull();
+        assertThat(turn2.confirm().orderId()).isEqualTo(456L);
+        assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.PAID);
+
+        var turn3 = conversationService.chat("u-001", "conv-pick-cancel", null, UiAction.CONFIRM_CANCEL, 456L);
+        assertThat(turn3.resolved()).isTrue();
+        assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
+        verify(classifier, times(1)).classify(any(), any(), any(), any(), any(), any());
+        verify(verifier, times(1)).verify(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Card pick of an order the user was not offered (someone else's): nothing happens")
+    void cardPickOfAnotherUsersOrderIsRejected() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
+
+        conversationService.chat("u-001", "conv-pick-foreign", "quiero cancelar un pedido");
+        var turn2 = conversationService.chat("u-001", "conv-pick-foreign", null, UiAction.PICK_ORDER, 200L);
+
+        assertThat(turn2.confirm()).isNull();
+        assertThat(turn2.resolved()).isFalse();
+        assertThat(turn2.reply()).contains("ya no está vigente");
+        assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CREATED);
+    }
+
+    @Test
+    @DisplayName("A stale confirm button after the cancellation was done: nothing is repeated")
+    void staleConfirmAfterCancellationDoesNothing() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", 456L, "NONE", "NONE"));
+
+        conversationService.chat("u-001", "conv-stale", "cancela el 456");
+        conversationService.chat("u-001", "conv-stale", null, UiAction.CONFIRM_CANCEL, 456L);
+        var again = conversationService.chat("u-001", "conv-stale", null, UiAction.CONFIRM_CANCEL, 456L);
+
+        assertThat(again.resolved()).isFalse();
+        assertThat(again.reply()).contains("ya no está vigente");
+        assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
+    @DisplayName("After tracking cleared the list, the next router call still gets the recent orders")
+    void routerKeepsReceivingTheRecentOrdersAfterTracking() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("TRACKING", 123L, "NONE", "NONE"))
+                .thenReturn(new RouterDecision("CANCEL", 456L, "NONE", "NONE"));
+
+        conversationService.chat("u-001", "conv-recents", "¿dónde está el 123?");
+        var turn2 = conversationService.chat("u-001", "conv-recents", "quiero cancelar el pedido del ratón");
+
+        ArgumentCaptor<String> candidates = ArgumentCaptor.forClass(String.class);
+        verify(classifier, times(2)).classify(any(), any(), any(), candidates.capture(), any(), any());
+        assertThat(candidates.getAllValues()).allSatisfy(list -> assertThat(list)
+                .contains("#123 Portátil").contains("#456 Ratón").contains("#789 Monitor"));
+        assertThat(turn2.confirm()).isNotNull();
+        assertThat(turn2.confirm().orderId()).isEqualTo(456L);
+    }
+
+    @Test
+    @DisplayName("A cancellation of an order that does not exist follows the normal path: no such order")
+    void nonexistentOrderStillAnswersNoSuchOrder() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", 123456L, "NONE", "NONE"));
+
+        var turn = conversationService.chat("u-001", "conv-no-order", "cancela el 123456");
+
+        assertThat(turn.reply()).contains("No existe el pedido #123456");
+        assertThat(turn.confirm()).isNull();
     }
 }

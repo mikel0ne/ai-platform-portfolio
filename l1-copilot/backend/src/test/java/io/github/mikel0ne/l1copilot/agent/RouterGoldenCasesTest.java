@@ -152,6 +152,24 @@ class RouterGoldenCasesTest {
     }
 
     @Test
+    @DisplayName("An expected orderId is a listed recent order or an explicit number of the message, and one case names an unlisted order")
+    void expectedOrderIdsComeFromTheListOrTheMessage() {
+        List<GoldenCase> withOrder = cases.stream().filter(c -> c.expectedOrderId() != null).toList();
+
+        assertThat(withOrder).hasSizeGreaterThanOrEqualTo(4);
+        for (GoldenCase c : withOrder) {
+            String prefix = "#" + c.expectedOrderId() + " ";
+            boolean listed = c.state().candidates().stream().anyMatch(candidate -> candidate.startsWith(prefix));
+            boolean typed = c.message().contains(String.valueOf(c.expectedOrderId()));
+            assertThat(listed || typed).as("orderId of: %s", c.message()).isTrue();
+        }
+        assertThat(withOrder.stream().anyMatch(c -> c.state().candidates().stream()
+                .noneMatch(candidate -> candidate.startsWith("#" + c.expectedOrderId() + " ")))).isTrue();
+        assertThat(withOrder.stream().anyMatch(c -> c.state().focus() != null
+                && !c.state().focus().equals(c.expectedOrderId()))).isTrue();
+    }
+
+    @Test
     @DisplayName("Every confirmation gate has a case where a plain assent must still confirm")
     void everyConfirmationGateStillConfirms() {
         Set<Awaiting> confirmed = cases.stream()

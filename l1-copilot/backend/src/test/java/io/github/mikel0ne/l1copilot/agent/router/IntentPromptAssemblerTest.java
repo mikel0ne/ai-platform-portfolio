@@ -74,7 +74,10 @@ class IntentPromptAssemblerTest {
 
             assertThat(blocks).as(name).contains("intent_base", "security_head", "security_tail", "rule_explicit_order",
                     "rule_prudence", "rules_tail", "examples_tail");
-            assertThat(blocks.contains("context_candidates")).as(name).isEqualTo(orderChoice || shape.hasCandidates());
+            assertThat(blocks.contains("context_candidates")).as(name).isEqualTo(orderChoice);
+            assertThat(blocks.contains("context_recent_orders")).as(name)
+                    .isEqualTo(!orderChoice && shape.hasCandidates());
+            assertThat(blocks.contains("rule_listed_orders")).as(name).isEqualTo(!orderChoice && shape.hasCandidates());
             assertThat(blocks.contains("context_focus")).as(name).isEqualTo(shape.hasFocus());
             assertThat(blocks.contains("rule_nothing")).as(name).isEqualTo(nothing);
             assertThat(blocks.contains("rule_order_choice")).as(name).isEqualTo(orderChoice);
@@ -89,6 +92,22 @@ class IntentPromptAssemblerTest {
             assertThat(blocks.contains("security_c_nothing")).as(name).isEqualTo(nothing);
             assertThat(blocks.contains("security_c_other")).as(name).isEqualTo(!confirming && !nothing);
         }
+    }
+
+    @Test
+    @DisplayName("Recent orders outside an order choice get their own context and rule, and the measured shapes are untouched")
+    void recentOrdersHaveTheirOwnBlocks() {
+        String prompt = assembler.assemble("TRACKING", "NOTHING", "[\"#456 Ratón (PAID)\"]", "#123");
+
+        assertThat(prompt).contains("Pedidos recientes del usuario")
+                .contains("[\"#456 Ratón (PAID)\"]")
+                .contains("2b. PEDIDOS RECIENTES")
+                .contains("FOCO PEGAJOSO")
+                .doesNotContain("Pedidos ya ofrecidos al usuario para elegir");
+        assertThat(assembler.isMeasured(IntentPromptAssembler.shapeOf("NOTHING", "[\"#456 Ratón (PAID)\"]", "#123")))
+                .isFalse();
+        assertThat(assembler.assemble("TRACKING", "NOTHING", "(ninguno)", "#123"))
+                .doesNotContain("Pedidos recientes del usuario").doesNotContain("2b. PEDIDOS RECIENTES");
     }
 
     @Test

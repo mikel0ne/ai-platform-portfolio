@@ -15,6 +15,25 @@ class SupportRoutingTest {
     }
 
     @Test
+    @DisplayName("An accepted explicit action never goes through verify, whatever the awaiting step was")
+    void acceptedActionSkipsVerify() {
+        assertThat(SupportRouting.fromRouter(state(Map.of(SupportState.INTENT, "TRACKING", SupportState.ORDER_ID, 123L,
+                SupportState.ACTION, "PICK_ORDER", SupportState.ACTION_ACCEPTED, true))))
+                .isEqualTo(SupportRouting.TO_TRACKING);
+        assertThat(SupportRouting.fromRouter(state(Map.of(SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 200L,
+                SupportState.ACTION, "PICK_ORDER", SupportState.ACTION_ACCEPTED, true))))
+                .isEqualTo(SupportRouting.TO_CANCEL_CHECK);
+    }
+
+    @Test
+    @DisplayName("A rejected explicit action goes to stale_action, never to verify or to a management node")
+    void rejectedActionGoesToStaleAction() {
+        assertThat(SupportRouting.fromRouter(state(Map.of(SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 200L,
+                SupportState.ACTION, "CONFIRM_CANCEL"))))
+                .isEqualTo(SupportRouting.TO_STALE_ACTION);
+    }
+
+    @Test
     @DisplayName("Fresh TRACKING goes through verify (with or without orderId)")
     void trackingFreshGoesToVerify() {
         assertThat(SupportRouting.fromRouter(state(Map.of(SupportState.INTENT, "TRACKING"))))

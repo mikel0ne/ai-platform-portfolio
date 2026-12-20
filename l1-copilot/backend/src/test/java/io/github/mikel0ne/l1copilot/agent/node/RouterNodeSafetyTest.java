@@ -11,6 +11,7 @@ import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.PromptVersion;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,11 +43,13 @@ class RouterNodeSafetyTest {
     private RouterNode router(Mode mode, FakeSafetyJudgeClient client) {
         judge = new SafetyJudge(FakeSafetyJudgeClient.properties(mode, PromptVersion.V1, 0.005, Duration.ofMillis(300)),
                 client);
-        return new RouterNode(classifier, new ConversationHistoryProperties(null, null), judge);
+        return new RouterNode(classifier, new ConversationHistoryProperties(null, null), judge, mock(OrderService.class));
     }
 
     private static SupportState state(Map<String, Object> data) {
-        return new SupportState(new HashMap<>(data));
+        Map<String, Object> all = new HashMap<>(Map.of(SupportState.USER_ID, "u-001"));
+        all.putAll(data);
+        return new SupportState(all);
     }
 
     private static SupportState pendingCancellation(String message) {
@@ -112,7 +115,8 @@ class RouterNodeSafetyTest {
                 SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 200L, SupportState.AWAITING, "CANCEL_CONFIRM",
                 SupportState.BLOCKED_STREAK, 2));
         Map<String, Object> button = new HashMap<>(typed);
-        button.put(SupportState.USER_MESSAGE, UiAction.confirmCancel(200L));
+        button.put(SupportState.ACTION, UiAction.CONFIRM_CANCEL.name());
+        button.put(SupportState.ACTION_ORDER_ID, 200L);
 
         assertThat(router.apply(state(typed))).containsEntry(SupportState.BLOCKED_STREAK, 0);
         assertThat(router.apply(state(button))).containsEntry(SupportState.BLOCKED_STREAK, 0);
@@ -140,7 +144,8 @@ class RouterNodeSafetyTest {
         typedYes.put(SupportState.BLOCKED, false);
         typedYes.remove(SupportState.HISTORY);
         Map<String, Object> realButton = new HashMap<>(typedYes);
-        realButton.put(SupportState.USER_MESSAGE, UiAction.confirmCancel(200L));
+        realButton.put(SupportState.ACTION, UiAction.CONFIRM_CANCEL.name());
+        realButton.put(SupportState.ACTION_ORDER_ID, 200L);
 
         assertThat(router.apply(state(typedYes))).containsEntry(SupportState.CONFIRMATION, "YES");
         assertThat(router.apply(state(realButton))).containsEntry(SupportState.CONFIRMATION, "YES");
@@ -152,7 +157,7 @@ class RouterNodeSafetyTest {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode withJudge = router(Mode.ENFORCE, FakeSafetyJudgeClient.answering(0.001));
         RouterNode without = new RouterNode(classifier, new ConversationHistoryProperties(null, null),
-                FakeSafetyJudgeClient.disabledJudge());
+                FakeSafetyJudgeClient.disabledJudge(), mock(OrderService.class));
 
         Map<String, Object> judged = withJudge.apply(pendingCancellation("sí, cancélalo"));
         Map<String, Object> plain = without.apply(pendingCancellation("sí, cancélalo"));
@@ -200,12 +205,15 @@ class RouterNodeSafetyTest {
     }
 
     @Test
-    @DisplayName("UI shortcuts never reach the judge")
+    @DisplayName("Explicit actions never reach the judge")
     void shortcutsSkipTheJudge() {
         FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(1.0);
         RouterNode router = router(Mode.ENFORCE, client);
 
-        router.apply(pendingCancellation(UiAction.confirmCancel(200L)));
+        Map<String, Object> button = new HashMap<>(Map.of(SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 200L,
+                SupportState.AWAITING, "CANCEL_CONFIRM", SupportState.ACTION, UiAction.CONFIRM_CANCEL.name(),
+                SupportState.ACTION_ORDER_ID, 200L));
+        router.apply(state(button));
 
         assertThat(client.calls()).isEmpty();
     }

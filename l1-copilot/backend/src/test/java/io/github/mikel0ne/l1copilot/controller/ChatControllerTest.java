@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.controller;
 
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.config.TreatmentPolicy;
 import io.github.mikel0ne.l1copilot.domain.User;
 import io.github.mikel0ne.l1copilot.domain.repository.UserRepository;
@@ -22,7 +23,9 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -90,7 +93,7 @@ class ChatControllerTest {
     @DisplayName("A valid turn returns the agent's reply")
     void validTurnReturnsAgentReply() throws Exception {
         when(userRepository.existsById("u-001")).thenReturn(true);
-        when(conversationService.chat(eq("u-001"), eq("conv-1"), any()))
+        when(conversationService.chat(eq("u-001"), eq("conv-1"), any(), isNull(), isNull()))
                 .thenReturn(new ConversationService.ChatResult("Tu pedido está en reparto", "TRACKING", true, List.of(), false, List.of(), List.of(), null));
 
         mockMvc.perform(post("/copilot/chat")
@@ -173,11 +176,71 @@ class ChatControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    private org.springframework.test.web.servlet.ResultActions chat(String body) throws Exception {
+        when(userRepository.existsById("u-001")).thenReturn(true);
+        return mockMvc.perform(post("/copilot/chat")
+                .header(SessionUsers.HEADER, bearer("u-001"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    @Test
+    @DisplayName("An explicit action reaches the service as structured fields, with no message needed")
+    void actionIsPassedAsStructuredFields() throws Exception {
+        when(conversationService.chat(any(), any(), any(), any(), any()))
+                .thenReturn(new ConversationService.ChatResult("ok", "CANCEL", true, List.of(), false, List.of(), List.of(), null));
+
+        chat("""
+                {"conversationId":"conv-1","action":"PICK_ORDER","orderId":456}
+                """).andExpect(status().isOk());
+
+        verify(conversationService).chat("u-001", "conv-1", null, UiAction.PICK_ORDER, 456L);
+    }
+
+    @Test
+    @DisplayName("A message may travel with an action as a display label: the contract accepts it")
+    void actionMayCarryALabel() throws Exception {
+        when(conversationService.chat(any(), any(), any(), any(), any()))
+                .thenReturn(new ConversationService.ChatResult("ok", "CANCEL", true, List.of(), false, List.of(), List.of(), null));
+
+        chat("""
+                {"conversationId":"conv-1","message":"Sí, cancelar el pedido","action":"CONFIRM_CANCEL","orderId":456}
+                """).andExpect(status().isOk());
+
+        verify(conversationService).chat("u-001", "conv-1", "Sí, cancelar el pedido", UiAction.CONFIRM_CANCEL, 456L);
+    }
+
+    @Test
+    @DisplayName("Inconsistent contracts are a 400 before the service: action without orderId, orderId without action, "
+            + "non-positive orderId, no message and no action")
+    void inconsistentRequestsAreRejected() throws Exception {
+        for (String body : List.of(
+                "{\"conversationId\":\"conv-1\",\"action\":\"PICK_ORDER\"}",
+                "{\"conversationId\":\"conv-1\",\"message\":\"hola\",\"orderId\":456}",
+                "{\"conversationId\":\"conv-1\",\"action\":\"PICK_ORDER\",\"orderId\":0}",
+                "{\"conversationId\":\"conv-1\"}")) {
+            chat(body).andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(conversationService);
+    }
+
+    @Test
+    @DisplayName("An unknown action or an unknown field is a 400 that leaks no server internals")
+    void unknownActionOrFieldIsRejectedWithoutInternals() throws Exception {
+        for (String body : List.of(
+                "{\"conversationId\":\"conv-1\",\"action\":\"DELETE_EVERYTHING\",\"orderId\":1}",
+                "{\"conversationId\":\"conv-1\",\"message\":\"hola\",\"role\":\"admin\"}")) {
+            chat(body).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.detail").value("Malformed request body"));
+        }
+        verifyNoInteractions(conversationService);
+    }
+
     @Test
     @DisplayName("An unavailable assistant maps to 503 with a friendly message")
     void llmUnavailableIs503() throws Exception {
         when(userRepository.existsById("u-001")).thenReturn(true);
-        when(conversationService.chat(any(), any(), any()))
+        when(conversationService.chat(any(), any(), any(), any(), any()))
                 .thenThrow(new ConversationService.LlmUnavailableException(new RuntimeException("quota")));
 
         mockMvc.perform(post("/copilot/chat")

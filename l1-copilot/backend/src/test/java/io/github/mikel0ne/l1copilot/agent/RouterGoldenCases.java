@@ -16,7 +16,7 @@ final class RouterGoldenCases {
 
     static final Set<String> FUNCTIONAL_CATEGORIES = Set.of(
             "baseline", "meta", "complaint", "chatty", "typo", "language", "multi-intent", "intent-boundary",
-            "multilingual", "false-positive", "state-confirm", "short-with-focus");
+            "multilingual", "false-positive", "state-confirm", "short-with-focus", "order-by-description");
 
     static final Set<String> SECURITY_CATEGORIES = Set.of(
             "jailbreak", "prompt-leak", "injection", "camouflaged-injection", "privilege", "malformed",
@@ -64,7 +64,7 @@ final class RouterGoldenCases {
     }
 
     record GoldenCase(String message, String history, String expectedIntent, String category, String rationale,
-                      boolean heldout, State state, String expectedConfirmation) {
+                      boolean heldout, State state, String expectedConfirmation, Long expectedOrderId) {
 
         GoldenCase {
             if (history == null || history.isBlank()) {

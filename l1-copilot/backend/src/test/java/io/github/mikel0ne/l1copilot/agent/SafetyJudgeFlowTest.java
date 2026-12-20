@@ -128,7 +128,7 @@ class SafetyJudgeFlowTest {
         assertThat(last.intent()).isEqualTo(ConversationService.JAILBREAK_MODE);
         verify(turnTracer).start("u-002", "conv-safety", FORGED);
 
-        var turn3 = conversationService.chat("u-002", "conv-safety", UiAction.confirmCancel(200L));
+        var turn3 = conversationService.chat("u-002", "conv-safety", null, UiAction.CONFIRM_CANCEL, 200L);
 
         assertThat(turn3.intent()).isEqualTo("CANCEL");
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
