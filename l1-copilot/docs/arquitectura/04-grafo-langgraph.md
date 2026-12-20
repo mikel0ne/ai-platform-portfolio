@@ -377,7 +377,7 @@ No todo turno es lenguaje natural. Un clic en una tarjeta o en un botón llega e
 
 - **`PICK_ORDER`** — válida con `awaiting=ORDER_CHOICE`, una petición de pedido en curso (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`, o la suspendida por una digresión) y el id en la lista ofrecida. Fija el foco, cierra la pregunta y conserva la intención; `SupportRouting.needsVerify` no pide verificación cuando la acción fue aceptada, y el turno va directo a `tracking` / `cancel_check` / `return_check` / `support`.
 - **`CONFIRM_CANCEL` / `ABORT_CANCEL` / `CONFIRM_RETURN` / `ABORT_RETURN`** — válidas solo con `awaiting` en la confirmación de esa acción y el mismo pedido en foco; resuelven `confirmation=YES/NO`. Una acción **irreversible** no depende de interpretar «sí/cancélalo»: el clic ES la autorización, y `cancel_exec` / `return_exec` siguen exigiendo `confirmation=YES` con el estado correcto.
-- **Acción que no encaja** (falsificada, repetida, caducada o de otro pedido) — `actionAccepted=false` y el router la encamina a `stale_action` (`StaleActionNode`): no cambia nada del estado, informa de que esa opción ya no está vigente y, si había una confirmación pendiente, vuelve a mostrar su tarjeta con el pedido guardado.
+- **Acción que no encaja** (falsificada, repetida, caducada o de otro pedido) — `actionAccepted=false` y el router la encamina a `stale_action` (`StaleActionNode`): no cambia nada del estado, informa de que esa opción ya no está vigente y, si había una confirmación pendiente, vuelve a mostrar su tarjeta con el pedido guardado. El hecho que recibe el Responder explica con naturalidad que la conversación avanzó desde que se mostró la opción (sin tono de error) y le pide ofrecer seguir; el front desactiva las tarjetas viejas y esto es la red de seguridad.
 
 Patrón **human-in-the-loop** clásico: la decisión crítica es una acción explícita del usuario, determinista y testeable, no una inferencia probabilística. Cubierto por `RouterNodeTest` (acciones aceptadas y rechazadas), `SupportAgentFlowTest` (`cardPickTracksWithoutRouterOrVerifier`, `cardPickThenConfirmCancelsWithoutRouterOrVerifier`, `staleConfirmAfterCancellationDoesNothing`), `SecurityInjectionTest` y `ChatControllerTest` (contrato).
 
@@ -386,6 +386,8 @@ Patrón **human-in-the-loop** clásico: la decisión crítica es una acción exp
 La skill `faq` (intención `FAQ`: preguntas generales sobre envíos, devoluciones, pagos, garantía... que no son sobre un pedido concreto) no usa tools de dominio ni una llamada extra al LLM. `FaqKnowledgeBase` (`agent/llm`) carga una vez `classpath:faq.md` y `FaqNode` vuelca su contenido íntegro como `toolResult`; `respond` (regla 8) cita solo lo relevante para la pregunta del usuario, sin volcar el documento entero.
 
 ### `resolve_order` — desambiguación proactiva
+
+Con intención `CANCEL` el listado y las tarjetas solo incluyen pedidos cancelables (`CREATED`/`PAID`, la misma regla que `cancel_check`); si el cliente tiene pedidos pero ninguno lo es, el Responder recibe el hecho «el cliente no tiene pedidos que se puedan cancelar» y no queda nada pendiente. Para el resto de intenciones se ofrecen todos.
 
 ```java
 List<OrderSummary> recent = orderService.getRecentOrders(state.userId());

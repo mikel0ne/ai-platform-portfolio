@@ -23,6 +23,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 ├── config/
 │   ├── ChatModelConfig.java         # beans ChatModel Gemini/Gemma (1 por temperatura/rol)
 │   ├── AgentConfig.java             # CompiledGraph + memoria + AiServices
+│   ├── GeminiFallbackModels.java    # clientes Gemini de los respaldos del juez y del verificador (uno por modelo)
 │   ├── CacheConfig.java / CacheProperties.java   # bean de FileCacheManager (la clase vive en platform-commons)
 │   ├── ConversationHistoryProperties.java / LangChain4jProperties.java
 │   ├── TreatmentPolicy.java         # umbral tú/usted por edad
