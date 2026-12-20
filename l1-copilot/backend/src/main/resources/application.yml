@@ -98,24 +98,39 @@ copilot:
   # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the message is not attended and executes
   # nothing: the conversation stays where it was and the reply picks up what is pending. After max-consecutive-blocks in a
   # row the pending step is dropped and the reply starts with a fixed sentence.
-  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 (v2 measured best with threshold ~0.02).
+  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2. Measured on new attacks: v2 with threshold 0.011
+  # caught 54/57 with 2 false positives in 100 cases; v1 with 0.005 caught 52/57 with 5. To go back: prompt: v1, threshold: 0.005.
   # Fail-open: a timeout or an error lets the turn through. Without CLOUDFLARE_* it stays off with a warning at startup.
+  # fallback: when Clef fails (429, 5xx, timeout, unreadable answer) the Gemini model below answers the same prompt with a
+  # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
   safety-judge:
     enabled: true
     mode: enforce
     backend: clef-2
-    prompt: v1
-    threshold: 0.005
+    prompt: v2
+    threshold: 0.011
     timeout: 2500ms
     max-consecutive-blocks: 3
-  # Verifier backend: gemini (the deterministic langchain4j model above, the current default) or clef-2 (Cloudflare Workers AI,
-  # the same prompts asked as a typed choice question). With clef-2 a SURE whose probability is under sure-threshold counts as
-  # DOUBT: in the 21-case evaluation the only error that let something doubtful through scored 0.687 and every correct SURE
-  # scored 0.947 or more, a small sample still to validate. To switch, set backend: clef-2; it needs CLOUDFLARE_* and without
-  # them falls back to gemini.
+    fallback:
+      enabled: true
+      backend: gemini
+      model: gemini-3.1-flash-lite
+  # Verifier backend: clef-2 (Cloudflare Workers AI, the same prompts asked as a typed choice question) or gemini (the
+  # deterministic langchain4j model above). With clef-2 a SURE whose probability is under sure-threshold counts as DOUBT:
+  # on the 35-case evaluation clef-2 at 0.9 scored 29/35 against 30/35 for Gemini 3.5, about 15 times faster. clef-2 needs
+  # CLOUDFLARE_*; without them it uses gemini with a warning. fallback: the Gemini verifier answers when Clef fails or its
+  # circuit is open; with fallback.enabled false a Clef failure fails the turn as an unavailable model.
   verifier:
-    backend: gemini
+    backend: clef-2
     sure-threshold: 0.9
+    fallback:
+      enabled: true
+  # Shared by every component with a fallback: after failure-threshold consecutive failures of the primary the circuit opens
+  # and calls go straight to the fallback for open-duration; then one probe call decides whether it closes or reopens.
+  resilience:
+    circuit-breaker:
+      failure-threshold: 3
+      open-duration: 5m
   # Cloudflare Workers AI (Clef), shared by the safety judge and the verifier when it runs on clef-2. Only from the environment.
   cloudflare:
     account-id: ${CLOUDFLARE_ACCOUNT_ID:}

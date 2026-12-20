@@ -507,6 +507,25 @@ El `threadId` incluye el `userId` porque el `conversationId` lo elige el cliente
 
 Con el mismo `threadId`, el checkpointer restaura `intent`, `candidates`, `awaiting`, `orderId`, etc. — así "El portátil" del segundo turno se entiende sin repetir nada.
 
+## Jueces con Clef y respaldo a Gemini
+
+El juez de seguridad (antes del router) y el verificador (nodo `verify`) corren por defecto en Cloudflare Workers AI (`clef-2`,
+pregunta tipada con probabilidades). Cada uno tiene un respaldo en Gemini detrás del mismo `FallbackCircuitBreaker`
+(`copilot.resilience.circuit-breaker`: `failure-threshold: 3`, `open-duration: 5m`):
+
+- **Cerrado**: se llama a Clef. Cualquier fallo (429/cuota, 5xx, timeout, error de E/S, respuesta no interpretable) se resuelve en
+  esa misma petición con el respaldo y suma un fallo consecutivo; un acierto lo pone a cero.
+- **Abierto** (tras 3 fallos seguidos): todas las llamadas van directas al respaldo durante `open-duration`, sin tocar Clef.
+- **Semiabierto**: pasado ese tiempo, una sola llamada de prueba va a Clef; si responde bien el circuito se cierra, si falla se reabre.
+
+El respaldo del juez (`GeminiSafetyJudgeClient`, `copilot.safety-judge.fallback.model`, por defecto `gemini-3.1-flash-lite`,
+razonamiento mínimo, temperatura 0) recibe el mismo prompt V1/V2 y contesta SÍ/NO: SÍ cuenta como p=1,0 y NO como p=0,0, sin
+probabilidades intermedias, así que cualquier umbral lo marca igual. El del verificador es el verificador Gemini de siempre
+(`copilot.verifier.fallback.enabled`). Si fallan los dos, el juez sigue siendo fail-open y el verificador falla el turno como
+modelo no disponible. Sin credenciales Cloudflare el juez queda apagado y el verificador usa Gemini directo, ambos con aviso.
+Los turnos atendidos por el respaldo llevan `judgeBackend` / `verifierBackend` = `gemini-fallback` en los metadatos de la traza
+Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN cada apertura y cierre del circuito.
+
 ## Observabilidad y testing del grafo
 
 - **Logs por nodo** con el patrón `---NOMBRE---` (igual que los ejemplos oficiales de LangGraph4j); con `dev.langchain4j: DEBUG` ya activado en `application.yml` se ven además las llamadas al modelo.
