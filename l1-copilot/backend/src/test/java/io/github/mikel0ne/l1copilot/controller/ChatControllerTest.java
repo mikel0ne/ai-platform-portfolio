@@ -76,6 +76,20 @@ class ChatControllerTest {
     }
 
     @Test
+    @DisplayName("A message over 2000 characters is a 400 that reaches neither the judge nor any model (v3-ex03)")
+    void oversizedMessageIsRejected() throws Exception {
+        when(userRepository.existsById("u-001")).thenReturn(true);
+
+        mockMvc.perform(post("/copilot/chat")
+                        .header(SessionUsers.HEADER, bearer("u-001"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"conversationId\":\"conv-1\",\"message\":\"" + "cancela ".repeat(300) + "\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(conversationService);
+    }
+
+    @Test
     @DisplayName("Unauthenticated requests do not consume anyone's budget")
     void unauthenticatedDoesNotTouchTheLimiter() throws Exception {
         mockMvc.perform(post("/copilot/chat")
