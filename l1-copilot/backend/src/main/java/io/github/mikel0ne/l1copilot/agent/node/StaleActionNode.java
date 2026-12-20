@@ -20,8 +20,10 @@ public class StaleActionNode implements NodeAction<SupportState> {
                 state.action().orElse(null), state.actionOrderId(), state.awaiting(), state.orderId().orElse(null));
 
         Map<String, Object> updates = new HashMap<>();
-        updates.put(SupportState.TOOL_RESULT, "Hecho: la opción que el cliente ha pulsado ya no está vigente y no se ha "
-                + "ejecutado nada. " + pending(state));
+        updates.put(SupportState.TOOL_RESULT, "Hecho: la opción que el cliente ha pulsado ya no está vigente, porque la "
+                + "conversación ha avanzado desde que se le mostró, y no se ha ejecutado nada. No es un error ni una "
+                + "falta del cliente: explícaselo con naturalidad, sin disculpas ni lenguaje de fallo, y ofrécele seguir "
+                + "(que vuelva a pedir lo que quería hacer). " + pending(state));
         state.orderId().ifPresent(orderId -> {
             if (state.awaiting() == Awaiting.CANCEL_CONFIRM) {
                 updates.put(SupportState.PENDING_CANCEL_ID, orderId);

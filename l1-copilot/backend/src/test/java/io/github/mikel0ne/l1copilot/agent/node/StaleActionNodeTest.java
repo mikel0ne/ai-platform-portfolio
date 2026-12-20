@@ -33,4 +33,15 @@ class StaleActionNodeTest {
         assertThat(updates).containsEntry(SupportState.PENDING_CANCEL_ID, 200L);
         assertThat((String) updates.get(SupportState.TOOL_RESULT)).contains("#200").doesNotContain("999");
     }
+
+    @Test
+    @DisplayName("The fact explains the option is no longer current because the conversation moved on, without sounding like an error, and offers to continue")
+    void explainsNaturallyAndOffersToContinue() {
+        Map<String, Object> updates = node.apply(new SupportState(new HashMap<>(Map.of(
+                SupportState.ACTION, "CONFIRM_CANCEL", SupportState.ACTION_ORDER_ID, 200L))));
+
+        assertThat((String) updates.get(SupportState.TOOL_RESULT))
+                .contains("ya no está vigente", "la conversación ha avanzado", "No es un error",
+                        "ofrécele seguir", "vuelva a pedir lo que quería hacer");
+    }
 }
