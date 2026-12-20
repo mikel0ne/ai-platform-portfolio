@@ -58,7 +58,7 @@ langchain4j:
     thinking-levels:
       deterministic: LOW
       ticket: NONE
-      response: LOW
+      response: MEDIUM
       chat: NONE           # thinking makes small talk stiff
 
 copilot:
