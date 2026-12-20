@@ -104,7 +104,7 @@ public class ConversationService {
         boolean ordersSelectable = state.awaiting() == Awaiting.ORDER_CHOICE;
 
         String intent = mode(state);
-        trace.complete(state, reply, orders.size(), tickets.size());
+        trace.complete(state, reply, intent, action, orderId, orders.size(), tickets.size());
 
         return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);

@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.observability;
 
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.Verdict;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.opentelemetry.api.baggage.Baggage;
@@ -66,15 +67,26 @@ public class LangfuseTurnTracer {
             return traceId;
         }
 
-        public void complete(SupportState state, String reply, int ordersShown, int ticketsCreated) {
+        public void complete(SupportState state, String reply, String mode, UiAction action, Long requestOrderId,
+                             int ordersShown, int ticketsCreated) {
             span.setAttribute(LangfuseAttributes.TRACE_TAGS,
                     List.of("l1-copilot", "agent", state.intent().name()));
             metadata("intent", state.intent().name());
             metadata("awaiting", state.awaiting().name());
             metadata("verdict", state.verdict().name());
-            metadata("orderId", String.valueOf(state.orderId().orElse(null)));
+            metadata("mode", mode);
+            if (action != null) {
+                metadata("action", action.name());
+            }
+            Long orderId = requestOrderId != null ? requestOrderId : state.orderId().orElse(null);
+            if (orderId != null) {
+                metadata("orderId", String.valueOf(orderId));
+            }
             metadata("resolved", String.valueOf(state.resolved()));
             metadata("blocked", String.valueOf(state.blocked()));
+            if (state.blocked()) {
+                metadata("blockFinal", String.valueOf(state.blockFinal()));
+            }
             metadata("treatment", state.treatment().name());
             metadata("ordersShown", String.valueOf(ordersShown));
             metadata("ticketsCreated", String.valueOf(ticketsCreated));

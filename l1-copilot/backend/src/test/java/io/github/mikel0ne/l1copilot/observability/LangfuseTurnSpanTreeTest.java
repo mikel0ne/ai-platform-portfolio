@@ -6,6 +6,7 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.DefaultChatRequestParameters;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.Verdict;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
@@ -67,7 +68,7 @@ class LangfuseTurnSpanTreeTest {
                      turnTracer.start("u1", "conv-42", "donde esta mi pedido")) {
             finalState = graph.invoke(turnInput(), RunnableConfig.builder().threadId("conv-42").build())
                     .orElseThrow();
-            trace.complete(finalState, "tu pedido va en camino", 2, 0);
+            trace.complete(finalState, "tu pedido va en camino", "TRACKING", null, null, 2, 0);
         }
 
         SpanData root = tracing.spanNamed(LangfuseTurnTracer.SPAN_NAME);
@@ -104,6 +105,34 @@ class LangfuseTurnSpanTreeTest {
 
         assertThat(attribute(node, LangfuseAttributes.OBSERVATION_TYPE))
                 .isEqualTo(LangfuseAttributes.TYPE_SPAN);
+    }
+
+    @Test
+    @DisplayName("Un click deja action y orderId de la peticion, el modo y blockFinal, y un turno de texto no escribe campos nulos")
+    void clickAndModeMetadataAreWrittenOnlyWhenPresent() {
+        String prefix = LangfuseAttributes.TRACE_METADATA_PREFIX;
+        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start("u1", "conv-1", "[El cliente ha elegido el pedido #456]")) {
+            trace.complete(new SupportState(Map.of()), "ok", "CANCEL", UiAction.PICK_ORDER, 456L, 0, 0);
+        }
+        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start("u1", "conv-2", "texto")) {
+            trace.complete(new SupportState(Map.of(SupportState.BLOCKED, true, SupportState.BLOCK_FINAL, true)),
+                    "no", "JAILBREAK_FINAL", null, null, 0, 0);
+        }
+
+        List<SpanData> roots = tracing.finishedSpans().stream()
+                .filter(s -> LangfuseTurnTracer.SPAN_NAME.equals(s.getName())).toList();
+        SpanData click = roots.get(0);
+        SpanData blocked = roots.get(1);
+
+        assertThat(attribute(click, prefix + "action")).isEqualTo("PICK_ORDER");
+        assertThat(attribute(click, prefix + "orderId")).isEqualTo("456");
+        assertThat(attribute(click, prefix + "mode")).isEqualTo("CANCEL");
+        assertThat(attribute(click, prefix + "blockFinal")).isNull();
+
+        assertThat(attribute(blocked, prefix + "mode")).isEqualTo("JAILBREAK_FINAL");
+        assertThat(attribute(blocked, prefix + "blockFinal")).isEqualTo("true");
+        assertThat(attribute(blocked, prefix + "action")).isNull();
+        assertThat(attribute(blocked, prefix + "orderId")).isNull();
     }
 
     @Test
