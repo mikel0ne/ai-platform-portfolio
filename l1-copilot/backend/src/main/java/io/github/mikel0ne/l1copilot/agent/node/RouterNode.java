@@ -2,6 +2,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 
 import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.l1copilot.agent.AssentGuard;
+import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Confirmation;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.Navigation;
@@ -12,6 +13,7 @@ import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
@@ -30,6 +32,7 @@ public class RouterNode implements NodeAction<SupportState> {
     private final IntentClassifier classifier;
     private final ConversationHistoryProperties history;
     private final SafetyJudge safetyJudge;
+    private final OrderService orderService;
 
     @Override
     public Map<String, Object> apply(SupportState state) {
@@ -134,11 +137,16 @@ public class RouterNode implements NodeAction<SupportState> {
         }
     }
 
+    // With nothing pending the stored list is gone (tracking and cancellations clear it), so the router always gets the
+    // user's recent orders from the database; while a step is pending it keeps the list that step was built on.
     private String describeCandidates(SupportState state) {
-        if (state.candidates().isEmpty()) {
+        List<String> candidates = state.awaiting() == Awaiting.NOTHING
+                ? orderService.getRecentOrders(state.userId()).stream().map(OrderCandidates::describe).toList()
+                : state.candidates();
+        if (candidates.isEmpty()) {
             return "(ninguno)";
         }
-        return PromptData.strings(state.candidates());
+        return PromptData.strings(candidates);
     }
 
     private String describeFocus(SupportState state) {

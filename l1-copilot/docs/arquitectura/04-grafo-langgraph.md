@@ -20,6 +20,11 @@ graph TB
     router -->|FAQ| faq
     router -->|CHATTY| chatty
     router -->|OTHER| fallback
+    router -->|"acción explícita aceptada<br/>(tarjeta o botón, sin LLM)"| tracking
+    router -->|"acción explícita aceptada"| cancel_check
+    router -->|"acción explícita aceptada"| return_check
+    router -->|"acción explícita que no encaja"| stale_action
+    stale_action["stale_action<br/>(no cambia nada; avisa de que ya no vale)"] --> respond
 
     verify{{"verify<br/>(LLM: SURE / DOUBT / REJECT<br/>sobre la decisión del router)"}}
     verify -->|SURE → ejecuta| tracking
@@ -67,7 +72,7 @@ graph TB
 Puntos clave:
 
 - **Cada turno HTTP recorre el grafo de `START` a `END`** (ADR-2). El "ciclo" conversacional se materializa entre turnos: el grafo termina con una pregunta, el checkpointer conserva el estado y el siguiente mensaje del usuario reentra por `router`, que ahora ve en el estado que hay una clarificación pendiente.
-- **15 nodos** en total: `router, verify, clarify, resolve_order, tracking, cancel_check, cancel_exec, return_check, return_exec, support, tickets, faq, chatty, fallback, respond`.
+- **17 nodos** en total: `router, verify, clarify, resolve_order, tracking, cancel_check, cancel_exec, return_check, return_exec, support, tickets, faq, chatty, fallback, respond, blocked, stale_action`.
 - **`verify` es la red de seguridad de las acciones frescas** (CANCEL/RETURN/SUPPORT sin gestión ya en curso): re-lee la decisión del router y devuelve `SURE` (ejecuta), `DOUBT` (→ `clarify`, suaviza el tono) o `REJECT` (→ `fallback`). Una navegación o una gestión ya en curso **no** se revalidan (ver `navigating`/`awaiting`).
 - `resolve_order` es el **subflujo reutilizable de desambiguación**: lo comparten TRACKING, CANCEL, RETURN y las incidencias SUPPORT que son sobre un pedido (ver [Identificar el pedido como paso previo también en SUPPORT](#identificar-el-pedido-como-paso-previo-también-en-support)).
 - `respond` es el único nodo que redacta texto para el usuario: centraliza tono, idioma y formato.
@@ -146,7 +151,7 @@ public enum Treatment  { TU, USTED }                                 // registro
 
 ## Construcción del grafo
 
-El builder solo cablea nodos y aristas; **la lógica de las aristas vive en `SupportRouting`** (funciones estáticas puras + constantes `TO_*`). Constructor con los **15 nodos** reales:
+El builder solo cablea nodos y aristas; **la lógica de las aristas vive en `SupportRouting`** (funciones estáticas puras + constantes `TO_*`). Constructor con los **17 nodos** reales:
 
 ```java
 @Component
@@ -168,6 +173,8 @@ public class SupportAgentGraph {
     private final ChattyNode chattyNode;
     private final FallbackNode fallbackNode;
     private final RespondNode respondNode;
+    private final BlockedNode blockedNode;
+    private final StaleActionNode staleActionNode;
 
     public StateGraph<SupportState> build() throws GraphStateException {
         return new StateGraph<>(SupportState.SCHEMA, SupportState::new)
@@ -186,6 +193,8 @@ public class SupportAgentGraph {
             .addNode("chatty",        node_async(chattyNode))
             .addNode("fallback",      node_async(fallbackNode))
             .addNode("respond",       node_async(respondNode))
+            .addNode("blocked",       node_async(blockedNode))
+            .addNode("stale_action",  node_async(staleActionNode))
 
             .addEdge(START, "router")
 
@@ -195,7 +204,8 @@ public class SupportAgentGraph {
                     TO_TRACKING, "tracking",        TO_CANCEL_CHECK, "cancel_check",
                     TO_RETURN_CHECK, "return_check", TO_SUPPORT, "support",
                     TO_TICKETS, "tickets",          TO_FAQ, "faq",
-                    TO_CHATTY, "chatty",            TO_FALLBACK, "fallback"))
+                    TO_CHATTY, "chatty",            TO_FALLBACK, "fallback",
+                    TO_BLOCKED, "blocked",          TO_STALE_ACTION, "stale_action"))
 
             .addConditionalEdges("verify", edge_async(SupportRouting::fromVerify), Map.of(
                     TO_TRACKING, "tracking",        TO_CANCEL_CHECK, "cancel_check",
@@ -224,6 +234,8 @@ public class SupportAgentGraph {
             .addEdge("faq", "respond")
             .addEdge("chatty", "respond")
             .addEdge("fallback", "respond")
+            .addEdge("blocked", "respond")
+            .addEdge("stale_action", "respond")
             .addEdge("respond", END);
     }
 }
@@ -264,13 +276,15 @@ Cada nodo es una clase Spring (`@Component`) que implementa `NodeAction<SupportS
 
 | Clase | Responsabilidad |
 |---|---|
-| `RouterShortcuts` | Acciones de la UI resueltas sin LLM: confirmar/descartar cancelación o devolución y selección de tarjeta de pedido. |
+| `RouterActions` | Acciones explícitas de la UI (campos estructurados `action` + `orderId`) resueltas en código, sin LLM, juez ni verificador: confirmar/descartar cancelación o devolución y selección de tarjeta de pedido. |
 | `RouterNavigation` | `BACK_TO_LIST` / `BACK_TO_MENU` / `BACK` (resuelve el nivel de un `BACK`). Retorno anticipado: libera el foco y no aplica el resto de políticas. |
 | `RouterTurn` | Contexto del turno: estado de inicio de turno, decisión del LLM y actualizaciones acumuladas; escrituras tipadas y lecturas `effective…` que ven lo ya escrito en este turno. |
 | `RouterPolicies` | Pasos ordenados que traducen la decisión en actualizaciones de estado (ver abajo). |
-| `OrderCandidates` | Contrato de formato y reconocimiento de los `candidates` (`#<id> descripción (estado…)`); lo usan `ResolveOrderNode` (los genera) y `RouterShortcuts` (comprueba que un id está ofrecido). |
+| `OrderCandidates` | Contrato de formato y reconocimiento de los `candidates` (`#<id> descripción (estado…)`); lo usan `ResolveOrderNode` (los genera), `RouterNode` (los genera también desde la BD para el prompt) y `RouterActions` (comprueba que un id está ofrecido). |
 
-El flujo de `RouterNode.apply` es: atajos de UI → clasificación con LLM (una salida no parseable degrada a `OTHER`) → `AssentGuard` → navegación → políticas. Los atajos y la navegación terminan el turno antes de llegar a las políticas.
+El flujo de `RouterNode.apply` es: acción explícita (si `state.action()` viene informada, se resuelve y termina aquí) → clasificación con LLM (una salida no parseable degrada a `OTHER`) → `AssentGuard` → navegación → políticas. Las acciones y la navegación terminan el turno antes de llegar a las políticas.
+
+**Pedidos recientes en el prompt.** Con `awaiting=NOTHING` el router recibe siempre los pedidos recientes del usuario (`OrderService.getRecentOrders`, ya filtrados por usuario, formato de `OrderCandidates`), no los `candidates` guardados: `tracking` y `cancel_check` los borran del estado, y sin la lista «quiero cancelar el pedido del ratón» no podía devolver `orderId`. Con un paso pendiente (`ORDER_CHOICE`, confirmaciones, ticket) se mantiene la lista del estado. `IntentPromptAssembler` monta para esa lista `context_recent_orders` y `rule_listed_orders` (no son parte del prompt original medido; los 7 prompts medidos no cambian). Un número citado que no está en la lista se devuelve tal cual y el camino normal responde «no existe el pedido».
 
 Orden de las políticas (importa, está fijado por dependencias de lectura): `suspendForDigression` (retorno anticipado) → `resumeAfterDigression` → `recordIntent` → `dropTicketDraft` → `moveFocus` → `bindConfirmation` → `countClarifyAttempts`. El descarte del borrador va antes que el foco porque `routesToVerify` lee el `awaiting` y el borrador *efectivos*; el foco va antes que la confirmación porque `confirmsPendingAction` lee el pedido que escribió el paso de foco.
 
@@ -357,15 +371,15 @@ Dos piezas lo sostienen:
 
 Cubierto por `SupportAgentFlowTest` (`ambiguousWithFocusClarifiesThenEscalates`, `nonCancellableKeepsFocus`) y `RouterNodeTest` (`clarifyAttemptsTrackOnlyWithContext`).
 
-#### Acciones de la interfaz: atajos deterministas (sin LLM)
+#### Acciones explícitas de la interfaz (deterministas, sin LLM)
 
-No todo lo que llega como "mensaje del usuario" es lenguaje natural. Algunos mensajes son en realidad **acciones de la interfaz** (clic en una tarjeta o en un botón). El router los resuelve en un *fast-path* (`RouterShortcuts`) al inicio de `apply()`, **antes** de llamar al LLM (clase [`UiAction`](../../backend/src/main/java/io/github/mikel0ne/l1copilot/agent/UiAction.java)):
+No todo turno es lenguaje natural. Un clic en una tarjeta o en un botón llega en la petición como **campos estructurados** (`action`: enum [`UiAction`](../../backend/src/main/java/io/github/mikel0ne/l1copilot/agent/UiAction.java), y `orderId`), no como texto que haya que parsear; ver [06-api-rest](06-api-rest.md). `ConversationService` los siembra en el estado (`action`, `actionOrderId`) y descarta el texto del cliente, sustituyéndolo por una etiqueta generada en el servidor. `RouterNode` los resuelve con `RouterActions` **antes** del juez de seguridad, del clasificador y del verificador: no hay texto libre que juzgar. Un texto escrito a mano, aunque imite un botón, sigue el flujo normal.
 
-- **Selección de pedido** — al pulsar una tarjeta, la UI envía `#<id>`. Si hay un menú activo (`awaiting=ORDER_CHOICE`) y el id está entre los candidatos, el router fija el foco de forma determinista, conservando la intención (tracking/cancelación) con la que se ofreció el menú. Antes esto dependía de que el LLM extrajera el id; si fallaba, el foco se desmoronaba y la conversación volvía a `resolve_order`.
-- **Confirmación de cancelación** — una acción **irreversible** no debe depender de interpretar "sí/cancélalo/confirmo" con NLU (era frágil: el modelo a veces devolvía `NONE` y se entraba en un bucle de "¿me lo confirmas?"). Cuando `cancel_check` necesita confirmación, marca `pendingCancelId`; `ConversationService` lo traduce en un `ConfirmActionDto` (título, aviso de irreversibilidad y dos botones). Cada botón lleva un `payload` (`action:confirm-cancel:<id>` / `action:abort-cancel:<id>`) que el router interpreta como `confirmation=YES/NO` sin tocar el modelo. El clic ES la autorización.
-- **Confirmación de devolución** — idéntico mecanismo para la skill `RETURN`. Cuando `return_check` necesita confirmación, marca `pendingReturnId`; `ConversationService` genera el `ConfirmActionDto` con los botones `action:confirm-return:<id>` / `action:abort-return:<id>`, que el router resuelve de forma determinista como `RETURN` + `confirmation=YES/NO`. Misma convención `UiAction` a ambos lados.
+- **`PICK_ORDER`** — válida con `awaiting=ORDER_CHOICE`, una petición de pedido en curso (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`, o la suspendida por una digresión) y el id en la lista ofrecida. Fija el foco, cierra la pregunta y conserva la intención; `SupportRouting.needsVerify` no pide verificación cuando la acción fue aceptada, y el turno va directo a `tracking` / `cancel_check` / `return_check` / `support`.
+- **`CONFIRM_CANCEL` / `ABORT_CANCEL` / `CONFIRM_RETURN` / `ABORT_RETURN`** — válidas solo con `awaiting` en la confirmación de esa acción y el mismo pedido en foco; resuelven `confirmation=YES/NO`. Una acción **irreversible** no depende de interpretar «sí/cancélalo»: el clic ES la autorización, y `cancel_exec` / `return_exec` siguen exigiendo `confirmation=YES` con el estado correcto.
+- **Acción que no encaja** (falsificada, repetida, caducada o de otro pedido) — `actionAccepted=false` y el router la encamina a `stale_action` (`StaleActionNode`): no cambia nada del estado, informa de que esa opción ya no está vigente y, si había una confirmación pendiente, vuelve a mostrar su tarjeta con el pedido guardado.
 
-Patrón **human-in-the-loop** clásico: la decisión crítica se materializa como una acción explícita del usuario, determinista y testeable, no como una inferencia probabilística. Cubierto por `RouterShortcutsTest` (comandos y selección) y `SupportAgentFlowTest.cancellationViaButtonIsDeterministic`.
+Patrón **human-in-the-loop** clásico: la decisión crítica es una acción explícita del usuario, determinista y testeable, no una inferencia probabilística. Cubierto por `RouterNodeTest` (acciones aceptadas y rechazadas), `SupportAgentFlowTest` (`cardPickTracksWithoutRouterOrVerifier`, `cardPickThenConfirmCancelsWithoutRouterOrVerifier`, `staleConfirmAfterCancellationDoesNothing`), `SecurityInjectionTest` y `ChatControllerTest` (contrato).
 
 #### Base de conocimiento estática: `faq.md` / `FaqKnowledgeBase`
 

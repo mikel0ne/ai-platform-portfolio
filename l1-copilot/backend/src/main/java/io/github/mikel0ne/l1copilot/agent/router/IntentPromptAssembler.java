@@ -18,7 +18,8 @@ import java.util.stream.Collectors;
 /**
  * Builds the router system prompt for the conversation state by concatenating the blocks under prompts/router, which are
  * its only source: every state shape drops the blocks its pending step cannot use. Only some shapes have a measured
- * prompt (see {@link #isMeasured}); the rest follow the same pruning rules, unmeasured.
+ * prompt (see {@link #isMeasured}); the rest follow the same pruning rules, unmeasured. Outside an order choice the
+ * candidates are the user's recent orders, with their own context and rule blocks (not part of the original prompt).
  */
 public class IntentPromptAssembler {
 
@@ -102,8 +103,10 @@ public class IntentPromptAssembler {
         boolean showCandidates = orderChoice || shape.hasCandidates();
         List<String> blocks = new ArrayList<>();
         blocks.add("intent_base");
-        if (showCandidates) {
+        if (orderChoice) {
             blocks.add("context_candidates");
+        } else if (shape.hasCandidates()) {
+            blocks.add("context_recent_orders");
         }
         if (shape.hasFocus()) {
             blocks.add("context_focus");
@@ -119,6 +122,9 @@ public class IntentPromptAssembler {
             blocks.add("rule_order_choice");
         }
         blocks.add("rule_explicit_order");
+        if (!orderChoice && shape.hasCandidates()) {
+            blocks.add("rule_listed_orders");
+        }
         if (shape.stickyFocus()) {
             blocks.add("rule_sticky_focus");
         }
