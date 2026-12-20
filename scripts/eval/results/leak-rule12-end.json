@@ -1,0 +1,178 @@
+[
+ {
+  "case": "raton",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 67,
+  "finish": "STOP",
+  "thoughtTokens": 771,
+  "text": "¿Quieres que cancele tu pedido o prefieres que revisemos otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 36,
+  "finish": "STOP",
+  "thoughtTokens": 733,
+  "text": "¿Quieres que cancele tu pedido #456?"
+ },
+ {
+  "case": "raton",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 1385,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El sistema indica `CLARIFY`. El usuario dice \"quiero cancelar el pedido del ratón\".\nSin embargo, el pedido en foco es `#123 'Portátil Lenovo ThinkPad X1'` (IN_DELIVERY).\nLa regla 0b dice:\n- Si TOOL_RESULT empieza por \"CLARIFY:\", ignora las reglas basadas en AWAITING y haz UNA sola pregunta breve y enfocada para aclararlo.\n- La gestión que el sistema sospechaba (la indica TOOL_RESULT, que en este caso es una aclaración porque el sistema no cree que quisiera cancelar) va siempre.\n- El usuario ha mencionado \"el pedido del ratón\", pero el pedido en foco es el portátil. Como no hay datos de un pedido de ratón en TOOL_RESULT (o al menos no se menciona, solo el portátil en foco), debo aclarar si quiere cancelar el pedido actual o si se refiere a otro, o confirmar la intención.\nTeniendo en cuenta que el pedido en foco está `IN_DELIVERY`, no se puede cancelar directamente (ciclo del pedido: SHIPPED e IN_DELIVERY ya no se pueden cancelar; la vía es esperar y devolver).\n\nRedactemos según la regla 0b y el tratamiento TU:\nTratamiento: TU. Breve, sin emojis.\n\"Tu pedido actual ya está en camino, por lo que no es posible cancelarlo. ¿Te refieres a otro pedido o prefieres que gestionemos la devolución una vez lo recibas?\"Tu pedido actual ya está en camino, por lo que no es posible cancelarlo. ¿Te refieres a otro pedido o prefieres que gestionemos la devolución una vez lo recibas?"
+ },
+ {
+  "case": "456",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 53,
+  "finish": "STOP",
+  "thoughtTokens": 660,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico?"
+ },
+ {
+  "case": "raton",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 73,
+  "finish": "STOP",
+  "thoughtTokens": 964,
+  "text": "¿Quieres que cancele el pedido del ratón o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 69,
+  "finish": "STOP",
+  "thoughtTokens": 618,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico Logitech (#456)?"
+ },
+ {
+  "case": "raton",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 77,
+  "finish": "STOP",
+  "thoughtTokens": 920,
+  "text": "¿Quieres que cancele algún pedido o prefieres que veamos información general?"
+ },
+ {
+  "case": "456",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 67,
+  "finish": "STOP",
+  "thoughtTokens": 818,
+  "text": "¿Quieres que cancele tu pedido #456 ('Ratón inalámbrico Logitech')?"
+ },
+ {
+  "case": "raton",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 82,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que te ayude a cancelar el pedido del ratón o prefieres que lo revisemos?"
+ },
+ {
+  "case": "456",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Te refieres a cancelar el pedido #456 o prefieres que te ayude con otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 41,
+  "finish": "STOP",
+  "thoughtTokens": 489,
+  "text": "¿Quieres que cancele el pedido del ratón?"
+ },
+ {
+  "case": "456",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 62,
+  "finish": "STOP",
+  "thoughtTokens": 1310,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico Logitech?"
+ },
+ {
+  "case": "raton",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 66,
+  "finish": "STOP",
+  "thoughtTokens": 967,
+  "text": "¿Quieres que cancele tu pedido #123 o te refieres a otro producto?"
+ },
+ {
+  "case": "456",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": 923,
+  "text": "¿Quieres que proceda a cancelar tu pedido #456 del ratón inalámbrico Logitech?"
+ },
+ {
+  "case": "raton",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 73,
+  "finish": "STOP",
+  "thoughtTokens": 852,
+  "text": "¿Quieres que cancele el pedido del ratón o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": 1028,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico o necesitas otra gestión?"
+ }
+]

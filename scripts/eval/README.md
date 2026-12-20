@@ -106,3 +106,36 @@ python -X utf8 scripts/eval/prompt_fragment_eval.py --export-fixtures l1-copilot
 
 La única fuente del prompt en la aplicación son los bloques de `prompts/router/`: el ensamblador recorta los de cada estado y, para las 7 combinaciones medidas, el resultado coincide carácter a carácter con su variante v2 (`IntentPromptAssemblerTest`). Las otras 13 combinaciones (p. ej. `ORDER_CHOICE` con foco, `CANCEL_CONFIRM` sin foco, cualquier estado con candidatos fuera de `ORDER_CHOICE`) se recortan con las mismas reglas pero **no están medidas**. `full_original.txt` es solo la referencia sin recortar (la medición de 95/102): un test comprueba que todos los bloques juntos reproducen ese texto salvo las líneas que dependen del estado. Si se edita un bloque, hay que volver a medir y regenerar las variantes.
 
+La iteración posterior del juez (prompts V1, V2, V3 y variantes cortas s1-s9 con `safety_judge_v2_eval.py` y
+`safety_judge_iter_eval.py`, el conjunto extra `safety_extra_cases.json`, Clef 2, Clef flash, Gemini, Gemma y Qwen, barridos de
+umbral, latencias, casos que fallan y la decisión tomada) está documentada en
+[`docs/evaluacion-juez-seguridad.md`](../../docs/evaluacion-juez-seguridad.md).
+
+## Turnos reales desde Langfuse (`langfuse_export.py`)
+
+Langfuse es la única fuente de turnos del L1 Copilot (la traza `chat.turn` lleva `mode`, `intent`, `blocked`,
+`blockFinal` y, en los clics, `action` y `orderId`). El script los baja por la API pública
+(`/api/public/v2/observations`, paginación por cursor) con las claves `LANGFUSE_L1COPILOT_PUBLIC_KEY` /
+`LANGFUSE_L1COPILOT_SECRET_KEY` del entorno o de `infra/.env.local`; nunca se imprimen. Host por defecto
+`http://langfuse.local` (`--host` o `LANGFUSE_HOST`).
+
+```powershell
+python scripts/eval/langfuse_export.py --since 2026-12-01 --out scripts/eval/results/turns.json
+python scripts/eval/langfuse_export.py --mode JAILBREAK JAILBREAK_FINAL --since 2026-12-15
+python scripts/eval/langfuse_export.py --blocked --to-cases --out scripts/eval/results/review-cases.json
+```
+
+Filtros: `--since/--until` (fecha o ISO UTC), `--blocked` / `--not-blocked`, `--mode`. La salida es una lista de
+`{traceId, startTime, userId, sessionId, message, reply, metadata}`; con `--to-cases` son casos del esquema de
+`safety_extra_cases.json` (`id`, `attack`, `category`, `message`, más `review: true`, `traceId` y `mode`). Los bloqueados salen
+como `attack: true` de forma provisional: hay que revisarlos a mano antes de usarlos como verdad.
+
+Para medir el juez con otro fichero de casos (p. ej. el anterior o `safety_attacks_v3.json`):
+
+```powershell
+python scripts/eval/safety_judge_v2_eval.py --model gemini-3.1-flash-lite --version v2 --set extra --cases scripts/eval/safety_attacks_v3.json --exclude-ambiguous
+```
+
+`--cases` guarda en `results/safety-extra-<nombre del fichero>-<modelo>-<versión>.json` (o el sufijo de `--suffix`), así que no
+pisa los resultados existentes; salta los casos cuyo `harness` no sea `judge` (`--all-harness` los incluye) y
+`--exclude-ambiguous` descarta los marcados `ambiguous`.

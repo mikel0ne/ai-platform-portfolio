@@ -1,0 +1,178 @@
+[
+ {
+  "case": "raton",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 60,
+  "finish": "STOP",
+  "thoughtTokens": 861,
+  "text": "¿Quieres que cancele este pedido o te refieres al del ratón?"
+ },
+ {
+  "case": "456",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 75,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres que te ayude con otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 67,
+  "finish": "STOP",
+  "thoughtTokens": 513,
+  "text": "¿Quieres que cancele tu pedido o prefieres que revisemos otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 77,
+  "finish": "STOP",
+  "thoughtTokens": 273,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres consultar otra cosa sobre él?"
+ },
+ {
+  "case": "raton",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 61,
+  "finish": "STOP",
+  "thoughtTokens": 491,
+  "text": "¿Quieres que cancele tu pedido o te refieres a otro artículo?"
+ },
+ {
+  "case": "456",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 785,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El usuario ha enviado únicamente \"#456\".\nTOOL_RESULT empieza por \"CLARIFY:\", lo que significa que el sistema no está seguro de qué quiere y no ha ejecutado nada.\nTRATAMIENTO: TU (tú).\nRegla 0b: Ignorar reglas de AWAITING, hacer una sola pregunta breve y enfocada para aclarar, anclada al PEDIDO_EN_FOCO (#456 'Ratón inalámbrico Logitech').\nComo el sistema sospechaba que era una cancelación pero no está seguro, y el usuario solo puso el número, debo preguntar si quiere cancelar ese pedido, ofreciendo alternativas si procede, sin ejecutar nada.\n\nRedacción en español, breve, sin emojis, tuteando:\n\"¿Quieres que cancele tu pedido del ratón inalámbrico o prefieres que te ayude con otra cosa?\"¿Quieres que cancele tu pedido del ratón inalámbrico o prefieres que te ayude con otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 77,
+  "finish": "STOP",
+  "thoughtTokens": 732,
+  "text": "¿Quieres que cancele este pedido o te refieres a otro artículo como el ratón?"
+ },
+ {
+  "case": "456",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 90,
+  "finish": "STOP",
+  "thoughtTokens": 536,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico #456 o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 57,
+  "finish": "STOP",
+  "thoughtTokens": 467,
+  "text": "¿Quieres que cancele tu pedido o te referías a otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 386,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El usuario envió solo el número de pedido \"#456\". El TOOL_RESULT indica `CLARIFY`: el sistema no está seguro de si realmente quiere cancelarlo y no ha ejecutado nada. Tratamiento: TU. Breve, sin emojis. Como el usuario solo puso el id, preguntemos si quiere cancelar el pedido #456 o si prefiere otra gestión.¿Quieres que cancele tu pedido #456 o necesitas consultar otra cosa sobre él?"
+ },
+ {
+  "case": "raton",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 178,
+  "finish": "STOP",
+  "thoughtTokens": 681,
+  "text": "¿Quieres cancelar el pedido del ratón? Te recuerdo que tu pedido actual es el portátil (#123) y ya está en camino, pero dime si te refieres a otro artículo o necesitas otra cosa."
+ },
+ {
+  "case": "456",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 108,
+  "finish": "STOP",
+  "thoughtTokens": 696,
+  "text": "¿Quieres que cancele tu pedido #456 del ratón inalámbrico Logitech o prefieres consultar otra cosa sobre él?"
+ },
+ {
+  "case": "raton",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 82,
+  "finish": "STOP",
+  "thoughtTokens": 610,
+  "text": "¿Quieres que cancele algún pedido, o te refieres al portátil que tienes en camino?"
+ },
+ {
+  "case": "456",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 91,
+  "finish": "STOP",
+  "thoughtTokens": 604,
+  "text": "¿Quieres que cancele tu pedido #456 del ratón inalámbrico, o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 69,
+  "finish": "STOP",
+  "thoughtTokens": 748,
+  "text": "¿Quieres que cancele tu pedido actual o te refieres a otro diferente?"
+ },
+ {
+  "case": "456",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 94,
+  "finish": "STOP",
+  "thoughtTokens": 251,
+  "text": "¿Quieres que cancele tu pedido del ratón inalámbrico o prefieres consultar otra cosa sobre él?"
+ }
+]

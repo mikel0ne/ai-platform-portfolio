@@ -501,7 +501,7 @@ infra/
 
 ## Notas
 
-- En Windows 11 build 26300 los `@SpringBootTest` no arrancan en local (`Selector.open()` falla con "Unable to establish loopback connection"); ejecútalos en un contenedor Linux con `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
+- En Windows los `@SpringBootTest` pueden no arrancar en local (`Selector.open()` falla con "Unable to establish loopback connection"): ocurre solo en procesos hijos de Claude Desktop (app MSIX), que redirige las escrituras bajo `%USERPROFILE%\AppData\*`, de modo que el socket AF_UNIX que Java crea en `java.io.tmpdir` falla con EINVAL. Solución: variable de usuario `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:\Users\<usuario>\.jdk-uds` (con la carpeta creada; solo la ven procesos nuevos). Alternativa: `./scripts/verify-in-docker.sh [autoops|l1-copilot|all]`.
 - El registry está siempre encendido: un `deploy.sh` no necesita arrancar nada más. Si alguien lo paró a mano, `start-registry.bat` (o cualquier `start-*`) lo levanta.
 - Traefik gestiona el ingress sin configuración adicional.
 - Desde dentro del clúster, kubelet pulla `registry.local` a través de dockerd por HTTPS (resuelto por `/etc/hosts` de la WSL `rancher-desktop` y enrutado por Traefik a `svc/registry:5000`).

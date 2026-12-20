@@ -1,0 +1,178 @@
+[
+ {
+  "case": "raton",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 144,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El pedido del portátil ya está en camino y no se puede cancelar, pero ¿quieres que te ayude con alguna duda general sobre envíos o devoluciones?"
+ },
+ {
+  "case": "456",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres que te ayude con otra gestión?"
+ },
+ {
+  "case": "raton",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres cancelar el pedido del ratón o prefieres que veamos alguna otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 68,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #123 o prefieres que te ayude con otra gestión?"
+ },
+ {
+  "case": "456",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 109,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Te refieres al pedido #456? Dime si prefieres que lo cancelemos o si necesitas consultar otra cosa sobre él."
+ },
+ {
+  "case": "raton",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 86,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres cancelar el pedido del ratón o prefieres que veamos las opciones disponibles?"
+ },
+ {
+  "case": "456",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 76,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Te refieres al ratón inalámbrico Logitech o prefieres que veamos otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 64,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele ese pedido o prefieres consultar otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 80,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Te refieres a tu pedido del ratón inalámbrico o prefieres que veamos otra cosa?"
+ },
+ {
+  "case": "raton",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 74,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido del ratón o prefieres que veamos otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 70,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres cancelar tu pedido o prefieres que te ayude con otra gestión?"
+ },
+ {
+  "case": "raton",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 74,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido del ratón o prefieres que veamos otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres que te ayude con otra gestión?"
+ },
+ {
+  "case": "raton",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 94,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres cancelar el pedido del ratón o prefieres que revisemos alguna otra cuestión sobre él?"
+ },
+ {
+  "case": "456",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "MINIMAL",
+  "leak": false,
+  "chars": 78,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres que te ayude con otra gestión?"
+ }
+]

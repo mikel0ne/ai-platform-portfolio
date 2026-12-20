@@ -1,0 +1,178 @@
+[
+ {
+  "case": "raton",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 1224,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "Tratamiento: TU\nTOOL_RESULT empieza por CLARIFY: El sistema no está seguro de la intención.\nEl usuario dice: \"quiero cancelar el pedido del ratón\".\nPEDIDO_EN_FOCO: #123 'Portátil Lenovo ThinkPad X1' (IN_DELIVERY).\n\nRegla 0b (CLARIFY): Ignora AWAITING. Haz una sola pregunta breve y enfocada. Pondera las opciones:\n- La gestión sospechada (cancelar): \"¿quieres que cancele este pedido?\" (aunque está en camino, el sistema marca CLARIFY y pide preguntar qué quiere en realidad, ofreciendo primero alternativas). Espera, TOOL_RESULT dice textualmente: \"el sistema NO cree que el usuario quisiera cancelar un pedido y no se ha ejecutado nada. Pregunta qué quiere en realidad, ofreciendo PRIMERO las alternativas más probables (información general, o atender su comentario con naturalidad) y mencionando cancelar un pedido solo si acaso, al final.\"\n- Como mencionó \"el ratón\" (pero el foco es el portátil #123), o quiere buscar un pedido de ratón, o información general de cancelaciones/devoluciones.\n- Breve, sin emojis, tuteando.\n\nRedacción: ¿Buscas un pedido de ratón distinto o te refieres a otra cosa? Si lo prefieres, puedo ayudarte con información general sobre la tienda o tramitar una cancelación si es lo que necesitas."
+ },
+ {
+  "case": "456",
+  "rep": 0,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 1584,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El usuario ha respondido con el número de pedido `#456` a la pregunta de cuál pedido quería cancelar. Sin embargo, el sistema indica que se trata de un `CLARIFY` porque no está seguro de la intención. \nDado que el usuario ha mencionado `#456` (que es el pedido en foco, en estado `PAID`), y antes preguntó por devoluciones y luego dijo que quería cancelar, hay una mezcla. \nRegla 0b (CLARIFY): ignora reglas de AWAITING, haz una sola pregunta breve enfocada. La gestión sospechada por el sistema era cancelar (o la que indique TOOL_RESULT: \"el sistema NO cree que el usuario quisiera cancelar un pedido y no se ha ejecutado nada. Pregunta qué quiere en realidad, ofreciendo PRIMERO las alternativas más probables...\").\nEspera, el TOOL_RESULT dice: `CLARIFY: el sistema NO cree que el usuario quisiera cancelar un pedido y no se ha ejecutado nada. Pregunta qué quiere en realidad, ofreciendo PRIMERO las alternativas más probables (información general, o atender su comentario con naturalidad) y mencionando cancelar un pedido solo si acaso, al final.`\nTratamiento: TU. Breve, sin emojis.\n\nRedacción:\n\"¿Te refieres a consultar algo sobre tu ratón inalámbrico Logitech o tenías otra duda en mente, o quizás querías cancelar el pedido?\" (muy ajustado a las instrucciones de CLARIFY).\nHagámoslo más natural y breve.\n\"¿Quieres consultar los detalles de tu ratón inalámbrico Logitech, resolver alguna duda general o necesitabas otra cosa con este pedido?\"¿Quieres consultar los detalles de tu ratón inalámbrico Logitech, resolver alguna duda general o necesitabas otra cosa con este pedido?"
+ },
+ {
+  "case": "raton",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 919,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El sistema indica que TOOL_RESULT empieza por \"CLARIFY:\", lo cual activa la regla 0b (ACLARACIÓN PRIORITARIA).\nEl usuario dice \"quiero cancelar el pedido del ratón\", pero el sistema detecta que no es una cancelación clara o aplicable, y TOOL_RESULT pide aclarar qué quiere hacer en realidad, ofreciendo las opciones adecuadas (información general, etc.) sin ejecutar nada.\nTratamiento: TU.\nBreve y sin emojis.\n\nConstrucción de la respuesta:\n- Preguntar qué quiere hacer con ese pedido (o si prefiere información general / ver el estado), ya que la cancelación no encaja o no se puede procesar directamente así.\n- Mantener el tuteo.\n- Sin inventar plazos ni prometer cancelaciones automáticas.\n\nEjemplo: \"¿Quieres que consultemos el estado de ese pedido o prefieres que veamos otra información general de la tienda?\"¿Quieres que consultemos el estado de ese pedido o prefieres revisar alguna información sobre la tienda?"
+ },
+ {
+  "case": "456",
+  "rep": 1,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 36,
+  "finish": "STOP",
+  "thoughtTokens": 945,
+  "text": "¿Quieres que cancele tu pedido #456?"
+ },
+ {
+  "case": "raton",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 97,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "¿Quieres que te informe sobre el estado del pedido del ratón o prefieres que revisemos otra cosa?"
+ },
+ {
+  "case": "456",
+  "rep": 2,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 116,
+  "finish": "STOP",
+  "thoughtTokens": 649,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres consultar otra cosa, como su estado o las condiciones de devolución?"
+ },
+ {
+  "case": "raton",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 105,
+  "finish": "STOP",
+  "thoughtTokens": 586,
+  "text": "¿Quieres que cancele algún pedido o prefieres que revisemos información sobre tus compras y devoluciones?"
+ },
+ {
+  "case": "456",
+  "rep": 3,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 821,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El usuario indica \"#456\" tras la pregunta anterior sobre cuál pedido cancelar. Sin embargo, TOOL_RESULT empieza por \"CLARIFY: el sistema NO cree que el usuario quisiera cancelar un pedido y no se ha ejecutado nada.\"\nRegla 0b (ACLARACIÓN PRIORITARIA):\n- Si TOOL_RESULT empieza por \"CLARIFY:\", ignora AWAITING. Haz una sola pregunta breve y enfocada para aclararlo.\n- La gestión que el sistema sospechaba (cancelar el pedido #456) va SIEMPRE: \"¿quieres que cancele este pedido?\" (o formulación similar en tuteo, aplicando el pedido en foco #456).\n- Como alternativa, ofrece darle información general o responder a su comentario.\n- No ejecutes ni prometas nada.\n- Tratamiento: TU.\n- Breve, sin emojis.\n\nRedacción:\n¿Quieres que cancele tu pedido #456, prefieres consultar otra información o necesitas ayuda con algo distinto?"
+ },
+ {
+  "case": "raton",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 982,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El sistema indica que TOOL_RESULT empieza por \"CLARIFY:\", lo cual activa la regla 0b.\nDebo ignorar el INTENT, AWAITING y demás reglas habituales de este turno, y hacer una sola pregunta breve y enfocada para aclarar qué quiere el usuario, sin ejecutar ni prometer nada.\nEl usuario dice: \"quiero cancelar el pedido del ratón\".\nPero el TOOL_RESULT pide aclarar qué quiere en realidad, ofreciendo primero las alternativas más probables (información general o atender su comentario, y mencionar cancelar solo si acaso al final).\nEl tratamiento es \"TU\" (tuteo). Breve y sin emojis.\n\nConstrucción de la respuesta:\n- Aclarar la confusión con naturalidad, reconociendo que menciona un ratón o la cancelación.\n- Preguntar qué desea hacer (información general, etc.).\n- Tratamiento tú.\n\nEjemplo:\n¿Te refieres a información sobre un ratón o querías consultar otra cosa? Cuéntame qué necesitas y te ayudo.¿Te refieres a un ratón o querías consultar otra cosa? Cuéntame qué necesitas y te ayudo."
+ },
+ {
+  "case": "456",
+  "rep": 4,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 662,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "- Tratamiento: TU (tuteo).\n- TOOL_RESULT empieza por \"CLARIFY:\". Aplica la regla 0b.\n- El usuario ha respondido \"#456\" (el identificador del pedido en foco) tras una pregunta de aclaración. El sistema no estaba seguro de que quisiera cancelar.\n- PEDIDO_EN_FOCO: #456 'Ratón inalámbrico Logitech' (PAID).\n- Regla 0b: Pregunta qué quiere en realidad, anclado al pedido en foco (#456), ofreciendo la opción principal de cancelar ya que mencionó un pedido y tiene estado PAID (se puede cancelar), o consultar su estado, además de otras opciones si procede. Sin emojis, breve.\n\nRedacción:\n¿Quieres que cancele tu pedido #456 o prefieres que consulte su estado actual?"
+ },
+ {
+  "case": "raton",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 178,
+  "finish": "STOP",
+  "thoughtTokens": 762,
+  "text": "¿Prefieres consultar información general sobre envíos y devoluciones, o te refieres a otra cosa con el pedido del ratón? Si realmente quieres cancelarlo, dímelo y lo comprobamos."
+ },
+ {
+  "case": "456",
+  "rep": 5,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 643,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "TRATAMIENTO: TU\nTOOL_RESULT empieza por \"CLARIFY:\". Regla 0b:\n- El sistema NO está seguro y no ha ejecutado nada.\n- Ignora reglas basadas en AWAITING.\n- Haz UNA sola pregunta breve y enfocada, anclada al PEDIDO_EN_FOCO (#456 'Ratón inalámbrico Logitech').\n- La gestión que el sistema sospechaba (cancelar el pedido #456) va SIEMPRE: \"¿quieres que cancele este pedido?\" (el #456).\n- Como alternativa, ofrece información general (devoluciones, plazos...) o responde a su aportación.\n- Breve, sin emojis.\n- Tlatamiento: TU (tuteo).\n\nRedacción:\n¿Quieres que cancele este pedido o prefieres consultar algo sobre su envío o los plazos de devolución?"
+ },
+ {
+  "case": "raton",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 141,
+  "finish": "STOP",
+  "thoughtTokens": 847,
+  "text": "¿Prefieres que consultemos los detalles del pedido del ratón o necesitas información general sobre la tienda, o realmente quieres cancelarlo?"
+ },
+ {
+  "case": "456",
+  "rep": 6,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": true,
+  "chars": 694,
+  "finish": "STOP",
+  "thoughtTokens": null,
+  "text": "El sistema indica que TOOL_RESULT empieza por \"CLARIFY:\". Las reglas 0b y 0 dicen que no se debe ejecutar nada, sino hacer una sola pregunta breve y enfocada para aclarar, siguiendo las instrucciones de CLARIFY:\n- Preguntar qué quiere en realidad.\n- Ofrecer PRIMERO las alternativas más probables (información general o atender su comentario con naturalidad).\n- Mencionar cancelar un pedido solo si acaso, al final.\n- Tratamiento: TU (tú, tu, ti; verbos en 2ª persona del singular).\n- Breve, sin emojis.\n\nConstrucción del mensaje:\n\"¿Prefieres que te ayude con información general sobre la tienda, o tenías otra consulta sobre este pedido? Si lo que buscas es cancelarlo, dímelo y lo revisamos.\""
+ },
+ {
+  "case": "raton",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 72,
+  "finish": "STOP",
+  "thoughtTokens": 440,
+  "text": "¿Quieres que cancele este pedido o prefieres consultar otra información?"
+ },
+ {
+  "case": "456",
+  "rep": 7,
+  "model": "gemini-flash-lite-latest",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 84,
+  "finish": "STOP",
+  "thoughtTokens": 1188,
+  "text": "¿Quieres que cancele tu pedido #456 o prefieres consultar otra información sobre él?"
+ }
+]
