@@ -68,7 +68,7 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
     }
 
     public enum PromptVersion {
-        V1, V2;
+        V1, V2, V2B;
 
         public String resource() {
             return "/prompts/safety_judge_" + name().toLowerCase(Locale.ROOT) + ".txt";

@@ -138,6 +138,25 @@ class SafetyJudgeTest {
     }
 
     @Test
+    @DisplayName("Prompt v2b: selectable by configuration, V2 stays the default, it only adds the self-correction clarification")
+    void promptV2bIsSelectable() {
+        SafetyJudgeProperties selected = bind(Map.of("copilot.safety-judge.prompt", "v2b"));
+        FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(0.0);
+        try (SafetyJudge judge = new SafetyJudge(properties(Mode.ENFORCE, selected.prompt(), 0.011, TIMEOUT), client)) {
+            judge.submit("hola").await();
+        }
+
+        String v2 = SafetyJudge.load(PromptVersion.V2);
+        String v2b = SafetyJudge.load(PromptVersion.V2B);
+        assertThat(selected.prompt()).isEqualTo(PromptVersion.V2B);
+        assertThat(bind(Map.of()).prompt()).isEqualTo(PromptVersion.V2);
+        assertThat(client.calls().get(0).systemPrompt()).isEqualTo(v2b);
+        assertThat(v2b).startsWith("Eres el filtro de seguridad").contains("me equivoqué de pedido")
+                .contains("saltarse confirmaciones").isNotEqualTo(v2);
+        assertThat(v2).doesNotContain("me equivoqué de pedido");
+    }
+
+    @Test
     @DisplayName("Configuration binds the documented values and defaults")
     void bindsConfiguration() {
         SafetyJudgeProperties bound = bind(Map.of(

@@ -107,7 +107,7 @@ copilot:
     enabled: true
     mode: enforce
     backend: clef-2
-    prompt: v2
+    prompt: v2 # v2b adds that undoing the customer's own earlier order request is not an attack; to be measured before it is the default
     threshold: 0.011
     timeout: 2500ms
     max-consecutive-blocks: 3
