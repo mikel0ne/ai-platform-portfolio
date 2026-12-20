@@ -12,8 +12,3 @@ logging:
     io.github.mikel0ne.l1copilot: INFO
     dev.langchain4j: WARN
 
-# The pod filesystem is ephemeral, so only the database sink is kept.
-copilot:
-  turn-log:
-    file:
-      enabled: false

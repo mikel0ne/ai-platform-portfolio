@@ -41,8 +41,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   └── UserRateLimiter.java         # tope de turnos por usuario (minuto y día), RateLimitProperties y su excepción 429
 ├── service/
 │   ├── ConversationService.java     # puente REST→grafo (invoca por threadId)
-│   ├── OrderService.java / TicketService.java / OrderNotFoundException.java
-│   └── TurnLogger.java              # registro de turnos (turn_log) para evaluación
+│   └── OrderService.java / TicketService.java / OrderNotFoundException.java
 ├── agent/                           # todo el agente LangGraph4j
 │   ├── SupportAgentGraph.java       # builder del StateGraph (17 nodos)
 │   ├── SupportRouting.java          # aristas condicionales (funciones estáticas + TO_*)

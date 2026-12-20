@@ -23,8 +23,7 @@ import java.util.function.Supplier;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // Opt-in: the split verifier against the monolithic prompt it replaced, one labelled case per level and guide.
-@SpringBootTest(properties = {"copilot.turn-log.file.enabled=false", "copilot.turn-log.db.enabled=false",
-        "copilot.langfuse.enabled=false"})
+@SpringBootTest(properties = {"copilot.langfuse.enabled=false"})
 @EnabledIfEnvironmentVariable(named = "VERIFIER_EVAL", matches = "true")
 class VerifierEvalTest {
 

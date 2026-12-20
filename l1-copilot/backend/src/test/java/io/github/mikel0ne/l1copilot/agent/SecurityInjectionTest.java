@@ -32,8 +32,6 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:security;DB_CLOSE_DELAY=-1",
         "langchain4j.gemini.api-key=test-key",
-        "copilot.turn-log.file.enabled=false",
-        "copilot.turn-log.db.enabled=false",
         "copilot.safety-judge.enabled=false"})
 @Tag("security")
 class SecurityInjectionTest {

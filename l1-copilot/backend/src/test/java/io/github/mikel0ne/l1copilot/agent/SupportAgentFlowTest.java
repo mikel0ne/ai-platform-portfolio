@@ -32,8 +32,6 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(properties = {
         "langchain4j.gemini.api-key=test-key",
 
-        "copilot.turn-log.file.enabled=false",
-        "copilot.turn-log.db.enabled=false",
         "copilot.safety-judge.enabled=false"})
 @Transactional
 class SupportAgentFlowTest {

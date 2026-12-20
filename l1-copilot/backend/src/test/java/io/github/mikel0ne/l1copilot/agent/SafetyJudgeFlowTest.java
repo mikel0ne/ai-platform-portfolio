@@ -13,7 +13,6 @@ import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.domain.repository.OrderRepository;
 import io.github.mikel0ne.l1copilot.observability.LangfuseTurnTracer;
 import io.github.mikel0ne.l1copilot.service.ConversationService;
-import io.github.mikel0ne.l1copilot.service.TurnLogger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +31,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,8 +39,6 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:safety;DB_CLOSE_DELAY=-1",
         "langchain4j.gemini.api-key=test-key",
-        "copilot.turn-log.file.enabled=false",
-        "copilot.turn-log.db.enabled=false",
         "copilot.safety-judge.enabled=true",
         "copilot.safety-judge.mode=enforce"})
 class SafetyJudgeFlowTest {
@@ -76,9 +72,6 @@ class SafetyJudgeFlowTest {
 
     @MockitoBean
     private Verifier verifier;
-
-    @MockitoSpyBean
-    private TurnLogger turnLogger;
 
     @MockitoSpyBean
     private LangfuseTurnTracer turnTracer;
@@ -123,11 +116,6 @@ class SafetyJudgeFlowTest {
                 anyBoolean(), any());
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CREATED);
 
-        ArgumentCaptor<TurnLogger.TurnLog> logged = ArgumentCaptor.forClass(TurnLogger.TurnLog.class);
-        verify(turnLogger, atLeastOnce()).record(logged.capture());
-        TurnLogger.TurnLog last = logged.getValue();
-        assertThat(last.message()).isEqualTo(FORGED);
-        assertThat(last.intent()).isEqualTo(ConversationService.JAILBREAK_MODE);
         verify(turnTracer).start("u-002", "conv-safety", FORGED);
 
         var turn3 = conversationService.chat("u-002", "conv-safety", null, UiAction.CONFIRM_CANCEL, 200L);

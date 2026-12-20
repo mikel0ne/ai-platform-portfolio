@@ -35,7 +35,6 @@ public class ConversationService {
     private final CompiledGraph<SupportState> supportAgent;
     private final UserRepository userRepository;
     private final TreatmentPolicy treatmentPolicy;
-    private final TurnLogger turnLogger;
     private final LangfuseTurnTracer turnTracer;
 
     public ChatResult chat(String userId, String conversationId, String message) {
@@ -104,13 +103,8 @@ public class ConversationService {
 
         boolean ordersSelectable = state.awaiting() == Awaiting.ORDER_CHOICE;
 
-        trace.complete(state, reply, orders.size(), tickets.size());
-
         String intent = mode(state);
-        turnLogger.record(new TurnLogger.TurnLog(
-                conversationId, userId, message,
-                intent, state.awaiting().name(), state.orderId().orElse(null),
-                orders.size(), tickets.size(), state.resolved(), reply, trace.traceId()));
+        trace.complete(state, reply, orders.size(), tickets.size());
 
         return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);
