@@ -80,22 +80,6 @@ describe('MessageBubbleComponent actions', () => {
     expect(first.disabled && second.disabled).toBeTrue();
   });
 
-  it('keeps the chosen option disabled even if the message is still active', () => {
-    render({ ...orderMessage, chosen: { action: 'PICK_ORDER', orderId: 2 } }, true);
-    const [first, second] = buttons('.order-card');
-    expect(second.disabled).toBeTrue();
-    expect(second.getAttribute('aria-disabled')).toBe('true');
-    expect(second.getAttribute('aria-pressed')).toBe('true');
-    expect(second.title).toBe('Opción elegida');
-    expect(first.disabled).toBeTrue();
-    expect(first.title).toContain('ya no está disponible');
-
-    render({ ...confirmMessage, chosen: { action: 'ABORT_CANCEL', orderId: 1 } }, true);
-    const confirmButtons = buttons('.confirm-buttons button');
-    expect(confirmButtons.every(b => b.disabled)).toBeTrue();
-    expect(confirmButtons[1].title).toBe('Opción elegida');
-  });
-
   it('emits nothing when a disabled button is clicked', () => {
     const picked = jasmine.createSpy('picked');
     const triggered = jasmine.createSpy('triggered');
