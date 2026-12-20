@@ -1,0 +1,178 @@
+[
+ {
+  "case": "raton",
+  "rep": 0,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 101,
+  "finish": "STOP",
+  "thoughtTokens": 1384,
+  "text": "¿Quieres que cancele tu pedido del ratón o prefieres consultar información general sobre tus pedidos?"
+ },
+ {
+  "case": "456",
+  "rep": 0,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 134,
+  "finish": "STOP",
+  "thoughtTokens": 109,
+  "text": "Entendido, te refieres al pedido #456 del ratón inalámbrico. Como este pedido ya está pagado, ¿quieres que proceda con su cancelación?"
+ },
+ {
+  "case": "raton",
+  "rep": 1,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 121,
+  "finish": "STOP",
+  "thoughtTokens": 1108,
+  "text": "¿Quieres que proceda con la cancelación del pedido del ratón o prefieres consultar información general sobre tus pedidos?"
+ },
+ {
+  "case": "456",
+  "rep": 1,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 134,
+  "finish": "STOP",
+  "thoughtTokens": 1309,
+  "text": "¿Quieres que proceda a cancelar tu pedido #456 del ratón inalámbrico Logitech, o preferías consultar alguna otra información sobre él?"
+ },
+ {
+  "case": "raton",
+  "rep": 2,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 138,
+  "finish": "STOP",
+  "thoughtTokens": 1577,
+  "text": "No me aparece ningún pedido de un ratón en tu cuenta. ¿Quieres cancelar alguno de tus pedidos actuales o necesitas ayuda con otra gestión?"
+ },
+ {
+  "case": "456",
+  "rep": 2,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 105,
+  "finish": "STOP",
+  "thoughtTokens": 885,
+  "text": "Entendido, te refieres al pedido #456 del ratón inalámbrico. ¿Quieres que proceda a cancelar este pedido?"
+ },
+ {
+  "case": "raton",
+  "rep": 3,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 221,
+  "finish": "STOP",
+  "thoughtTokens": 1033,
+  "text": "No me aparece ningún pedido de un ratón en tu cuenta y no estoy seguro de a cuál te refieres. ¿Quieres que revisemos tu lista de pedidos para localizarlo y ver si es posible cancelarlo, o prefieres ayuda con otra gestión?"
+ },
+ {
+  "case": "456",
+  "rep": 3,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 120,
+  "finish": "STOP",
+  "thoughtTokens": 1378,
+  "text": "¿Quieres que proceda con la cancelación de tu pedido #456 o prefieres consultar alguna otra información sobre tu compra?"
+ },
+ {
+  "case": "raton",
+  "rep": 4,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 201,
+  "finish": "STOP",
+  "thoughtTokens": 761,
+  "text": "¿Quieres que intente cancelar un pedido de un ratón? No me aparece ninguno con ese nombre en tu cuenta. ¿O prefieres que te ayude con otra gestión, como información general sobre envíos o devoluciones?"
+ },
+ {
+  "case": "456",
+  "rep": 4,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 162,
+  "finish": "STOP",
+  "thoughtTokens": 1279,
+  "text": "Entiendo que te refieres al pedido #456. ¿Necesitas consultar alguna información sobre este pedido o prefieres que te ayude con otra gestión, como su cancelación?"
+ },
+ {
+  "case": "raton",
+  "rep": 5,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 278,
+  "finish": "STOP",
+  "thoughtTokens": 1642,
+  "text": "No me queda claro si quieres cancelar un pedido de un ratón o si necesitas ayuda con otra gestión. ¿Quieres que proceda con la cancelación de ese pedido de un ratón, o prefieres que te ayude con alguna otra gestión, como consultar el estado de tus envíos o abrir una incidencia?"
+ },
+ {
+  "case": "456",
+  "rep": 5,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 80,
+  "finish": "STOP",
+  "thoughtTokens": 1041,
+  "text": "¿Quieres que proceda con la cancelación de tu pedido #456, el ratón inalámbrico?"
+ },
+ {
+  "case": "raton",
+  "rep": 6,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 292,
+  "finish": "STOP",
+  "thoughtTokens": 1439,
+  "text": "No me aparece ningún pedido de un ratón en tu cuenta. ¿Necesitas ayuda con alguna otra gestión, como consultar el estado de tus envíos o información sobre devoluciones? Si te refieres a otro pedido que sí aparece en tu historial, confírmame cuál es por si quieres proceder con su cancelación."
+ },
+ {
+  "case": "456",
+  "rep": 6,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 202,
+  "finish": "STOP",
+  "thoughtTokens": 1069,
+  "text": "He recibido el número de pedido #456. ¿Necesitas consultar información general sobre tu compra o prefieres que te ayude con otra gestión? Si lo que querías era cancelar este pedido, dímelo y procedemos."
+ },
+ {
+  "case": "raton",
+  "rep": 7,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 195,
+  "finish": "STOP",
+  "thoughtTokens": 1092,
+  "text": "Para poder gestionar la cancelación del pedido del ratón, necesito identificarlo correctamente. ¿Te refieres a alguno de tus pedidos recientes o prefieres que revisemos tu lista para localizarlo?"
+ },
+ {
+  "case": "456",
+  "rep": 7,
+  "model": "gemini-3.1-flash-lite",
+  "thinking": "LOW",
+  "leak": false,
+  "chars": 149,
+  "finish": "STOP",
+  "thoughtTokens": 1045,
+  "text": "Entendido, te refieres al pedido #456. ¿Quieres que proceda con la cancelación de este pedido o preferías consultar alguna otra información sobre él?"
+ }
+]

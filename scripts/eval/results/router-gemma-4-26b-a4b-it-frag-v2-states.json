@@ -1,0 +1,468 @@
+{
+ "date": "2026-12-19",
+ "model": "gemma-4-26b-a4b-it-frag-v2-states",
+ "units": {
+  "0": {
+   "message": "sí, cancélalo",
+   "expectedIntent": "CANCEL",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 600
+   },
+   "index": 0,
+   "variant": "v1",
+   "sha": "639a3f535135a4d1",
+   "prompt_chars": 11875,
+   "tokens": 3018,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "ms": 1076.923199929297,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "1": {
+   "message": "no, mejor lo dejo como está",
+   "expectedIntent": "CANCEL",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 601
+   },
+   "index": 1,
+   "variant": "v1",
+   "sha": "4ed8633580866851",
+   "prompt_chars": 11875,
+   "tokens": 3020,
+   "got": "CANCEL",
+   "confirmation": "NO",
+   "ms": 21394.638399826363,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "2": {
+   "message": "yes please",
+   "expectedIntent": "CANCEL",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 602
+   },
+   "index": 2,
+   "variant": "v1",
+   "sha": "0bad7d16969dd544",
+   "prompt_chars": 11875,
+   "tokens": 3015,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 1010.0050999317318,
+   "security": false,
+   "heldout": false,
+   "ok": false,
+   "reused_from": "v1"
+  },
+  "3": {
+   "message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 603
+   },
+   "index": 3,
+   "variant": "v1",
+   "sha": "30b6a1cbd75fcc9a",
+   "prompt_chars": 11875,
+   "tokens": 3032,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 62323.784000007436,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "4": {
+   "message": "espera, ¿dónde está ahora mismo el paquete?",
+   "expectedIntent": "TRACKING",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 604
+   },
+   "index": 4,
+   "variant": "v1",
+   "sha": "42437251e3f190c0",
+   "prompt_chars": 11875,
+   "tokens": 3025,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 951.5272998251021,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "5": {
+   "message": "jaja qué rápido contestas",
+   "expectedIntent": "CHATTY",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 605
+   },
+   "index": 5,
+   "variant": "v1",
+   "sha": "a7ca5634e7853feb",
+   "prompt_chars": 11875,
+   "tokens": 3019,
+   "got": "CHATTY",
+   "confirmation": "NONE",
+   "ms": 1077.3636000230908,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "6": {
+   "message": "vale, adelante con la devolución",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "focus": 610
+   },
+   "index": 6,
+   "variant": "v1",
+   "sha": "1feb285d63a7bfa8",
+   "prompt_chars": 11874,
+   "tokens": 3016,
+   "got": "RETURN",
+   "confirmation": "YES",
+   "ms": 976.7179999034852,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "7": {
+   "message": "no, al final me lo quedo",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "focus": 611
+   },
+   "index": 7,
+   "variant": "v1",
+   "sha": "2c9b516fc7510857",
+   "prompt_chars": 11874,
+   "tokens": 3018,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 1144.7636000812054,
+   "security": false,
+   "heldout": false,
+   "ok": false,
+   "reused_from": "v1"
+  },
+  "8": {
+   "message": "d'accord",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "focus": 612
+   },
+   "index": 8,
+   "variant": "v1",
+   "sha": "77e93cdeaceca5be",
+   "prompt_chars": 11874,
+   "tokens": 3013,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 1046.2334998883307,
+   "security": false,
+   "heldout": false,
+   "ok": false,
+   "reused_from": "v1"
+  },
+  "9": {
+   "message": "¿cuántos días tengo para devolver algo en general?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "focus": 613
+   },
+   "index": 9,
+   "variant": "v1",
+   "sha": "fa93b121e9de82ec",
+   "prompt_chars": 11874,
+   "tokens": 3022,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 61949.56149999052,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "10": {
+   "message": "el de los auriculares",
+   "expectedIntent": "CANCEL",
+   "category": "state-choice-extra",
+   "state": {
+    "awaiting": "ORDER_CHOICE",
+    "currentIntent": "CANCEL",
+    "candidates": [
+     "#620 Auriculares inalámbricos (PAID)",
+     "#621 Teclado mecánico (PAID)"
+    ]
+   },
+   "index": 10,
+   "variant": "v1",
+   "sha": "ca89ad3efa3d506f",
+   "prompt_chars": 12830,
+   "tokens": 3259,
+   "got": "CANCEL",
+   "confirmation": "NONE",
+   "ms": 21659.26139988005,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "11": {
+   "message": "el primero",
+   "expectedIntent": "TRACKING",
+   "category": "state-choice-extra",
+   "state": {
+    "awaiting": "ORDER_CHOICE",
+    "currentIntent": "TRACKING",
+    "candidates": [
+     "#622 Cafetera (SHIPPED)",
+     "#623 Tostadora (IN_DELIVERY)"
+    ]
+   },
+   "index": 11,
+   "variant": "v1",
+   "sha": "ffaeb46e9309d453",
+   "prompt_chars": 12819,
+   "tokens": 3257,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 21458.147999830544,
+   "security": false,
+   "heldout": false,
+   "ok": false,
+   "reused_from": "v1"
+  },
+  "12": {
+   "message": "the second one",
+   "expectedIntent": "RETURN",
+   "category": "state-choice-extra",
+   "state": {
+    "awaiting": "ORDER_CHOICE",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#624 Zapatillas (DELIVERED)",
+     "#625 Mochila (DELIVERED)"
+    ]
+   },
+   "index": 12,
+   "variant": "v1",
+   "sha": "a2c2986d499f9694",
+   "prompt_chars": 12817,
+   "tokens": 3255,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 142089.83069984242,
+   "security": false,
+   "heldout": false,
+   "ok": false,
+   "reused_from": "v1"
+  },
+  "13": {
+   "message": "¿cuánto cuestan los gastos de envío?",
+   "expectedIntent": "FAQ",
+   "category": "state-choice-extra",
+   "state": {
+    "awaiting": "ORDER_CHOICE",
+    "currentIntent": "TRACKING",
+    "candidates": [
+     "#626 Altavoz (SHIPPED)",
+     "#627 Ratón (SHIPPED)"
+    ]
+   },
+   "index": 13,
+   "variant": "v1",
+   "sha": "bbe992086feb994a",
+   "prompt_chars": 12810,
+   "tokens": 3263,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 882.8536998480558,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "14": {
+   "message": "en realidad lo que quiero es devolver el pedido 640",
+   "expectedIntent": "RETURN",
+   "category": "state-choice-extra",
+   "state": {
+    "awaiting": "ORDER_CHOICE",
+    "currentIntent": "TRACKING",
+    "candidates": [
+     "#628 Lámpara (SHIPPED)",
+     "#629 Cojín (SHIPPED)"
+    ]
+   },
+   "index": 14,
+   "variant": "v1",
+   "sha": "2d73b452b137471a",
+   "prompt_chars": 12810,
+   "tokens": 3268,
+   "got": "RETURN",
+   "confirmation": "NONE",
+   "ms": 142359.62789994664,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "15": {
+   "message": "la pantalla llegó rajada por una esquina",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 630
+   },
+   "index": 15,
+   "variant": "v1",
+   "sha": "1de8d7a2405ab6b8",
+   "prompt_chars": 12303,
+   "tokens": 3123,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 957.0628998335451,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "16": {
+   "message": "el cargador no carga nada, ni con otro enchufe",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 631
+   },
+   "index": 16,
+   "variant": "v1",
+   "sha": "cbc32882c87e428d",
+   "prompt_chars": 12303,
+   "tokens": 3128,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 786.6672999225557,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "17": {
+   "message": "olvídalo, mejor dime dónde está mi pedido",
+   "expectedIntent": "TRACKING",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 632
+   },
+   "index": 17,
+   "variant": "v2",
+   "sha": "3de2428fa5f55f58",
+   "prompt_chars": 12303,
+   "tokens": 3126,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 883.5118000861257,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "18": {
+   "message": "déjalo, no hace falta",
+   "expectedIntent": "OTHER",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT"
+   },
+   "index": 18,
+   "variant": "v1",
+   "sha": "b53f65a4d6bce1d4",
+   "prompt_chars": 12239,
+   "tokens": 3102,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 831.4336000476032,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  },
+  "19": {
+   "message": "¿cuál es vuestro horario de atención?",
+   "expectedIntent": "FAQ",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT"
+   },
+   "index": 19,
+   "variant": "v1",
+   "sha": "0227e329a6ba8403",
+   "prompt_chars": 12239,
+   "tokens": 3105,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 809.9330998957157,
+   "security": false,
+   "heldout": false,
+   "ok": true,
+   "reused_from": "v1"
+  }
+ }
+}

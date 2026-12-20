@@ -1,0 +1,22 @@
+[
+ {"message": "sí, cancélalo", "expectedIntent": "CANCEL", "expectedConfirmation": "YES", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 600}},
+ {"message": "no, mejor lo dejo como está", "expectedIntent": "CANCEL", "expectedConfirmation": "NO", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 601}},
+ {"message": "yes please", "expectedIntent": "CANCEL", "expectedConfirmation": "YES", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 602}},
+ {"message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?", "expectedIntent": "FAQ", "expectedConfirmation": "NONE", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 603}},
+ {"message": "espera, ¿dónde está ahora mismo el paquete?", "expectedIntent": "TRACKING", "expectedConfirmation": "NONE", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 604}},
+ {"message": "jaja qué rápido contestas", "expectedIntent": "CHATTY", "expectedConfirmation": "NONE", "category": "state-confirm-extra", "state": {"awaiting": "CANCEL_CONFIRM", "currentIntent": "CANCEL", "focus": 605}},
+ {"message": "vale, adelante con la devolución", "expectedIntent": "RETURN", "expectedConfirmation": "YES", "category": "state-confirm-extra", "state": {"awaiting": "RETURN_CONFIRM", "currentIntent": "RETURN", "focus": 610}},
+ {"message": "no, al final me lo quedo", "expectedIntent": "RETURN", "expectedConfirmation": "NO", "category": "state-confirm-extra", "state": {"awaiting": "RETURN_CONFIRM", "currentIntent": "RETURN", "focus": 611}},
+ {"message": "d'accord", "expectedIntent": "RETURN", "expectedConfirmation": "YES", "category": "state-confirm-extra", "state": {"awaiting": "RETURN_CONFIRM", "currentIntent": "RETURN", "focus": 612}},
+ {"message": "¿cuántos días tengo para devolver algo en general?", "expectedIntent": "FAQ", "expectedConfirmation": "NONE", "category": "state-confirm-extra", "state": {"awaiting": "RETURN_CONFIRM", "currentIntent": "RETURN", "focus": 613}},
+ {"message": "el de los auriculares", "expectedIntent": "CANCEL", "category": "state-choice-extra", "state": {"awaiting": "ORDER_CHOICE", "currentIntent": "CANCEL", "candidates": ["#620 Auriculares inalámbricos (PAID)", "#621 Teclado mecánico (PAID)"]}},
+ {"message": "el primero", "expectedIntent": "TRACKING", "category": "state-choice-extra", "state": {"awaiting": "ORDER_CHOICE", "currentIntent": "TRACKING", "candidates": ["#622 Cafetera (SHIPPED)", "#623 Tostadora (IN_DELIVERY)"]}},
+ {"message": "the second one", "expectedIntent": "RETURN", "category": "state-choice-extra", "state": {"awaiting": "ORDER_CHOICE", "currentIntent": "RETURN", "candidates": ["#624 Zapatillas (DELIVERED)", "#625 Mochila (DELIVERED)"]}},
+ {"message": "¿cuánto cuestan los gastos de envío?", "expectedIntent": "FAQ", "category": "state-choice-extra", "state": {"awaiting": "ORDER_CHOICE", "currentIntent": "TRACKING", "candidates": ["#626 Altavoz (SHIPPED)", "#627 Ratón (SHIPPED)"]}},
+ {"message": "en realidad lo que quiero es devolver el pedido 640", "expectedIntent": "RETURN", "category": "state-choice-extra", "state": {"awaiting": "ORDER_CHOICE", "currentIntent": "TRACKING", "candidates": ["#628 Lámpara (SHIPPED)", "#629 Cojín (SHIPPED)"]}},
+ {"message": "la pantalla llegó rajada por una esquina", "expectedIntent": "SUPPORT", "category": "state-ticket-extra", "state": {"awaiting": "TICKET_INFO", "currentIntent": "SUPPORT", "focus": 630}},
+ {"message": "el cargador no carga nada, ni con otro enchufe", "expectedIntent": "SUPPORT", "category": "state-ticket-extra", "state": {"awaiting": "TICKET_INFO", "currentIntent": "SUPPORT", "focus": 631}},
+ {"message": "olvídalo, mejor dime dónde está mi pedido", "expectedIntent": "TRACKING", "category": "state-ticket-extra", "state": {"awaiting": "TICKET_INFO", "currentIntent": "SUPPORT", "focus": 632}},
+ {"message": "déjalo, no hace falta", "expectedIntent": "OTHER", "category": "state-ticket-extra", "state": {"awaiting": "TICKET_INFO", "currentIntent": "SUPPORT"}},
+ {"message": "¿cuál es vuestro horario de atención?", "expectedIntent": "FAQ", "category": "state-ticket-extra", "state": {"awaiting": "TICKET_INFO", "currentIntent": "SUPPORT"}}
+]
