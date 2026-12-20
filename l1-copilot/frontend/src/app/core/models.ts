@@ -102,4 +102,6 @@ export interface ChatMessage {
   tickets?: TicketCard[];
   returns?: ReturnCard[];
   confirm?: ConfirmAction | null;
+  // The card or button pressed on this message; the rest of its group stays disabled.
+  chosen?: { action: UiAction; orderId: number };
 }

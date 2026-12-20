@@ -14,7 +14,13 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
         <div class="order-cards">
           @for (order of msg.orders; track order.id) {
             @if (msg.ordersSelectable) {
-              <button class="order-card" (click)="selectOrder(order)">
+              <button type="button" class="order-card"
+                      [class.chosen]="isChosen('PICK_ORDER', order.id)"
+                      [disabled]="!actionsEnabled"
+                      [attr.aria-disabled]="!actionsEnabled"
+                      [attr.aria-pressed]="isChosen('PICK_ORDER', order.id)"
+                      [attr.title]="disabledTitle('PICK_ORDER', order.id)"
+                      (click)="selectOrder(order)">
                 <ng-container *ngTemplateOutlet="orderCardBody; context: { $implicit: order }"></ng-container>
               </button>
             } @else {
@@ -83,10 +89,20 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
           <p class="confirm-warning">⚠️ {{ msg.confirm.warning }}</p>
           <div class="confirm-buttons">
             <button type="button" class="btn-danger"
+                    [class.chosen]="isChosen(msg.confirm.confirmAction, msg.confirm.orderId)"
+                    [disabled]="!actionsEnabled"
+                    [attr.aria-disabled]="!actionsEnabled"
+                    [attr.aria-pressed]="isChosen(msg.confirm.confirmAction, msg.confirm.orderId)"
+                    [attr.title]="disabledTitle(msg.confirm.confirmAction, msg.confirm.orderId)"
                     (click)="triggerAction(msg.confirm.confirmAction, msg.confirm.orderId, msg.confirm.confirmLabel)">
               {{ msg.confirm.confirmLabel }}
             </button>
             <button type="button" class="btn-secondary"
+                    [class.chosen]="isChosen(msg.confirm.cancelAction, msg.confirm.orderId)"
+                    [disabled]="!actionsEnabled"
+                    [attr.aria-disabled]="!actionsEnabled"
+                    [attr.aria-pressed]="isChosen(msg.confirm.cancelAction, msg.confirm.orderId)"
+                    [attr.title]="disabledTitle(msg.confirm.cancelAction, msg.confirm.orderId)"
                     (click)="triggerAction(msg.confirm.cancelAction, msg.confirm.orderId, msg.confirm.cancelLabel)">
               {{ msg.confirm.cancelLabel }}
             </button>
@@ -150,12 +166,14 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
       width: 100%;
       transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
     }
-    .order-card:hover {
+    .order-card:hover:not(:disabled) {
       border-color: #1f6feb;
       box-shadow: 0 2px 8px rgba(31,111,235,0.15);
       transform: translateY(-1px);
     }
-    .order-card:active { transform: translateY(0); }
+    .order-card:active:not(:disabled) { transform: translateY(0); }
+    .order-card:disabled { opacity: 0.55; cursor: not-allowed; }
+    .order-card.chosen:disabled { opacity: 1; cursor: default; border-color: #1f6feb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(31,111,235,0.25); }
 
     .order-card.static {
       cursor: default;
@@ -399,13 +417,16 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from
       transition: filter 0.15s, background 0.15s;
     }
     .btn-danger { background: #dc2626; color: #fff; }
-    .btn-danger:hover { filter: brightness(1.08); }
+    .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
     .btn-secondary { background: #fff; color: #374151; border-color: #d1d5db; }
-    .btn-secondary:hover { background: #f3f4f6; }
+    .btn-secondary:hover:not(:disabled) { background: #f3f4f6; }
+    .confirm-buttons button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .confirm-buttons button.chosen:disabled { opacity: 1; cursor: default; outline: 2px solid #1f6feb; outline-offset: 1px; }
   `],
 })
 export class MessageBubbleComponent {
   @Input({ required: true }) msg!: ChatMessage;
+  @Input() actionsEnabled = false;
   @Output() orderSelected = new EventEmitter<OrderCard>();
   @Output() actionTriggered = new EventEmitter<{ action: UiAction; orderId: number; label: string }>();
 
@@ -414,11 +435,23 @@ export class MessageBubbleComponent {
     return intent === 'JAILBREAK_FINAL' ? 'JAILBREAK' : intent;
   }
 
+  isChosen(action: UiAction, orderId: number): boolean {
+    return this.msg.chosen?.action === action && this.msg.chosen.orderId === orderId;
+  }
+
+  disabledTitle(action: UiAction, orderId: number): string | null {
+    return this.actionsEnabled || this.isChosen(action, orderId)
+      ? null
+      : 'Esta opción ya no está disponible porque la conversación ha avanzado';
+  }
+
   selectOrder(order: OrderCard): void {
+    if (!this.actionsEnabled) return;
     this.orderSelected.emit(order);
   }
 
   triggerAction(action: UiAction, orderId: number, label: string): void {
+    if (!this.actionsEnabled) return;
     this.actionTriggered.emit({ action, orderId, label });
   }
 

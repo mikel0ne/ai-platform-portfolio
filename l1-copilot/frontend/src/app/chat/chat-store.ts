@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { ChatApiService } from '../core/chat-api.service';
 import { ChatMessage, ChatRequest, UiAction } from '../core/models';
@@ -19,6 +19,12 @@ export class ChatStore {
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly sending = signal(false);
+  // Only the last message, when it is the assistant's and no turn is running, may offer live actions.
+  readonly activeIndex = computed(() => {
+    const messages = this.messages();
+    const last = messages.length - 1;
+    return !this.sending() && last >= 0 && messages[last].from === 'agent' ? last : -1;
+  });
   private _conversationId = randomConversationId();
   private formal = false;
 
@@ -42,15 +48,15 @@ export class ChatStore {
 
   // The label is only shown locally; the request carries action and orderId and no text.
   act(action: UiAction, orderId: number, label: string): void {
+    const active = this.activeIndex();
+    if (active < 0) return;
+    this.messages.update(m => m.map((msg, i) => i === active ? { ...msg, chosen: { action, orderId } } : msg));
     this.dispatch({ conversationId: this._conversationId, action, orderId }, label);
   }
 
   private dispatch(request: ChatRequest, bubble: string): void {
     if (this.sending()) return;
-    this.messages.update(m => [
-      ...m.map(msg => msg.confirm ? { ...msg, confirm: null } : msg),
-      { from: 'user', text: bubble, at: new Date() },
-    ]);
+    this.messages.update(m => [...m, { from: 'user', text: bubble, at: new Date() }]);
     this.sending.set(true);
 
     this.api.send(request)

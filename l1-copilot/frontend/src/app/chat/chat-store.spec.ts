@@ -84,9 +84,10 @@ describe('ChatStore', () => {
   });
 
   it('act() shows the label and sends the action and orderId as structured fields', () => {
+    store.greet('Ana');
     store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
 
-    expect(store.messages()[0]).toEqual(jasmine.objectContaining({
+    expect(store.messages()[1]).toEqual(jasmine.objectContaining({
       from: 'user',
       text: 'Sí, cancelar el pedido',
     }));
@@ -115,6 +116,7 @@ describe('ChatStore', () => {
   });
 
   it('act() for a card pick sends PICK_ORDER with the order id', () => {
+    store.greet('Ana');
     store.act('PICK_ORDER', 456, 'Pedido #456');
 
     const req = httpMock.expectOne('/api/copilot/chat');
@@ -124,6 +126,7 @@ describe('ChatStore', () => {
   });
 
   it('act() is ignored while another message is in flight', () => {
+    store.greet('Ana');
     store.send('hola');
     store.act('PICK_ORDER', 456, 'Pedido #456');
 
@@ -132,31 +135,60 @@ describe('ChatStore', () => {
     requests[0].flush({ conversationId: store.conversationId, reply: 'Hola.', intent: 'OTHER', resolved: false } as ChatResponse);
   });
 
-  it('send() removes pending confirmation buttons from earlier messages', () => {
-    store.send('cancela el 123');
-    httpMock.expectOne('/api/copilot/chat').flush({
-      conversationId: store.conversationId,
-      reply: '¿Confirmas?',
-      intent: 'CANCEL',
-      resolved: false,
-      confirm: {
-        orderId: 123,
-        title: '¿Confirmas la cancelación del pedido #123?',
-        warning: 'Esta acción no se puede deshacer.',
-        confirmLabel: 'Sí, cancelar el pedido',
-        confirmAction: 'CONFIRM_CANCEL',
-        cancelLabel: 'No, conservarlo',
-        cancelAction: 'ABORT_CANCEL',
-      },
-    } as ChatResponse);
+  const confirmResponse = (orderId: number): ChatResponse => ({
+    conversationId: store.conversationId,
+    reply: '¿Confirmas?',
+    intent: 'CANCEL',
+    resolved: false,
+    confirm: {
+      orderId,
+      title: `¿Confirmas la cancelación del pedido #${orderId}?`,
+      warning: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Sí, cancelar el pedido',
+      confirmAction: 'CONFIRM_CANCEL',
+      cancelLabel: 'No, conservarlo',
+      cancelAction: 'ABORT_CANCEL',
+    },
+  });
 
-    expect(store.messages()[1].confirm).toBeTruthy();
+  it('keeps earlier confirmation buttons but only the last agent message is active', () => {
+    store.greet('Ana');
+    expect(store.activeIndex()).toBe(0);
+
+    store.send('cancela el 123');
+    expect(store.activeIndex()).toBe(-1);
+    httpMock.expectOne('/api/copilot/chat').flush(confirmResponse(123));
+    expect(store.messages()[2].confirm).toBeTruthy();
+    expect(store.activeIndex()).toBe(2);
+
+    store.send('hola');
+    expect(store.messages()[2].confirm).toBeTruthy();
+    expect(store.activeIndex()).toBe(-1);
+    httpMock.expectOne('/api/copilot/chat').flush({
+      conversationId: store.conversationId, reply: 'Hola.', intent: 'OTHER', resolved: false,
+    } as ChatResponse);
+    expect(store.activeIndex()).toBe(4);
+  });
+
+  it('act() marks the pressed option as chosen on the active message', () => {
+    store.greet('Ana');
+    store.send('cancela el 123');
+    httpMock.expectOne('/api/copilot/chat').flush(confirmResponse(123));
 
     store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
-    expect(store.messages()[1].confirm).toBeFalsy();
+
+    expect(store.messages()[2].chosen).toEqual({ action: 'CONFIRM_CANCEL', orderId: 123 });
+    expect(store.messages()[2].confirm).toBeTruthy();
     httpMock.expectOne('/api/copilot/chat').flush({
       conversationId: store.conversationId, reply: 'Hecho.', intent: 'CANCEL', resolved: true,
     } as ChatResponse);
+  });
+
+  it('act() sends nothing when the last message is not an assistant message', () => {
+    store.act('PICK_ORDER', 456, 'Pedido #456');
+
+    expect(store.messages().length).toBe(0);
+    httpMock.expectNone('/api/copilot/chat');
   });
 
   it('send() ignores empty text', () => {
