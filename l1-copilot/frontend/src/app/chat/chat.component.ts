@@ -1,7 +1,7 @@
 import { AfterViewChecked, Component, ElementRef, ViewChild, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
-import { OrderCard } from '../core/models';
+import { OrderCard, UiAction } from '../core/models';
 import { ChatStore } from './chat-store';
 import { MessageBubbleComponent } from './message-bubble.component';
 import { TypingIndicatorComponent } from './typing-indicator.component';
@@ -56,11 +56,11 @@ export class ChatComponent implements AfterViewChecked {
 
   selectOrder(order: OrderCard): void {
     if (this.store.sending()) return;
-    this.store.send(`#${order.id}`);
+    this.store.act('PICK_ORDER', order.id, `Pedido #${order.id}`);
   }
 
-  triggerAction(action: { payload: string; label: string }): void {
+  triggerAction(action: { action: UiAction; orderId: number; label: string }): void {
     if (this.store.sending()) return;
-    this.store.send(action.payload, action.label);
+    this.store.act(action.action, action.orderId, action.label);
   }
 }

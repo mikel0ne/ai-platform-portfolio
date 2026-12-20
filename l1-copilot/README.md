@@ -80,8 +80,8 @@ Other choices visible in the code:
 - **One model per role** with its own temperature and thinking level: deterministic router and verifier (0.0),
   ticket drafting (0.2), business answers (0.35), small talk (0.7).
 - **A verifier node** double-checks fresh actions before acting; on doubt it asks instead of acting.
-- **Deterministic shortcuts** for UI buttons and card clicks: confirming a cancellation never depends on how
-  the LLM reads a message. `RouterNode` only orchestrates: `RouterShortcuts` (buttons and cards, before the LLM),
+- **Explicit actions** for UI buttons and card clicks, sent as structured request fields: confirming a cancellation
+  never depends on how the LLM reads a message. `RouterNode` only orchestrates: `RouterActions` (buttons and cards, before the LLM),
   `RouterNavigation` (back to the list or menu), and `RouterPolicies`, ordered steps over a `RouterTurn`
   (digression, intent, ticket draft, focus, confirmation, clarification attempts).
 - **Per-role conversation memory**: each LLM sees its own window of the history, which stores only the user's

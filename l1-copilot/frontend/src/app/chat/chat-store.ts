@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { ChatApiService } from '../core/chat-api.service';
-import { ChatMessage } from '../core/models';
+import { ChatMessage, ChatRequest, UiAction } from '../core/models';
 
 // crypto.randomUUID() needs a secure context and the demo runs on plain http://l1-copilot.local.
 function randomConversationId(): string {
@@ -34,18 +34,26 @@ export class ChatStore {
     this.messages.set([{ from: 'agent', text, at: new Date() }]);
   }
 
-  // displayText hides the internal command that action buttons send as payload.
-  send(payload: string, displayText?: string): void {
-    const message = payload.trim();
-    if (this.sending() || !message) return;
-    const bubble = (displayText ?? payload).trim();
+  send(text: string): void {
+    const message = text.trim();
+    if (!message) return;
+    this.dispatch({ conversationId: this._conversationId, message }, message);
+  }
+
+  // The label is only what the chat shows; the backend decides by action and orderId alone.
+  act(action: UiAction, orderId: number, label: string): void {
+    this.dispatch({ conversationId: this._conversationId, message: label, action, orderId }, label);
+  }
+
+  private dispatch(request: ChatRequest, bubble: string): void {
+    if (this.sending()) return;
     this.messages.update(m => [
       ...m.map(msg => msg.confirm ? { ...msg, confirm: null } : msg),
       { from: 'user', text: bubble, at: new Date() },
     ]);
     this.sending.set(true);
 
-    this.api.send({ conversationId: this._conversationId, message })
+    this.api.send(request)
       .pipe(finalize(() => this.sending.set(false)))
       .subscribe({
         next: r => this.messages.update(m => [

@@ -4,6 +4,9 @@ spring:
   # Only when nothing else is active: Kubernetes sets SPRING_PROFILES_ACTIVE=prod.
   profiles:
     default: dev
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     driver-class-name: org.postgresql.Driver
     username: ${SPRING_DATASOURCE_USERNAME:appuser}

@@ -44,17 +44,18 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   ├── OrderService.java / TicketService.java / OrderNotFoundException.java
 │   └── TurnLogger.java              # registro de turnos (turn_log) para evaluación
 ├── agent/                           # todo el agente LangGraph4j
-│   ├── SupportAgentGraph.java       # builder del StateGraph (15 nodos)
+│   ├── SupportAgentGraph.java       # builder del StateGraph (17 nodos)
 │   ├── SupportRouting.java          # aristas condicionales (funciones estáticas + TO_*)
 │   ├── SupportState.java            # AgentState + SCHEMA (solo canal 'history')
 │   ├── Turn.java                    # entrada del historial (rol + texto)
 │   ├── BoundedMemorySaver.java      # checkpointer en memoria con tope
 │   ├── Intent.java / Awaiting.java / Verdict.java / Navigation.java / Confirmation.java / Treatment.java
 │   ├── AssentGuard.java             # un asentimiento suelto sin nada pendiente no cambia de intención
-│   ├── UiAction.java                # parser de acciones de la UI (clics/botones)
-│   ├── node/                        # 15 nodos + colaboradores del router:
-│   │   ├── RouterNode.java          # orquestador fino: atajos → LLM → navegación → políticas
-│   │   ├── RouterShortcuts.java     # botones/tarjetas deterministas, antes del LLM
+│   ├── UiAction.java                # enum de acciones explícitas de la UI (clics/botones)
+│   ├── node/                        # 17 nodos + colaboradores del router:
+│   │   ├── RouterNode.java          # orquestador fino: acción explícita → LLM → navegación → políticas
+│   │   ├── RouterActions.java       # botones/tarjetas deterministas, antes del LLM
+│   │   ├── StaleActionNode.java     # acción explícita que no encaja: no cambia nada
 │   │   ├── RouterNavigation.java    # BACK / BACK_TO_LIST / BACK_TO_MENU (retorno anticipado)
 │   │   ├── RouterTurn.java          # contexto del turno: estado, decisión y actualizaciones
 │   │   ├── RouterPolicies.java      # pasos ordenados (digresión, intención, borrador, foco, confirmación, aclaración)

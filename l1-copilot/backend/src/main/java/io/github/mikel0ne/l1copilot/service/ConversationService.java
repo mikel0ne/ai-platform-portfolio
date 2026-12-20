@@ -39,13 +39,19 @@ public class ConversationService {
     private final LangfuseTurnTracer turnTracer;
 
     public ChatResult chat(String userId, String conversationId, String message) {
-        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, message)) {
-            return runTurn(trace, userId, conversationId, message);
+        return chat(userId, conversationId, message, null, null);
+    }
+
+    // With an action the client's text is dropped: the turn carries only the server-made label of that action.
+    public ChatResult chat(String userId, String conversationId, String message, UiAction action, Long orderId) {
+        String text = action == null ? message : action.label(orderId);
+        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, text)) {
+            return runTurn(trace, userId, conversationId, text, action, orderId);
         }
     }
 
-    private ChatResult runTurn(LangfuseTurnTracer.TurnTrace trace,
-                               String userId, String conversationId, String message) {
+    private ChatResult runTurn(LangfuseTurnTracer.TurnTrace trace, String userId, String conversationId,
+                               String message, UiAction action, Long orderId) {
         log.debug("Conversation turn {} (user {})", conversationId, userId);
 
         Treatment treatment = userRepository.findById(userId)
@@ -61,6 +67,10 @@ public class ConversationService {
         input.put(SupportState.TREATMENT, treatment.name());
         input.put(SupportState.USER_MESSAGE, message);
         input.put(SupportState.HISTORY, List.of(Turn.user(message)));
+        if (action != null) {
+            input.put(SupportState.ACTION, action.name());
+            input.put(SupportState.ACTION_ORDER_ID, orderId);
+        }
 
         SupportState state;
         try {
@@ -126,8 +136,8 @@ public class ConversationService {
                 orderId,
                 title,
                 "Esta acción no se puede deshacer.",
-                "Sí, cancelar el pedido", UiAction.confirmCancel(orderId),
-                "No, conservarlo", UiAction.abortCancel(orderId));
+                "Sí, cancelar el pedido", UiAction.CONFIRM_CANCEL,
+                "No, conservarlo", UiAction.ABORT_CANCEL);
     }
 
     private static ConfirmActionDto returnConfirmation(long orderId, Treatment treatment) {
@@ -138,8 +148,8 @@ public class ConversationService {
                 orderId,
                 title,
                 "Se generará una etiqueta de devolución para este pedido.",
-                "Sí, iniciar la devolución", UiAction.confirmReturn(orderId),
-                "No, conservarlo", UiAction.abortReturn(orderId));
+                "Sí, iniciar la devolución", UiAction.CONFIRM_RETURN,
+                "No, conservarlo", UiAction.ABORT_RETURN);
     }
 
     private static String stripThoughts(String reply) {

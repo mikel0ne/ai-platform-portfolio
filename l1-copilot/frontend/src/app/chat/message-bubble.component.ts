@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard } from '../core/models';
+import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard, UiAction } from '../core/models';
 
 @Component({
   selector: 'app-message-bubble',
@@ -83,11 +83,11 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard } from '../core/
           <p class="confirm-warning">⚠️ {{ msg.confirm.warning }}</p>
           <div class="confirm-buttons">
             <button type="button" class="btn-danger"
-                    (click)="triggerAction(msg.confirm.confirmPayload, msg.confirm.confirmLabel)">
+                    (click)="triggerAction(msg.confirm.confirmAction, msg.confirm.orderId, msg.confirm.confirmLabel)">
               {{ msg.confirm.confirmLabel }}
             </button>
             <button type="button" class="btn-secondary"
-                    (click)="triggerAction(msg.confirm.cancelPayload, msg.confirm.cancelLabel)">
+                    (click)="triggerAction(msg.confirm.cancelAction, msg.confirm.orderId, msg.confirm.cancelLabel)">
               {{ msg.confirm.cancelLabel }}
             </button>
           </div>
@@ -407,7 +407,7 @@ import { ChatMessage, Intent, OrderCard, ReturnCard, TicketCard } from '../core/
 export class MessageBubbleComponent {
   @Input({ required: true }) msg!: ChatMessage;
   @Output() orderSelected = new EventEmitter<OrderCard>();
-  @Output() actionTriggered = new EventEmitter<{ payload: string; label: string }>();
+  @Output() actionTriggered = new EventEmitter<{ action: UiAction; orderId: number; label: string }>();
 
   // Both block modes share the label; only the bubble style tells the closing one apart.
   badgeLabel(intent: Intent): string {
@@ -418,8 +418,8 @@ export class MessageBubbleComponent {
     this.orderSelected.emit(order);
   }
 
-  triggerAction(payload: string, label: string): void {
-    this.actionTriggered.emit({ payload, label });
+  triggerAction(action: UiAction, orderId: number, label: string): void {
+    this.actionTriggered.emit({ action, orderId, label });
   }
 
   openTicket(ticket: TicketCard): void {

@@ -12,6 +12,7 @@ import io.github.mikel0ne.l1copilot.agent.node.RespondNode;
 import io.github.mikel0ne.l1copilot.agent.node.ReturnCheckNode;
 import io.github.mikel0ne.l1copilot.agent.node.ReturnExecNode;
 import io.github.mikel0ne.l1copilot.agent.node.RouterNode;
+import io.github.mikel0ne.l1copilot.agent.node.StaleActionNode;
 import io.github.mikel0ne.l1copilot.agent.node.SupportNode;
 import io.github.mikel0ne.l1copilot.agent.node.TicketsNode;
 import io.github.mikel0ne.l1copilot.agent.node.TrackingNode;
@@ -49,6 +50,7 @@ public class SupportAgentGraph {
     private final FallbackNode fallbackNode;
     private final RespondNode respondNode;
     private final BlockedNode blockedNode;
+    private final StaleActionNode staleActionNode;
     private final LangfuseNodeHook langfuseNodeHook;
 
     public StateGraph<SupportState> build() throws GraphStateException {
@@ -71,6 +73,7 @@ public class SupportAgentGraph {
                 .addNode("fallback", node_async(fallbackNode))
                 .addNode("respond", node_async(respondNode))
                 .addNode("blocked", node_async(blockedNode))
+                .addNode("stale_action", node_async(staleActionNode))
 
                 .addEdge(START, "router")
 
@@ -87,7 +90,8 @@ public class SupportAgentGraph {
                                 Map.entry(SupportRouting.TO_FAQ, "faq"),
                                 Map.entry(SupportRouting.TO_CHATTY, "chatty"),
                                 Map.entry(SupportRouting.TO_FALLBACK, "fallback"),
-                                Map.entry(SupportRouting.TO_BLOCKED, "blocked")))
+                                Map.entry(SupportRouting.TO_BLOCKED, "blocked"),
+                                Map.entry(SupportRouting.TO_STALE_ACTION, "stale_action")))
 
                 .addConditionalEdges("verify",
                         edge_async(SupportRouting::fromVerify),
@@ -132,6 +136,7 @@ public class SupportAgentGraph {
                 .addEdge("chatty", "respond")
                 .addEdge("fallback", "respond")
                 .addEdge("blocked", "respond")
+                .addEdge("stale_action", "respond")
                 .addEdge("respond", END);
     }
 }

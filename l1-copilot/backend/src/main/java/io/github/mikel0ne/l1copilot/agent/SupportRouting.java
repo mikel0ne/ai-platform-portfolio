@@ -17,6 +17,7 @@ public final class SupportRouting {
     public static final String TO_VERIFY = "verify";
     public static final String TO_CLARIFY = "clarify";
     public static final String TO_BLOCKED = "blocked";
+    public static final String TO_STALE_ACTION = "stale_action";
 
     private SupportRouting() {
     }
@@ -24,6 +25,9 @@ public final class SupportRouting {
     public static String fromRouter(SupportState state) {
         if (state.blocked()) {
             return TO_BLOCKED;
+        }
+        if (state.action().isPresent() && !state.actionAccepted()) {
+            return TO_STALE_ACTION;
         }
         return switch (state.intent()) {
             case TRACKING -> needsVerify(state)
@@ -45,8 +49,10 @@ public final class SupportRouting {
     }
 
     // Accepting an action the system itself offered is the verification; re-verifying a bare "yes" loops on DOUBT.
+    // An explicit action was already validated in code, so there is no text left to verify.
     private static boolean needsVerify(SupportState state) {
-        return state.awaiting() == Awaiting.NOTHING
+        return !state.actionAccepted()
+                && state.awaiting() == Awaiting.NOTHING
                 && state.ticketDraft().isBlank()
                 && !state.navigating()
                 && state.offeredIntent().filter(offered -> offered == state.intent()).isEmpty();

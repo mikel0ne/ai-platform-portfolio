@@ -7,6 +7,7 @@ import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.Navigation;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Turn;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
@@ -52,10 +53,10 @@ public class RouterNode implements NodeAction<SupportState> {
         log.debug("---ROUTER--- awaiting={} intent={} suspended={}",
                 state.awaiting(), state.intent(), state.suspendedIntent().orElse(null));
 
-        // UI buttons and card clicks are resolved here, so a critical action never depends on the LLM reading them right.
-        Optional<Map<String, Object>> shortcut = RouterShortcuts.resolve(state);
-        if (shortcut.isPresent()) {
-            return shortcut.get();
+        // Card and button clicks are resolved in code from structured fields; no text is read, so there is nothing to judge.
+        Optional<UiAction> action = state.action();
+        if (action.isPresent()) {
+            return RouterActions.resolve(action.get(), state);
         }
 
         // A bare assent carries no text that could impersonate anyone, and AssentGuard already resolves it.

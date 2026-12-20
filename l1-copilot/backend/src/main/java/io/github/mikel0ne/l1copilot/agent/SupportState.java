@@ -46,6 +46,9 @@ public class SupportState extends AgentState {
     public static final String SAFETY_SCORE = "safetyScore";
     public static final String BLOCK_FINAL = "blockFinal";
     public static final String BLOCKED_STREAK = "blockedStreak";
+    public static final String ACTION = "action";
+    public static final String ACTION_ORDER_ID = "actionOrderId";
+    public static final String ACTION_ACCEPTED = "actionAccepted";
 
     static final double NO_SAFETY_SCORE = -1.0;
 
@@ -75,6 +78,9 @@ public class SupportState extends AgentState {
             Map.entry(PENDING_RETURN_ID, 0L),
             Map.entry(BLOCKED, false),
             Map.entry(BLOCK_FINAL, false),
+            Map.entry(ACTION, ""),
+            Map.entry(ACTION_ORDER_ID, 0L),
+            Map.entry(ACTION_ACCEPTED, false),
             Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
 
     static List<Turn> appendCapped(List<Turn> stored, List<Turn> added) {
@@ -209,6 +215,18 @@ public class SupportState extends AgentState {
 
     public boolean resolved() {
         return this.value(RESOLVED, false);
+    }
+
+    public Optional<UiAction> action() {
+        return UiAction.fromState(this.value(ACTION, ""));
+    }
+
+    public long actionOrderId() {
+        return this.<Number>value(ACTION_ORDER_ID).map(Number::longValue).orElse(0L);
+    }
+
+    public boolean actionAccepted() {
+        return this.value(ACTION_ACCEPTED, false);
     }
 
     public boolean blocked() {
