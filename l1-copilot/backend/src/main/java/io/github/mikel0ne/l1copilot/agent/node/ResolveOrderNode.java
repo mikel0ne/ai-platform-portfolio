@@ -1,7 +1,9 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
@@ -23,13 +25,24 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
     @Override
     public Map<String, Object> apply(SupportState state) {
         log.debug("---RESOLVE ORDER---");
-        List<OrderSummary> recent = orderService.getRecentOrders(state.userId());
+        List<OrderSummary> all = orderService.getRecentOrders(state.userId());
+        List<OrderSummary> recent = state.intent() == Intent.CANCEL
+                ? all.stream().filter(ResolveOrderNode::isCancellable).toList()
+                : all;
         List<String> candidates = recent.stream()
                 .map(OrderCandidates::describe)
                 .toList();
         List<OrderCardDto> orderCards = recent.stream()
                 .map(o -> new OrderCardDto(o.id(), o.description(), o.status(), o.imageUrl()))
                 .toList();
+
+        if (recent.isEmpty() && !all.isEmpty()) {
+            return Map.of(
+                    SupportState.TOOL_RESULT, "Hecho: el cliente no tiene pedidos que se puedan cancelar "
+                            + "(solo se cancelan los pedidos recién creados o pagados, y ninguno de los suyos lo está). "
+                            + "Díselo sin inventar datos y ofrécete a consultar el estado de sus pedidos.",
+                    SupportState.AWAITING, Awaiting.NOTHING.name());
+        }
 
         if (recent.isEmpty()) {
             return Map.of(
@@ -56,5 +69,13 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
                         "El usuario tiene varios pedidos recientes: %s. Hay que preguntarle a cuál de "
                         + "ellos se refiere la gestión en curso (sobre cuál quiere actuar, o cuál es "
                         + "el del problema si está reportando una incidencia).", listing));
+    }
+
+    private static boolean isCancellable(OrderSummary order) {
+        try {
+            return OrderStatus.valueOf(order.status()).isCancellable();
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return false;
+        }
     }
 }
