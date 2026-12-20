@@ -198,16 +198,13 @@ class ChatControllerTest {
     }
 
     @Test
-    @DisplayName("A message may travel with an action as a display label: the contract accepts it")
-    void actionMayCarryALabel() throws Exception {
-        when(conversationService.chat(any(), any(), any(), any(), any()))
-                .thenReturn(new ConversationService.ChatResult("ok", "CANCEL", true, List.of(), false, List.of(), List.of(), null));
-
+    @DisplayName("A message together with an action is a 400: a click never carries text")
+    void actionWithMessageIsRejected() throws Exception {
         chat("""
                 {"conversationId":"conv-1","message":"Sí, cancelar el pedido","action":"CONFIRM_CANCEL","orderId":456}
-                """).andExpect(status().isOk());
+                """).andExpect(status().isBadRequest());
 
-        verify(conversationService).chat("u-001", "conv-1", "Sí, cancelar el pedido", UiAction.CONFIRM_CANCEL, 456L);
+        verifyNoInteractions(conversationService);
     }
 
     @Test

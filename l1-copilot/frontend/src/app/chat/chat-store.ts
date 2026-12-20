@@ -40,9 +40,9 @@ export class ChatStore {
     this.dispatch({ conversationId: this._conversationId, message }, message);
   }
 
-  // The label is only what the chat shows; the backend decides by action and orderId alone.
+  // The label is only shown locally; the request carries action and orderId and no text.
   act(action: UiAction, orderId: number, label: string): void {
-    this.dispatch({ conversationId: this._conversationId, message: label, action, orderId }, label);
+    this.dispatch({ conversationId: this._conversationId, action, orderId }, label);
   }
 
   private dispatch(request: ChatRequest, bubble: string): void {

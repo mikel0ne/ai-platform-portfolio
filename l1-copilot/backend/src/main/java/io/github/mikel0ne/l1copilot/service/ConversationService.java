@@ -41,9 +41,9 @@ public class ConversationService {
         return chat(userId, conversationId, message, null, null);
     }
 
-    // With an action the client's text is dropped: the turn carries only the server-made label of that action.
+    // A turn carries either the typed message or, for a click, the server-made marker line of that action.
     public ChatResult chat(String userId, String conversationId, String message, UiAction action, Long orderId) {
-        String text = action == null ? message : action.label(orderId);
+        String text = action == null ? message : action.marker(orderId);
         try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, text)) {
             return runTurn(trace, userId, conversationId, text, action, orderId);
         }

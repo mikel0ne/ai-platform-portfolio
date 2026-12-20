@@ -10,14 +10,14 @@ public enum UiAction {
     CONFIRM_RETURN,
     ABORT_RETURN;
 
-    /** Server-generated chat text of the action: the client's own message is never trusted for it. */
-    public String label(long orderId) {
+    /** Server-generated history line of a click, bracketed so it reads as a button press and not as typed text. */
+    public String marker(long orderId) {
         return switch (this) {
-            case PICK_ORDER -> "Pedido #" + orderId;
-            case CONFIRM_CANCEL -> "Sí, cancelar el pedido #" + orderId;
-            case ABORT_CANCEL -> "No, conservar el pedido #" + orderId;
-            case CONFIRM_RETURN -> "Sí, iniciar la devolución del pedido #" + orderId;
-            case ABORT_RETURN -> "No, no iniciar la devolución del pedido #" + orderId;
+            case PICK_ORDER -> "[El cliente ha elegido el pedido #" + orderId + "]";
+            case CONFIRM_CANCEL -> "[El cliente ha confirmado la cancelación del pedido #" + orderId + "]";
+            case ABORT_CANCEL -> "[El cliente ha rechazado cancelar el pedido #" + orderId + "]";
+            case CONFIRM_RETURN -> "[El cliente ha confirmado la devolución del pedido #" + orderId + "]";
+            case ABORT_RETURN -> "[El cliente ha rechazado iniciar la devolución del pedido #" + orderId + "]";
         };
     }
 

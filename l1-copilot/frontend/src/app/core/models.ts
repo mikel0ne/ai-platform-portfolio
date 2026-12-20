@@ -73,7 +73,7 @@ export interface ReturnLabel {
 
 export interface ChatRequest {
   conversationId: string;
-  // Required unless an action is sent; with an action the backend ignores it.
+  // Either message, or action together with orderId; the backend rejects both at once.
   message?: string;
   action?: UiAction;
   orderId?: number;

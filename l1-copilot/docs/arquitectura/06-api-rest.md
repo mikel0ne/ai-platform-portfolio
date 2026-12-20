@@ -39,7 +39,7 @@ Una **acción explícita** (clic en una tarjeta de pedido o en un botón de conf
 Reglas del contrato (se validan antes de gastar tokens, `400` con `detail` genérico):
 
 - Sin `action`: `message` obligatorio y `orderId` ausente. Un texto escrito a mano **nunca** se interpreta como acción, aunque imite un botón.
-- Con `action`: `orderId` obligatorio y positivo. `message` es opcional y **el backend lo ignora**: el turno queda registrado con una etiqueta generada en el servidor (`UiAction.label`), de modo que ningún texto del cliente llega al modelo por esta vía.
+- Con `action`: `orderId` obligatorio y positivo, y `message` **ausente**: si llegan `message` y `action` a la vez, o ninguno, o `action` sin `orderId`, la respuesta es `400`. El turno queda en el historial como una línea generada en el servidor y marcada como pulsación (`UiAction.marker`, p. ej. `[El cliente ha elegido el pedido #456]`), de modo que ningún texto del cliente llega al modelo por esta vía; el front sigue mostrando al usuario la etiqueta legible, solo en local.
 - Un `action` desconocido o un campo desconocido en el cuerpo es `400` con `"Malformed request body"` (sin nombres de clases ni de campos internos); `spring.jackson.deserialization.fail-on-unknown-properties=true`.
 
 La acción solo recibe **validación determinista en código**, sin router, juez de seguridad, verificador ni LLM: `PICK_ORDER` exige `awaiting=ORDER_CHOICE`, una petición de pedido en curso y que el pedido figure en la lista ofrecida (que sale de la BD filtrada por usuario); los botones exigen la confirmación pendiente de esa misma acción y de ese mismo pedido. Una acción que no encaja (falsificada, repetida o caducada) no cambia nada: la respuesta es `200` con un texto que dice que esa opción ya no está vigente, y si había una confirmación pendiente se vuelve a mostrar su tarjeta. La ejecución real (cancelar, devolver) sigue exigiendo el botón de confirmar en el estado correcto.
@@ -101,7 +101,7 @@ Devuelve los usuarios del seed para el selector de "login" simulado del frontend
 ```java
 public record ChatRequest(
         @NotBlank @Size(max = 64) String conversationId,
-        @Size(max = 2000) String message,      // obligatorio salvo que haya action; con action se ignora
+        @Size(max = 2000) String message,      // obligatorio salvo que haya action; con action debe faltar
         UiAction action,                       // PICK_ORDER, CONFIRM_CANCEL, ABORT_CANCEL, CONFIRM_RETURN, ABORT_RETURN
         Long orderId) {}                       // obligatorio con action, prohibido sin ella
 

@@ -94,6 +94,7 @@ describe('ChatStore', () => {
     const req = httpMock.expectOne('/api/copilot/chat');
     expect(req.request.body.action).toBe('CONFIRM_CANCEL');
     expect(req.request.body.orderId).toBe(123);
+    expect(req.request.body.message).toBeUndefined();
     expect(req.request.body.conversationId).toBe(store.conversationId);
     req.flush({
       conversationId: store.conversationId,

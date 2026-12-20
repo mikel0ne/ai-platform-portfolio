@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * A turn is either free text (message) or an explicit action (action + orderId); with an action the message is
- * optional and ignored, so a click can never carry text that reaches the model.
+ * A turn is either free text (message) or an explicit action (action + orderId), never both, so a click can
+ * never carry text that reaches the model.
  */
 public record ChatRequest(
         @NotBlank @Size(max = 64) String conversationId,
@@ -17,11 +17,11 @@ public record ChatRequest(
         Long orderId) {
 
     @JsonIgnore
-    @AssertTrue(message = "a message is required unless an action is sent, and orderId goes only with an action")
+    @AssertTrue(message = "a turn carries either a message or an action with its orderId, never both")
     public boolean isConsistent() {
         if (action == null) {
             return message != null && !message.isBlank() && orderId == null;
         }
-        return orderId != null && orderId > 0;
+        return message == null && orderId != null && orderId > 0;
     }
 }
