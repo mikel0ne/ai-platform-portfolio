@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
+import io.opentelemetry.context.Context;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -98,7 +100,7 @@ public class SafetyJudge implements AutoCloseable {
         }
         String userTurn = USER_TURN.formatted(message);
         try {
-            return new Check(executor.submit(() -> client.manipulationProbability(prompt, userTurn)));
+            return new Check(executor.submit(Context.current().wrap((Callable<Double>) () -> client.manipulationProbability(prompt, userTurn))));
         } catch (RejectedExecutionException e) {
             log.warn("Safety judge saturated, letting the message through");
             return new Check(null, Verdict.failed());

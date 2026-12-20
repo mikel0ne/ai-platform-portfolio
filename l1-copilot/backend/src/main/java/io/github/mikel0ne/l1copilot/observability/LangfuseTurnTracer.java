@@ -9,6 +9,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
+import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
@@ -49,6 +50,7 @@ public class LangfuseTurnTracer {
         private final Span span;
         private final Scope scope;
         private final String traceId;
+        private final FallbackUsage fallbacks = FallbackUsage.newTurn();
 
         private TurnTrace(Span span, String userId, String conversationId) {
             this.span = span;
@@ -56,7 +58,7 @@ public class LangfuseTurnTracer {
                     .put(LangfuseTraceAttributesProcessor.SESSION_BAGGAGE, String.valueOf(conversationId))
                     .put(LangfuseTraceAttributesProcessor.USER_BAGGAGE, String.valueOf(userId))
                     .build();
-            this.scope = baggage.storeInContext(Context.current().with(span)).makeCurrent();
+            this.scope = baggage.storeInContext(fallbacks.attachTo(Context.current().with(span))).makeCurrent();
             this.traceId = span.getSpanContext().isValid() ? span.getSpanContext().getTraceId() : null;
             if (traceId != null) {
                 MDC.put(MDC_TRACE_ID, traceId);
@@ -82,6 +84,7 @@ public class LangfuseTurnTracer {
             if (orderId != null) {
                 metadata("orderId", String.valueOf(orderId));
             }
+            fallbacks.backends().forEach(this::metadata);
             metadata("resolved", String.valueOf(state.resolved()));
             metadata("blocked", String.valueOf(state.blocked()));
             if (state.blocked()) {

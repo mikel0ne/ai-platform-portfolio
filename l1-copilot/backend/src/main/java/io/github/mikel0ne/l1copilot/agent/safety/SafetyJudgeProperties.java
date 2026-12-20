@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.time.Duration;
@@ -11,11 +12,19 @@ import java.util.Locale;
 public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
                                     @DefaultValue("enforce") Mode mode,
                                     @DefaultValue("clef-2") Backend backend,
-                                    @DefaultValue("v1") PromptVersion prompt,
-                                    @DefaultValue("0.005") double threshold,
+                                    @DefaultValue("v2") PromptVersion prompt,
+                                    @DefaultValue("0.011") double threshold,
                                     @DefaultValue("2500ms") Duration timeout,
-                                    @DefaultValue("3") int maxConsecutiveBlocks) {
+                                    @DefaultValue("3") int maxConsecutiveBlocks,
+                                    @DefaultValue Fallback fallback) {
 
+    public SafetyJudgeProperties(boolean enabled, Mode mode, Backend backend, PromptVersion prompt, double threshold,
+                                 Duration timeout, int maxConsecutiveBlocks) {
+        this(enabled, mode, backend, prompt, threshold, timeout, maxConsecutiveBlocks, new Fallback(true, FallbackBackend.GEMINI,
+                Fallback.DEFAULT_MODEL));
+    }
+
+    @ConstructorBinding
     public SafetyJudgeProperties {
         if (threshold < 0 || threshold > 1) {
             throw new IllegalArgumentException("copilot.safety-judge.threshold must be between 0 and 1");
@@ -26,6 +35,24 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
         if (maxConsecutiveBlocks < 1) {
             throw new IllegalArgumentException("copilot.safety-judge.max-consecutive-blocks must be at least 1");
         }
+    }
+
+    /** What answers when Clef fails: the Gemini model named here, asked the same prompt for a yes or a no. */
+    public record Fallback(@DefaultValue("true") boolean enabled,
+                           @DefaultValue("gemini") FallbackBackend backend,
+                           @DefaultValue(DEFAULT_MODEL) String model) {
+
+        public static final String DEFAULT_MODEL = "gemini-3.1-flash-lite";
+
+        public Fallback {
+            if (model == null || model.isBlank()) {
+                throw new IllegalArgumentException("copilot.safety-judge.fallback.model must not be blank");
+            }
+        }
+    }
+
+    public enum FallbackBackend {
+        GEMINI
     }
 
     public enum Mode {

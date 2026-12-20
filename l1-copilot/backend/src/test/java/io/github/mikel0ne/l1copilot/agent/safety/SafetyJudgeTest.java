@@ -157,8 +157,8 @@ class SafetyJudgeTest {
         assertThat(defaults.enabled()).isFalse();
         assertThat(defaults.mode()).isEqualTo(Mode.ENFORCE);
         assertThat(defaults.backend().model()).isEqualTo("clef-2");
-        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V1);
-        assertThat(defaults.threshold()).isEqualTo(0.005);
+        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V2);
+        assertThat(defaults.threshold()).isEqualTo(0.011);
         assertThat(defaults.timeout()).isEqualTo(Duration.ofMillis(2500));
     }
 
