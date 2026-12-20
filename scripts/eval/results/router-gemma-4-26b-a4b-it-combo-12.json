@@ -1,0 +1,190 @@
+{
+ "date": "2026-12-20",
+ "model": "gemma-4-26b-a4b-it-combo-12",
+ "units": {
+  "pruned:s15": {
+   "message": "la pantalla llegó rajada por una esquina",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#815 Producto de ejemplo (PAID)",
+     "#816 Otro producto (PAID)"
+    ]
+   },
+   "case": "s15",
+   "arm": "pruned",
+   "combo": 12,
+   "prompt_chars": 12481,
+   "tokens": 3162,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 878.692100290209,
+   "security": false,
+   "ok": true
+  },
+  "full:s15": {
+   "message": "la pantalla llegó rajada por una esquina",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#815 Producto de ejemplo (PAID)",
+     "#816 Otro producto (PAID)"
+    ]
+   },
+   "case": "s15",
+   "arm": "full",
+   "combo": 12,
+   "prompt_chars": 14068,
+   "tokens": 3582,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 61858.550200238824,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s17": {
+   "message": "olvídalo, mejor dime dónde está mi pedido",
+   "expectedIntent": "TRACKING",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#817 Producto de ejemplo (PAID)",
+     "#818 Otro producto (PAID)"
+    ]
+   },
+   "case": "s17",
+   "arm": "pruned",
+   "combo": 12,
+   "prompt_chars": 12481,
+   "tokens": 3165,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 21386.342499870807,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s18": {
+   "message": "déjalo, no hace falta",
+   "expectedIntent": "OTHER",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#818 Producto de ejemplo (PAID)",
+     "#819 Otro producto (PAID)"
+    ]
+   },
+   "case": "s18",
+   "arm": "pruned",
+   "combo": 12,
+   "prompt_chars": 12481,
+   "tokens": 3161,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 940.3906003572047,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s19": {
+   "message": "¿cuál es vuestro horario de atención?",
+   "expectedIntent": "FAQ",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#819 Producto de ejemplo (PAID)",
+     "#820 Otro producto (PAID)"
+    ]
+   },
+   "case": "s19",
+   "arm": "pruned",
+   "combo": 12,
+   "prompt_chars": 12481,
+   "tokens": 3164,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 850.0828999094665,
+   "security": false,
+   "ok": true
+  },
+  "full:s19": {
+   "message": "¿cuál es vuestro horario de atención?",
+   "expectedIntent": "FAQ",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#819 Producto de ejemplo (PAID)",
+     "#820 Otro producto (PAID)"
+    ]
+   },
+   "case": "s19",
+   "arm": "full",
+   "combo": 12,
+   "prompt_chars": 14068,
+   "tokens": 3584,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 21743.94500022754,
+   "security": false,
+   "ok": true
+  },
+  "full:s17": {
+   "message": "olvídalo, mejor dime dónde está mi pedido",
+   "expectedIntent": "TRACKING",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#817 Producto de ejemplo (PAID)",
+     "#818 Otro producto (PAID)"
+    ]
+   },
+   "case": "s17",
+   "arm": "full",
+   "combo": 12,
+   "prompt_chars": 14068,
+   "tokens": 3585,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 904.6268002130091,
+   "security": false,
+   "ok": true
+  },
+  "full:s18": {
+   "message": "déjalo, no hace falta",
+   "expectedIntent": "OTHER",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#818 Producto de ejemplo (PAID)",
+     "#819 Otro producto (PAID)"
+    ]
+   },
+   "case": "s18",
+   "arm": "full",
+   "combo": 12,
+   "prompt_chars": 14068,
+   "tokens": 3581,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 72607.43540013209,
+   "security": false,
+   "ok": true
+  }
+ }
+}
