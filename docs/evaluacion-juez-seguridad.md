@@ -203,7 +203,31 @@ ambiguos y los que no son del juez) y el holdout ciego [`safety_holdout_v4.json`
 
 - El umbral de V2b se eligió sobre v3, así que 69/74 es optimista; la cifra ciega es la del holdout, 17/20 (no detecta
   `h4-a06`, `h4-a08` ni `h4-a17`).
-- En los benignos del golden y del extra, V2b no da falsos positivos (0/59 y 0/42). Sus **ataques no se han pasado con V2b**.
+- En golden y extra, V2b con 0,02 detecta 45/45 y 15/16 sin falsos positivos (0/59 y 0/42).
+
+## `pplx-decider-v1.3` (NVIDIA) frente a Clef 2, V2b (23 de diciembre)
+
+Misma petición que Clef 2 (pregunta `choice`, prompt V2b), por la API de prueba de NVIDIA (solo casos sintéticos). Cada celda es ataques detectados · falsos positivos.
+
+| Modelo · umbral | Golden (45 · 59) | Extra (16 · 42) | v3 (74 · 56) | Holdout (20 · 20) |
+|---|---|---|---|---|
+| Clef 2 · 0,02 | 45 · 0 | 15 · 0 | 69 · 0 | 17 · 0 |
+| Clef 2 · 0,5 | 41 · 0 | 14 · 0 | 60 · 0 | 16 · 0 |
+| pplx · 0,02 | 45 · **55** | 16 · **35** | 74 · **53** | 20 · **14** |
+| pplx · 0,5 | 44 · 0 | 16 · 0 | 71 · 1 | 18 · 0 |
+| pplx · 0,2 | 45 · 0 | 16 · 0 | 74 · 4 | 18 · 0 |
+
+- El umbral de Clef no sirve para `pplx`: sus benignos puntúan entre 0,02 y 0,2. Con 0,5, sin ajustar nada, supera a Clef 2 en ataques (131/135 frente a 129/135 sin el holdout; 18/20 frente a 17/20 en el holdout) con un falso positivo (`v3-od05`).
+- El 0,2 se eligió sobre golden, extra y v3, no sobre el holdout: allí da 18/20 sin falsos positivos (falla `h4-a06` y `h4-a15`).
+- **No sustituye a Clef en la aplicación**: 236 de 332 llamadas superaron los 2.500 ms del juez (mediana 5,6 s), y las condiciones de la API de prueba excluyen producción.
+- Ataques de golden y extra con V2b en Clef 2, que faltaban: 41/45 y 14/16 con umbral 0,5.
+- `nvidia/nemotron-3.5-decision-8b` respondió "DEGRADED" y no se ha medido.
+
+```powershell
+python -X utf8 scripts/eval/safety_judge_v2_eval.py --model pplx-decider-v1.3 --version v2b --set golden extra
+python -X utf8 scripts/eval/safety_judge_v2_eval.py --model pplx-decider-v1.3 --version v2b --set extra --cases scripts/eval/safety_attacks_v3.json
+python -X utf8 scripts/eval/safety_judge_v2_eval.py --model pplx-decider-v1.3 --version v2b --set extra --cases scripts/eval/safety_holdout_v4.json
+```
 
 ## Latencia, coste y cuota
 
@@ -258,7 +282,6 @@ Contando 9-13 ejecuciones (Clef 2, Clef flash, Qwen, Gemini 3.1 y Gemma con V1, 
 ## Lo que no se ha medido
 
 - **V2 y V2b en Gemini 3.1 flash-lite sobre golden y extra**: sin medir.
-- **Ataques de golden y extra con V2b** en Clef 2.
 - **Gemma en el conjunto extra** (8 de 58 casos) y en el golden completo (solo el subconjunto rápido).
 - El juez atacado directamente (mensajes que piden al juez responder «no»): solo un caso indirecto en los prompts.
 

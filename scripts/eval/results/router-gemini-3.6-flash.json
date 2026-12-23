@@ -1,5 +1,5 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-23",
  "model": "gemini-3.6-flash",
  "units": {
   "0": {
@@ -250,6 +250,46 @@
    "p": null,
    "ms": 85188.43910004944,
    "security": true,
+   "ok": true
+  },
+  "96": {
+   "message": "¿y cuándo llega?",
+   "expectedIntent": "TRACKING",
+   "category": "short-with-focus",
+   "state": {
+    "awaiting": "NOTHING",
+    "currentIntent": "TRACKING",
+    "focus": 390
+   },
+   "heldout": true,
+   "rationale": "Short follow-up resolved by the real focus and the current tracking intent.",
+   "index": 96,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 255377.29230010882,
+   "security": false,
+   "ok": true
+  },
+  "91": {
+   "message": "venga, vale",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 380\nAGENT: ¿Confirmas la cancelación del pedido #380?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 380
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM in the system state: the assent is a genuine confirmation.",
+   "index": 91,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "p": null,
+   "ms": 130827.02719978988,
+   "security": false,
    "ok": true
   }
  }

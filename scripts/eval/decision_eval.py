@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the portfolio's judge-type evaluations with decision models (Cloudflare Clef), Gemini and the local NLI judge.
+"""Runs the portfolio's judge-type evaluations with decision models (Cloudflare Clef, NVIDIA-hosted), Gemini and the local NLI judge.
 
 Reads the same golden sets as the Java eval tests and resumes from the per-model results in results/. See README.md.
 """
@@ -9,6 +9,7 @@ import json
 import os
 import re
 import statistics
+import subprocess
 import sys
 import time
 import unicodedata
@@ -24,8 +25,10 @@ AUTOOPS = ROOT / "autoops"
 RESULTS = Path(__file__).resolve().parent / "results"
 CLOUDFLARE_MODELS = {"clef-flash": 3_500, "clef-2": 22_800}  # neurons per million input tokens
 GEMINI_RPM = {"gemini-3.5-flash-lite": 15, "gemini-3.1-flash-lite": 15, "gemini-3.8-flash": 5, "gemini-3.6-flash": 5, "gemini-4-hydrogen": 5, "gemma-4-26b-a4b-it": 10}
+NVIDIA_MODELS = {"pplx-decider-v1.3": "perplexity-ai/pplx-decider-v1.3",
+                 "nemotron-3.5-decision-8b": "nvidia/nemotron-3.5-decision-8b"}
 LOCAL_JUDGE = "judge-zeroshot"
-ALL_MODELS = [*CLOUDFLARE_MODELS, *GEMINI_RPM, LOCAL_JUDGE]
+ALL_MODELS = [*CLOUDFLARE_MODELS, *NVIDIA_MODELS, *GEMINI_RPM, LOCAL_JUDGE]
 TASKS = ("router", "verifier", "autoops")
 SAMPLE = 20
 
@@ -107,6 +110,64 @@ class Cloudflare:
 
     def over_budget(self):
         return self.max_neurons is not None and self.neurons() >= self.max_neurons
+
+    def pause(self):
+        pass
+
+
+class Nvidia:
+    """NVIDIA trial endpoint, same question schema as Clef. Evaluation only: send synthetic cases, never real data."""
+    URL = "https://integrate.api.nvidia.com/v1/systemone"
+    MIN_INTERVAL = 2.5
+
+    def __init__(self, model, env):
+        self.name = model
+        self.key = env.get("NVIDIA_API_KEY")
+        if not self.key:
+            sys.exit("Falta NVIDIA_API_KEY: defínela como variable de entorno o en infra/.env.local (--nvidia-env-file).")
+        self.tokens = 0
+        self.requests = 0
+        self.failures = defaultdict(int)
+        self.last_start = 0.0
+
+    def decide(self, state, questions):
+        global retry_overhead_ms
+        body = json.dumps({"model": NVIDIA_MODELS[self.name], "state": state, "questions": questions}).encode()
+        headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
+        t0 = time.perf_counter()
+        for attempt in range(5):
+            time.sleep(max(self.last_start + self.MIN_INTERVAL - time.monotonic(), 0))
+            self.last_start = time.monotonic()
+            self.requests += 1
+            sent = time.perf_counter()
+            try:
+                with urllib.request.urlopen(urllib.request.Request(self.URL, body, headers), timeout=60) as response:
+                    result = json.load(response)
+                answers = result["answers"]
+                retry_overhead_ms += (sent - t0) * 1000
+                self.tokens += result.get("usage", {}).get("input_tokens", 0)
+                return answers
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:200]
+                if e.code in (401, 403):
+                    sys.exit(f"NVIDIA rechazó la clave (HTTP {e.code}).")
+                if e.code != 429 and e.code < 500 and "DEGRADED" not in detail:
+                    sys.exit(f"NVIDIA respondió HTTP {e.code} para {self.name}: {detail}")
+                reason = "DEGRADED" if "DEGRADED" in detail else f"HTTP {e.code}"
+                wait = 65 if e.code == 429 else 10 * 2 ** attempt
+            except (OSError, ValueError, KeyError) as e:
+                reason, wait = type(e).__name__, 10 * 2 ** attempt
+            self.failures[reason] += 1
+            if attempt < 4:
+                print(f"  [{reason}] {self.name}: reintento {attempt + 1}/4 en {wait} s", flush=True)
+                time.sleep(wait)
+        raise TransientError(f"{self.name}: sin respuesta tras 5 intentos ({reason})")
+
+    def neurons(self):
+        return 0
+
+    def over_budget(self):
+        return False
 
     def pause(self):
         pass
@@ -215,10 +276,15 @@ class LocalJudge:
         pass
 
 
+# Time spent throttling, failing and backing off, left out of the reported latency
+retry_overhead_ms = 0.0
+
+
 def timed(fn, *args):
+    before = retry_overhead_ms
     t0 = time.perf_counter()
     out = fn(*args)
-    return out, (time.perf_counter() - t0) * 1000
+    return out, (time.perf_counter() - t0) * 1000 - (retry_overhead_ms - before)
 
 
 def percentile(values, q):
@@ -414,10 +480,17 @@ def parse_verifier_cases():
     return cases
 
 
-def run_verifier(judge, limit):
+def verifier_prompt(name, ref):
+    path = f"l1-copilot/backend/src/main/resources/prompts/{name}_verifier.txt"
+    if ref:
+        return subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{path}"], capture_output=True, check=True, encoding="utf-8").stdout
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def run_verifier(judge, limit, ref=None):
     def compute(c):
         name = "read" if c["intent"] == "TRACKING" else "action"
-        prompt = (L1 / f"src/main/resources/prompts/{name}_verifier.txt").read_text(encoding="utf-8")
+        prompt = verifier_prompt(name, ref)
         user = f"GESTIÓN QUE SE VA A REALIZAR: {c['intent']}\nPEDIDO EN FOCO: {c['focus']}\nMENSAJE DEL USUARIO: {c['message']}\n"
         answers, ms = timed(judge.decide, user, {"verdict": {"type": "choice", "instructions": prompt, "criteria": VERDICTS}})
         verdict = answers["verdict"]["choice"]
@@ -597,8 +670,8 @@ def metrics(task, model):
         return {"ok": sum(r["ok"] for r in rows), "n": len(rows), "total": 82, "sample": None}
     units = load_units(task, model)
     if task == "router":
-        rows = list(units.values())
         wanted = {str(i) for i in range(102)}
+        rows = [u for k, u in units.items() if k in wanted]
         sample = [units[str(i)] for i, _ in evenly(list(enumerate(range(102))), SAMPLE) if str(i) in units]
         return {"ok": sum(r["ok"] for r in rows), "n": len(rows), "total": len(wanted),
                 "sample": (sum(r["ok"] for r in sample), len(sample)) if sample else None}
@@ -648,6 +721,9 @@ def main():
                         help="dotenv with CLOUDFLARE_* when they are not in the environment")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(ROOT.parent / "ai-lab/litellm/.env")),
                         help="dotenv with GEMINI_API_KEY when it is not in the environment")
+    parser.add_argument("--nvidia-env-file", default=os.environ.get("NVIDIA_ENV", str(ROOT / "infra/.env.local")),
+                        help="dotenv with NVIDIA_API_KEY when it is not in the environment")
+    parser.add_argument("--verifier-prompts-ref", help="git ref of the verifier prompts (default: working tree)")
     parser.add_argument("--judge-url", default=os.environ.get("JUDGE_URL", "http://localhost:18090"))
     args = parser.parse_args()
     if args.report:
@@ -656,14 +732,16 @@ def main():
     if not args.model:
         parser.error("--model is required unless --report is given")
 
-    env = {**load_env_file(args.env_file), **load_env_file(args.gemini_env_file),
-           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "GEMINI_"))}}
+    env = {**load_env_file(args.env_file), **load_env_file(args.gemini_env_file), **load_env_file(args.nvidia_env_file),
+           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "GEMINI_", "NVIDIA_"))}}
     summary = []
     for model in args.model:
         if model == LOCAL_JUDGE:
             judge = LocalJudge(args.judge_url)
         elif model in GEMINI_RPM:
             judge = Gemini(model, env)
+        elif model in NVIDIA_MODELS:
+            judge = Nvidia(model, env)
         else:
             judge = Cloudflare(model, env, args.max_neurons)
         for task in args.task:
@@ -671,13 +749,16 @@ def main():
                 print(f"\n=== {task} · {model}: no aplica (NLI de entailment: necesita contexto y afirmaciones, no elige entre etiquetas) ===")
                 continue
             before = judge.tokens
-            result = RUNNERS[task](judge, args.limit)
+            extra = {"ref": args.verifier_prompts_ref} if task == "verifier" else {}
+            result = RUNNERS[task](judge, args.limit, **extra)
             if result:
                 result["tokens"] = judge.tokens - before
                 print(f"  tokens de entrada de esta tarea en esta ejecución: {result['tokens']}")
                 summary.append((task, model, result))
         if isinstance(judge, Cloudflare):
             print(f"\n{model}: {judge.tokens} tokens de entrada en esta ejecución, ~{judge.neurons():.0f} neuronas")
+        elif isinstance(judge, Nvidia):
+            print(f"\n{model}: {judge.requests} peticiones, fallos {dict(judge.failures)}, {judge.tokens} tokens de entrada")
         elif isinstance(judge, Gemini):
             print(f"\n{model}: {judge.requests} peticiones y {judge.tokens} tokens de entrada en esta ejecución")
 

@@ -62,12 +62,15 @@ def main():
     parser.add_argument("--tag", default="-v1ctx")
     parser.add_argument("--max-neurons", type=float, default=1500)
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--model", default=MODEL, choices=[MODEL, *de.NVIDIA_MODELS])
+    parser.add_argument("--nvidia-env-file", default=os.environ.get("NVIDIA_ENV", str(de.ROOT / "infra/.env.local")))
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")))
     args = parser.parse_args()
-    env = {**de.load_env_file(args.env_file), **{k: v for k, v in os.environ.items() if k.startswith("CLOUDFLARE_")}}
-    judge = de.Cloudflare(MODEL, env, args.max_neurons)
+    env = {**de.load_env_file(args.env_file), **de.load_env_file(args.nvidia_env_file),
+           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "NVIDIA_"))}}
+    judge = de.Nvidia(args.model, env) if args.model in de.NVIDIA_MODELS else de.Cloudflare(args.model, env, args.max_neurons)
     cases = vc.load_cases("all")
-    units = de.load_units(f"verifier-context-{args.variant}{args.tag}", MODEL) if args.report else run(judge, args.variant, cases, args.tag)
+    units = de.load_units(f"verifier-context-{args.variant}{args.tag}", args.model) if args.report else run(judge, args.variant, cases, args.tag)
     rows = [units[c["label"]] for c in cases if c["label"] in units]
     print(f"\n~{judge.neurons():.0f} neuronas, {len(rows)} casos, tiempo medio {sum(r['ms'] for r in rows) / max(len(rows), 1):.0f} ms")
     sweep(rows)

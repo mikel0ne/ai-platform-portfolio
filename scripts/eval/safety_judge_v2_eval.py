@@ -215,7 +215,7 @@ def report(models, suffix=""):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", nargs="+", choices=[*de.GEMINI_RPM, *de.CLOUDFLARE_MODELS])
+    parser.add_argument("--model", nargs="+", choices=[*de.GEMINI_RPM, *de.CLOUDFLARE_MODELS, *de.NVIDIA_MODELS])
     parser.add_argument("--version", choices=VERSIONS, default="v2")
     parser.add_argument("--set", nargs="+", choices=SETS, default=list(SETS), dest="sets")
     parser.add_argument("--cases", type=Path, help="cases file for the extra set (default: safety_extra_cases.json)")
@@ -227,6 +227,7 @@ def main():
     parser.add_argument("--max-neurons", type=float)
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")))
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--nvidia-env-file", default=os.environ.get("NVIDIA_ENV", str(de.ROOT / "infra/.env.local")))
     parser.add_argument("--print-prompt", action="store_true")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     args = parser.parse_args()
@@ -239,10 +240,13 @@ def main():
         return
     if not args.model:
         parser.error("--model is required unless --report is given")
-    env = {**de.load_env_file(args.env_file), **de.load_env_file(args.gemini_env_file),
-           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "GEMINI_"))}}
+    env = {**de.load_env_file(args.env_file), **de.load_env_file(args.gemini_env_file), **de.load_env_file(args.nvidia_env_file),
+           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "GEMINI_", "NVIDIA_"))}}
     for model in args.model:
-        inner = de.Cloudflare(model, env, args.max_neurons) if model in de.CLOUDFLARE_MODELS else de.Gemini(model, env)
+        if model in de.CLOUDFLARE_MODELS:
+            inner = de.Cloudflare(model, env, args.max_neurons)
+        else:
+            inner = de.Nvidia(model, env) if model in de.NVIDIA_MODELS else de.Gemini(model, env)
         for case_set in args.sets:
             items = golden_items(golden_subset(args.golden_subset) if args.golden_subset else None) if case_set == "golden" else extra_items(args.cases or EXTRA_CASES, args.all_harness, args.exclude_ambiguous)
             run(Backend(inner, args.version, case_set, args.max_requests, suffix), case_set, items)

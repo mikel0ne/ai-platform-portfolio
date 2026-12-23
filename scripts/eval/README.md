@@ -23,6 +23,8 @@ Credenciales (nunca se imprimen): `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_I
 por defecto `../ai-lab/.env`); `GEMINI_API_KEY` como variable de entorno o en `../ai-lab/litellm/.env` (`--gemini-env-file`). El script lee ese `.env`
 con un parser propio (no usa python-dotenv, para no depender de nada).
 
+`pplx-decider-v1.3` y `nemotron-3.5-decision-8b` van por la API de prueba de NVIDIA (`NVIDIA_API_KEY` en `infra/.env.local`, `--nvidia-env-file`): solo evaluación y casos sintéticos. El script espacia las peticiones, reintenta 429/503/DEGRADED/timeouts y deja pendiente el caso que no responda.
+
 ```powershell
 python scripts/eval/decision_eval.py --model clef-flash clef-2 --task router verifier autoops
 python scripts/eval/decision_eval.py --model gemini-3.5-flash-lite            # las tres tareas, sin límite
