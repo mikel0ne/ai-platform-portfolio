@@ -124,7 +124,7 @@ public class SupportNode implements NodeAction<SupportState> {
             TicketDraft draft = ticketWriter.draft(PromptData.customerText(rawDescription));
             if (draft != null && hasText(draft.subject()) && hasText(draft.description())) {
                 return new TicketDraft(
-                        clip(draft.subject().trim(), SUBJECT_MAX_LENGTH),
+                        clip(draft.subject().trim().replaceAll("\\s+", " "), SUBJECT_MAX_LENGTH),
                         clip(draft.description().trim(), DESCRIPTION_MAX_LENGTH));
             }
             log.warn("TicketWriter returned an incomplete draft; using the raw text");
