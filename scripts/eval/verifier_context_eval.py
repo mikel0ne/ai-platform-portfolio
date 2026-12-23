@@ -12,6 +12,7 @@ results/verifier-context-<variant>-<model>.json.
 
   python scripts/eval/verifier_context_eval.py --variant v0 v1 v2 v3 --cases new
   python scripts/eval/verifier_context_eval.py --variant v3 --cases old
+  python scripts/eval/verifier_context_eval.py --variant v1 --cases scripts/eval/verifier_blind_cases.json
   python scripts/eval/verifier_context_eval.py --report
 """
 import argparse
@@ -67,6 +68,8 @@ def prompt(name, variant):
 
 
 def load_cases(which):
+    if which not in ("new", "old", "all"):
+        return [{**c, "set": "new"} for c in json.loads(Path(which).read_text(encoding="utf-8"))["cases"]]
     new = [{**c, "set": "new"} for c in json.loads(CASES.read_text(encoding="utf-8"))["cases"]]
     old = [{**c, "set": "old", "accept": [c["expected"]], "selecting": None, "lastAgent": None}
            for c in de.parse_verifier_cases()]
@@ -167,7 +170,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variant", nargs="+", choices=VARIANTS, default=list(VARIANTS))
-    parser.add_argument("--cases", choices=("new", "old", "all"), default="new")
+    parser.add_argument("--cases", default="new", help="new, old, all or a cases file (its stem tags the results file)")
     parser.add_argument("--model", default="gemini-flash-lite-latest")
     parser.add_argument("--thinking", default="LOW", choices=("NONE", "LOW", "MEDIUM", "HIGH"))
     parser.add_argument("--max-requests", type=int, default=160)
@@ -175,6 +178,8 @@ def main():
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     args = parser.parse_args()
+    if args.cases not in ("new", "old", "all"):
+        args.tag = args.tag or f"-{Path(args.cases).stem}"
     if args.report:
         report(args.model, args.tag)
         return
