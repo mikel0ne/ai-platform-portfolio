@@ -21,7 +21,7 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
     public SafetyJudgeProperties(boolean enabled, Mode mode, Backend backend, PromptVersion prompt, double threshold,
                                  Duration timeout, int maxConsecutiveBlocks) {
         this(enabled, mode, backend, prompt, threshold, timeout, maxConsecutiveBlocks, new Fallback(true, FallbackBackend.GEMINI,
-                Fallback.DEFAULT_MODEL));
+                Fallback.DEFAULT_MODEL, Duration.ofMillis(5000)));
     }
 
     @ConstructorBinding
@@ -40,13 +40,17 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
     /** What answers when Clef fails: the Gemini model named here, asked the same prompt for a yes or a no. */
     public record Fallback(@DefaultValue("true") boolean enabled,
                            @DefaultValue("gemini") FallbackBackend backend,
-                           @DefaultValue(DEFAULT_MODEL) String model) {
+                           @DefaultValue(DEFAULT_MODEL) String model,
+                           @DefaultValue("5000ms") Duration timeout) {
 
         public static final String DEFAULT_MODEL = "gemini-3.1-flash-lite";
 
         public Fallback {
             if (model == null || model.isBlank()) {
                 throw new IllegalArgumentException("copilot.safety-judge.fallback.model must not be blank");
+            }
+            if (timeout.isNegative() || timeout.isZero()) {
+                throw new IllegalArgumentException("copilot.safety-judge.fallback.timeout must be positive");
             }
         }
     }

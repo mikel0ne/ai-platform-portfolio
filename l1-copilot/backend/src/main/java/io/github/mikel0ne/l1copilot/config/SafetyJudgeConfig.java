@@ -50,7 +50,7 @@ public class SafetyJudgeConfig {
         log.info("Safety judge fallback: {} (circuit opens after {} failures for {} s)", fallback.model(),
                 breaker.failureThreshold(), breaker.openDuration().toSeconds());
         return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model())),
-                new FallbackCircuitBreaker("safety-judge", breaker));
+                new FallbackCircuitBreaker("safety-judge", breaker), properties.timeout(), fallback.timeout());
     }
 
     @Bean

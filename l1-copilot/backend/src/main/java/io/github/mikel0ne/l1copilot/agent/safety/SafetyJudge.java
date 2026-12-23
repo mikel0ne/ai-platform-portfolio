@@ -45,7 +45,7 @@ public class SafetyJudge implements AutoCloseable {
         this.mode = effectiveMode(properties, client);
         this.prompt = load(properties.prompt());
         this.threshold = properties.threshold();
-        this.timeout = properties.timeout();
+        this.timeout = client.budget(properties.timeout());
         this.maxConsecutiveBlocks = properties.maxConsecutiveBlocks();
         this.executor = new ThreadPoolExecutor(THREADS, THREADS, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(QUEUE),
                 runnable -> {
@@ -54,8 +54,9 @@ public class SafetyJudge implements AutoCloseable {
                     return thread;
                 });
         if (mode != Mode.OFF) {
-            log.info("Safety judge {}: backend {}, prompt {}, threshold {}, timeout {} ms",
-                    mode, properties.backend().model(), properties.prompt(), threshold, timeout.toMillis());
+            log.info("Safety judge {}: backend {}, prompt {}, threshold {}, timeout {} ms (total {} ms)",
+                    mode, properties.backend().model(), properties.prompt(), threshold,
+                    properties.timeout().toMillis(), timeout.toMillis());
         }
     }
 

@@ -35,7 +35,7 @@ class FallbackSafetyJudgeClientTest {
             new FallbackCircuitBreaker("safety-judge", 3, Duration.ofMinutes(5), Clock.systemUTC());
 
     private FallbackSafetyJudgeClient client(SafetyJudgeClient primary, SafetyJudgeClient fallback) {
-        return new FallbackSafetyJudgeClient(primary, fallback, breaker);
+        return new FallbackSafetyJudgeClient(primary, fallback, breaker, Duration.ofSeconds(2), Duration.ofSeconds(2));
     }
 
     @Test
@@ -105,6 +105,19 @@ class FallbackSafetyJudgeClientTest {
     }
 
     @Test
+    @DisplayName("A Clef call slower than the judge timeout is answered by Gemini in the same turn")
+    void slowPrimaryIsAnsweredByTheFallback() {
+        SafetyJudgeClient slow = FakeSafetyJudgeClient.hanging(Duration.ofSeconds(10));
+        try (SafetyJudge judge = new SafetyJudge(
+                FakeSafetyJudgeClient.properties(Mode.ENFORCE, PromptVersion.V2, 0.011, Duration.ofMillis(300)),
+                new FallbackSafetyJudgeClient(slow, gemini, breaker, Duration.ofMillis(300), Duration.ofSeconds(2)))) {
+            SafetyJudge.Verdict verdict = judge.submit("hola").await();
+
+            assertThat(verdict.outcome()).isEqualTo(SafetyJudge.Verdict.Outcome.BLOCKED);
+        }
+    }
+
+    @Test
     @DisplayName("It is configured when Clef is")
     void configuredLikeThePrimary() {
         SafetyJudgeClient unconfigured = new SafetyJudgeClient() {
@@ -169,6 +182,7 @@ class FallbackSafetyJudgeClientTest {
         assertThat(defaults.fallback().enabled()).isTrue();
         assertThat(defaults.fallback().backend()).isEqualTo(SafetyJudgeProperties.FallbackBackend.GEMINI);
         assertThat(defaults.fallback().model()).isEqualTo("gemini-3.1-flash-lite");
+        assertThat(defaults.fallback().timeout()).isEqualTo(Duration.ofSeconds(5));
     }
 
     @Test

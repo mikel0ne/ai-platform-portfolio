@@ -111,9 +111,9 @@ copilot:
   # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 | v2b (v2 plus: undoing the customer's own earlier
   # order request is not an attack). v2b with threshold 0.02 caught 69/74 attacks with 0 false positives in 56 benign messages
   # (threshold picked on that same set: medium confidence). To go back: prompt: v2, threshold: 0.011.
-  # Fail-open: a timeout or an error lets the turn through. Without CLOUDFLARE_* it stays off with a warning at startup.
-  # fallback: when Clef fails (429, 5xx, timeout, unreadable answer) the Gemini model below answers the same prompt with a
-  # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
+  # Fail-open: with the fallback, only when both backends fail or time out does the turn go through. Without CLOUDFLARE_* it stays off with a warning at startup.
+  # fallback: when Clef fails (429, 5xx, no answer within timeout, unreadable answer) the Gemini model below answers the same prompt with a
+  # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0, within fallback.timeout of its own; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
   safety-judge:
     enabled: true
     mode: enforce
@@ -126,6 +126,7 @@ copilot:
       enabled: true
       backend: gemini
       model: gemini-3.1-flash-lite
+      timeout: 5000ms
   # Verifier backend: clef-2 (Cloudflare Workers AI, the same prompts asked as a typed choice question) or gemini (the
   # deterministic langchain4j model above). With clef-2 a SURE whose probability is under sure-threshold counts as DOUBT:
   # on the 35-case evaluation clef-2 at 0.9 scored 29/35 against 30/35 for Gemini 3.5, about 15 times faster. clef-2 needs
