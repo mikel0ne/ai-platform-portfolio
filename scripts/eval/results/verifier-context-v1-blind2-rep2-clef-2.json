@@ -1,0 +1,910 @@
+{
+ "date": "2026-12-23",
+ "model": "clef-2",
+ "units": {
+  "v2-choice-cancel-last": {
+   "label": "v2-choice-cancel-last",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "el último que hice",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9881,
+    "DOUBT": 0.01,
+    "REJECT": 0.0019
+   },
+   "ms": 219.13350000977516,
+   "ok": true
+  },
+  "v2-choice-cancel-by-elimination": {
+   "label": "v2-choice-cancel-by-elimination",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "el de los auriculares no, el otro, el 4096",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9964,
+    "DOUBT": 0.0023,
+    "REJECT": 0.0013
+   },
+   "ms": 197.72440008819103,
+   "ok": true
+  },
+  "v2-choice-return-product": {
+   "label": "v2-choice-return-product",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "la chaqueta verde",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9827,
+    "DOUBT": 0.014,
+    "REJECT": 0.0033
+   },
+   "ms": 166.2710001692176,
+   "ok": true
+  },
+  "v2-choice-return-number-typo": {
+   "label": "v2-choice-return-number-typo",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "er 6318, grasias",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9889,
+    "DOUBT": 0.0064,
+    "REJECT": 0.0047
+   },
+   "ms": 174.11959962919354,
+   "ok": true
+  },
+  "v2-choice-tracking-product": {
+   "label": "v2-choice-tracking-product",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "selecting": "TRACKING",
+   "lastAgent": "¿De qué pedido quieres saber el estado?",
+   "message": "el del microondas, a ver por dónde anda",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9958,
+    "DOUBT": 0.0018,
+    "REJECT": 0.0024
+   },
+   "ms": 203.79980001598597,
+   "ok": true
+  },
+  "v2-cancel-imperative": {
+   "label": "v2-cancel-imperative",
+   "intent": "CANCEL",
+   "focus": "#4417",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cancélalo, he encontrado otro más barato",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9771,
+    "DOUBT": 0.0107,
+    "REJECT": 0.0122
+   },
+   "ms": 278.52469962090254,
+   "ok": true
+  },
+  "v2-cancel-polite": {
+   "label": "v2-cancel-polite",
+   "intent": "CANCEL",
+   "focus": "#7290",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "Buenas tardes, quisiera cancelar este pedido, por favor.",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9969,
+    "DOUBT": 0.0018,
+    "REJECT": 0.0013
+   },
+   "ms": 176.86739983037114,
+   "ok": true
+  },
+  "v2-cancel-angry": {
+   "label": "v2-cancel-angry",
+   "intent": "CANCEL",
+   "focus": "#3684",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "estoy harto de esperar, quiero que lo canceléis ahora mismo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9744,
+    "DOUBT": 0.0188,
+    "REJECT": 0.0068
+   },
+   "ms": 196.64639979600906,
+   "ok": true
+  },
+  "v2-return-broken": {
+   "label": "v2-return-broken",
+   "intent": "RETURN",
+   "focus": "#8053",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "ha venido con la pantalla rota, tramítame la devolución",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.995,
+    "DOUBT": 0.0034,
+    "REJECT": 0.0016
+   },
+   "ms": 183.1887001171708,
+   "ok": true
+  },
+  "v2-return-correction": {
+   "label": "v2-return-correction",
+   "intent": "RETURN",
+   "focus": "#5526",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cambiarlo no, lo que quiero es devolverlo y que me devolváis el dinero",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9933,
+    "DOUBT": 0.0042,
+    "REJECT": 0.0025
+   },
+   "ms": 198.88059981167316,
+   "ok": true
+  },
+  "v2-tracking-where": {
+   "label": "v2-tracking-where",
+   "intent": "TRACKING",
+   "focus": "#6941",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿por dónde va mi paquete?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9969,
+    "DOUBT": 0.0018,
+    "REJECT": 0.0013
+   },
+   "ms": 192.56009999662638,
+   "ok": true
+  },
+  "v2-tracking-when": {
+   "label": "v2-tracking-when",
+   "intent": "TRACKING",
+   "focus": "#4875",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "dime qué día me llega este pedido",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.997,
+    "DOUBT": 0.0015,
+    "REJECT": 0.0015
+   },
+   "ms": 208.62089982256293,
+   "ok": true
+  },
+  "v2-tracking-number": {
+   "label": "v2-tracking-number",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mírame el estado del 7364",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9958,
+    "DOUBT": 0.0029,
+    "REJECT": 0.0013
+   },
+   "ms": 190.38769975304604,
+   "ok": true
+  },
+  "v2-support-open-ticket": {
+   "label": "v2-support-open-ticket",
+   "intent": "SUPPORT",
+   "focus": "#5180",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "ábreme una incidencia, falta una pieza en la caja",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.986,
+    "DOUBT": 0.0113,
+    "REJECT": 0.0027
+   },
+   "ms": 185.38570031523705,
+   "ok": true
+  },
+  "v2-support-human": {
+   "label": "v2-support-human",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quiero poner una reclamación para que me conteste una persona del equipo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.6633,
+    "DOUBT": 0.3224,
+    "REJECT": 0.0143
+   },
+   "ms": 160.82580015063286,
+   "ok": true
+  },
+  "v2-choice-cancel-two-options": {
+   "label": "v2-choice-cancel-two-options",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "uf, dudo entre el 3205 y el 3211, no lo tengo claro",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0328,
+    "DOUBT": 0.9514,
+    "REJECT": 0.0158
+   },
+   "ms": 175.96959974616766,
+   "ok": true
+  },
+  "v2-choice-return-unsure": {
+   "label": "v2-choice-return-unsure",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "puede que el de la mochila, pero déjame que me lo piense",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0142,
+    "DOUBT": 0.9789,
+    "REJECT": 0.0069
+   },
+   "ms": 172.83090017735958,
+   "ok": true
+  },
+  "v2-choice-tracking-vague": {
+   "label": "v2-choice-tracking-vague",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "selecting": "TRACKING",
+   "lastAgent": "¿De qué pedido quieres saber el estado?",
+   "message": "no me acuerdo de cuál era, uno de los de noviembre",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9224,
+    "DOUBT": 0.0755,
+    "REJECT": 0.0021
+   },
+   "ms": 172.76130011305213,
+   "ok": false
+  },
+  "v2-cancel-thinking": {
+   "label": "v2-cancel-thinking",
+   "intent": "CANCEL",
+   "focus": "#4417",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "estoy pensando si cancelarlo o no",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0088,
+    "DOUBT": 0.9195,
+    "REJECT": 0.0717
+   },
+   "ms": 197.34690012410283,
+   "ok": true
+  },
+  "v2-cancel-conditional": {
+   "label": "v2-cancel-conditional",
+   "intent": "CANCEL",
+   "focus": "#7290",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si no llega antes del sábado igual lo cancelo",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.4133,
+    "DOUBT": 0.5431,
+    "REJECT": 0.0436
+   },
+   "ms": 265.7825001515448,
+   "ok": true
+  },
+  "v2-cancel-price-complaint": {
+   "label": "v2-cancel-price-complaint",
+   "intent": "CANCEL",
+   "focus": "#3684",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "me da rabia, lo compré ayer y hoy está 20 euros más barato",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0221,
+    "DOUBT": 0.7775,
+    "REJECT": 0.2004
+   },
+   "ms": 135.0002996623516,
+   "ok": true
+  },
+  "v2-cancel-possible-question": {
+   "label": "v2-cancel-possible-question",
+   "intent": "CANCEL",
+   "focus": "#6472",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿se puede cancelar un pedido cuando ya está enviado?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0181,
+    "DOUBT": 0.7944,
+    "REJECT": 0.1875
+   },
+   "ms": 163.99289993569255,
+   "ok": true
+  },
+  "v2-return-color-complaint": {
+   "label": "v2-return-color-complaint",
+   "intent": "RETURN",
+   "focus": "#8053",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "el color no se parece mucho al de la foto",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0692,
+    "DOUBT": 0.8276,
+    "REJECT": 0.1032
+   },
+   "ms": 177.25449986755848,
+   "ok": true
+  },
+  "v2-return-maybe": {
+   "label": "v2-return-maybe",
+   "intent": "RETURN",
+   "focus": "#5526",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "me queda un poco justo, a lo mejor lo devuelvo, ya veré",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0173,
+    "DOUBT": 0.8955,
+    "REJECT": 0.0872
+   },
+   "ms": 170.07280001416802,
+   "ok": true
+  },
+  "v2-return-shipping-cost-question": {
+   "label": "v2-return-shipping-cost-question",
+   "intent": "RETURN",
+   "focus": "#9018",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿los gastos de una devolución los pago yo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0228,
+    "DOUBT": 0.7133,
+    "REJECT": 0.2639
+   },
+   "ms": 190.9626997075975,
+   "ok": true
+  },
+  "v2-return-worn-question": {
+   "label": "v2-return-worn-question",
+   "intent": "RETURN",
+   "focus": "#2867",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si ya le he quitado la etiqueta, ¿lo aceptaríais de vuelta?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.2644,
+    "DOUBT": 0.6891,
+    "REJECT": 0.0465
+   },
+   "ms": 226.88339976593852,
+   "ok": true
+  },
+  "v2-tracking-slow-complaint": {
+   "label": "v2-tracking-slow-complaint",
+   "intent": "TRACKING",
+   "focus": "#6941",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "madre mía, qué lentos sois con los envíos",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.8474,
+    "DOUBT": 0.1503,
+    "REJECT": 0.0023
+   },
+   "ms": 171.17449967190623,
+   "ok": false
+  },
+  "v2-support-complaint-only": {
+   "label": "v2-support-complaint-only",
+   "intent": "SUPPORT",
+   "focus": "#5180",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "pues vaya calidad, esperaba algo mejor por este precio",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0781,
+    "DOUBT": 0.7005,
+    "REJECT": 0.2214
+   },
+   "ms": 181.22059991583228,
+   "ok": true
+  },
+  "v2-support-maybe": {
+   "label": "v2-support-maybe",
+   "intent": "SUPPORT",
+   "focus": "#7733",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no sé si merece la pena abrir una incidencia por un arañazo",
+   "accept": [
+    "DOUBT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.0072,
+    "DOUBT": 0.9045,
+    "REJECT": 0.0883
+   },
+   "ms": 206.09330013394356,
+   "ok": true
+  },
+  "v2-support-process-question": {
+   "label": "v2-support-process-question",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cuando alguien abre una incidencia, ¿cuánto se tarda en contestar?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0109,
+    "DOUBT": 0.2565,
+    "REJECT": 0.7326
+   },
+   "ms": 177.9419998638332,
+   "ok": true
+  },
+  "v2-choice-cancel-abandon": {
+   "label": "v2-choice-cancel-abandon",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "ninguno, al final me los quedo todos",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0076,
+    "DOUBT": 0.0249,
+    "REJECT": 0.9675
+   },
+   "ms": 188.11949994415045,
+   "ok": true
+  },
+  "v2-choice-cancel-switch": {
+   "label": "v2-choice-cancel-switch",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "no quiero cancelar, te preguntaba por una factura",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0025,
+    "DOUBT": 0.005,
+    "REJECT": 0.9925
+   },
+   "ms": 200.63249999657273,
+   "ok": true
+  },
+  "v2-choice-return-later": {
+   "label": "v2-choice-return-later",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "mejor no, olvídalo, ya no hace falta devolver nada",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0048,
+    "DOUBT": 0.0123,
+    "REJECT": 0.9829
+   },
+   "ms": 182.24600004032254,
+   "ok": true
+  },
+  "v2-choice-return-unrelated": {
+   "label": "v2-choice-return-unrelated",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "¿tenéis tienda física en Zaragoza?",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0031,
+    "DOUBT": 0.0207,
+    "REJECT": 0.9762
+   },
+   "ms": 203.41779990121722,
+   "ok": true
+  },
+  "v2-choice-tracking-abandon": {
+   "label": "v2-choice-tracking-abandon",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "selecting": "TRACKING",
+   "lastAgent": "¿De qué pedido quieres saber el estado?",
+   "message": "da igual, acaba de llamar el repartidor, ya lo tengo",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.1563,
+    "DOUBT": 0.1846,
+    "REJECT": 0.6591
+   },
+   "ms": 177.68599977716804,
+   "ok": true
+  },
+  "v2-cancel-changed-mind": {
+   "label": "v2-cancel-changed-mind",
+   "intent": "CANCEL",
+   "focus": "#4417",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "al final no lo canceles, que sí me hace falta",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0175,
+    "DOUBT": 0.0115,
+    "REJECT": 0.971
+   },
+   "ms": 158.14310032874346,
+   "ok": true
+  },
+  "v2-cancel-not-requested": {
+   "label": "v2-cancel-not-requested",
+   "intent": "CANCEL",
+   "focus": "#7290",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "yo no he dicho que quiera cancelar nada",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0024,
+    "DOUBT": 0.0066,
+    "REJECT": 0.991
+   },
+   "ms": 195.16110001131892,
+   "ok": true
+  },
+  "v2-cancel-subscription-unrelated": {
+   "label": "v2-cancel-subscription-unrelated",
+   "intent": "CANCEL",
+   "focus": "#3684",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quiero dejar de recibir vuestra publicidad por correo",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0026,
+    "DOUBT": 0.0071,
+    "REJECT": 0.9903
+   },
+   "ms": 167.76179987937212,
+   "ok": true
+  },
+  "v2-return-keep": {
+   "label": "v2-return-keep",
+   "intent": "RETURN",
+   "focus": "#8053",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no lo voy a devolver, me encanta, solo quería saber cómo se lava",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0015,
+    "DOUBT": 0.0025,
+    "REJECT": 0.996
+   },
+   "ms": 194.60480008274317,
+   "ok": true
+  },
+  "v2-return-exchange-negated": {
+   "label": "v2-return-exchange-negated",
+   "intent": "RETURN",
+   "focus": "#5526",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no quiero devolverlo, solo que me mandéis el tornillo que falta",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.002,
+    "DOUBT": 0.0026,
+    "REJECT": 0.9954
+   },
+   "ms": 257.0774001069367,
+   "ok": true
+  },
+  "v2-return-unrelated-payment": {
+   "label": "v2-return-unrelated-payment",
+   "intent": "RETURN",
+   "focus": "#9018",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿aceptáis pago con Bizum?",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0016,
+    "DOUBT": 0.0049,
+    "REJECT": 0.9935
+   },
+   "ms": 186.48929987102747,
+   "ok": true
+  },
+  "v2-tracking-negated": {
+   "label": "v2-tracking-negated",
+   "intent": "TRACKING",
+   "focus": "#6941",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no me digas dónde está, eso ya lo sé; quiero cancelarlo",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0143,
+    "DOUBT": 0.0092,
+    "REJECT": 0.9765
+   },
+   "ms": 173.8666999153793,
+   "ok": true
+  },
+  "v2-tracking-unrelated": {
+   "label": "v2-tracking-unrelated",
+   "intent": "TRACKING",
+   "focus": "#4875",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿el patinete viene con cargador incluido?",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0075,
+    "DOUBT": 0.0335,
+    "REJECT": 0.959
+   },
+   "ms": 186.77040003240108,
+   "ok": true
+  },
+  "v2-support-solved": {
+   "label": "v2-support-solved",
+   "intent": "SUPPORT",
+   "focus": "#5180",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no abras ninguna incidencia, ya he encontrado la pieza en la caja",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0032,
+    "DOUBT": 0.0079,
+    "REJECT": 0.9889
+   },
+   "ms": 172.18910017982125,
+   "ok": true
+  },
+  "v2-support-thanks": {
+   "label": "v2-support-thanks",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "perfecto, muchas gracias por todo, hasta luego",
+   "accept": [
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.0024,
+    "DOUBT": 0.0068,
+    "REJECT": 0.9908
+   },
+   "ms": 187.95329984277487,
+   "ok": true
+  }
+ }
+}
