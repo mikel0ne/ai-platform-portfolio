@@ -6,7 +6,7 @@ inicial (primera redacción, primeros modelos locales) está en la sección «Ju
 [`comparativa-jueces.md`](comparativa-jueces.md).
 
 **Configuración vigente** (`application.yml`): modo `enforce`, backend `clef-2`, prompt **V2b**, umbral **0,02**, tiempo máximo
-2.500 ms, hasta 3 bloqueos seguidos y fallback a `gemini-3.1-flash-lite` cuando Clef falla.
+2.500 ms para Clef, hasta 3 bloqueos seguidos y fallback a `gemini-3.1-flash-lite` cuando Clef falla o no responde a tiempo, con 5.000 ms propios.
 
 ## Objetivo
 
@@ -278,8 +278,8 @@ Lo que falta:
 - V2b con Gemini en golden, extra y v3 (en v3 es donde V2 dio los falsos positivos).
 - La llamada tal como la hace la aplicación: pide «SÍ o NO» en texto libre con razonamiento mínimo, y el script pide JSON con
   esquema y el razonamiento por defecto.
-- La latencia dentro de los 2.500 ms que comparten Clef y el fallback: en la pasada V2b del holdout, 7 de 40 llamadas superaron
-  ese tiempo (mediana 0,7 s; las medidas pueden incluir esperas de cuota). Una llamada que lo supera deja pasar el mensaje.
+- La latencia dentro de los 5.000 ms propios del fallback; como referencia, en la pasada V2b del holdout, 7 de 40 llamadas superaron
+  2.500 ms (mediana 0,7 s; las medidas pueden incluir esperas de cuota). Una que supere los 5.000 ms deja pasar el mensaje.
 
 ## Cómo reproducir
 
