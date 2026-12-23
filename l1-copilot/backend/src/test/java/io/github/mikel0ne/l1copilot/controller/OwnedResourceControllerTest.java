@@ -8,6 +8,7 @@ import io.github.mikel0ne.l1copilot.domain.repository.OrderRepository;
 import io.github.mikel0ne.l1copilot.domain.repository.TicketRepository;
 import io.github.mikel0ne.l1copilot.domain.repository.UserRepository;
 import io.github.mikel0ne.l1copilot.security.TokenSigner;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({TicketController.class, ReturnController.class})
-@Import({SessionUsers.class, TokenSigner.class})
+@Import({SessionUsers.class, TokenSigner.class, OrderService.class})
 @TestPropertySource(properties = "copilot.auth.token-secret=controller-test-secret")
 class OwnedResourceControllerTest {
 

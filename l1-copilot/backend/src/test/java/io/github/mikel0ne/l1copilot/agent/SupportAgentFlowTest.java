@@ -32,7 +32,9 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(properties = {
         "langchain4j.gemini.api-key=test-key",
 
-        "copilot.safety-judge.enabled=false"})
+        "copilot.safety-judge.enabled=false",
+        // The test transaction never commits, so evictions would never run; OrderCacheTest covers the cache
+        "copilot.order-cache.ttl=0"})
 @Transactional
 class SupportAgentFlowTest {
 

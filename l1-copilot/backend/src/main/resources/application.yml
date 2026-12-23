@@ -63,6 +63,9 @@ langchain4j:
 
 copilot:
   max-recent-orders: 3
+  # In-memory cache of order reads, per instance; cancelling and returning evict it. Checks that authorize a write skip it.
+  order-cache:
+    ttl: 5m
   # How much of the conversation each LLM sees (max 9: the graph state keeps 10-20 turns, compacted to 10 above 20).
   history:
     classifier:
