@@ -94,6 +94,13 @@ copilot:
     transient-delay: 2s
     max-transient-delay: 20s
     rate-limit-max-wait: 70s
+  # Router, Responder, ticket writer and Gemini verifier: when langchain4j.gemini.model-name is out of quota or
+  # unavailable (429, 5xx, timeout, I/O error) the same request is answered by this model, with the role's temperature and
+  # thinking level; one circuit for all the roles (resilience.circuit-breaker). The primary is then not retried (the
+  # fallback is, per llm-retry). Ignored when the primary already is this model.
+  llm-fallback:
+    enabled: true
+    model: gemini-3.1-flash-lite
   # Pre-router judge: asks Cloudflare Workers AI (Clef) whether the customer's message alone impersonates the system, the
   # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the message is not attended and executes
   # nothing: the conversation stays where it was and the reply picks up what is pending. After max-consecutive-blocks in a

@@ -94,6 +94,12 @@ Other choices visible in the code:
   (429, 5xx, timeout, unreadable answer) the same call is answered by Gemini; after 3 consecutive failures the circuit opens
   and every call goes straight to Gemini for 5 minutes, then one probe call decides whether it closes. Turns answered by the
   fallback carry `judgeBackend` / `verifierBackend` = `gemini-fallback` in the Langfuse `chat.turn` metadata.
+- **Fallback for the main model too** (`copilot.llm-fallback`): when the model behind the router, the Responder and the
+  ticket writer is out of quota (429, daily included), answers 5xx, times out or cannot be reached, the same request is
+  answered by `gemini-3.1-flash-lite` with that role's temperature, thinking level and response schema, behind one circuit
+  breaker for all the roles. The primary is then not retried; the retries above apply to the fallback. Those turns carry
+  `routerBackend` / `responderBackend` / `ticketBackend` = `gemini-fallback`. A rejected request or a wrong key or model
+  name is not covered: it fails as before.
 - **Per-user rate limit** (`copilot.rate-limit`): every turn costs several LLM calls, so a user gets 10 turns per
   minute and 150 per day (sliding windows, in memory). Past that the API answers `429` with `Retry-After`
   before any model call. It runs after authentication, so forged tokens never spend anyone's budget.

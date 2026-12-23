@@ -11,6 +11,9 @@ public final class FallbackUsage {
 
     public static final String JUDGE = "judgeBackend";
     public static final String VERIFIER = "verifierBackend";
+    public static final String ROUTER = "routerBackend";
+    public static final String RESPONDER = "responderBackend";
+    public static final String TICKET = "ticketBackend";
     public static final String GEMINI_FALLBACK = "gemini-fallback";
 
     private static final ContextKey<FallbackUsage> KEY = ContextKey.named("fallback-usage");

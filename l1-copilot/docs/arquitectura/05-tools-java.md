@@ -138,7 +138,7 @@ Defensas en capas:
 |---|---|---|
 | `OrderNotFoundException` | tools | el nodo lo captura, escribe en `toolResult` "pedido no encontrado para este usuario" y `respond` lo comunica |
 | Excepción de BD | repositorios | burbujea: `ConversationService` la captura (`ConversationException`) → respuesta 500 controlada con mensaje genérico (sin stacktrace al usuario) |
-| Error/timeout de Gemini | `RetryingChatModel` | reintentos con backoff según el tipo de fallo (`copilot.llm-retry`: 503 y timeouts, 429 por minuto con espera, 429 diario sin reintento); si persiste, 503 con "el asistente no está disponible" |
+| Error/timeout de Gemini | `RetryingChatModel` | reintentos con backoff según el tipo de fallo (`copilot.llm-retry`: 503 y timeouts, 429 por minuto con espera, 429 diario sin reintento) y `FallbackChatModel` (`copilot.llm-fallback`: con el principal sin cuota o caído, responde `gemini-3.1-flash-lite`); si persiste, 503 con "el asistente no está disponible" |
 
 ## Tests
 

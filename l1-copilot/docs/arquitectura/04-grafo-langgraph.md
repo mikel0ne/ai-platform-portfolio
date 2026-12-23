@@ -507,7 +507,7 @@ El `threadId` incluye el `userId` porque el `conversationId` lo elige el cliente
 
 Con el mismo `threadId`, el checkpointer restaura `intent`, `candidates`, `awaiting`, `orderId`, etc. — así "El portátil" del segundo turno se entiende sin repetir nada.
 
-## Jueces con Clef y respaldo a Gemini
+## Respaldos de los modelos
 
 El juez de seguridad (antes del router) y el verificador (nodo `verify`) corren por defecto en Cloudflare Workers AI (`clef-2`,
 pregunta tipada con probabilidades). Cada uno tiene un respaldo en Gemini detrás del mismo `FallbackCircuitBreaker`
@@ -527,6 +527,19 @@ modelo no disponible. Sin credenciales Cloudflare el juez queda apagado y el ver
 Los turnos atendidos por el respaldo llevan `judgeBackend` / `verifierBackend` = `gemini-fallback` en los metadatos de la traza
 Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN cada apertura y cierre del circuito.
 
+### Respaldo del modelo principal (router, Responder, redactor de incidencias)
+
+`copilot.llm-fallback` (`enabled: true`, `model: gemini-3.1-flash-lite`): cada `ChatModel` de rol es un `FallbackChatModel`.
+Ante un 429 (también el de cuota diaria), un 5xx, un timeout o un error de E/S, la misma petición (mismos mensajes y JSON
+schema) la resuelve el modelo de respaldo con la temperatura y el razonamiento del rol. Hay un solo circuito para todos los
+roles (mismos parámetros que arriba), porque la cuota es por modelo. El principal no se reintenta; `copilot.llm-retry` se
+aplica al respaldo, y si también falla el error llega como antes (modelo no disponible). Una petición rechazada (400), una
+clave mala (401/403) o un nombre de modelo inexistente (404) no activan el respaldo ni cuentan para el circuito. El
+verificador en backend `gemini` usa este mismo modelo. Si el principal ya es el de respaldo, no se envuelve.
+
+En Langfuse cada generación muestra el modelo que respondió de verdad, y `chat.turn` lleva `routerBackend` /
+`responderBackend` / `ticketBackend` = `gemini-fallback` (ausentes cuando respondió el principal).
+
 ### Qué modelo gasta cada componente y cuántas llamadas por turno
 
 | Componente | Modelo | Llamadas por turno | Cuota que gasta |
@@ -536,12 +549,13 @@ Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN
 | Verificador | Clef 2 (Cloudflare) | 1 solo en acciones frescas CANCEL / RETURN / SUPPORT | neuronas de Cloudflare |
 | Responder | `langchain4j.gemini.model-name` | 1 | Gemini del modelo principal |
 | Redactor de incidencias | `langchain4j.gemini.model-name` | 1 al redactar una incidencia | Gemini del modelo principal |
+| Respaldo del modelo principal | `copilot.llm-fallback.model` | la misma llamada, solo si el principal no está disponible o su circuito está abierto | Gemini del modelo del respaldo |
 | Respaldo del juez | `copilot.safety-judge.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
 | Respaldo del verificador | `copilot.verifier.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
 
 Los dos respaldos comparten un único cliente por nombre de modelo (`GeminiFallbackModels`): con el mismo modelo en los dos no se
-crea un cliente duplicado. Como el modelo de los respaldos es distinto del principal, una caída de Clef no agota la cuota del
-router ni del Responder.
+crea un cliente duplicado. Como el modelo de los respaldos es distinto del principal, una caída de Clef no agota la cuota
+del principal; si además cae el principal, todos los respaldos comparten la cuota de `gemini-3.1-flash-lite`.
 
 ## Observabilidad y testing del grafo
 

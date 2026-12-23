@@ -72,7 +72,8 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │       ├── TicketWriter.java / FaqKnowledgeBase.java
 │       └── RoutingVerifier.java / ParsingVerifier.java / RawVerifier.java / ReadRawVerifier.java / ActionRawVerifier.java / DecisionParser.java / PromptData.java
 ├── resilience/                      # reintentos del LLM: RetryingChatModel, LlmFailureClassifier,
-│                                    #   GoogleAiFailureClassifier, LlmRetryProperties
+│                                    #   GoogleAiFailureClassifier, LlmRetryProperties,
+│                                    #   FallbackCircuitBreaker, FallbackChatModel, LlmFallbackProperties
 ├── observability/                   # Langfuse ligado a Spring: LangfuseNodeHook, LangfuseTurnTracer,
 │                                    #   LangfuseTracingConfig, LangfuseProperties, LangfuseScoreGateway,
 │                                    #   LangfuseTraceAttributesProcessor

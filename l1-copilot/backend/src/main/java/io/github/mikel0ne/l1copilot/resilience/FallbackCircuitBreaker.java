@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -45,6 +46,11 @@ public class FallbackCircuitBreaker {
 
     /** Any exception of the primary counts as a failure and is answered by the fallback in the same call. */
     public <T> T call(Supplier<T> primary, Supplier<T> fallback) {
+        return call(primary, fallback, failure -> true);
+    }
+
+    /** A failure that does not count is rethrown as is: the primary is reachable, so the fallback would not help. */
+    public <T> T call(Supplier<T> primary, Supplier<T> fallback, Predicate<RuntimeException> counts) {
         Route route = route();
         if (route == Route.FALLBACK) {
             return fallback.get();
@@ -54,6 +60,10 @@ public class FallbackCircuitBreaker {
             succeeded();
             return result;
         } catch (RuntimeException failure) {
+            if (!counts.test(failure)) {
+                succeeded();
+                throw failure;
+            }
             failed(route == Route.PROBE, failure);
             if (Thread.currentThread().isInterrupted()) {
                 throw failure;
