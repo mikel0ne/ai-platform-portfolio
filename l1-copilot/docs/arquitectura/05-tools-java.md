@@ -20,6 +20,8 @@ Las herramientas son **código Java determinista** invocado desde los nodos del 
 
 ## `OrderService`
 
+Las lecturas de pedidos se cachean en memoria por usuario (Caffeine, `copilot.order-cache.ttl`, 5 min) y cancelar o devolver las invalida tras el commit, mientras que las comprobaciones que autorizan una escritura leen siempre de la BD; la caché es por instancia y un cambio hecho directamente en la BD (p. ej. el seed) puede tardar hasta 5 min en verse.
+
 ```java
 @Service
 @RequiredArgsConstructor

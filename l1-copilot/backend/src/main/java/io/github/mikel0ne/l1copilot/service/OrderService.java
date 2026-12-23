@@ -4,6 +4,7 @@ import io.github.mikel0ne.l1copilot.domain.Order;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.domain.repository.OrderRepository;
 import io.github.mikel0ne.l1copilot.dto.ReturnCardDto;
+import io.github.mikel0ne.l1copilot.dto.ReturnLabelDto;
 import io.github.mikel0ne.l1copilot.dto.result.CancellationCheck;
 import io.github.mikel0ne.l1copilot.dto.result.CancellationResult;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
@@ -12,6 +13,7 @@ import io.github.mikel0ne.l1copilot.dto.result.ReturnResult;
 import io.github.mikel0ne.l1copilot.dto.result.ShipmentStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,8 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
 
+    // sync: an eviction waits for a load in flight, which would otherwise store pre-commit data after it
+    @Cacheable(cacheNames = OrderCaches.RECENT, key = "#userId", sync = true)
     @Transactional(readOnly = true)
     public List<OrderSummary> getRecentOrders(String userId) {
         return orderRepository.findTop3ByUserIdOrderByOrderDateDesc(userId).stream()
@@ -33,6 +37,7 @@ public class OrderService {
                 .toList();
     }
 
+    @Cacheable(cacheNames = OrderCaches.SUMMARY, key = OrderCaches.ORDER_KEY, sync = true)
     @Transactional(readOnly = true)
     public Optional<OrderSummary> findOrder(Long orderId, String userId) {
         return orderRepository.findByIdAndUserId(orderId, userId)
@@ -40,6 +45,7 @@ public class OrderService {
                         o.getStatus().name(), o.getOrderDate(), o.getImageUrl()));
     }
 
+    @Cacheable(cacheNames = OrderCaches.SHIPMENT, key = OrderCaches.ORDER_KEY, sync = true)
     @Transactional(readOnly = true)
     public ShipmentStatus trackShipment(Long orderId, String userId) {
         Order o = ownedOrder(orderId, userId);
@@ -47,6 +53,15 @@ public class OrderService {
                 o.getEstimatedDelivery(), o.getTrackingCarrier(), o.getImageUrl());
     }
 
+    @Cacheable(cacheNames = OrderCaches.RETURN_LABEL, key = OrderCaches.ORDER_KEY, sync = true)
+    @Transactional(readOnly = true)
+    public Optional<ReturnLabelDto> findReturnLabel(Long orderId, String userId) {
+        return orderRepository.findByIdAndUserId(orderId, userId)
+                .filter(o -> o.getStatus() == OrderStatus.RETURN_REQUESTED)
+                .map(ReturnLabelDto::from);
+    }
+
+    // Never cached, like the writes below: what authorizes a write reads the database
     @Transactional(readOnly = true)
     public CancellationCheck checkCancellable(Long orderId, String userId) {
         Order o = ownedOrder(orderId, userId);
@@ -59,6 +74,7 @@ public class OrderService {
                 o.getStatus().name(), description);
     }
 
+    @OrderCaches.Evict
     @Transactional
     public CancellationResult cancelOrder(Long orderId, String userId) {
         Order o = ownedOrder(orderId, userId);
@@ -86,6 +102,7 @@ public class OrderService {
                 o.getStatus().name(), description);
     }
 
+    @OrderCaches.Evict
     @Transactional
     public ReturnResult requestReturn(Long orderId, String userId) {
         Order o = ownedOrder(orderId, userId);
