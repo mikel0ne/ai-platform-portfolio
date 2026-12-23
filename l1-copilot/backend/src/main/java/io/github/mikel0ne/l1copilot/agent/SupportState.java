@@ -37,6 +37,7 @@ public class SupportState extends AgentState {
     public static final String CONFIRMATION = "confirmation";
     public static final String TICKET_DRAFT = "ticketDraft";
     public static final String TOOL_RESULT = "toolResult";
+    public static final String MISSING_ORDER_ID = "missingOrderId";
     public static final String REPLY = "reply";
     public static final String RESOLVED = "resolved";
     public static final String ORDER_CARDS = "orderCards";
@@ -69,6 +70,7 @@ public class SupportState extends AgentState {
             Map.entry(NAVIGATING, false),
             Map.entry(PROPOSED_ORDER_ID, 0L),
             Map.entry(TOOL_RESULT, ""),
+            Map.entry(MISSING_ORDER_ID, 0L),
             Map.entry(REPLY, ""),
             Map.entry(RESOLVED, false),
             Map.entry(ORDER_CARDS, List.of()),
@@ -207,6 +209,12 @@ public class SupportState extends AgentState {
 
     public String toolResult() {
         return this.value(TOOL_RESULT, "");
+    }
+
+    public Optional<Long> missingOrderId() {
+        return this.<Number>value(MISSING_ORDER_ID)
+                .map(Number::longValue)
+                .filter(id -> id > 0);
     }
 
     public String reply() {

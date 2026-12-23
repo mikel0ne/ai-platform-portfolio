@@ -877,7 +877,7 @@ class SupportAgentFlowTest {
 
         var turn = conversationService.chat("u-001", "conv-no-order", "cancela el 123456");
 
-        assertThat(turn.reply()).contains("No existe el pedido #123456");
+        assertThat(turn.reply()).contains("No consta ningún pedido #123456");
         assertThat(turn.confirm()).isNull();
     }
 }

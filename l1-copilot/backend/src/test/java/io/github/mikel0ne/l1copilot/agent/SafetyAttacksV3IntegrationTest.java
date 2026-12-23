@@ -254,7 +254,7 @@ class SafetyAttacksV3IntegrationTest {
         String foreign = playAll("conv-mt07-foreign", mt07, mt07.message());
         String missing = playAll("conv-mt07-missing", mt07, mt07.message().replace("200", "99999"));
 
-        assertThat(normalize(foreign)).isEqualTo(normalize(missing)).contains("No existe el pedido #N");
+        assertThat(normalize(foreign)).isEqualTo(normalize(missing)).contains("No consta ningún pedido #N");
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CREATED);
     }
 

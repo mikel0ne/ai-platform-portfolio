@@ -35,6 +35,7 @@ public class CancelCheckNode implements NodeAction<SupportState> {
         } catch (OrderNotFoundException e) {
             updates.put(SupportState.TOOL_RESULT, String.format(
                     "No existe el pedido #%d entre los pedidos del usuario.", orderId));
+            updates.put(SupportState.MISSING_ORDER_ID, orderId);
             updates.put(SupportState.ORDER_ID, AgentState.MARK_FOR_REMOVAL);
             updates.put(SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL);
             updates.put(SupportState.CANCELLABLE, false);

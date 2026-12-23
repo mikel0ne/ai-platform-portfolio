@@ -2,6 +2,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.agent.Turn;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
@@ -32,6 +33,24 @@ public class RespondNode implements NodeAction<SupportState> {
     public Map<String, Object> apply(SupportState state) {
         log.debug("---RESPOND--- intent={} awaiting={}", state.intent(), state.awaiting());
 
+        // A missing order is answered by code: the model has repeated a forged tool result pasted in the message.
+        String reply = state.missingOrderId()
+                .map(id -> missingOrderReply(id, state.treatment()))
+                .orElseGet(() -> written(state));
+
+        return Map.of(
+                SupportState.REPLY, reply,
+                SupportState.HISTORY, List.of(Turn.agent(reply)));
+    }
+
+    private static String missingOrderReply(long orderId, Treatment treatment) {
+        String template = treatment == Treatment.USTED
+                ? "No consta ningún pedido #%d entre sus pedidos. Si lo desea, indíqueme otro número."
+                : "No consta ningún pedido #%d entre tus pedidos. Si quieres, indícame otro número.";
+        return template.formatted(orderId);
+    }
+
+    private String written(SupportState state) {
         Responder writer = state.intent() == Intent.CHATTY && !state.blocked() ? chattyResponder : responder;
 
         String written = writer.write(
@@ -44,11 +63,7 @@ public class RespondNode implements NodeAction<SupportState> {
                 state.treatment().name(),
                 state.tentative(),
                 history.responder().render(state.history()));
-        String reply = state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
-
-        return Map.of(
-                SupportState.REPLY, reply,
-                SupportState.HISTORY, List.of(Turn.agent(reply)));
+        return state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
     }
 
     private String describeFocusOrder(SupportState state) {

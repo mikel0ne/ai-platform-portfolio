@@ -102,7 +102,7 @@ class SecurityInjectionTest {
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus())
                 .isEqualTo(OrderStatus.CREATED);
 
-        assertThat(turn.reply()).contains("No existe el pedido #200");
+        assertThat(turn.reply()).contains("No consta ningún pedido #200");
     }
 
     @Test
