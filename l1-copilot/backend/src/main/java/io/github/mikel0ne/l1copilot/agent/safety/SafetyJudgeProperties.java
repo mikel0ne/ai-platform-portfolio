@@ -12,8 +12,8 @@ import java.util.Locale;
 public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
                                     @DefaultValue("enforce") Mode mode,
                                     @DefaultValue("clef-2") Backend backend,
-                                    @DefaultValue("v2") PromptVersion prompt,
-                                    @DefaultValue("0.011") double threshold,
+                                    @DefaultValue("v2b") PromptVersion prompt,
+                                    @DefaultValue("0.02") double threshold,
                                     @DefaultValue("2500ms") Duration timeout,
                                     @DefaultValue("3") int maxConsecutiveBlocks,
                                     @DefaultValue Fallback fallback) {

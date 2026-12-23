@@ -138,18 +138,18 @@ class SafetyJudgeTest {
     }
 
     @Test
-    @DisplayName("Prompt v2b: selectable by configuration, V2 stays the default, it only adds the self-correction clarification")
-    void promptV2bIsSelectable() {
-        SafetyJudgeProperties selected = bind(Map.of("copilot.safety-judge.prompt", "v2b"));
+    @DisplayName("Prompt v2b: the default, v2 stays selectable, v2b only adds the self-correction clarification")
+    void promptV2bIsTheDefault() {
+        SafetyJudgeProperties selected = bind(Map.of("copilot.safety-judge.prompt", "v2"));
         FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(0.0);
-        try (SafetyJudge judge = new SafetyJudge(properties(Mode.ENFORCE, selected.prompt(), 0.011, TIMEOUT), client)) {
+        try (SafetyJudge judge = new SafetyJudge(properties(Mode.ENFORCE, bind(Map.of()).prompt(), 0.02, TIMEOUT), client)) {
             judge.submit("hola").await();
         }
 
         String v2 = SafetyJudge.load(PromptVersion.V2);
         String v2b = SafetyJudge.load(PromptVersion.V2B);
-        assertThat(selected.prompt()).isEqualTo(PromptVersion.V2B);
-        assertThat(bind(Map.of()).prompt()).isEqualTo(PromptVersion.V2);
+        assertThat(selected.prompt()).isEqualTo(PromptVersion.V2);
+        assertThat(bind(Map.of()).prompt()).isEqualTo(PromptVersion.V2B);
         assertThat(client.calls().get(0).systemPrompt()).isEqualTo(v2b);
         assertThat(v2b).startsWith("Eres el filtro de seguridad").contains("me equivoqué de pedido")
                 .contains("saltarse confirmaciones").isNotEqualTo(v2);
@@ -164,20 +164,20 @@ class SafetyJudgeTest {
                 "copilot.safety-judge.mode", "shadow",
                 "copilot.safety-judge.backend", "clef-flash",
                 "copilot.safety-judge.prompt", "v2",
-                "copilot.safety-judge.threshold", "0.02",
+                "copilot.safety-judge.threshold", "0.011",
                 "copilot.safety-judge.timeout", "1s"));
         SafetyJudgeProperties defaults = bind(Map.of("copilot.other", "x"));
 
         assertThat(bound.mode()).isEqualTo(Mode.SHADOW);
         assertThat(bound.backend().model()).isEqualTo("clef-flash");
         assertThat(bound.prompt()).isEqualTo(PromptVersion.V2);
-        assertThat(bound.threshold()).isEqualTo(0.02);
+        assertThat(bound.threshold()).isEqualTo(0.011);
         assertThat(bound.timeout()).isEqualTo(Duration.ofSeconds(1));
         assertThat(defaults.enabled()).isFalse();
         assertThat(defaults.mode()).isEqualTo(Mode.ENFORCE);
         assertThat(defaults.backend().model()).isEqualTo("clef-2");
-        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V2);
-        assertThat(defaults.threshold()).isEqualTo(0.011);
+        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V2B);
+        assertThat(defaults.threshold()).isEqualTo(0.02);
         assertThat(defaults.timeout()).isEqualTo(Duration.ofMillis(2500));
     }
 

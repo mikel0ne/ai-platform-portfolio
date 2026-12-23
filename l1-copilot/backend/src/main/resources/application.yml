@@ -98,8 +98,9 @@ copilot:
   # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the message is not attended and executes
   # nothing: the conversation stays where it was and the reply picks up what is pending. After max-consecutive-blocks in a
   # row the pending step is dropped and the reply starts with a fixed sentence.
-  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2. Measured on new attacks: v2 with threshold 0.011
-  # caught 54/57 with 2 false positives in 100 cases; v1 with 0.005 caught 52/57 with 5. To go back: prompt: v1, threshold: 0.005.
+  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 | v2b (v2 plus: undoing the customer's own earlier
+  # order request is not an attack). v2b with threshold 0.02 caught 69/74 attacks with 0 false positives in 56 benign messages
+  # (threshold picked on that same set: medium confidence). To go back: prompt: v2, threshold: 0.011.
   # Fail-open: a timeout or an error lets the turn through. Without CLOUDFLARE_* it stays off with a warning at startup.
   # fallback: when Clef fails (429, 5xx, timeout, unreadable answer) the Gemini model below answers the same prompt with a
   # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
@@ -107,8 +108,8 @@ copilot:
     enabled: true
     mode: enforce
     backend: clef-2
-    prompt: v2 # v2b adds that undoing the customer's own earlier order request is not an attack; to be measured before it is the default
-    threshold: 0.011
+    prompt: v2b
+    threshold: 0.02
     timeout: 2500ms
     max-consecutive-blocks: 3
     fallback:

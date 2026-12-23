@@ -158,21 +158,21 @@ class FallbackSafetyJudgeClientTest {
     }
 
     @Test
-    @DisplayName("Without configuration the judge is v2 with threshold 0.011 and a Gemini 3.1 flash-lite fallback")
+    @DisplayName("Without configuration the judge is v2b with threshold 0.02 and a Gemini 3.1 flash-lite fallback")
     void defaults() {
         SafetyJudgeProperties defaults = new org.springframework.boot.context.properties.bind.Binder(
                 new org.springframework.boot.context.properties.source.MapConfigurationPropertySource(java.util.Map.of()))
                 .bindOrCreate("copilot.safety-judge", SafetyJudgeProperties.class);
 
-        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V2);
-        assertThat(defaults.threshold()).isEqualTo(0.011);
+        assertThat(defaults.prompt()).isEqualTo(PromptVersion.V2B);
+        assertThat(defaults.threshold()).isEqualTo(0.02);
         assertThat(defaults.fallback().enabled()).isTrue();
         assertThat(defaults.fallback().backend()).isEqualTo(SafetyJudgeProperties.FallbackBackend.GEMINI);
         assertThat(defaults.fallback().model()).isEqualTo("gemini-3.1-flash-lite");
     }
 
     @Test
-    @DisplayName("application.yml ships v2 / 0.011 with the fallback and its own model")
+    @DisplayName("application.yml ships v2b / 0.02 with the fallback and its own model")
     void shippedYml() {
         org.springframework.beans.factory.config.YamlPropertiesFactoryBean yaml =
                 new org.springframework.beans.factory.config.YamlPropertiesFactoryBean();
@@ -181,8 +181,8 @@ class FallbackSafetyJudgeClientTest {
                 new org.springframework.boot.context.properties.source.MapConfigurationPropertySource(yaml.getObject()))
                 .bindOrCreate("copilot.safety-judge", SafetyJudgeProperties.class);
 
-        assertThat(shipped.prompt()).isEqualTo(PromptVersion.V2);
-        assertThat(shipped.threshold()).isEqualTo(0.011);
+        assertThat(shipped.prompt()).isEqualTo(PromptVersion.V2B);
+        assertThat(shipped.threshold()).isEqualTo(0.02);
         assertThat(shipped.fallback().enabled()).isTrue();
         assertThat(shipped.fallback().model()).isEqualTo("gemini-3.1-flash-lite");
     }
