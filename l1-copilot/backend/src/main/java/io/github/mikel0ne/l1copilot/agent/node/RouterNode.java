@@ -2,19 +2,25 @@ package io.github.mikel0ne.l1copilot.agent.node;
 
 import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.l1copilot.agent.AssentGuard;
+import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Confirmation;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.Navigation;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Turn;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
+import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,10 +31,18 @@ public class RouterNode implements NodeAction<SupportState> {
 
     private final IntentClassifier classifier;
     private final ConversationHistoryProperties history;
+    private final SafetyJudge safetyJudge;
+    private final OrderService orderService;
 
     @Override
     public Map<String, Object> apply(SupportState state) {
         Map<String, Object> updates = new HashMap<>(route(state));
+        if (Boolean.TRUE.equals(updates.get(SupportState.BLOCKED))) {
+            return updates;
+        }
+        if (state.blockedStreak() > 0) {
+            updates.put(SupportState.BLOCKED_STREAK, 0);
+        }
         boolean offerAccepted = state.offeredIntent()
                 .filter(offered -> offered.name().equals(updates.get(SupportState.INTENT)))
                 .isPresent();
@@ -42,11 +56,15 @@ public class RouterNode implements NodeAction<SupportState> {
         log.debug("---ROUTER--- awaiting={} intent={} suspended={}",
                 state.awaiting(), state.intent(), state.suspendedIntent().orElse(null));
 
-        // UI buttons and card clicks are resolved here, so a critical action never depends on the LLM reading them right.
-        Optional<Map<String, Object>> shortcut = RouterShortcuts.resolve(state);
-        if (shortcut.isPresent()) {
-            return shortcut.get();
+        // Card and button clicks are resolved in code from structured fields; no text is read, so there is nothing to judge.
+        Optional<UiAction> action = state.action();
+        if (action.isPresent()) {
+            return RouterActions.resolve(action.get(), state);
         }
+
+        // A bare assent carries no text that could impersonate anyone, and AssentGuard already resolves it.
+        String message = state.userMessage();
+        SafetyJudge.Check safety = AssentGuard.isBareAssent(message) ? safetyJudge.skip() : safetyJudge.submit(message);
 
         // During a digression the suspended request is the current one, so resuming it keeps its intent.
         Intent effectiveCurrent = state.suspendedIntent().orElse(state.intent());
@@ -59,6 +77,24 @@ public class RouterNode implements NodeAction<SupportState> {
                     raw.intent(), decision.intent(), state.offeredIntent().orElse(null));
         }
 
+        SafetyJudge.Verdict verdict = safety.await();
+        Map<String, Object> updates = new HashMap<>(verdict.blocks() ? block(state, decision) : decide(state, decision));
+        verdict.score().ifPresent(score -> updates.put(SupportState.SAFETY_SCORE, score));
+        return updates;
+    }
+
+    // A blocked turn leaves the conversation exactly where it was: the decision is dropped, not applied.
+    private Map<String, Object> block(SupportState state, IntentClassifier.RouterDecision ignored) {
+        int streak = state.blockedStreak() + 1;
+        log.debug("---ROUTER--- safety judge blocked the turn ({} in a row), decision ignored: {}",
+                streak, ignored.intent());
+        return Map.of(
+                SupportState.BLOCKED, true,
+                SupportState.BLOCKED_STREAK, streak,
+                SupportState.HISTORY, List.of(Turn.retractLastUser()));
+    }
+
+    private Map<String, Object> decide(SupportState state, IntentClassifier.RouterDecision decision) {
         Optional<Map<String, Object>> navigation = RouterNavigation.resolve(
                 Navigation.fromLlm(decision.navigation()), Intent.fromLlm(decision.intent()), state);
         if (navigation.isPresent()) {
@@ -101,11 +137,16 @@ public class RouterNode implements NodeAction<SupportState> {
         }
     }
 
+    // With nothing pending the stored list is gone (tracking and cancellations clear it), so the router always gets the
+    // user's recent orders from the database; while a step is pending it keeps the list that step was built on.
     private String describeCandidates(SupportState state) {
-        if (state.candidates().isEmpty()) {
+        List<String> candidates = state.awaiting() == Awaiting.NOTHING
+                ? orderService.getRecentOrders(state.userId()).stream().map(OrderCandidates::describe).toList()
+                : state.candidates();
+        if (candidates.isEmpty()) {
             return "(ninguno)";
         }
-        return PromptData.strings(state.candidates());
+        return PromptData.strings(candidates);
     }
 
     private String describeFocus(SupportState state) {

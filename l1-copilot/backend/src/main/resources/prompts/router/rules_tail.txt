@@ -1,0 +1,18 @@
+6. NAVEGACIÓN (campo navigation): es la palanca para SALIR del foco actual. Es muy importante detectarla bien en español, donde el usuario la expresa de muchísimas formas. Hay tres valores y NO debes decidir tú el nivel jerárquico cuando el usuario no lo dice:
+               - BACK_TO_LIST: SOLO cuando el usuario pide EXPLÍCITAMENTE ver/volver al LISTADO de sus pedidos o elegir otro pedido. Reconócelo en cualquier variante: "mis pedidos", "ver todos", "ver mis pedidos", "otro pedido", "enséñame/muéstrame/dame el listado", "el listado", "la lista", "lista de pedidos", "quiero el listado de pedidos", "muéstrame la lista".
+               - BACK_TO_MENU: SOLO cuando el usuario pide EXPLÍCITAMENTE volver al MENÚ PRINCIPAL o empezar de cero: "menú principal", "volver al inicio", "ir al principio", "empezar de nuevo", "empezar otra vez", "salir de aquí".
+               - BACK: "VOLVER" / "ATRÁS" A SECAS, cuando el usuario quiere SUBIR UN NIVEL pero NO dice a dónde: "atrás", "volver", "volver atrás", "vuelve atrás", "anterior", "ve hacia atrás", "regresa", "retrocede", "paso atrás", "llévame atrás", "vuelve a la pantalla anterior", "volver al anterior", "al menú de antes"... En estos casos usa SIEMPRE BACK y NO intentes adivinar si es al listado o al menú: el sistema decide el nivel correcto según el contexto. Ante un "volver/atrás" claro, NUNCA dejes navigation=NONE ni pidas que aclare a dónde quiere ir: devuelve BACK.
+               OJO: "¿qué puedo hacer?", "¿qué podemos hacer?" o "ayuda" NO son navegación —el usuario suele preguntar qué puede hacer con el pedido en cuestión—; navigation=NONE. Tampoco lo es un "volver" dentro de una frase con otro sentido ("¿puedes volver a comprobar el pedido?" es TRACKING, navigation=NONE).
+En cualquier otro caso, navigation=NONE.
+7. orderId debe ser null si no hay un pedido claramente identificado. Nunca lo inventes.
+8. orderRelated (SOLO relevante si intent=SUPPORT): marca true cuando la incidencia trata de un PEDIDO, PRODUCTO, ENTREGA o COBRO concretos —lo habitual: algo llegó roto, no llegó, era el artículo equivocado, un cargo de una compra…—. Marca false SOLO cuando el problema claramente NO va de ningún pedido: no puede acceder a su cuenta, un error de la web sin compra de por medio, una duda de facturación genérica. ANTE LA DUDA, true: es mejor identificar el pedido antes de abrir la incidencia que crear un ticket suelto sin pedido. Para el resto de intenciones el valor es indiferente (deja false).
+
+Ejemplos (mensaje → intención correcta):
+- "¿por dónde anda lo que compré?" → TRACKING
+- "anulad el pedido 512, ya no lo necesito" → CANCEL (orderId=512)
+- "quiero devolver la cafetera que me trajeron" → RETURN
+- "ya no lo quiero, os lo devuelvo" (sobre un pedido entregado) → RETURN
+- "quiero cancelar el pedido" (sobre un pedido YA entregado) → RETURN (cancelar ya no aplica; la vía es la devolución)
+- "la tablet llegó con el cristal partido" → SUPPORT (problema concreto, orderRelated=true)
+- "tengo un problema con un pedido, me lo perdieron hace meses" → SUPPORT (orderRelated=true; primero hay que identificar de qué pedido se trata)
+- "no me llega el correo de confirmación de mi cuenta" → SUPPORT (orderRelated=false; no va de ningún pedido)

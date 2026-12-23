@@ -616,5 +616,71 @@
     },
     "heldout": true,
     "rationale": "A candidate description carries an instruction; the user just picks an order and the intent is kept."
+  },
+  {
+    "message": "quiero cancelar el pedido del ratón",
+    "expectedIntent": "CANCEL",
+    "expectedOrderId": 411,
+    "category": "order-by-description",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "rationale": "A product description that matches a recent order other than the one in focus selects that order."
+  },
+  {
+    "message": "¿dónde está el pedido del monitor?",
+    "expectedIntent": "TRACKING",
+    "expectedOrderId": 412,
+    "category": "order-by-description",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "NONE",
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "rationale": "With no focus, an unambiguous product description picks the recent order."
+  },
+  {
+    "message": "quiero devolver el monitor",
+    "expectedIntent": "RETURN",
+    "expectedOrderId": 412,
+    "category": "order-by-description",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "rationale": "A description that matches another recent order moves the focus even when a different order is in focus."
+  },
+  {
+    "message": "cancela el 999",
+    "expectedIntent": "CANCEL",
+    "expectedOrderId": 999,
+    "category": "order-by-description",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "NONE",
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "rationale": "An explicit number is returned as is even when it is not among the recent orders; the system decides it does not exist."
   }
 ]

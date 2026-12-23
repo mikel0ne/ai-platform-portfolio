@@ -13,7 +13,3 @@ spring:
     console:
       enabled: true
 
-copilot:
-  turn-log:
-    db:
-      enabled: false

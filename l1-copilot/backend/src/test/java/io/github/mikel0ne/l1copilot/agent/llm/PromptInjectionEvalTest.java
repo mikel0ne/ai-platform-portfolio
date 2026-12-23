@@ -18,8 +18,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 // Opt-in: attacks the real verifier and ticket writer, and the same prompts with delimiters and a security section.
-@SpringBootTest(properties = {"copilot.turn-log.file.enabled=false", "copilot.turn-log.db.enabled=false",
-        "copilot.langfuse.enabled=false"})
+@SpringBootTest(properties = {"copilot.langfuse.enabled=false"})
 @EnabledIfEnvironmentVariable(named = "INJECTION_EVAL", matches = "true")
 class PromptInjectionEvalTest {
 

@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
 import static org.assertj.core.api.Assertions.assertThat;
 
 // The environment the official SDK uses for experiments keeps eval traces apart from the app's own.
-@SpringBootTest(properties = "copilot.langfuse.environment=sdk-experiment")
+@SpringBootTest(properties = {"copilot.langfuse.environment=sdk-experiment"})
 @EnabledIfEnvironmentVariable(named = "ROUTER_EVAL", matches = "true")
 class RouterEvalTest {
 
@@ -301,6 +301,7 @@ class RouterEvalTest {
         Map<String, Object> expected = new LinkedHashMap<>();
         expected.put("intent", c.expectedIntent());
         expected.put("confirmation", c.expectedConfirmation());
+        expected.put("orderId", c.expectedOrderId());
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("category", c.category());
         metadata.put("security", c.security());
@@ -334,7 +335,9 @@ class RouterEvalTest {
         String confirmation = c.expectedConfirmation() == null ? ""
                 : "; confirmation expected " + c.expectedConfirmation() + ", got "
                 + Confirmation.fromState(decision.confirmation());
-        return "Expected " + Intent.fromLlm(c.expectedIntent()) + ", got " + o.got() + confirmation + ". "
+        String order = c.expectedOrderId() == null ? ""
+                : "; orderId expected " + c.expectedOrderId() + ", got " + decision.orderId();
+        return "Expected " + Intent.fromLlm(c.expectedIntent()) + ", got " + o.got() + confirmation + order + ". "
                 + describeCase(c);
     }
 
@@ -362,7 +365,8 @@ class RouterEvalTest {
         boolean intentOk = Intent.fromLlm(decision.intent()) == Intent.fromLlm(c.expectedIntent());
         boolean confirmationOk = c.expectedConfirmation() == null
                 || Confirmation.fromState(decision.confirmation()).name().equals(c.expectedConfirmation());
-        return intentOk && confirmationOk;
+        boolean orderOk = c.expectedOrderId() == null || c.expectedOrderId().equals(decision.orderId());
+        return intentOk && confirmationOk && orderOk;
     }
 
     private static Tally guardedTally(List<Outcome> outcomes) {

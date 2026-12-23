@@ -80,8 +80,8 @@ Other choices visible in the code:
 - **One model per role** with its own temperature and thinking level: deterministic router and verifier (0.0),
   ticket drafting (0.2), business answers (0.35), small talk (0.7).
 - **A verifier node** double-checks fresh actions before acting; on doubt it asks instead of acting.
-- **Deterministic shortcuts** for UI buttons and card clicks: confirming a cancellation never depends on how
-  the LLM reads a message. `RouterNode` only orchestrates: `RouterShortcuts` (buttons and cards, before the LLM),
+- **Explicit actions** for UI buttons and card clicks, sent as structured request fields: confirming a cancellation
+  never depends on how the LLM reads a message. `RouterNode` only orchestrates: `RouterActions` (buttons and cards, before the LLM),
   `RouterNavigation` (back to the list or menu), and `RouterPolicies`, ordered steps over a `RouterTurn`
   (digression, intent, ticket draft, focus, confirmation, clarification attempts).
 - **Per-role conversation memory**: each LLM sees its own window of the history, which stores only the user's
@@ -89,6 +89,17 @@ Other choices visible in the code:
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back
   off 2 s, 4 s, 8 s; a per-minute 429 waits the window the provider reports (70 s at most); a daily 429 or an
   invalid request fails at once. Gemma's free tier (16,000 input tokens per minute) needs it.
+- **Clef judges with a Gemini fallback** (`copilot.safety-judge`, `copilot.verifier`, `copilot.resilience.circuit-breaker`):
+  the safety judge (prompt v2b, threshold 0.02) and the verifier run on Cloudflare Workers AI `clef-2`. When Clef fails
+  (429, 5xx, timeout, unreadable answer) the same call is answered by Gemini; after 3 consecutive failures the circuit opens
+  and every call goes straight to Gemini for 5 minutes, then one probe call decides whether it closes. Turns answered by the
+  fallback carry `judgeBackend` / `verifierBackend` = `gemini-fallback` in the Langfuse `chat.turn` metadata.
+- **Fallback for the main model too** (`copilot.llm-fallback`): when the model behind the router, the Responder and the
+  ticket writer is out of quota (429, daily included), answers 5xx, times out or cannot be reached, the same request is
+  answered by `gemini-3.1-flash-lite` with that role's temperature, thinking level and response schema, behind one circuit
+  breaker for all the roles. The primary is then not retried; the retries above apply to the fallback. Those turns carry
+  `routerBackend` / `responderBackend` / `ticketBackend` = `gemini-fallback`. A rejected request or a wrong key or model
+  name is not covered: it fails as before.
 - **Per-user rate limit** (`copilot.rate-limit`): every turn costs several LLM calls, so a user gets 10 turns per
   minute and 150 per day (sliding windows, in memory). Past that the API answers `429` with `Retry-After`
   before any model call. It runs after authentication, so forged tokens never spend anyone's budget.

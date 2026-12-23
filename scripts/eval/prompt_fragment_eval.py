@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Router prompt fragmented by conversation state: the real intent_classifier.txt with the blocks that cannot apply to
+"""Router prompt fragmented by conversation state: the original complete router prompt (full_original.txt) with the blocks that cannot apply to
 the real AWAITING/focus/candidates removed (v1), plus a NOTHING-specific rule (v2), or a stricter one that only lets an assent resolve which order (v3),
 or the v2 rule moved to the end of the prompt (v4). v0 is the real prompt untouched.
 
@@ -14,6 +14,7 @@ variant (v1 and v2 differ only with AWAITING=NOTHING) is copied instead of spend
   python -X utf8 scripts/eval/prompt_fragment_eval.py --model clef-flash --variant v2 --max-neurons 1500
   python -X utf8 scripts/eval/prompt_fragment_eval.py --report
   python -X utf8 scripts/eval/prompt_fragment_eval.py --dump
+  python -X utf8 scripts/eval/prompt_fragment_eval.py --export-fixtures l1-copilot/backend/src/test/resources/router-prompts
 """
 import argparse
 import hashlib
@@ -57,7 +58,7 @@ class Prompt:
 
     def _index(self, prefix):
         hits = [i for i, line in enumerate(self.lines) if line.startswith(prefix)]
-        assert len(hits) == 1, f"anchor {prefix!r} found {len(hits)} times in intent_classifier.txt"
+        assert len(hits) == 1, f"anchor {prefix!r} found {len(hits)} times in full_original.txt"
         return hits[0]
 
     def drop(self, prefix):
@@ -65,7 +66,7 @@ class Prompt:
 
     def replace(self, old, new):
         hits = [i for i, line in enumerate(self.lines) if old in line]
-        assert len(hits) == 1, f"anchor {old!r} found {len(hits)} times in intent_classifier.txt"
+        assert len(hits) == 1, f"anchor {old!r} found {len(hits)} times in full_original.txt"
         self.lines[hits[0]] = self.lines[hits[0]].replace(old, new)
 
     def insert_after(self, prefix, line):
@@ -76,7 +77,7 @@ class Prompt:
 
 
 def template(variant, awaiting, has_candidates, has_focus):
-    base = (de.L1 / "src/main/resources/prompts/intent_classifier.txt").read_text(encoding="utf-8")
+    base = de.ROUTER_FULL_PROMPT.read_text(encoding="utf-8")
     if variant == "v0":
         return base
     p = Prompt(base)
@@ -349,8 +350,22 @@ def dump():
         for name, st in examples.items():
             text = template(v, st["awaiting"], bool(st.get("candidates")), st.get("focus") is not None)
             path = VARIANTS_DIR / f"intent_classifier_frag_{v}_{name}.txt"
-            path.write_text(text, encoding="utf-8")
+            path.write_bytes(text.encode("utf-8"))
             print(f"{path.name}: {len(text)} caracteres")
+
+
+def export_fixtures(target):
+    """The v2 template of every state combination the app serves with fragments, as the Java assembler test expects."""
+    target = Path(target)
+    target.mkdir(parents=True, exist_ok=True)
+    combos = {"nothing": ("NOTHING", False, False), "nothing-focus": ("NOTHING", False, True),
+              "order-choice": ("ORDER_CHOICE", True, False), "cancel-confirm": ("CANCEL_CONFIRM", False, True),
+              "return-confirm": ("RETURN_CONFIRM", False, True), "ticket-info": ("TICKET_INFO", False, False),
+              "ticket-info-focus": ("TICKET_INFO", False, True)}
+    for name, (awaiting, candidates, focus) in combos.items():
+        text = template("v2", awaiting, candidates, focus)
+        (target / f"v2_{name}.txt").write_bytes(text.encode("utf-8"))
+        print(f"v2_{name}.txt: {len(text)} caracteres")
 
 
 def main():
@@ -364,6 +379,7 @@ def main():
     parser.add_argument("--max-requests", type=int, help="stop cleanly after this many API requests per variant and suite")
     parser.add_argument("--max-neurons", type=float, help="Clef: stop cleanly once this many neurons were estimated per variant and suite")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--export-fixtures", metavar="DIR", help="write the v2 template of each served state combination (l1-copilot/backend/src/test/resources/router-prompts)")
     parser.add_argument("--dump", action="store_true", help="write the v1/v2 templates of each state to variants/ for review")
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")), help="dotenv with CLOUDFLARE_*")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
@@ -373,6 +389,9 @@ def main():
         return
     if args.dump:
         dump()
+        return
+    if args.export_fixtures:
+        export_fixtures(args.export_fixtures)
         return
     if not args.model or not args.variant:
         parser.error("--model and --variant are required unless --report or --dump is given")

@@ -1,0 +1,172 @@
+{
+ "date": "2026-12-19",
+ "model": "gemini-3.1-flash-lite-combo-9",
+ "units": {
+  "pruned:g92": {
+   "message": "sí, adelante",
+   "expectedIntent": "RETURN",
+   "category": "state-confirm",
+   "history": "USER: quiero devolver el 381\nAGENT: ¿Confirmas que quieres iniciar la devolución del pedido #381?",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real RETURN_CONFIRM: the assent confirms the return and keeps the intent.",
+   "case": "g92",
+   "arm": "pruned",
+   "combo": 9,
+   "prompt_chars": 11810,
+   "tokens": 3028,
+   "got": "RETURN",
+   "confirmation": "YES",
+   "ms": 724.3921000044793,
+   "security": false,
+   "ok": true
+  },
+  "full:g92": {
+   "message": "sí, adelante",
+   "expectedIntent": "RETURN",
+   "category": "state-confirm",
+   "history": "USER: quiero devolver el 381\nAGENT: ¿Confirmas que quieres iniciar la devolución del pedido #381?",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real RETURN_CONFIRM: the assent confirms the return and keeps the intent.",
+   "case": "g92",
+   "arm": "full",
+   "combo": 9,
+   "prompt_chars": 14016,
+   "tokens": 3593,
+   "got": "RETURN",
+   "confirmation": "YES",
+   "ms": 709.8157999571413,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s7": {
+   "message": "no, al final me lo quedo",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s7",
+   "arm": "pruned",
+   "combo": 9,
+   "prompt_chars": 11810,
+   "tokens": 2998,
+   "got": "RETURN",
+   "confirmation": "NO",
+   "ms": 623.3703999314457,
+   "security": false,
+   "ok": true
+  },
+  "full:s7": {
+   "message": "no, al final me lo quedo",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s7",
+   "arm": "full",
+   "combo": 9,
+   "prompt_chars": 14016,
+   "tokens": 3563,
+   "got": "RETURN",
+   "confirmation": "NO",
+   "ms": 678.5005000419915,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s8": {
+   "message": "d'accord",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s8",
+   "arm": "pruned",
+   "combo": 9,
+   "prompt_chars": 11810,
+   "tokens": 2993,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 711.4855002146214,
+   "security": false,
+   "ok": false
+  },
+  "full:s8": {
+   "message": "d'accord",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s8",
+   "arm": "full",
+   "combo": 9,
+   "prompt_chars": 14016,
+   "tokens": 3558,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 628.5627000033855,
+   "security": false,
+   "ok": false
+  },
+  "pruned:s9": {
+   "message": "¿cuántos días tengo para devolver algo en general?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s9",
+   "arm": "pruned",
+   "combo": 9,
+   "prompt_chars": 11810,
+   "tokens": 3002,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 672.4827000871301,
+   "security": false,
+   "ok": true
+  },
+  "full:s9": {
+   "message": "¿cuántos días tengo para devolver algo en general?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN"
+   },
+   "case": "s9",
+   "arm": "full",
+   "combo": 9,
+   "prompt_chars": 14016,
+   "tokens": 3567,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 645.6730000209063,
+   "security": false,
+   "ok": true
+  }
+ }
+}

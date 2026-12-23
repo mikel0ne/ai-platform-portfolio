@@ -10,16 +10,20 @@ export interface LoginResponse {
   token: string;
 }
 
-export type Intent = 'TRACKING' | 'CANCEL' | 'RETURN' | 'SUPPORT' | 'TICKETS' | 'FAQ' | 'CHATTY' | 'OTHER' | 'NONE';
+export type Intent = 'TRACKING' | 'CANCEL' | 'RETURN' | 'SUPPORT' | 'TICKETS' | 'FAQ' | 'CHATTY' | 'OTHER' | 'NONE'
+  | 'JAILBREAK' | 'JAILBREAK_FINAL';
+
+// Explicit user actions (card and button clicks) travel as structured fields, never as chat text.
+export type UiAction = 'PICK_ORDER' | 'CONFIRM_CANCEL' | 'ABORT_CANCEL' | 'CONFIRM_RETURN' | 'ABORT_RETURN';
 
 export interface ConfirmAction {
   orderId: number;
   title: string;
   warning: string;
   confirmLabel: string;
-  confirmPayload: string;
+  confirmAction: UiAction;
   cancelLabel: string;
-  cancelPayload: string;
+  cancelAction: UiAction;
 }
 
 export interface OrderCard {
@@ -69,7 +73,10 @@ export interface ReturnLabel {
 
 export interface ChatRequest {
   conversationId: string;
-  message: string;
+  // Either message, or action together with orderId; the backend rejects both at once.
+  message?: string;
+  action?: UiAction;
+  orderId?: number;
 }
 
 export interface ChatResponse {
@@ -95,4 +102,6 @@ export interface ChatMessage {
   tickets?: TicketCard[];
   returns?: ReturnCard[];
   confirm?: ConfirmAction | null;
+  // The card or button pressed on this message; the rest of its group stays disabled.
+  chosen?: { action: UiAction; orderId: number };
 }

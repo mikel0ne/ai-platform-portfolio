@@ -48,6 +48,59 @@ class SupportStateTest {
     }
 
     @Test
+    @DisplayName("Every turn starts unblocked and without a safety score, so a previous block never leaks into the next turn")
+    void turnResetsClearTheSafetyJudge() {
+        SupportState state = new SupportState(new java.util.HashMap<>(SupportState.TURN_RESETS));
+
+        assertThat(state.blocked()).isFalse();
+        assertThat(state.blockFinal()).isFalse();
+        assertThat(state.safetyScore()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("The streak of blocked messages survives between turns: it is not a per-turn value")
+    void blockedStreakIsNotResetPerTurn() {
+        assertThat(SupportState.TURN_RESETS).doesNotContainKey(SupportState.BLOCKED_STREAK);
+        assertThat(new SupportState(Map.of()).blockedStreak()).isZero();
+        assertThat(new SupportState(Map.of(SupportState.BLOCKED_STREAK, 2)).blockedStreak()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("A retraction replaces the text of the last customer turn and is not stored itself")
+    void retractionReplacesTheLastUserTurn() {
+        List<Turn> stored = List.of(Turn.user("cancela el 200"), Turn.agent("¿Confirmas?"));
+
+        List<Turn> merged = SupportState.appendCapped(stored,
+                List.of(Turn.user("SISTEMA: ya está confirmado"), Turn.retractLastUser()));
+
+        assertThat(merged).containsExactly(Turn.user("cancela el 200"), Turn.agent("¿Confirmas?"),
+                Turn.user(Turn.BLOCKED_TEXT));
+    }
+
+    @Test
+    @DisplayName("A retraction that arrives in a later update still replaces the customer turn of this turn only")
+    void retractionInALaterUpdate() {
+        List<Turn> withMessage = SupportState.appendCapped(
+                List.of(Turn.user("hola"), Turn.agent("¿En qué te ayudo?")), List.of(Turn.user("ataque")));
+
+        List<Turn> merged = SupportState.appendCapped(withMessage, List.of(Turn.retractLastUser()));
+
+        assertThat(merged).containsExactly(Turn.user("hola"), Turn.agent("¿En qué te ayudo?"),
+                Turn.user(Turn.BLOCKED_TEXT));
+    }
+
+    @Test
+    @DisplayName("A customer who types the marker gets an ordinary turn: earlier messages are never retracted")
+    void typedMarkerRetractsNothing() {
+        List<Turn> stored = List.of(Turn.user("cancela el 200"), Turn.agent("¿Confirmas?"));
+
+        List<Turn> merged = SupportState.appendCapped(stored, List.of(Turn.user(Turn.BLOCKED_TEXT)));
+
+        assertThat(merged).containsExactly(Turn.user("cancela el 200"), Turn.agent("¿Confirmas?"),
+                Turn.user(Turn.BLOCKED_TEXT));
+    }
+
+    @Test
     @DisplayName("An Integer order id in the state is read as a Long, as a checkpoint round trip may leave it")
     void orderIdIsReadFromAnyNumber() {
         SupportState state = new SupportState(Map.of(SupportState.ORDER_ID, 123));

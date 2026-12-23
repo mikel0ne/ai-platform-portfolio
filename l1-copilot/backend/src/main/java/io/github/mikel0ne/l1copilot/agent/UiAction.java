@@ -2,61 +2,32 @@ package io.github.mikel0ne.l1copilot.agent;
 
 import java.util.Optional;
 
-public final class UiAction {
+/** Explicit user actions (card and button clicks): they arrive as structured request fields, never as chat text. */
+public enum UiAction {
+    PICK_ORDER,
+    CONFIRM_CANCEL,
+    ABORT_CANCEL,
+    CONFIRM_RETURN,
+    ABORT_RETURN;
 
-    public static final String CONFIRM_CANCEL = "action:confirm-cancel:";
-
-    public static final String ABORT_CANCEL = "action:abort-cancel:";
-
-    public static final String CONFIRM_RETURN = "action:confirm-return:";
-
-    public static final String ABORT_RETURN = "action:abort-return:";
-
-    private UiAction() {
+    /** Server-generated history line of a click, bracketed so it reads as a button press and not as typed text. */
+    public String marker(long orderId) {
+        return switch (this) {
+            case PICK_ORDER -> "[El cliente ha elegido el pedido #" + orderId + "]";
+            case CONFIRM_CANCEL -> "[El cliente ha confirmado la cancelación del pedido #" + orderId + "]";
+            case ABORT_CANCEL -> "[El cliente ha rechazado cancelar el pedido #" + orderId + "]";
+            case CONFIRM_RETURN -> "[El cliente ha confirmado la devolución del pedido #" + orderId + "]";
+            case ABORT_RETURN -> "[El cliente ha rechazado iniciar la devolución del pedido #" + orderId + "]";
+        };
     }
 
-    public static String confirmCancel(long orderId) {
-        return CONFIRM_CANCEL + orderId;
-    }
-
-    public static String abortCancel(long orderId) {
-        return ABORT_CANCEL + orderId;
-    }
-
-    public static String confirmReturn(long orderId) {
-        return CONFIRM_RETURN + orderId;
-    }
-
-    public static String abortReturn(long orderId) {
-        return ABORT_RETURN + orderId;
-    }
-
-    public static Optional<Long> orderIdOf(String message, String prefix) {
-        if (message == null) {
-            return Optional.empty();
-        }
-        String trimmed = message.trim();
-        if (!trimmed.startsWith(prefix)) {
+    public static Optional<UiAction> fromState(String value) {
+        if (value == null || value.isBlank()) {
             return Optional.empty();
         }
         try {
-            return Optional.of(Long.parseLong(trimmed.substring(prefix.length()).trim()));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
-    }
-
-    public static Optional<Long> bareOrderId(String message) {
-        if (message == null) {
-            return Optional.empty();
-        }
-        String trimmed = message.trim();
-        if (!trimmed.matches("#\\d+")) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(Long.parseLong(trimmed.substring(1)));
-        } catch (NumberFormatException e) {
+            return Optional.of(valueOf(value));
+        } catch (IllegalArgumentException e) {
             return Optional.empty();
         }
     }

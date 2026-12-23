@@ -31,13 +31,13 @@ public class ClarifyNode implements NodeAction<SupportState> {
 
         String instruction = lead
                 ? "CLARIFY: el sistema cree que el usuario quería " + guess + ", pero no está "
-                  + "seguro y no se ha ejecutado nada. Pregunta de forma breve y enfocada, "
-                  + "ofreciendo PRIMERO esa gestión (anclada al pedido en foco si lo hay) y, si "
-                  + "encaja, una respuesta informativa o atender un comentario como alternativa."
-                : "CLARIFY: el sistema NO cree que el usuario quisiera " + guess + " y no se ha "
-                  + "ejecutado nada. Pregunta qué quiere en realidad, ofreciendo PRIMERO las "
-                  + "alternativas más probables (información general, o atender su comentario con "
-                  + "naturalidad) y mencionando " + guess + " solo si acaso, al final.";
+                  + "seguro y no se ha ejecutado nada. Esa gestión es la opción principal "
+                  + "(sobre el pedido en foco, si lo hay) y, como alternativas, caben una "
+                  + "respuesta informativa o atender un comentario."
+                : "CLARIFY: el sistema no cree que el usuario quisiera " + guess + " y no se ha "
+                  + "ejecutado nada. Se desconoce qué quiere en realidad. Las alternativas más "
+                  + "probables son información general o un comentario que atender con "
+                  + "naturalidad; " + guess + " solo queda como última opción.";
 
         Map<String, Object> updates = new HashMap<>();
         updates.put(SupportState.TOOL_RESULT, instruction);

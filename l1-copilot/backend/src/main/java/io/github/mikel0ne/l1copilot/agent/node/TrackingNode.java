@@ -62,6 +62,7 @@ public class TrackingNode implements NodeAction<SupportState> {
             return Map.of(
                     SupportState.TOOL_RESULT, String.format(
                             "No existe el pedido #%d entre los pedidos del usuario.", orderId),
+                    SupportState.MISSING_ORDER_ID, orderId,
                     SupportState.ORDER_ID, AgentState.MARK_FOR_REMOVAL,
                     SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL,
                     SupportState.AWAITING, Awaiting.NOTHING.name());

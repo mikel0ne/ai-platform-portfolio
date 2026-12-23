@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.observability;
 
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.Verdict;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.opentelemetry.api.baggage.Baggage;
@@ -8,6 +9,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
+import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
@@ -48,6 +50,7 @@ public class LangfuseTurnTracer {
         private final Span span;
         private final Scope scope;
         private final String traceId;
+        private final FallbackUsage fallbacks = FallbackUsage.newTurn();
 
         private TurnTrace(Span span, String userId, String conversationId) {
             this.span = span;
@@ -55,7 +58,7 @@ public class LangfuseTurnTracer {
                     .put(LangfuseTraceAttributesProcessor.SESSION_BAGGAGE, String.valueOf(conversationId))
                     .put(LangfuseTraceAttributesProcessor.USER_BAGGAGE, String.valueOf(userId))
                     .build();
-            this.scope = baggage.storeInContext(Context.current().with(span)).makeCurrent();
+            this.scope = baggage.storeInContext(fallbacks.attachTo(Context.current().with(span))).makeCurrent();
             this.traceId = span.getSpanContext().isValid() ? span.getSpanContext().getTraceId() : null;
             if (traceId != null) {
                 MDC.put(MDC_TRACE_ID, traceId);
@@ -66,14 +69,27 @@ public class LangfuseTurnTracer {
             return traceId;
         }
 
-        public void complete(SupportState state, String reply, int ordersShown, int ticketsCreated) {
+        public void complete(SupportState state, String reply, String mode, UiAction action, Long requestOrderId,
+                             int ordersShown, int ticketsCreated) {
             span.setAttribute(LangfuseAttributes.TRACE_TAGS,
                     List.of("l1-copilot", "agent", state.intent().name()));
             metadata("intent", state.intent().name());
             metadata("awaiting", state.awaiting().name());
             metadata("verdict", state.verdict().name());
-            metadata("orderId", String.valueOf(state.orderId().orElse(null)));
+            metadata("mode", mode);
+            if (action != null) {
+                metadata("action", action.name());
+            }
+            Long orderId = requestOrderId != null ? requestOrderId : state.orderId().orElse(null);
+            if (orderId != null) {
+                metadata("orderId", String.valueOf(orderId));
+            }
+            fallbacks.backends().forEach(this::metadata);
             metadata("resolved", String.valueOf(state.resolved()));
+            metadata("blocked", String.valueOf(state.blocked()));
+            if (state.blocked()) {
+                metadata("blockFinal", String.valueOf(state.blockFinal()));
+            }
             metadata("treatment", state.treatment().name());
             metadata("ordersShown", String.valueOf(ordersShown));
             metadata("ticketsCreated", String.valueOf(ticketsCreated));
@@ -84,6 +100,8 @@ public class LangfuseTurnTracer {
                 scores.sendAsync(traceId, "verify_verdict", state.verdict().name(),
                         LangfuseScoreGateway.CATEGORICAL, null);
             }
+            state.safetyScore().ifPresent(score -> scores.sendAsync(traceId, "safety_judge", score,
+                    LangfuseScoreGateway.NUMERIC, state.blocked() ? "blocked" : null));
             scores.sendAsync(traceId, "resolved", state.resolved() ? 1 : 0,
                     LangfuseScoreGateway.BOOLEAN, null);
         }

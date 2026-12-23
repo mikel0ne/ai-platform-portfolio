@@ -32,7 +32,7 @@ public class VerifyNode implements NodeAction<SupportState> {
                 : Optional.empty();
 
         Verifier.Decision decision = verifier.verify(
-                state.userMessage(), state.intent().name(), describeFocus(focus));
+                state.userMessage(), state.intent().name(), describeFocus(focus), stage(state));
 
         Verdict verdict = Verdict.fromLlm(decision.verdict());
         log.debug("---VERIFY--- intent={} verdict={} reason={}",
@@ -54,6 +54,14 @@ public class VerifyNode implements NodeAction<SupportState> {
             updates.put(SupportState.ORDER_ID, id);
             updates.put(SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL);
         });
+    }
+
+    // The router has already cleared ORDER_CHOICE by now; the offered list survives until the proposed focus is committed.
+    static Verifier.Stage stage(SupportState state) {
+        boolean choosingAnOfferedOrder = state.proposedOrderId()
+                .filter(id -> OrderCandidates.lists(state.candidates(), id))
+                .isPresent();
+        return choosingAnOfferedOrder ? Verifier.Stage.orderChoice(state.intent().name()) : Verifier.Stage.NONE;
     }
 
     private String describeFocus(Optional<OrderSummary> focus) {

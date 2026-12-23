@@ -6,7 +6,7 @@
 
     <groupId>io.github.mikel0ne</groupId>
     <artifactId>l1-copilot-backend</artifactId>
-    <version>1.6.7</version>
+    <version>1.6.15</version>
     <packaging>jar</packaging>
 
     <name>L1 Support Copilot</name>
@@ -67,6 +67,14 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
         </dependency>
         <dependency>
             <groupId>com.h2database</groupId>

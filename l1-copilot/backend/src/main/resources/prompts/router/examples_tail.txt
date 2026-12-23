@@ -1,0 +1,14 @@
+- "enséñame mis tickets" → TICKETS (consulta de tickets ya abiertos)
+- "¿en qué estado está la incidencia 0004?" → TICKETS
+- "¿en cuántos días me devolvéis el dinero de una devolución?" → FAQ (lo responde una política, no es incidencia)
+- "qué mal funciona todo últimamente" → OTHER (queja/desahogo SIN problema concreto)
+- "¿y qué se supone que hago yo ahora?" → OTHER (pregunta meta, no una acción nueva)
+- "¿y la incidencia que me abriste, qué hago con ella?" → OTHER (es sobre una incidencia ya abierta)
+- "ah no, me equivoqué, no era el portátil sino los auriculares" → mantén la gestión vigente y deja que el foco/menú lo resuelva; NO es SUPPORT
+- "perfecto, mil gracias" → OTHER
+- "¿tú tienes nombre?" → CHATTY
+- "quiero el listado de pedidos" → navigation=BACK_TO_LIST
+- "muéstrame la lista" / "dame el listado" → navigation=BACK_TO_LIST
+- "atrás" / "volver" / "anterior" (sin decir a dónde) → navigation=BACK
+- "volver al menú principal" / "empezar de nuevo" → navigation=BACK_TO_MENU
+- "¿puedes volver a comprobar el pedido?" → TRACKING (navigation=NONE)

@@ -35,8 +35,6 @@ class ProfileConfigTest {
             assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("none");
             assertThat(env.getProperty("spring.jpa.open-in-view")).isEqualTo("false");
             assertThat(env.getProperty("spring.datasource.driver-class-name")).isEqualTo("org.h2.Driver");
-            assertThat(env.getProperty("copilot.turn-log.file.enabled")).isEqualTo("true");
-            assertThat(env.getProperty("copilot.turn-log.db.enabled")).isEqualTo("false");
             assertActuatorHidesEnvironment(env);
         });
     }
@@ -50,14 +48,12 @@ class ProfileConfigTest {
             assertThat(env.getProperty("server.port")).isEqualTo("8079");
             assertThat(env.getProperty("spring.datasource.driver-class-name")).isEqualTo("org.postgresql.Driver");
             assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("none");
-            assertThat(env.getProperty("copilot.turn-log.file.enabled")).isEqualTo("true");
-            assertThat(env.getProperty("copilot.turn-log.db.enabled")).isEqualTo("true");
             assertActuatorHidesEnvironment(env);
         });
     }
 
     @Test
-    @DisplayName("prod (K8s) only overrides port and turn-log.file; everything else is inherited")
+    @DisplayName("prod (K8s) only overrides port and datasource URL; everything else is inherited")
     void prodOverridesOnlyWhatDiffers() {
         runWithProfile("prod", context -> {
             var env = context.getEnvironment();
@@ -66,8 +62,6 @@ class ProfileConfigTest {
             assertThat(env.getProperty("spring.datasource.driver-class-name")).isEqualTo("org.postgresql.Driver");
             assertThat(env.getProperty("spring.jpa.hibernate.ddl-auto")).isEqualTo("none");
             assertThat(env.getProperty("spring.jpa.open-in-view")).isEqualTo("false");
-            assertThat(env.getProperty("copilot.turn-log.file.enabled")).isEqualTo("false");
-            assertThat(env.getProperty("copilot.turn-log.db.enabled")).isEqualTo("true");
             assertActuatorHidesEnvironment(env);
         });
     }

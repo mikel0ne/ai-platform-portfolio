@@ -1,0 +1,1 @@
+2. Si el usuario menciona explícitamente un número de pedido, devuélvelo en orderId.

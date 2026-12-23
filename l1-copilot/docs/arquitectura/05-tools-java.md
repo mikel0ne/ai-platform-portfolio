@@ -20,6 +20,8 @@ Las herramientas son **código Java determinista** invocado desde los nodos del 
 
 ## `OrderService`
 
+Las lecturas de pedidos se cachean en memoria por usuario (Caffeine, `copilot.order-cache.ttl`, 5 min) y cancelar o devolver las invalida tras el commit, mientras que las comprobaciones que autorizan una escritura leen siempre de la BD; la caché es por instancia y un cambio hecho directamente en la BD (p. ej. el seed) puede tardar hasta 5 min en verse.
+
 ```java
 @Service
 @RequiredArgsConstructor
@@ -138,7 +140,7 @@ Defensas en capas:
 |---|---|---|
 | `OrderNotFoundException` | tools | el nodo lo captura, escribe en `toolResult` "pedido no encontrado para este usuario" y `respond` lo comunica |
 | Excepción de BD | repositorios | burbujea: `ConversationService` la captura (`ConversationException`) → respuesta 500 controlada con mensaje genérico (sin stacktrace al usuario) |
-| Error/timeout de Gemini | `RetryingChatModel` | reintentos con backoff según el tipo de fallo (`copilot.llm-retry`: 503 y timeouts, 429 por minuto con espera, 429 diario sin reintento); si persiste, 503 con "el asistente no está disponible" |
+| Error/timeout de Gemini | `RetryingChatModel` | reintentos con backoff según el tipo de fallo (`copilot.llm-retry`: 503 y timeouts, 429 por minuto con espera, 429 diario sin reintento) y `FallbackChatModel` (`copilot.llm-fallback`: con el principal sin cuota o caído, responde `gemini-3.1-flash-lite`); si persiste, 503 con "el asistente no está disponible" |
 
 ## Tests
 

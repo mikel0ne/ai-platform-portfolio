@@ -1,6 +1,8 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
 import dev.langchain4j.service.SystemMessage;
+import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -16,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PromptResourcesTest {
 
     private static final Map<Class<?>, List<String>> VARIABLES = Map.of(
-            IntentClassifier.class, List.of("{{currentIntent}}", "{{awaiting}}", "{{candidates}}", "{{focusOrder}}"),
             Responder.class, List.of(),
             ReadRawVerifier.class, List.of(),
             ActionRawVerifier.class, List.of(),
@@ -38,6 +39,23 @@ class PromptResourcesTest {
     }
 
     @Test
+    void router_prompt_and_its_blocks_are_valid_utf8_with_their_variables() throws IOException {
+        String full = new IntentPromptAssembler().completeTemplate();
+        assertThat(full).isNotBlank().doesNotContain("\uFFFD", "\u00C3", "\u00C2")
+                .contains("{{currentIntent}}", "{{awaiting}}", "{{candidates}}", "{{focusOrder}}");
+        for (Awaiting awaiting : Awaiting.values()) {
+            for (boolean candidates : new boolean[]{false, true}) {
+                for (boolean focus : new boolean[]{false, true}) {
+                    var shape = new IntentPromptAssembler.Shape(awaiting, candidates, focus);
+                    String template = new IntentPromptAssembler().template(shape);
+                    assertThat(template).as(shape.toString()).doesNotContain("\uFFFD", "\u00C3", "\u00C2", "<<")
+                            .contains("{{currentIntent}}", "{{awaiting}}");
+                }
+            }
+        }
+    }
+
+    @Test
     void split_verifier_prompts_keep_every_rule_of_the_monolithic_one() throws IOException {
         List<String> monolithic = lines("/verifier-eval/raw_verifier_monolithic.txt");
         List<String> read = lines("/prompts/read_verifier.txt");
@@ -45,17 +63,33 @@ class PromptResourcesTest {
 
         assertThat(monolithic).filteredOn(l -> !l.startsWith("Umbral "))
                 .allSatisfy(l -> assertThat(read.contains(l) || action.contains(l)).as(l).isTrue());
-        assertThat(monolithic).containsAll(read).containsAll(action);
+        assertThat(monolithic).containsAll(withoutContext(read)).containsAll(withoutContext(action));
+        assertThat(read).contains(CONTEXT_HEADER);
+        assertThat(action).contains(CONTEXT_HEADER);
         assertThat(read).noneMatch(l -> l.startsWith("- ACCIONES") || l.startsWith("Guías"));
         assertThat(action).noneMatch(l -> l.startsWith("- GESTIONES DE LECTURA"));
         assertThat(read).anyMatch(l -> l.contains("\"REJECT\""));
         assertThat(action).anyMatch(l -> l.contains("\"REJECT\""));
     }
 
+    private static final String CONTEXT_HEADER = "Contexto de la conversación:";
+
+    private static List<String> withoutContext(List<String> prompt) {
+        int start = prompt.indexOf(CONTEXT_HEADER);
+        return start < 0 ? prompt : prompt.subList(0, start);
+    }
+
     private static List<String> lines(String path) throws IOException {
         try (InputStream in = PromptResourcesTest.class.getResourceAsStream(path)) {
             assertThat(in).as(path).isNotNull();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.isBlank()).toList();
+        }
+    }
+
+    private static String resource(String path) throws IOException {
+        try (InputStream in = PromptResourcesTest.class.getResourceAsStream(path)) {
+            assertThat(in).as(path).isNotNull();
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 

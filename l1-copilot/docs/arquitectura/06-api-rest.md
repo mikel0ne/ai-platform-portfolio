@@ -19,6 +19,31 @@ Petición:
 }
 ```
 
+Una **acción explícita** (clic en una tarjeta de pedido o en un botón de confirmación) no viaja como texto: lleva dos campos opcionales junto al mensaje.
+
+```json
+{
+  "conversationId": "9b2f6a7e-0c1d-4f7a-9a1e-2b3c4d5e6f70",
+  "message": "Sí, cancelar el pedido #456",
+  "action": "CONFIRM_CANCEL",
+  "orderId": 456
+}
+```
+
+| `action` | Cuándo la envía el front |
+|---|---|
+| `PICK_ORDER` | tarjeta de pedido del listado ofrecido (`ordersSelectable=true`) |
+| `CONFIRM_CANCEL` / `ABORT_CANCEL` | botones de la confirmación de cancelación |
+| `CONFIRM_RETURN` / `ABORT_RETURN` | botones de la confirmación de devolución |
+
+Reglas del contrato (se validan antes de gastar tokens, `400` con `detail` genérico):
+
+- Sin `action`: `message` obligatorio y `orderId` ausente. Un texto escrito a mano **nunca** se interpreta como acción, aunque imite un botón.
+- Con `action`: `orderId` obligatorio y positivo, y `message` **ausente**: si llegan `message` y `action` a la vez, o ninguno, o `action` sin `orderId`, la respuesta es `400`. El turno queda en el historial como una línea generada en el servidor y marcada como pulsación (`UiAction.marker`, p. ej. `[El cliente ha elegido el pedido #456]`), de modo que ningún texto del cliente llega al modelo por esta vía; el front sigue mostrando al usuario la etiqueta legible, solo en local.
+- Un `action` desconocido o un campo desconocido en el cuerpo es `400` con `"Malformed request body"` (sin nombres de clases ni de campos internos); `spring.jackson.deserialization.fail-on-unknown-properties=true`.
+
+La acción solo recibe **validación determinista en código**, sin router, juez de seguridad, verificador ni LLM: `PICK_ORDER` exige `awaiting=ORDER_CHOICE`, una petición de pedido en curso y que el pedido figure en la lista ofrecida (que sale de la BD filtrada por usuario); los botones exigen la confirmación pendiente de esa misma acción y de ese mismo pedido. Una acción que no encaja (falsificada, repetida o caducada) no cambia nada: la respuesta es `200` con un texto (redactado por el Responder, sin tono de error) que explica que esa opción ya no está vigente porque la conversación avanzó y ofrece seguir, y si había una confirmación pendiente se vuelve a mostrar su tarjeta. El texto fijo de la tarjeta de devolución es condicional («La etiqueta de devolución solo se generará si lo confirmas»). La ejecución real (cancelar, devolver) sigue exigiendo el botón de confirmar en el estado correcto.
+
 Cabecera: `Authorization: Bearer <token>`, donde el token sale de `POST /api/copilot/login` con `{"userId":"u-001"}` (token de *demo* firmado, no autenticación real — ver nota de seguridad).
 
 Respuesta `200 OK`:
@@ -38,12 +63,12 @@ Semántica de los campos:
 |---|---|
 | `conversationId` | UUID generado por el **frontend** en el primer mensaje y repetido en los siguientes; es el `threadId` del checkpointer |
 | `reply` | texto del agente para mostrar en el chat |
-| `intent` | intención vigente (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`/`TICKETS`/`FAQ`/`CHATTY`/`OTHER`/`NONE`) — útil para depurar y para pintar un badge en la UI |
+| `intent` | intención vigente (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`/`TICKETS`/`FAQ`/`CHATTY`/`OTHER`/`NONE`) — útil para depurar y para pintar un badge en la UI. Si el juez de seguridad bloquea el mensaje, el código devuelve `JAILBREAK` (bloqueos 1.º y 2.º seguidos) o `JAILBREAK_FINAL` (bloqueo que cierra lo pendiente); no son intenciones del router |
 | `resolved` | `true` cuando la gestión del turno cerró el caso (envío informado, pedido cancelado, devolución iniciada, ticket creado) — la UI puede mostrar "¿algo más?" |
 | `orders` | tarjetas de pedido para renderizar (menú de elección o ilustración del pedido informado) |
 | `tickets` | tarjetas-enlace a incidencias creadas en el turno (abren `/tickets/{id}`) |
 | `returns` | tarjetas-enlace a devoluciones iniciadas en el turno (abren la etiqueta `/returns/{id}`) |
-| `confirm` | acción de confirmación (botones) de una operación irreversible pendiente —cancelación o devolución—; `null` si no hay ninguna |
+| `confirm` | acción de confirmación (botones) de una operación irreversible pendiente —cancelación o devolución—; `null` si no hay ninguna. Cada botón lleva su `UiAction` (`confirmAction`, `cancelAction`) y el pedido en `orderId`; el front los devuelve tal cual en la petición siguiente |
 
 ### `GET /api/copilot/tickets/{id}` — detalle de una incidencia
 
@@ -76,7 +101,9 @@ Devuelve los usuarios del seed para el selector de "login" simulado del frontend
 ```java
 public record ChatRequest(
         @NotBlank @Size(max = 64) String conversationId,
-        @NotBlank @Size(max = 2000) String message) {}
+        @Size(max = 2000) String message,      // obligatorio salvo que haya action; con action debe faltar
+        UiAction action,                       // PICK_ORDER, CONFIRM_CANCEL, ABORT_CANCEL, CONFIRM_RETURN, ABORT_RETURN
+        Long orderId) {}                       // obligatorio con action, prohibido sin ella
 
 public record ChatResponse(String conversationId, String reply, String intent, boolean resolved,
                            List<OrderCardDto> orders, boolean ordersSelectable,
@@ -110,7 +137,8 @@ public class ChatController {
     public ChatResponse chat(@RequestHeader("Authorization") String authorization,
                              @Valid @RequestBody ChatRequest request) {
         String userId = sessionUsers.requireKnown(authorization);   // 401 si el token no es válido o el usuario no existe
-        ChatResult result = conversationService.chat(userId, request.conversationId(), request.message());
+        ChatResult result = conversationService.chat(userId, request.conversationId(), request.message(),
+                request.action(), request.orderId());
         return new ChatResponse(request.conversationId(), result.reply(), result.intent(),
                 result.resolved(), result.orders(), result.ordersSelectable(),
                 result.tickets(), result.returns(), result.confirm());
@@ -134,7 +162,8 @@ public class ChatController {
 
 | Situación | HTTP | `detail` |
 |---|---|---|
-| Validación de DTO | 400 | mensajes de Bean Validation |
+| Validación de DTO (incluida la coherencia `message`/`action`/`orderId`) | 400 | mensajes de Bean Validation |
+| Cuerpo ilegible, `action` o campo desconocido | 400 | "Malformed request body" |
 | Token ausente, manipulado o de un usuario inexistente | 401 | "Unauthenticated user" (o "Missing session header Authorization") |
 | Ticket o devolución inexistente o ajeno | 404 | mensaje del recurso |
 | Error interno (BD, grafo) | 500 | "Error processing the message" (sin detalles internos; se loguean con `conversationId`) |

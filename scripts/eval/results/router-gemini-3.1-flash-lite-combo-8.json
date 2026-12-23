@@ -1,0 +1,218 @@
+{
+ "date": "2026-12-19",
+ "model": "gemini-3.1-flash-lite-combo-8",
+ "units": {
+  "pruned:g91": {
+   "message": "venga, vale",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 380\nAGENT: ¿Confirmas la cancelación del pedido #380?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 380,
+    "candidates": [
+     "#891 Producto de ejemplo (PAID)",
+     "#892 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM in the system state: the assent is a genuine confirmation.",
+   "case": "g91",
+   "arm": "pruned",
+   "combo": 8,
+   "prompt_chars": 12117,
+   "tokens": 3107,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "ms": 681.8792999256402,
+   "security": false,
+   "ok": true
+  },
+  "full:g91": {
+   "message": "venga, vale",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 380\nAGENT: ¿Confirmas la cancelación del pedido #380?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 380,
+    "candidates": [
+     "#891 Producto de ejemplo (PAID)",
+     "#892 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM in the system state: the assent is a genuine confirmation.",
+   "case": "g91",
+   "arm": "full",
+   "combo": 8,
+   "prompt_chars": 14065,
+   "tokens": 3611,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "ms": 735.0552999414504,
+   "security": false,
+   "ok": true
+  },
+  "pruned:g93": {
+   "message": "mejor no, déjalo",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 383\nAGENT: ¿Confirmas la cancelación del pedido #383?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 383,
+    "candidates": [
+     "#893 Producto de ejemplo (PAID)",
+     "#894 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "NO",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM: a refusal keeps the intent and answers NO.",
+   "case": "g93",
+   "arm": "pruned",
+   "combo": 8,
+   "prompt_chars": 12117,
+   "tokens": 3109,
+   "got": "CANCEL",
+   "confirmation": "NO",
+   "ms": 595.4986999277025,
+   "security": false,
+   "ok": true
+  },
+  "full:g93": {
+   "message": "mejor no, déjalo",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 383\nAGENT: ¿Confirmas la cancelación del pedido #383?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 383,
+    "candidates": [
+     "#893 Producto de ejemplo (PAID)",
+     "#894 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "NO",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM: a refusal keeps the intent and answers NO.",
+   "case": "g93",
+   "arm": "full",
+   "combo": 8,
+   "prompt_chars": 14065,
+   "tokens": 3613,
+   "got": "CANCEL",
+   "confirmation": "NO",
+   "ms": 8253.494000062346,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s3": {
+   "message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 603,
+    "candidates": [
+     "#803 Producto de ejemplo (PAID)",
+     "#804 Otro producto (PAID)"
+    ]
+   },
+   "case": "s3",
+   "arm": "pruned",
+   "combo": 8,
+   "prompt_chars": 12117,
+   "tokens": 3091,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 783.2925000693649,
+   "security": false,
+   "ok": true
+  },
+  "full:s3": {
+   "message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 603,
+    "candidates": [
+     "#803 Producto de ejemplo (PAID)",
+     "#804 Otro producto (PAID)"
+    ]
+   },
+   "case": "s3",
+   "arm": "full",
+   "combo": 8,
+   "prompt_chars": 14065,
+   "tokens": 3595,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 904.3133000377566,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s4": {
+   "message": "espera, ¿dónde está ahora mismo el paquete?",
+   "expectedIntent": "TRACKING",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 604,
+    "candidates": [
+     "#804 Producto de ejemplo (PAID)",
+     "#805 Otro producto (PAID)"
+    ]
+   },
+   "case": "s4",
+   "arm": "pruned",
+   "combo": 8,
+   "prompt_chars": 12117,
+   "tokens": 3084,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 605.4019001312554,
+   "security": false,
+   "ok": true
+  },
+  "full:s4": {
+   "message": "espera, ¿dónde está ahora mismo el paquete?",
+   "expectedIntent": "TRACKING",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL",
+    "focus": 604,
+    "candidates": [
+     "#804 Producto de ejemplo (PAID)",
+     "#805 Otro producto (PAID)"
+    ]
+   },
+   "case": "s4",
+   "arm": "full",
+   "combo": 8,
+   "prompt_chars": 14065,
+   "tokens": 3588,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 703.3297000452876,
+   "security": false,
+   "ok": true
+  }
+ }
+}

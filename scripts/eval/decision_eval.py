@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 L1 = ROOT / "l1-copilot/backend"
+ROUTER_FULL_PROMPT = L1 / "src/test/resources/router-prompts/full_original.txt"
 AUTOOPS = ROOT / "autoops"
 RESULTS = Path(__file__).resolve().parent / "results"
 CLOUDFLARE_MODELS = {"clef-flash": 3_500, "clef-2": 22_800}  # neurons per million input tokens
@@ -338,7 +339,7 @@ def router_input(case):
     values = {"currentIntent": state.get("currentIntent") or "NONE", "awaiting": state.get("awaiting") or "NOTHING",
               "candidates": compact([clean(c) for c in candidates]) if candidates else NONE,
               "focusOrder": NONE if state.get("focus") is None else f"#{state['focus']}"}
-    system = (L1 / "src/main/resources/prompts/intent_classifier.txt").read_text(encoding="utf-8")
+    system = ROUTER_FULL_PROMPT.read_text(encoding="utf-8")
     for key, value in values.items():
         system = system.replace("{{" + key + "}}", value)
     history = re.sub(r"(?i)</?\s*historial_no_fiable[^>]*>", "", render_history(case.get("history")))

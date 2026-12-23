@@ -8,6 +8,7 @@
     <div class="stream">
       @for (m of store.messages(); track $index) {
         <app-message-bubble [msg]="m"
+                            [actionsEnabled]="store.activeIndex() === $index"
                             (orderSelected)="selectOrder($event)"
                             (actionTriggered)="triggerAction($event)"></app-message-bubble>
       }

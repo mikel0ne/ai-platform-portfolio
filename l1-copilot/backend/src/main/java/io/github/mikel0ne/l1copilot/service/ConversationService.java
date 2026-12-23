@@ -28,20 +28,29 @@ import java.util.Map;
 @Slf4j
 public class ConversationService {
 
+    // Only code sets them from the judge's verdict: they are no Intent, so no LLM output can ever produce them.
+    public static final String JAILBREAK_MODE = "JAILBREAK";
+    public static final String JAILBREAK_FINAL_MODE = "JAILBREAK_FINAL";
+
     private final CompiledGraph<SupportState> supportAgent;
     private final UserRepository userRepository;
     private final TreatmentPolicy treatmentPolicy;
-    private final TurnLogger turnLogger;
     private final LangfuseTurnTracer turnTracer;
 
     public ChatResult chat(String userId, String conversationId, String message) {
-        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, message)) {
-            return runTurn(trace, userId, conversationId, message);
+        return chat(userId, conversationId, message, null, null);
+    }
+
+    // A turn carries either the typed message or, for a click, the server-made marker line of that action.
+    public ChatResult chat(String userId, String conversationId, String message, UiAction action, Long orderId) {
+        String text = action == null ? message : action.marker(orderId);
+        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, text)) {
+            return runTurn(trace, userId, conversationId, text, action, orderId);
         }
     }
 
-    private ChatResult runTurn(LangfuseTurnTracer.TurnTrace trace,
-                               String userId, String conversationId, String message) {
+    private ChatResult runTurn(LangfuseTurnTracer.TurnTrace trace, String userId, String conversationId,
+                               String message, UiAction action, Long orderId) {
         log.debug("Conversation turn {} (user {})", conversationId, userId);
 
         Treatment treatment = userRepository.findById(userId)
@@ -57,6 +66,10 @@ public class ConversationService {
         input.put(SupportState.TREATMENT, treatment.name());
         input.put(SupportState.USER_MESSAGE, message);
         input.put(SupportState.HISTORY, List.of(Turn.user(message)));
+        if (action != null) {
+            input.put(SupportState.ACTION, action.name());
+            input.put(SupportState.ACTION_ORDER_ID, orderId);
+        }
 
         SupportState state;
         try {
@@ -90,15 +103,18 @@ public class ConversationService {
 
         boolean ordersSelectable = state.awaiting() == Awaiting.ORDER_CHOICE;
 
-        trace.complete(state, reply, orders.size(), tickets.size());
+        String intent = mode(state);
+        trace.complete(state, reply, intent, action, orderId, orders.size(), tickets.size());
 
-        turnLogger.record(new TurnLogger.TurnLog(
-                conversationId, userId, message,
-                state.intent().name(), state.awaiting().name(), state.orderId().orElse(null),
-                orders.size(), tickets.size(), state.resolved(), reply, trace.traceId()));
-
-        return new ChatResult(reply, state.intent().name(),
+        return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);
+    }
+
+    private static String mode(SupportState state) {
+        if (!state.blocked()) {
+            return state.intent().name();
+        }
+        return state.blockFinal() ? JAILBREAK_FINAL_MODE : JAILBREAK_MODE;
     }
 
     // The conversation id comes from the client, so the checkpoint is keyed by user too.
@@ -106,7 +122,7 @@ public class ConversationService {
         return userId + ":" + conversationId;
     }
 
-    private static ConfirmActionDto cancelConfirmation(long orderId, Treatment treatment) {
+    static ConfirmActionDto cancelConfirmation(long orderId, Treatment treatment) {
         String title = treatment == Treatment.USTED
                 ? String.format("¿Confirma la cancelación del pedido #%d?", orderId)
                 : String.format("¿Confirmas la cancelación del pedido #%d?", orderId);
@@ -114,20 +130,22 @@ public class ConversationService {
                 orderId,
                 title,
                 "Esta acción no se puede deshacer.",
-                "Sí, cancelar el pedido", UiAction.confirmCancel(orderId),
-                "No, conservarlo", UiAction.abortCancel(orderId));
+                "Sí, cancelar el pedido", UiAction.CONFIRM_CANCEL,
+                "No, conservarlo", UiAction.ABORT_CANCEL);
     }
 
-    private static ConfirmActionDto returnConfirmation(long orderId, Treatment treatment) {
+    static ConfirmActionDto returnConfirmation(long orderId, Treatment treatment) {
         String title = treatment == Treatment.USTED
                 ? String.format("¿Confirma que desea iniciar la devolución del pedido #%d?", orderId)
                 : String.format("¿Confirmas que quieres iniciar la devolución del pedido #%d?", orderId);
         return new ConfirmActionDto(
                 orderId,
                 title,
-                "Se generará una etiqueta de devolución para este pedido.",
-                "Sí, iniciar la devolución", UiAction.confirmReturn(orderId),
-                "No, conservarlo", UiAction.abortReturn(orderId));
+                treatment == Treatment.USTED
+                        ? "La etiqueta de devolución solo se generará si lo confirma."
+                        : "La etiqueta de devolución solo se generará si lo confirmas.",
+                "Sí, iniciar la devolución", UiAction.CONFIRM_RETURN,
+                "No, conservarlo", UiAction.ABORT_RETURN);
     }
 
     private static String stripThoughts(String reply) {

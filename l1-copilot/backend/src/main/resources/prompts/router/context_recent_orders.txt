@@ -1,0 +1,1 @@
+- Pedidos recientes del usuario (para identificar de cuál habla; no son una oferta ni hay una elección pendiente): {{candidates}}

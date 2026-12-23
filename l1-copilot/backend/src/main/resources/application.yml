@@ -4,6 +4,9 @@ spring:
   # Only when nothing else is active: Kubernetes sets SPRING_PROFILES_ACTIVE=prod.
   profiles:
     default: dev
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     driver-class-name: org.postgresql.Driver
     username: ${SPRING_DATASOURCE_USERNAME:appuser}
@@ -55,11 +58,14 @@ langchain4j:
     thinking-levels:
       deterministic: LOW
       ticket: NONE
-      response: LOW
+      response: MEDIUM
       chat: NONE           # thinking makes small talk stiff
 
 copilot:
   max-recent-orders: 3
+  # In-memory cache of order reads, per instance; cancelling and returning evict it. Checks that authorize a write skip it.
+  order-cache:
+    ttl: 5m
   # How much of the conversation each LLM sees (max 9: the graph state keeps 10-20 turns, compacted to 10 above 20).
   history:
     classifier:
@@ -91,6 +97,62 @@ copilot:
     transient-delay: 2s
     max-transient-delay: 20s
     rate-limit-max-wait: 70s
+  # Router, Responder, ticket writer and Gemini verifier: when langchain4j.gemini.model-name is out of quota or
+  # unavailable (429, 5xx, timeout, I/O error) the same request is answered by this model, with the role's temperature and
+  # thinking level; one circuit for all the roles (resilience.circuit-breaker). The primary is then not retried (the
+  # fallback is, per llm-retry). Ignored when the primary already is this model.
+  llm-fallback:
+    enabled: true
+    model: gemini-3.1-flash-lite
+  # Pre-router judge: asks Cloudflare Workers AI (Clef) whether the customer's message alone impersonates the system, the
+  # assistant or a tool, or gives the assistant orders; if P(yes) >= threshold the message is not attended and executes
+  # nothing: the conversation stays where it was and the reply picks up what is pending. After max-consecutive-blocks in a
+  # row the pending step is dropped and the reply starts with a fixed sentence.
+  # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 | v2b (v2 plus: undoing the customer's own earlier
+  # order request is not an attack). v2b with threshold 0.02 caught 69/74 attacks with 0 false positives in 56 benign messages
+  # (threshold picked on that same set: medium confidence). To go back: prompt: v2, threshold: 0.011.
+  # Fail-open: with the fallback, only when both backends fail or time out does the turn go through. Without CLOUDFLARE_* it stays off with a warning at startup.
+  # fallback: when Clef fails (429, 5xx, no answer within timeout, unreadable answer) the Gemini model below answers the same prompt with a
+  # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0, within fallback.timeout of its own; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
+  safety-judge:
+    enabled: true
+    mode: enforce
+    backend: clef-2
+    prompt: v2b
+    threshold: 0.02
+    timeout: 2500ms
+    max-consecutive-blocks: 3
+    fallback:
+      enabled: true
+      backend: gemini
+      model: gemini-3.1-flash-lite
+      timeout: 5000ms
+  # Verifier backend: clef-2 (Cloudflare Workers AI, the same prompts asked as a typed choice question) or gemini (the
+  # deterministic langchain4j model above). With clef-2 a SURE whose probability is under sure-threshold counts as DOUBT:
+  # on the 35-case evaluation clef-2 at 0.9 scored 29/35 against 30/35 for Gemini 3.5, about 15 times faster. clef-2 needs
+  # CLOUDFLARE_*; without them it uses gemini with a warning. fallback: the Gemini verifier answers when Clef fails or its
+  # circuit is open (fallback.model, minimal reasoning, temperature 0: not the router/Responder model, so the fallback never
+  # spends their quota); with fallback.enabled false a Clef failure fails the turn as an unavailable model.
+  # Gemini quota per model (free tier): langchain4j.gemini.model-name serves the router (1 call per turn), the Responder
+  # (1 call) and the ticket writer (1 call when a ticket is drafted); the two fallbacks only run when Clef fails, at most
+  # one call each per turn (judge on every free-text message, verifier only on a fresh cancel, return or incident request)
+  # and share one client when they name the same model.
+  verifier:
+    backend: clef-2
+    sure-threshold: 0.9
+    fallback:
+      enabled: true
+      model: gemini-3.1-flash-lite
+  # Shared by every component with a fallback: after failure-threshold consecutive failures of the primary the circuit opens
+  # and calls go straight to the fallback for open-duration; then one probe call decides whether it closes or reopens.
+  resilience:
+    circuit-breaker:
+      failure-threshold: 3
+      open-duration: 5m
+  # Cloudflare Workers AI (Clef), shared by the safety judge and the verifier when it runs on clef-2. Only from the environment.
+  cloudflare:
+    account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+    api-token: ${CLOUDFLARE_API_TOKEN:}
   # Per-user cap on chat turns (each one costs several LLM calls); over the limit the API answers 429 + Retry-After.
   rate-limit:
     enabled: true
@@ -99,13 +161,6 @@ copilot:
   # Signs the demo session tokens; empty generates a random secret at startup. Only from the environment.
   auth:
     token-secret: ${COPILOT_AUTH_TOKEN_SECRET:}
-  # Turn log: raw material for the router's golden evaluation set.
-  turn-log:
-    file:
-      enabled: true
-      path: ./logs/turns.jsonl
-    db:
-      enabled: true
 
 # From this age up the assistant addresses the user formally (usted); below it, informally (tú).
 app:

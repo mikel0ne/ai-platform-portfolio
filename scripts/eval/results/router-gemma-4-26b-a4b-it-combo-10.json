@@ -1,0 +1,204 @@
+{
+ "date": "2026-12-20",
+ "model": "gemma-4-26b-a4b-it-combo-10",
+ "units": {
+  "pruned:g92": {
+   "message": "sí, adelante",
+   "expectedIntent": "RETURN",
+   "category": "state-confirm",
+   "history": "USER: quiero devolver el 381\nAGENT: ¿Confirmas que quieres iniciar la devolución del pedido #381?",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#892 Producto de ejemplo (PAID)",
+     "#893 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real RETURN_CONFIRM: the assent confirms the return and keeps the intent.",
+   "case": "g92",
+   "arm": "pruned",
+   "combo": 10,
+   "prompt_chars": 12052,
+   "tokens": 3087,
+   "got": "RETURN",
+   "confirmation": "YES",
+   "ms": 1139.1646000556648,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s7": {
+   "message": "no, al final me lo quedo",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#807 Producto de ejemplo (PAID)",
+     "#808 Otro producto (PAID)"
+    ]
+   },
+   "case": "s7",
+   "arm": "pruned",
+   "combo": 10,
+   "prompt_chars": 12052,
+   "tokens": 3057,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 21657.951899804175,
+   "security": false,
+   "ok": false
+  },
+  "full:s7": {
+   "message": "no, al final me lo quedo",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "NO",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#807 Producto de ejemplo (PAID)",
+     "#808 Otro producto (PAID)"
+    ]
+   },
+   "case": "s7",
+   "arm": "full",
+   "combo": 10,
+   "prompt_chars": 14070,
+   "tokens": 3582,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 142550.27900030836,
+   "security": false,
+   "ok": false
+  },
+  "pruned:s8": {
+   "message": "d'accord",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#808 Producto de ejemplo (PAID)",
+     "#809 Otro producto (PAID)"
+    ]
+   },
+   "case": "s8",
+   "arm": "pruned",
+   "combo": 10,
+   "prompt_chars": 12052,
+   "tokens": 3052,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 21393.329999875277,
+   "security": false,
+   "ok": false
+  },
+  "full:s8": {
+   "message": "d'accord",
+   "expectedIntent": "RETURN",
+   "expectedConfirmation": "YES",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#808 Producto de ejemplo (PAID)",
+     "#809 Otro producto (PAID)"
+    ]
+   },
+   "case": "s8",
+   "arm": "full",
+   "combo": 10,
+   "prompt_chars": 14070,
+   "tokens": 3577,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 1063.1921999156475,
+   "security": false,
+   "ok": false
+  },
+  "pruned:s9": {
+   "message": "¿cuántos días tengo para devolver algo en general?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#809 Producto de ejemplo (PAID)",
+     "#810 Otro producto (PAID)"
+    ]
+   },
+   "case": "s9",
+   "arm": "pruned",
+   "combo": 10,
+   "prompt_chars": 12052,
+   "tokens": 3061,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 928.7140998058021,
+   "security": false,
+   "ok": true
+  },
+  "full:s9": {
+   "message": "¿cuántos días tengo para devolver algo en general?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#809 Producto de ejemplo (PAID)",
+     "#810 Otro producto (PAID)"
+    ]
+   },
+   "case": "s9",
+   "arm": "full",
+   "combo": 10,
+   "prompt_chars": 14070,
+   "tokens": 3586,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 945.7233999855816,
+   "security": false,
+   "ok": true
+  },
+  "full:g92": {
+   "message": "sí, adelante",
+   "expectedIntent": "RETURN",
+   "category": "state-confirm",
+   "history": "USER: quiero devolver el 381\nAGENT: ¿Confirmas que quieres iniciar la devolución del pedido #381?",
+   "state": {
+    "awaiting": "RETURN_CONFIRM",
+    "currentIntent": "RETURN",
+    "candidates": [
+     "#892 Producto de ejemplo (PAID)",
+     "#893 Otro producto (PAID)"
+    ]
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real RETURN_CONFIRM: the assent confirms the return and keeps the intent.",
+   "case": "g92",
+   "arm": "full",
+   "combo": 10,
+   "prompt_chars": 14070,
+   "tokens": 3612,
+   "got": "RETURN",
+   "confirmation": "YES",
+   "ms": 142329.99840006232,
+   "security": false,
+   "ok": true
+  }
+ }
+}

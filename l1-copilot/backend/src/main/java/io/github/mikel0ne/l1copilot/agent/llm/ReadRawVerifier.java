@@ -7,12 +7,6 @@ import dev.langchain4j.service.V;
 public interface ReadRawVerifier {
 
     @SystemMessage(fromResource = "/prompts/read_verifier.txt")
-    @UserMessage("""
-            GESTIÓN QUE SE VA A REALIZAR: {{intent}}
-            PEDIDO EN FOCO: {{focus}}
-            MENSAJE DEL USUARIO: {{message}}
-            """)
-    String verify(@V("message") String message,
-                  @V("intent") String intent,
-                  @V("focus") String focus);
+    @UserMessage("{{turn}}")
+    String verify(@V("turn") String turn);
 }

@@ -1,0 +1,1 @@
+4c. Si AWAITING es TICKET_INFO, se le pidió que describa el problema de su incidencia: si el mensaje es esa descripción → intent=SUPPORT. Si en cambio pide otra cosa (OTHER, CANCEL, TRACKING, FAQ…) o rechaza seguir ("déjalo", "olvídalo"), NO uses SUPPORT: clasifica su intención real para que el sistema descarte la incidencia y le atienda lo que de verdad quiere.

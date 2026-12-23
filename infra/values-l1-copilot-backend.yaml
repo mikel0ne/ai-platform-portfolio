@@ -64,6 +64,13 @@ secretEnv:
   - name: COPILOT_AUTH_TOKEN_SECRET
     secretName: copilot-auth-token
     secretKey: COPILOT_AUTH_TOKEN_SECRET
+  # Pre-router safety judge (Cloudflare Workers AI); empty values leave the judge off.
+  - name: CLOUDFLARE_ACCOUNT_ID
+    secretName: cloudflare-workers-ai
+    secretKey: CLOUDFLARE_ACCOUNT_ID
+  - name: CLOUDFLARE_API_TOKEN
+    secretName: cloudflare-workers-ai
+    secretKey: CLOUDFLARE_API_TOKEN
 
 probes:
   # Up to 150s for the JVM to start before liveness may restart it.

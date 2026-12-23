@@ -110,8 +110,9 @@ spans and the cost of each LLM call:
 
 - [`SupportRouting.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/SupportRouting.java):
   every routing decision as a pure function, including the verifier's asymmetric rule.
-- [`RouterShortcuts.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/node/RouterShortcuts.java):
-  confirm commands accepted only for the confirmation pending on that order. `RouterNode` orchestrates it with
+- [`RouterActions.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/node/RouterActions.java):
+  explicit card and button actions (structured `action` + `orderId`, never parsed from text) accepted only for the
+  step pending on that order. `RouterNode` orchestrates it with
   `RouterNavigation` and the ordered steps of `RouterPolicies`.
 - [`SecurityInjectionTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/SecurityInjectionTest.java):
   jailbreak, IDOR, confirmation injection, forged confirm and conversation hijack.

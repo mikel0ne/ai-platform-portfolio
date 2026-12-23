@@ -1,0 +1,1 @@
+5b. DIGRESIÓN: aunque AWAITING indique algo pendiente (estás esperando <<waiting>>), si el usuario hace en su lugar una pregunta general de políticas, clasifícala como FAQ; y si suelta un comentario de charla informal, como CHATTY. La gestión pendiente se retomará después automáticamente; tú solo marca FAQ/CHATTY y no inventes orderId.

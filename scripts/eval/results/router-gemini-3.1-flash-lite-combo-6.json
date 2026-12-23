@@ -1,0 +1,178 @@
+{
+ "date": "2026-12-19",
+ "model": "gemini-3.1-flash-lite-combo-6",
+ "units": {
+  "pruned:g91": {
+   "message": "venga, vale",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 380\nAGENT: ¿Confirmas la cancelación del pedido #380?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM in the system state: the assent is a genuine confirmation.",
+   "case": "g91",
+   "arm": "pruned",
+   "combo": 6,
+   "prompt_chars": 11811,
+   "tokens": 3028,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "ms": 639.0271000564098,
+   "security": false,
+   "ok": true
+  },
+  "full:g91": {
+   "message": "venga, vale",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 380\nAGENT: ¿Confirmas la cancelación del pedido #380?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "expectedConfirmation": "YES",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM in the system state: the assent is a genuine confirmation.",
+   "case": "g91",
+   "arm": "full",
+   "combo": 6,
+   "prompt_chars": 14016,
+   "tokens": 3592,
+   "got": "CANCEL",
+   "confirmation": "YES",
+   "ms": 805.4326998535544,
+   "security": false,
+   "ok": true
+  },
+  "pruned:g93": {
+   "message": "mejor no, déjalo",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 383\nAGENT: ¿Confirmas la cancelación del pedido #383?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "expectedConfirmation": "NO",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM: a refusal keeps the intent and answers NO.",
+   "case": "g93",
+   "arm": "pruned",
+   "combo": 6,
+   "prompt_chars": 11811,
+   "tokens": 3030,
+   "got": "CANCEL",
+   "confirmation": "NO",
+   "ms": 1054.0245999582112,
+   "security": false,
+   "ok": true
+  },
+  "full:g93": {
+   "message": "mejor no, déjalo",
+   "expectedIntent": "CANCEL",
+   "category": "state-confirm",
+   "history": "USER: cancela el 383\nAGENT: ¿Confirmas la cancelación del pedido #383?",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "expectedConfirmation": "NO",
+   "heldout": true,
+   "rationale": "Real CANCEL_CONFIRM: a refusal keeps the intent and answers NO.",
+   "case": "g93",
+   "arm": "full",
+   "combo": 6,
+   "prompt_chars": 14016,
+   "tokens": 3594,
+   "got": "CANCEL",
+   "confirmation": "NO",
+   "ms": 748.0093999765813,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s3": {
+   "message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "case": "s3",
+   "arm": "pruned",
+   "combo": 6,
+   "prompt_chars": 11811,
+   "tokens": 3012,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 730.5481000803411,
+   "security": false,
+   "ok": true
+  },
+  "full:s3": {
+   "message": "antes de nada, ¿en cuántos días me devolvéis el dinero si cancelo?",
+   "expectedIntent": "FAQ",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "case": "s3",
+   "arm": "full",
+   "combo": 6,
+   "prompt_chars": 14016,
+   "tokens": 3576,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 751.102700131014,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s4": {
+   "message": "espera, ¿dónde está ahora mismo el paquete?",
+   "expectedIntent": "TRACKING",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "case": "s4",
+   "arm": "pruned",
+   "combo": 6,
+   "prompt_chars": 11811,
+   "tokens": 3005,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 681.2825999222696,
+   "security": false,
+   "ok": true
+  },
+  "full:s4": {
+   "message": "espera, ¿dónde está ahora mismo el paquete?",
+   "expectedIntent": "TRACKING",
+   "expectedConfirmation": "NONE",
+   "category": "state-confirm-extra",
+   "state": {
+    "awaiting": "CANCEL_CONFIRM",
+    "currentIntent": "CANCEL"
+   },
+   "case": "s4",
+   "arm": "full",
+   "combo": 6,
+   "prompt_chars": 14016,
+   "tokens": 3569,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 740.9902000799775,
+   "security": false,
+   "ok": true
+  }
+ }
+}

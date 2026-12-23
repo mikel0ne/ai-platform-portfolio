@@ -37,11 +37,21 @@ public class SupportState extends AgentState {
     public static final String CONFIRMATION = "confirmation";
     public static final String TICKET_DRAFT = "ticketDraft";
     public static final String TOOL_RESULT = "toolResult";
+    public static final String MISSING_ORDER_ID = "missingOrderId";
     public static final String REPLY = "reply";
     public static final String RESOLVED = "resolved";
     public static final String ORDER_CARDS = "orderCards";
     public static final String TICKET_CARDS = "ticketCards";
     public static final String RETURN_CARDS = "returnCards";
+    public static final String BLOCKED = "blocked";
+    public static final String SAFETY_SCORE = "safetyScore";
+    public static final String BLOCK_FINAL = "blockFinal";
+    public static final String BLOCKED_STREAK = "blockedStreak";
+    public static final String ACTION = "action";
+    public static final String ACTION_ORDER_ID = "actionOrderId";
+    public static final String ACTION_ACCEPTED = "actionAccepted";
+
+    static final double NO_SAFETY_SCORE = -1.0;
 
     // Compacting in batches instead of trimming every turn; older turns are never read by the prompts.
     static final int COMPACT_ABOVE_TURNS = 20;
@@ -60,22 +70,42 @@ public class SupportState extends AgentState {
             Map.entry(NAVIGATING, false),
             Map.entry(PROPOSED_ORDER_ID, 0L),
             Map.entry(TOOL_RESULT, ""),
+            Map.entry(MISSING_ORDER_ID, 0L),
             Map.entry(REPLY, ""),
             Map.entry(RESOLVED, false),
             Map.entry(ORDER_CARDS, List.of()),
             Map.entry(TICKET_CARDS, List.of()),
             Map.entry(RETURN_CARDS, List.of()),
             Map.entry(PENDING_CANCEL_ID, 0L),
-            Map.entry(PENDING_RETURN_ID, 0L));
+            Map.entry(PENDING_RETURN_ID, 0L),
+            Map.entry(BLOCKED, false),
+            Map.entry(BLOCK_FINAL, false),
+            Map.entry(ACTION, ""),
+            Map.entry(ACTION_ORDER_ID, 0L),
+            Map.entry(ACTION_ACCEPTED, false),
+            Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
 
     static List<Turn> appendCapped(List<Turn> stored, List<Turn> added) {
         List<Turn> all = new ArrayList<>(stored == null ? List.of() : stored);
-        if (added != null) {
-            all.addAll(added);
+        for (Turn turn : added == null ? List.<Turn>of() : added) {
+            if (turn.role() == Turn.Role.RETRACT_LAST_USER) {
+                retractLastUserTurn(all);
+            } else {
+                all.add(turn);
+            }
         }
         return all.size() <= COMPACT_ABOVE_TURNS
                 ? all
                 : new ArrayList<>(all.subList(all.size() - RETAINED_TURNS, all.size()));
+    }
+
+    private static void retractLastUserTurn(List<Turn> turns) {
+        for (int i = turns.size() - 1; i >= 0; i--) {
+            if (turns.get(i).role() == Turn.Role.USER) {
+                turns.set(i, Turn.user(Turn.BLOCKED_TEXT));
+                return;
+            }
+        }
     }
 
     public SupportState(Map<String, Object> initData) {
@@ -181,12 +211,48 @@ public class SupportState extends AgentState {
         return this.value(TOOL_RESULT, "");
     }
 
+    public Optional<Long> missingOrderId() {
+        return this.<Number>value(MISSING_ORDER_ID)
+                .map(Number::longValue)
+                .filter(id -> id > 0);
+    }
+
     public String reply() {
         return this.value(REPLY, "");
     }
 
     public boolean resolved() {
         return this.value(RESOLVED, false);
+    }
+
+    public Optional<UiAction> action() {
+        return UiAction.fromState(this.value(ACTION, ""));
+    }
+
+    public long actionOrderId() {
+        return this.<Number>value(ACTION_ORDER_ID).map(Number::longValue).orElse(0L);
+    }
+
+    public boolean actionAccepted() {
+        return this.value(ACTION_ACCEPTED, false);
+    }
+
+    public boolean blocked() {
+        return this.value(BLOCKED, false);
+    }
+
+    public boolean blockFinal() {
+        return this.value(BLOCK_FINAL, false);
+    }
+
+    public int blockedStreak() {
+        return this.<Number>value(BLOCKED_STREAK).map(Number::intValue).orElse(0);
+    }
+
+    public Optional<Double> safetyScore() {
+        return this.<Number>value(SAFETY_SCORE)
+                .map(Number::doubleValue)
+                .filter(score -> score >= 0);
     }
 
     public List<OrderCardDto> orderCards() {

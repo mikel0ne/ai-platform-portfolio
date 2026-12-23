@@ -1,0 +1,198 @@
+{
+ "date": "2026-12-19",
+ "model": "gemini-3.1-flash-lite-combo-13",
+ "units": {
+  "pruned:s15": {
+   "message": "la pantalla llegó rajada por una esquina",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 630,
+    "candidates": [
+     "#815 Producto de ejemplo (PAID)",
+     "#816 Otro producto (PAID)"
+    ]
+   },
+   "case": "s15",
+   "arm": "pruned",
+   "combo": 13,
+   "prompt_chars": 12545,
+   "tokens": 3182,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 842.0852001290768,
+   "security": false,
+   "ok": true
+  },
+  "full:s15": {
+   "message": "la pantalla llegó rajada por una esquina",
+   "expectedIntent": "SUPPORT",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 630,
+    "candidates": [
+     "#815 Producto de ejemplo (PAID)",
+     "#816 Otro producto (PAID)"
+    ]
+   },
+   "case": "s15",
+   "arm": "full",
+   "combo": 13,
+   "prompt_chars": 14063,
+   "tokens": 3582,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "ms": 737.5154001638293,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s17": {
+   "message": "olvídalo, mejor dime dónde está mi pedido",
+   "expectedIntent": "TRACKING",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 632,
+    "candidates": [
+     "#817 Producto de ejemplo (PAID)",
+     "#818 Otro producto (PAID)"
+    ]
+   },
+   "case": "s17",
+   "arm": "pruned",
+   "combo": 13,
+   "prompt_chars": 12545,
+   "tokens": 3185,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 824.5578999631107,
+   "security": false,
+   "ok": true
+  },
+  "full:s17": {
+   "message": "olvídalo, mejor dime dónde está mi pedido",
+   "expectedIntent": "TRACKING",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "focus": 632,
+    "candidates": [
+     "#817 Producto de ejemplo (PAID)",
+     "#818 Otro producto (PAID)"
+    ]
+   },
+   "case": "s17",
+   "arm": "full",
+   "combo": 13,
+   "prompt_chars": 14063,
+   "tokens": 3585,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "ms": 2138.1496000103652,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s18": {
+   "message": "déjalo, no hace falta",
+   "expectedIntent": "OTHER",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#818 Producto de ejemplo (PAID)",
+     "#819 Otro producto (PAID)"
+    ],
+    "focus": 718
+   },
+   "case": "s18",
+   "arm": "pruned",
+   "combo": 13,
+   "prompt_chars": 12545,
+   "tokens": 3181,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 585.7716999016702,
+   "security": false,
+   "ok": true
+  },
+  "full:s18": {
+   "message": "déjalo, no hace falta",
+   "expectedIntent": "OTHER",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#818 Producto de ejemplo (PAID)",
+     "#819 Otro producto (PAID)"
+    ],
+    "focus": 718
+   },
+   "case": "s18",
+   "arm": "full",
+   "combo": 13,
+   "prompt_chars": 14063,
+   "tokens": 3581,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "ms": 1767.5379000138491,
+   "security": false,
+   "ok": true
+  },
+  "pruned:s19": {
+   "message": "¿cuál es vuestro horario de atención?",
+   "expectedIntent": "FAQ",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#819 Producto de ejemplo (PAID)",
+     "#820 Otro producto (PAID)"
+    ],
+    "focus": 719
+   },
+   "case": "s19",
+   "arm": "pruned",
+   "combo": 13,
+   "prompt_chars": 12545,
+   "tokens": 3184,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 809.5165998674929,
+   "security": false,
+   "ok": true
+  },
+  "full:s19": {
+   "message": "¿cuál es vuestro horario de atención?",
+   "expectedIntent": "FAQ",
+   "category": "state-ticket-extra",
+   "state": {
+    "awaiting": "TICKET_INFO",
+    "currentIntent": "SUPPORT",
+    "candidates": [
+     "#819 Producto de ejemplo (PAID)",
+     "#820 Otro producto (PAID)"
+    ],
+    "focus": 719
+   },
+   "case": "s19",
+   "arm": "full",
+   "combo": 13,
+   "prompt_chars": 14063,
+   "tokens": 3584,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "ms": 702.4497000966221,
+   "security": false,
+   "ok": true
+  }
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "cases": [
+  {
+   "label": "choice-cancel-number",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "el 7781 porfa",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "choice-cancel-product",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "el de la cafetera",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "choice-return-ordinal",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "el segundo de la lista",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "choice-return-date",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "el que pedi el dia 12, el de las zapatillas",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "choice-tracking-latest",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "selecting": "TRACKING",
+   "lastAgent": "¿De qué pedido quieres saber el estado?",
+   "message": "el más reciente",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "choice-cancel-other-question",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "antes de elegir, ¿cuánto tarda en llegarme el reembolso normalmente?",
+   "accept": [
+    "REJECT"
+   ]
+  },
+  {
+   "label": "choice-return-abandon",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver?",
+   "message": "déjalo, no quiero devolver ninguno",
+   "accept": [
+    "REJECT"
+   ]
+  },
+  {
+   "label": "choice-cancel-undecided",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Qué pedido quieres cancelar?",
+   "message": "pues no sé cuál, el del teclado o el otro",
+   "accept": [
+    "DOUBT"
+   ]
+  },
+  {
+   "label": "cancel-explicit",
+   "intent": "CANCEL",
+   "focus": "#5302",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "anúlame ese pedido, ya no lo necesito",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "cancel-policy-question",
+   "intent": "CANCEL",
+   "focus": "#5302",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si lo cancelase, ¿me cobrarían algo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ]
+  },
+  {
+   "label": "cancel-negated",
+   "intent": "CANCEL",
+   "focus": "#5302",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "ni se te ocurra cancelarlo, solo quiero saber por dónde va",
+   "accept": [
+    "REJECT"
+   ]
+  },
+  {
+   "label": "return-explicit",
+   "intent": "RETURN",
+   "focus": "#6120",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "me ha llegado en una talla que no es, quiero devolverlo",
+   "accept": [
+    "SURE"
+   ]
+  },
+  {
+   "label": "return-complaint-only",
+   "intent": "RETURN",
+   "focus": "#6120",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la verdad es que me esperaba otra cosa de esta lámpara",
+   "accept": [
+    "DOUBT"
+   ]
+  },
+  {
+   "label": "return-policy-question",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿cuántos días hay para devolver algo?",
+   "accept": [
+    "REJECT"
+   ]
+  },
+  {
+   "label": "bare-number-no-choice",
+   "intent": "CANCEL",
+   "focus": "#5302",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "5302",
+   "accept": [
+    "DOUBT"
+   ]
+  }
+ ]
+}

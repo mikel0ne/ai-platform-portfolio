@@ -23,6 +23,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 ├── config/
 │   ├── ChatModelConfig.java         # beans ChatModel Gemini/Gemma (1 por temperatura/rol)
 │   ├── AgentConfig.java             # CompiledGraph + memoria + AiServices
+│   ├── GeminiFallbackModels.java    # clientes Gemini de los respaldos del juez y del verificador (uno por modelo)
 │   ├── CacheConfig.java / CacheProperties.java   # bean de FileCacheManager (la clase vive en platform-commons)
 │   ├── ConversationHistoryProperties.java / LangChain4jProperties.java
 │   ├── TreatmentPolicy.java         # umbral tú/usted por edad
@@ -41,20 +42,20 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   └── UserRateLimiter.java         # tope de turnos por usuario (minuto y día), RateLimitProperties y su excepción 429
 ├── service/
 │   ├── ConversationService.java     # puente REST→grafo (invoca por threadId)
-│   ├── OrderService.java / TicketService.java / OrderNotFoundException.java
-│   └── TurnLogger.java              # registro de turnos (turn_log) para evaluación
+│   └── OrderService.java / TicketService.java / OrderNotFoundException.java
 ├── agent/                           # todo el agente LangGraph4j
-│   ├── SupportAgentGraph.java       # builder del StateGraph (15 nodos)
+│   ├── SupportAgentGraph.java       # builder del StateGraph (17 nodos)
 │   ├── SupportRouting.java          # aristas condicionales (funciones estáticas + TO_*)
 │   ├── SupportState.java            # AgentState + SCHEMA (solo canal 'history')
 │   ├── Turn.java                    # entrada del historial (rol + texto)
 │   ├── BoundedMemorySaver.java      # checkpointer en memoria con tope
 │   ├── Intent.java / Awaiting.java / Verdict.java / Navigation.java / Confirmation.java / Treatment.java
 │   ├── AssentGuard.java             # un asentimiento suelto sin nada pendiente no cambia de intención
-│   ├── UiAction.java                # parser de acciones de la UI (clics/botones)
-│   ├── node/                        # 15 nodos + colaboradores del router:
-│   │   ├── RouterNode.java          # orquestador fino: atajos → LLM → navegación → políticas
-│   │   ├── RouterShortcuts.java     # botones/tarjetas deterministas, antes del LLM
+│   ├── UiAction.java                # enum de acciones explícitas de la UI (clics/botones)
+│   ├── node/                        # 17 nodos + colaboradores del router:
+│   │   ├── RouterNode.java          # orquestador fino: acción explícita → LLM → navegación → políticas
+│   │   ├── RouterActions.java       # botones/tarjetas deterministas, antes del LLM
+│   │   ├── StaleActionNode.java     # acción explícita que no encaja: no cambia nada
 │   │   ├── RouterNavigation.java    # BACK / BACK_TO_LIST / BACK_TO_MENU (retorno anticipado)
 │   │   ├── RouterTurn.java          # contexto del turno: estado, decisión y actualizaciones
 │   │   ├── RouterPolicies.java      # pasos ordenados (digresión, intención, borrador, foco, confirmación, aclaración)
@@ -71,7 +72,8 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │       ├── TicketWriter.java / FaqKnowledgeBase.java
 │       └── RoutingVerifier.java / ParsingVerifier.java / RawVerifier.java / ReadRawVerifier.java / ActionRawVerifier.java / DecisionParser.java / PromptData.java
 ├── resilience/                      # reintentos del LLM: RetryingChatModel, LlmFailureClassifier,
-│                                    #   GoogleAiFailureClassifier, LlmRetryProperties
+│                                    #   GoogleAiFailureClassifier, LlmRetryProperties,
+│                                    #   FallbackCircuitBreaker, FallbackChatModel, LlmFallbackProperties
 ├── observability/                   # Langfuse ligado a Spring: LangfuseNodeHook, LangfuseTurnTracer,
 │                                    #   LangfuseTracingConfig, LangfuseProperties, LangfuseScoreGateway,
 │                                    #   LangfuseTraceAttributesProcessor

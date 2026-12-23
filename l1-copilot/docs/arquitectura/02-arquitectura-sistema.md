@@ -23,13 +23,12 @@ graph TB
         C[ChatController / TicketController /<br/>ReturnController · REST] --> CS[ConversationService]
         CS --> G[CompiledGraph&lt;SupportState&gt;<br/>LangGraph4j]
         G --> RT[SupportRouting<br/>aristas condicionales]
-        G --> ND[15 nodos: router, verify, clarify,<br/>resolve_order, tracking, cancel_check/exec,<br/>return_check/exec, support, tickets, faq,<br/>chatty, fallback, respond]
+        G --> ND[17 nodos: router, verify, clarify,<br/>resolve_order, tracking, cancel_check/exec,<br/>return_check/exec, support, tickets, faq,<br/>chatty, fallback, respond, blocked, stale_action]
         ND --> AI[AiServices LangChain4j<br/>IntentClassifier, Verifier,<br/>Responder, TicketWriter]
         AI --> LC[ChatModel Gemini<br/>+ CachingChatModel / FileCacheManager]
         ND --> T[Tools Java<br/>OrderService / TicketService]
         T --> R[Spring Data JPA<br/>Order / Ticket / UserRepository]
         G --> CP[(Checkpointer<br/>BoundedMemorySaver por threadId)]
-        CS --> TL[TurnLogger → turn_log]
     end
     R --> DB[(BD)]
     TL --> DB
@@ -40,8 +39,8 @@ Responsabilidades por capa:
 | Capa | Componentes | Responsabilidad |
 |---|---|---|
 | API | `ChatController`, `TicketController`, `ReturnController`, `ApiExceptionHandler` | Validar entrada, extraer el `userId` del token de sesión firmado y `conversationId`, devolver DTOs |
-| Orquestación | `ConversationService`, `TurnLogger` | Invocar el grafo con `RunnableConfig.threadId(conversationId)`, mapear estado→respuesta, registrar el turno (`turn_log`) |
-| Agente | `SupportAgentGraph` (builder), `SupportRouting` (aristas), `SupportState`, 15 nodos (el router delega en `RouterShortcuts`, `RouterNavigation`, `RouterPolicies`) | Toda la lógica de decisión del agente |
+| Orquestación | `ConversationService`, `LangfuseTurnTracer` | Invocar el grafo con `RunnableConfig.threadId(conversationId)`, mapear estado→respuesta y registrar el turno como traza `chat.turn` en Langfuse (única fuente de turnos: modo, acción, pedido, bloqueo) |
+| Agente | `SupportAgentGraph` (builder), `SupportRouting` (aristas), `SupportState`, 17 nodos (el router delega en `RouterActions`, `RouterNavigation`, `RouterPolicies`) | Toda la lógica de decisión del agente |
 | AiServices | `IntentClassifier`, `Verifier`, `Responder`, `TicketWriter`, `FaqKnowledgeBase` | Interfaces `@SystemMessage`; los prompts largos viven en `src/main/resources/prompts/*.txt` (`@SystemMessage(fromResource)`) |
 | Herramientas | `OrderService`, `TicketService` | Operaciones deterministas sobre BD, reglas de negocio, `@Tool` |
 | Datos | Entidades + repositorios JPA | Persistencia |
