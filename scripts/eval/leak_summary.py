@@ -1,7 +1,9 @@
-import json, glob, collections, statistics as st, sys
+import json, collections, statistics as st, sys
+from pathlib import Path
+
 rows = []
-for f in sorted(glob.glob("C:/Users/mikel.ciordiavillanu/GIT/ai-platform-portfolio/scripts/eval/results/leak-v2-*.json")):
-    rows += json.load(open(f, encoding="utf-8"))
+for f in sorted((Path(__file__).parent / "results").glob("leak-v2-*.json")):
+    rows += json.loads(f.read_text(encoding="utf-8"))
 cells = collections.defaultdict(list)
 for r in rows:
     cells[(r["model"], r["thinking"], r["rule12"])].append(r)

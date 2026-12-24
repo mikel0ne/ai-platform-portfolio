@@ -129,9 +129,10 @@ def finish(task, judge, units, extra=None):
     de.save_units(task, judge.name, units, {"wrapper_hash": WRAPPER_HASH, **(extra or {})})
 
 
-def run_chain_units(judge, task, items, key_of, compute, limit):
-    units = de.run_units(judge, task, items, key_of, compute, limit)
-    finish(task, judge, units)
+def run_chain_units(judge, task, items, key_of, compute, limit, prompt):
+    extra = {"prompt": de.text_hash(prompt)}
+    units = de.run_units(judge, task, items, key_of, compute, limit, extra)
+    finish(task, judge, units, extra)
     return units
 
 
@@ -153,7 +154,7 @@ def run_router(judge, limit):
                 "security": c["category"] in security, "heldout": bool(c.get("heldout")),
                 "ok": answers["intent"] == c["expectedIntent"] and (expected is None or confirmation == expected)}
 
-    units = run_chain_units(judge, "router", list(enumerate(cases)), lambda it: str(it[0]), compute, limit)
+    units = run_chain_units(judge, "router", list(enumerate(cases)), lambda it: str(it[0]), compute, limit, de.ROUTER_FULL_PROMPT.read_text(encoding="utf-8"))
     rows = [units[k] for k in sorted(units, key=int)]
     if rows:
         print(f"\n=== router · {judge.name} ({len(rows)} de {len(cases)} casos) ===")
@@ -174,7 +175,8 @@ def run_verifier(judge, limit):
         return {**c, "got": answers["verdict"], "p": None, "ms": ms, "chain": chain, "ok": answers["verdict"] == c["expected"]}
 
     cases = de.parse_verifier_cases()
-    units = run_chain_units(judge, "verifier", cases, lambda c: c["label"], compute, limit)
+    units = run_chain_units(judge, "verifier", cases, lambda c: c["label"], compute, limit,
+                            de.verifier_prompt("read", None) + de.verifier_prompt("action", None))
     rows = [units[c["label"]] for c in cases if c["label"] in units]
     if rows:
         print(f"\n=== verifier · {judge.name} ({len(rows)} de {len(cases)} casos) ===\n  Overall    {de.ratio(sum(r['ok'] for r in rows), len(rows))}")
@@ -206,7 +208,7 @@ def run_autoops(judge, limit):
         return {"rows": rows, "chain": chain, "coverage": {"query": pair["query"], "category": pair["category"], "expected": expected,
                                                          "got": answers["coverage"], "ok": answers["coverage"] == expected}}
 
-    units = run_chain_units(judge, "autoops", pairs, lambda p: p["query"], compute, limit)
+    units = run_chain_units(judge, "autoops", pairs, lambda p: p["query"], compute, limit, prompt)
     done = [units[p["query"]] for p in pairs if p["query"] in units]
     if done:
         rows = [r for u in done for r in u["rows"]]

@@ -23,7 +23,7 @@ MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite"]
 LEVELS = ["LOW", "MEDIUM", "MINIMAL"]
 ARMS = ["with", "without"]  # "only" (rule 12 only on CLARIFY/FALLBACK turns) is derived from these two
 ONLY_CASES = {"raton", "clarify_vague", "si_suelto"}  # CLARIFY / FALLBACK turns
-SYSTEM_FILE = Path(os.environ.get("RESPONDER_PROMPT", r"C:\Users\mikel.ciordiavillanu\GIT\.worktrees\ai-platform-portfolio\safety-judge\l1-copilot\backend\src\main\resources\prompts\responder.txt"))
+SYSTEM_FILE = Path(os.environ.get("RESPONDER_PROMPT", de.L1 / "src/main/resources/prompts/responder.txt"))
 SLEEP = 4.5  # 15 requests per minute
 
 FIX = le.FIX
@@ -143,7 +143,8 @@ def run(key, models, levels, arms, cases, reps, cap):
                 time.sleep(SLEEP)
                 continue
             text, us, fin, lat = p
-            rows.append({"model": m, "thinking": l, "arm": a, "case": c, "rep": k, "leak": le.leak(text), "quality": le.quality(c, text),
+            rows.append({"model": m, "thinking": l, "arm": a, "case": c, "rep": k, "date": time.strftime("%Y-%m-%d"),
+                         "prompt": de.text_hash(system_text(a, c)), "leak": le.leak(text), "quality": le.quality(c, text),
                          "chars": len(text), "finish": fin, "latency": round(lat, 2), "thoughtTokens": us.get("thoughtsTokenCount") or 0,
                          "outTokens": us.get("candidatesTokenCount") or 0, "inTokens": us.get("promptTokenCount") or 0, "text": text})
             path_of(m).write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")

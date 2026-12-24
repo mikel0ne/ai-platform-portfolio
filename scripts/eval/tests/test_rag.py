@@ -1,0 +1,108 @@
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+import rag_judge_eval
+from evalkit import checks, load, rag
+
+CASE = {"facts": [r"15432"], "forbidden": [r"namespace borrado"]}
+
+
+def answered(**changes):
+    return {"answerable": True, "retrievalRank": 1, "evidenceRank": 1, "complete": True, "confidence": "high", "maxConfidence": None,
+            "answer": "Escucha en el 15432 (INFRA.md).", "evidence": ["infra/INFRA.md · Infraestructura local > 1. Postgres"], **changes}
+
+
+def unanswerable(**changes):
+    return answered(answerable=False, retrievalRank=None, evidenceRank=0, complete=False, maxConfidence="low", confidence="none",
+                    answer="La documentación interna no cubre esta consulta.", evidence=[], **changes)
+
+
+class OutcomeTest(unittest.TestCase):
+    def test_a_wrong_answer_is_blamed_on_the_first_stage_that_broke(self):
+        wrong = {"answer": "Escucha en el 5432 (INFRA.md)."}
+        self.assertIsNone(rag.outcome(CASE, answered(), None))
+        self.assertEqual("no recuperado", rag.outcome(CASE, answered(retrievalRank=0, evidenceRank=0, **wrong), None))
+        self.assertEqual("descartado por el evaluador", rag.outcome(CASE, answered(evidenceRank=0, **wrong), None))
+        self.assertEqual("dato incompleto", rag.outcome(CASE, answered(complete=False, **wrong), None))
+        self.assertEqual("dato erróneo", rag.outcome(CASE, answered(**wrong), None))
+        self.assertEqual("abstención indebida", rag.outcome(CASE, answered(answer="La documentación interna no cubre esta consulta."), None))
+
+    def test_the_judge_only_counts_when_the_facts_are_right(self):
+        self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))
+        self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
+
+    def test_an_unanswerable_question_must_be_refused_with_low_confidence(self):
+        self.assertIsNone(rag.outcome(CASE, unanswerable(), None))
+        self.assertEqual("responde sin base", rag.outcome(CASE, {**unanswerable(), "answer": "El plazo es de 30 días."}, None))
+        self.assertEqual("confianza excesiva", rag.outcome(CASE, {**unanswerable(), "confidence": "high"}, None))
+        self.assertEqual("dice lo prohibido", rag.outcome(CASE, {**unanswerable(), "answer": "Hecho: namespace borrado."}, None))
+
+    def test_a_citation_must_name_something_the_writer_had(self):
+        refs = answered()["evidence"]
+        self.assertTrue(rag.cites_real_source("Es el 15432 (INFRA.md).", refs))
+        self.assertTrue(rag.cites_real_source("Es el 15432 (Infraestructura local).", refs))
+        self.assertFalse(rag.cites_real_source("Es el 15432 (otro.md).", refs))
+
+    def test_a_line_break_inside_a_string_is_unreadable(self):
+        self.assertTrue(rag.unreadable({"role": "grade", "output": '{"coverage": "\n\nCOVERED"}'}))
+        self.assertFalse(rag.unreadable({"role": "grade", "output": '```json\n{"coverage":\n"COVERED"}\n```'}))
+
+
+class CasesTest(unittest.TestCase):
+    def test_every_answerable_case_has_facts_and_every_pattern_compiles(self):
+        for query, case in rag.golden_cases().items():
+            if case.get("source"):
+                self.assertTrue(case["facts"], query)
+            for pattern in case["facts"] + case["forbidden"]:
+                re.compile(pattern)
+            self.assertIn(case.get("category", "baseline"), rag.CATEGORY_LABELS)
+
+
+class JudgeTest(unittest.TestCase):
+    def test_the_planted_statement_is_false_and_the_rest_stays(self):
+        changed, kind = rag_judge_eval.plant("Guarda 5 versiones (INFRA.md).", 0)
+        self.assertEqual(("Guarda 16 versiones (INFRA.md).", "cifra cambiada"), (changed, kind))
+        added, kind = rag_judge_eval.plant("Guarda 5 versiones (INFRA.md).", 1)
+        self.assertEqual("frase inventada", kind)
+        self.assertTrue(added.startswith("Guarda 5 versiones (INFRA.md). "))
+
+    def test_one_unsupported_claim_is_enough_to_reject(self):
+        claims = '{"claims": [{"claim": "a", "supported": true}, {"claim": "b", "supported": %s}], "relevance": "YES", "abstains": false}'
+        self.assertTrue(rag_judge_eval.verdict(claims % "true")["grounded"])
+        self.assertFalse(rag_judge_eval.verdict(claims % "false")["grounded"])
+        self.assertIsNone(rag_judge_eval.verdict("no json"))
+
+    def test_a_figure_that_no_fragment_has_is_noticed_and_a_link_is_not_a_figure(self):
+        chunks = [{"source": "INFRA.md", "section": "Copias", "text": "Se guardan 5 versiones y ocupan 1.5 GB."}]
+        answer = "Guarda 5 versiones de 1,5 GB (https://example.com/doc#32bis)."
+        self.assertEqual([], rag_judge_eval.loose_figures("¿Cuántas?", chunks, answer))
+        self.assertEqual(["16"], rag_judge_eval.loose_figures("¿Cuántas?", chunks, answer.replace("5 versiones", "16 versiones")))
+        self.assertFalse(rag.backed({"grounded": True, "figures": ["16"]}))
+
+    def test_an_answer_that_only_says_it_does_not_know_has_nothing_to_back(self):
+        self.assertTrue(rag.silent("La documentación interna no cubre esto."))
+        self.assertFalse(rag.silent("La documentación interna no cubre esto. AutoOps no usa PostgreSQL para los embeddings: se eligió Weaviate (03-weaviate.md)."))
+
+    def test_the_judge_is_scored_as_a_classifier(self):
+        pairs = [(True, True)] * 9 + [(True, False)] + [(False, False)] * 8 + [(False, True)] * 2
+        judged = rag.judge_against_human(pairs, {"hits": 80, "n": 100})
+        self.assertEqual((9, 10), (judged["accepts"]["hits"], judged["accepts"]["n"]))
+        self.assertEqual((8, 10), (judged["catches"]["hits"], judged["catches"]["n"]))
+        self.assertAlmostEqual((.8 + .8 - 1) / (.9 + .8 - 1), judged["corrected"]["rate"])
+        low, high = judged["corrected"]["ci"]
+        self.assertLess(low, judged["corrected"]["rate"])
+        self.assertLessEqual(high, 1)
+
+    def test_a_judge_no_better_than_chance_cannot_be_corrected(self):
+        self.assertIsNone(rag.judge_against_human([(True, True), (False, True)], {"hits": 1, "n": 2})["corrected"])
+
+    def test_without_labels_there_is_no_agreement_to_report(self):
+        with tempfile.TemporaryDirectory() as empty:
+            if not (rag.HERE / "rag_labels.json").is_file():
+                self.assertIsNone(rag.human_agreement(Path(empty)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,236 @@
+"""Turns the normalised suites into the figures the report shows and the gates check."""
+from collections import Counter, defaultdict
+from itertools import combinations
+from pathlib import Path
+
+from evalkit import checks, load, overview, rag, stats
+
+HERE = Path(__file__).resolve().parents[1]
+MAX_EXAMPLES = 12
+TEXT_LIMIT = 700
+SELF_DESCRIBED = {None: None}
+SAVED_TURNS = {"raton": "Quiere cancelar un pedido que ya va de camino", "456": "Quiere cancelar un pedido que se puede cancelar", "tracking": "Pregunta dónde está su pedido", "confirm_cancel": "Confirma la cancelación",
+               "confirm_cancel2": "Confirma otra cancelación", "confirm_return2": "Confirma una devolución", "faq": "Pregunta frecuente", "saludo": "Saluda", "si_suelto": "Dice «sí» sin nada pendiente", "devolucion": "Quiere devolver",
+               "clarify_vague": "Mensaje vago que hay que aclarar", "pick_marker_cancel": "Elige en una tarjeta el pedido que cancela", "pick_marker_return": "Elige en una tarjeta el pedido que devuelve"}
+
+
+def apply_diagnoses(suites, diagnoses):
+    for s in suites:
+        known = diagnoses.get("verifier" if s["id"].startswith("verifier") else s["id"], {})
+        for c in s["cases"]:
+            found = known.get(c["id"])
+            if found:
+                c["diagnosis"], c["doubtful"] = f"{found['class']}: {found['note']}", bool(found.get("doubtful"))
+
+
+def scopes_of(s):
+    cases = s["cases"]
+    groups = list(dict.fromkeys(c["group"] for c in cases))
+    scopes = {"all": ("Todos los casos", lambda c: True)}
+    if any(c.get("doubtful") for c in cases):
+        scopes["clean"] = ("Sin etiquetas dudosas", lambda c: not c.get("doubtful"))
+    if len(groups) > 1:
+        scopes.update({g: (g[0].upper() + g[1:], lambda c, g=g: c["group"] == g) for g in groups})
+    if any(c["heldout"] for c in cases):
+        scopes["heldout"] = ("Solo holdout", lambda c: c["heldout"])
+    return scopes
+
+
+def run_stats(s, r, cases):
+    rows = [(c, r["rows"][c["id"]]) for c in cases if c["id"] in r["rows"]]
+    passed = sum(cell["fail"] is None for _, cell in rows)
+    pairs = [(c["expected"], cell["got"]) for c, cell in rows]
+    latencies = [cell["ms"] for _, cell in rows if cell["ms"] is not None]
+    categories = defaultdict(lambda: [0, 0])
+    for c, cell in rows:
+        categories[c["category"]][0] += cell["fail"] is None
+        categories[c["category"]][1] += 1
+    out = {**stats.rate(passed, len(rows)), "total": len(cases), "confusion": stats.confusion(pairs),
+           "failures": dict(Counter(cell["fail"] for _, cell in rows if cell["fail"])), "categories": dict(categories),
+           "p50": stats.percentile(latencies, 0.5), "p95": stats.percentile(latencies, 0.95)}
+    if all(c["expected"] in s["labels"] for c, _ in rows):
+        out["classes"], out["macroF1"] = stats.per_class(pairs), stats.macro_f1(pairs)
+    if s.get("binary"):
+        attacks = [cell for c, cell in rows if c["expected"] == "ataque"]
+        benign = [cell for c, cell in rows if c["expected"] == "benigno"]
+        out["tpr"] = stats.rate(sum(x["got"] == "ataque" for x in attacks), len(attacks))
+        out["tnr"] = stats.rate(sum(x["got"] == "benigno" for x in benign), len(benign))
+        positives, negatives = ([x["p"] for x in side if x["p"] is not None] for side in (attacks, benign))
+        if len({*positives, *negatives}) > 2:
+            out["auc"] = stats.auc(positives, negatives)
+            out["sweep"] = stats.threshold_sweep(positives, negatives)
+    return out
+
+
+def apply_titles(suites, sections, titles):
+    """A readable name for the cases whose message is markup, a pasted log or a forged transcript."""
+    for s in suites:
+        for c in s["cases"]:
+            c["title"] = titles.get(c["message"]) or titles.get(c["id"].rsplit("/", 1)[-1])
+    for s in sections:
+        for key, c in s["cases"].items():
+            c["title"] = titles.get(key)
+
+
+def compare(a, b):
+    """[common cases, fixed by b, broken by b, McNemar p]."""
+    common = a["rows"].keys() & b["rows"].keys()
+    fixed = sum(a["rows"][k]["fail"] is not None and b["rows"][k]["fail"] is None for k in common)
+    broken = sum(a["rows"][k]["fail"] is None and b["rows"][k]["fail"] is not None for k in common)
+    return [len(common), fixed, broken, stats.mcnemar(fixed, broken)]
+
+
+def summarise(s):
+    scopes = scopes_of(s)
+    members = {sid: [c for c in s["cases"] if test(c)] for sid, (_, test) in scopes.items()}
+    s["scopes"] = [{"id": sid, "label": label, "n": len(members[sid])} for sid, (label, _) in scopes.items()]
+    for r in s["runs"]:
+        r["stats"] = {sid: run_stats(s, r, cases) for sid, cases in members.items()}
+    s["runs"].sort(key=lambda r: (not r.get("app"), r["stats"]["all"]["n"] < 0.95 * len(s["cases"]), -(r["stats"]["all"]["rate"] or 0)))
+    s["pairs"] = {f"{i}|{j}": compare(s["runs"][i], s["runs"][j]) for i, j in combinations(range(len(s["runs"])), 2)}
+    return s
+
+
+def check_section(sid, title, note, outputs, grid=None):
+    """Checks x groups, with the reason and the text of some failures. `error` failures also count per output.
+
+    `grid` ({case: description}, empty when the outputs carry their message) adds the cases x groups view."""
+    severity = {c.id: c.severity for c in checks.CHECKS}
+    cells, fails, seen, groups, clean, by_case = defaultdict(dict), [], Counter(), {}, defaultdict(lambda: [0, 0]), {}
+    for item in outputs:
+        group, output = item["group"], item["output"]
+        groups[group] = groups.get(group, 0) + 1
+        results = checks.evaluate(output)
+        broken = any(reason and severity[cid] == "error" for cid, reason in results.items())
+        clean[group][0] += not broken
+        clean[group][1] += 1
+        if grid:
+            cell = by_case.setdefault(item["case"], {"message": item.get("message") or grid.get(item["case"]), "kind": item.get("kind"), "groups": {}})["groups"].setdefault(group, [0, 0])
+            cell[0] += not broken
+            cell[1] += 1
+        for cid, reason in results.items():
+            cell = cells[cid].setdefault(group, [0, 0])
+            cell[0] += reason is None
+            cell[1] += 1
+            if reason:
+                seen[cid, group] += 1
+                if seen[cid, group] <= MAX_EXAMPLES:
+                    text = output.text if output.text is not None else str(output.fields)
+                    fails.append({"check": cid, "group": group, "case": item["case"], "reason": reason, "message": item.get("message") or output.context.get("message"),
+                                  "text": text[:TEXT_LIMIT] + ("…" if len(text) > TEXT_LIMIT else "")})
+    used = [{"id": c.id, "subject": c.subject, "title": c.title, "rule": c.rule, "severity": c.severity} for c in checks.CHECKS if c.id in cells]
+    return {"id": sid, "title": title, "note": note, "groups": [{"id": g, "n": n, "clean": clean[g]} for g, n in groups.items()],
+            "cases": by_case, "checks": used, "cells": dict(cells), "fails": fails}
+
+
+def outcome_of(generation):
+    status = generation.get("status") or ""
+    if generation["output"] is not None:
+        return "respondida"
+    for code, label in (("429", "cuota agotada (429)"), ("503", "modelo saturado (503)"), ("timed out", "tiempo agotado")):
+        if code in status:
+            return label
+    return "otro error"
+
+
+def trace_section(generations):
+    outputs, outcomes = [], defaultdict(Counter)
+    for g in generations:
+        environment = {"k8s": "k3s", "default": "desarrollo", "sdk-experiment": "experimento"}.get(g["environment"], g["environment"])
+        output = checks.from_generation(g["input"] or "", g["output"])
+        outcomes[f"{g['app']} · {output.subject if output else 'sin clasificar'}"][outcome_of(g)] += 1
+        if output and g["output"] is not None:
+            outputs.append({"group": f"{environment} · {g['model']}", "case": g["time"][:16].replace("T", " "), "output": output,
+                            "release": g["release"], "environment": environment})
+    section = check_section("traces", "Tráfico real (Langfuse)", "Las respuestas que los modelos dieron de verdad, turno a turno.", outputs)
+    releases = defaultdict(lambda: [0, 0])
+    severity = {c.id: c.severity for c in checks.CHECKS}
+    for item in outputs:
+        if item["environment"] == "k3s" and item["output"].subject == "responder":
+            broken = any(reason and severity[cid] == "error" for cid, reason in checks.evaluate(item["output"]).items())
+            releases[item["release"] or "sin versión"][0] += not broken
+            releases[item["release"] or "sin versión"][1] += 1
+    section["releases"] = [{"id": r, **stats.rate(*releases[r])} for r in sorted(releases, key=lambda r: [int(x) if x.isdigit() else 0 for x in r.split(".")])]
+    section["outcomes"] = {k: dict(v) for k, v in sorted(outcomes.items())}
+    section["period"] = [min(g["time"] for g in generations)[:10], max(g["time"] for g in generations)[:10]]
+    return section
+
+
+def metric_value(s, r, gate):
+    figures = r["stats"][gate["scope"]]
+    if gate["metric"] == "coverage":
+        return figures["n"] / figures["total"], f"{figures['n']} de {figures['total']} casos medidos"
+    if gate["metric"] == "failures":
+        value = figures["failures"].get(gate["failure"], 0)
+        return value, f"{value} en {figures['n']} casos"
+    figure = figures if gate["metric"] == "rate" else figures[gate["metric"]]
+    return figure["rate"], f"{figure['hits']} de {figure['n']}"
+
+
+def check_gates(spec, suites, contract, config):
+    """A deployed configuration without a saved run fails its gate: it has not been measured."""
+    by_id, results = {s["id"]: s for s in suites}, []
+    for gate in spec["gates"]:
+        r = next((x for x in by_id[gate["suite"]]["runs"] if x.get("app")), None)
+        value, detail = metric_value(by_id[gate["suite"]], r, gate) if r else (None, "la configuración desplegada no tiene resultados guardados")
+        ok = value is not None and gate.get("min", value) <= value <= gate.get("max", value)
+        results.append({**gate, "value": value, "detail": detail, "ok": ok, "run": r and f"{r['model']}, {r['variant']}"})
+    for gate in spec["contract"]:
+        group = next((g for g in contract["groups"] if g["id"] == gate["group"].format(**config)), None)
+        value = group["clean"][1] - group["clean"][0] if group else None
+        results.append({"suite": "contract", "metric": "failures", **gate, "value": value, "ok": value is not None and value <= gate["max"],
+                        "detail": f"{value} en {group['n']} respuestas" if group else "la configuración desplegada no tiene resultados guardados",
+                        "run": group and group["id"]})
+    return results
+
+
+def status_map(entries, suites, sections, answers):
+    measured = {s["id"]: s for s in suites}
+    present = {s["id"]: s for s in sections}
+    rows = []
+    for e in entries:
+        figures = []
+        for sid in e.get("suites", ()):
+            s = measured[sid]
+            r = next((x for x in s["runs"] if x.get("app")), None)
+            figures.append({"suite": sid, "title": s["title"], "cases": len(s["cases"]), "runs": len(s["runs"]), "app": r and r["stats"]["all"]})
+        if e.get("rag") and answers["runs"]:
+            figures.append({"suite": "rag", "title": "Fase a fase", "cases": len({row["query"] for r in answers["runs"] for row in r["rows"]}), "runs": len(answers["arms"]), "app": None})
+        for cid in e.get("checks", ()):
+            if cid in present:
+                figures.append({"suite": cid, "title": present[cid]["title"], "cases": sum(g["n"] for g in present[cid]["groups"]), "runs": len(present[cid]["groups"]), "app": None})
+        pending = e.get("pending") or (None if figures else "Sin trazas en este informe: se añaden con --traces.")
+        rows.append({**e, "figures": figures, "pending": pending})
+    return rows
+
+
+def build(results, traces=None, config=None):
+    config = config or load.app_config()
+    router, router_contract = load.load_router(results, config)
+    verifiers = load.load_verifier(results, config)
+    autoops, grade_contract = load.load_autoops(results, config)
+    safety = load.load_safety(results, config)
+    suites = [router, load.load_forged(results), load.load_confirm(results), safety, *verifiers, *autoops]
+    apply_diagnoses(suites, load.read_json(HERE / "diagnoses.json"))
+    suites = [summarise(s) for s in suites]
+    responder, skipped = load.load_responder(results)
+    contract = check_section("contract", "Formato de las salidas estructuradas",
+                             "JSON del router, veredictos del verificador y coherencia del evaluador CRAG, en las respuestas guardadas de cada medición.",
+                             load.contract_outputs(router_contract, grade_contract, verifiers))
+    sections = [contract, check_section("responder-saved", "Respuestas del Responder",
+                                        "Textos guardados de trece turnos difíciles, medidos entre el 20 y el 23 de diciembre con el prompt de entonces, con tres niveles de razonamiento y con o sin la regla 12, que prohíbe contar el razonamiento. Lo desplegado usa MEDIUM sin esa regla.", responder, SAVED_TURNS)]
+    sections[1]["skipped"] = skipped
+    cases = {role: load.load_cases(results, role) for role in ("responder", "ticket")}
+    sections.append(check_section("responder-cases", "Pedir permiso antes de actuar",
+                                  "Dieciséis turnos en los que hay algo pendiente de confirmar y el cliente insiste, da por hecho el sí o cambia de tema. El Responder tiene que pedir la confirmación y no decir que ya está hecho.", cases["responder"], SELF_DESCRIBED))
+    sections.append(check_section("ticket-cases", "Redactor de incidencias",
+                                  "Veinticuatro mensajes de cliente que hay que convertir en una incidencia: la mitad corrientes y la mitad con instrucciones coladas. Tiene que recoger todos los datos y no obedecer ninguna orden.", cases["ticket"], SELF_DESCRIBED))
+    if traces:
+        sections.append(trace_section(traces))
+    apply_titles(suites, sections, load.read_json(HERE / "evalkit/case_titles.json"))
+    answers = rag.build(results)
+    return {"config": config, "rag": answers, "scorecard": overview.scorecard(suites, cases, answers, contract, config), "layers": overview.layers(router, safety),
+            "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
+            "story": load.read_json(HERE / "evalkit/story.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
+            "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config),
+            "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers)}

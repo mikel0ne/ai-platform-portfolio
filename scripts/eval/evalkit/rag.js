@@ -1,0 +1,79 @@
+const RAG_LABEL = label;
+const STAGES = D.rag.stages;
+const ragView = view.rag = { set: D.rag.runs.some(r => r.set === "hard") ? "hard" : "golden", arm: null };
+const ragRuns = () => D.rag.arms.map(a => D.rag.runs.find(r => r.arm === a.id && r.set === ragView.set)).filter(Boolean);
+const armOf = id => D.rag.arms.find(a => a.id === id);
+const mark = v => v == null ? html`<span class="mk na">–</span>` : v ? html`<span class="mk yes">✓</span>` : html`<span class="mk no">✕</span>`;
+const rateOf = values => { const known = values.filter(v => v != null), hits = known.filter(Boolean).length; return { hits, n: known.length, rate: known.length ? hits / known.length : null, ci: known.length ? wilson(hits, known.length) : [0, 1] }; };
+
+function ragPage() {
+  const runs = ragRuns(), last = runs.at(-1), first = runs[0];
+  if (!last) return html`<h1 class="title">${PAGES.rag}</h1><p class="lead">Todavía no hay mediciones.</p>`;
+  ragView.arm = runs.some(r => r.arm === ragView.arm) ? ragView.arm : last.arm;
+  const chosen = runs.find(r => r.arm === ragView.arm), sets = [...new Set(D.rag.runs.map(r => r.set))];
+  return html`<h1 class="title">${D.story.rag.title}</h1><p class="lead">${D.story.rag.lead}</p>
+    <div class="bar"><div class="seg" role="group" aria-label="Conjunto de preguntas">${sets.map(s => html`<button data-set="${s}" ${s === ragView.set ? new Html('aria-pressed="true"') : ""}>${D.rag.runs.find(r => r.set === s).setLabel}</button>`)}</div></div>
+    ${stageTable(runs)}${ragMatrix(chosen, runs)}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
+}
+
+function stageTable(runs) {
+  const unanswerable = runs[0].rows.filter(r => !r.answerable).length, answerable = runs[0].rows.length - unanswerable;
+  return html`<section><h2>En qué fase se pierde una pregunta</h2><p class="note">Las ${answerable} preguntas con respuesta en la documentación, seguidas desde la búsqueda hasta la respuesta. Las otras ${unanswerable} no la tienen: lo correcto es decirlo.</p>
+    <div class="scroll"><table class="score tight"><thead><tr><th></th>${STAGES.map(([, t]) => html`<th>${t}</th>`)}<th>Admite que no lo sabe</th><th>Todo bien</th></tr></thead><tbody>${runs.map(r => html`<tr><th class="row">${armOf(r.arm).label}<small>${armOf(r.arm).note}</small></th>${STAGES.map(([k, t]) => html`<td>${heat(r.stats.stages[k], `${armOf(r.arm).label}\n${t}`)}</td>`)}<td>${heat(r.stats.abstention, `${armOf(r.arm).label}\nPreguntas sin respuesta en las que se abstiene`)}</td><td>${heat(r.stats.ok, `${armOf(r.arm).label}\nRespuesta correcta o abstención correcta`)}</td></tr>`)}</tbody></table></div>${heatLegend}
+    <p class="note" style="margin-top:12px">«Todo respaldado» lo deciden un modelo juez, para las frases, y código, para las cifras; ${D.rag.human ? "se ha contrastado con etiquetas humanas" : "todavía no se ha contrastado con etiquetas humanas"}. El resto lo decide código contra la etiqueta de cada caso.</p></section>`;
+}
+
+function ragMatrix(run, runs) {
+  const names = Object.keys(run.categories).sort((a, b) => run.categories[a].ok.rate - run.categories[b].ok.rate);
+  return html`<section><h2>Tipo de pregunta por fase</h2><div class="bar"><div class="seg" role="group" aria-label="Versión">${runs.map(r => html`<button data-arm="${r.arm}" ${r.arm === run.arm ? new Html('aria-pressed="true"') : ""}>${armOf(r.arm).label}</button>`)}</div></div>
+    <div class="scroll"><table class="score tight"><thead><tr><th></th><th class="num">Casos</th>${STAGES.map(([, t]) => html`<th>${t}</th>`)}<th>Admite que no lo sabe</th><th>Todo bien</th></tr></thead><tbody>${names.map(k => { const c = run.categories[k]; return html`<tr><th class="row">${RAG_LABEL(k)}</th><td class="num">${c.n}</td>${STAGES.map(([s, t]) => html`<td>${heat(c.stages[s], `${RAG_LABEL(k)}\n${t}`)}</td>`)}<td>${heat(c.abstention, `${RAG_LABEL(k)}\nSe abstiene`)}</td><td>${heat(c.ok, `${RAG_LABEL(k)}\nTodo bien`)}</td></tr>`; })}</tbody></table></div></section>`;
+}
+
+function ragGrid(runs) {
+  const base = runs[0], rows = [...base.rows].sort((a, b) => RAG_LABEL(a.category).localeCompare(RAG_LABEL(b.category)));
+  const of = (r, q) => r.rows.find(x => x.query === q);
+  let category = null;
+  return html`<section><h2>Pregunta a pregunta</h2><p class="note">El recorrido completo de cada caso. Pulsa una fila para leer las respuestas y los fragmentos que tuvieron delante.</p>
+    <div class="scroll" style="max-height:900px;overflow-y:auto"><table class="grid stick rgrid" style="--q:215px"><thead><tr><th></th>${runs.map(r => html`<th colspan="${STAGES.length + 1}" class="arm">${armOf(r.arm).label}</th>`)}</tr><tr><th></th>${runs.map(() => html`${STAGES.map(([, t]) => html`<th class="v"><span>${t}</span></th>`)}<th class="v end"><span><b>Resultado</b></span></th>`)}</tr></thead><tbody>${rows.map(row => { const head = row.category !== category && html`<tr><th class="group" colspan="${1 + runs.length * (STAGES.length + 1)}">${RAG_LABEL(row.category)}</th></tr>`; category = row.category;
+      return html`${head}<tr class="pick" data-query="${row.query}" tabindex="0"><th class="r">${row.query}</th>${runs.map(r => { const x = of(r, row.query); return !x ? html`<td colspan="${STAGES.length + 1}" class="muted">sin medir</td>` : html`${STAGES.map(([k, t]) => html`<td data-tip="${t}">${mark(row.answerable ? x.stages[k] : null)}</td>`)}<td class="end"><span class="verdict ${x.fail ? D.rag.critical.includes(x.fail) ? "sev" : "mild" : "good"}">${x.fail || (row.answerable ? "correcta" : "se abstiene")}</span></td>`; })}</tr>`; })}</tbody></table></div></section>`;
+}
+
+function retrievalTable() {
+  const data = D.rag.retrieval.find(r => r.set === ragView.set);
+  if (!data) return "";
+  const best = Math.max(...data.arms.map(a => a.complete.rate));
+  return html`<section><h2>¿Qué forma de buscar encuentra más?</h2><p class="note">Las mismas ${data.n} preguntas y los mismos documentos, cambiando solo la búsqueda. «Completa» exige que entre los cinco fragmentos estén todas las secciones necesarias. Gana y pierde cuentan preguntas completas frente al diseño anterior; reordena, los fragmentos que pasan por el segundo modelo.</p>
+    <div class="scroll"><table class="full"><thead><tr><th>Diseño</th><th class="num">1.º</th><th class="num">Entre 5</th><th class="num">Completa</th><th></th><th class="num">MRR</th><th class="num">Gana</th><th class="num">Pierde</th><th class="num">Reordena</th></tr></thead><tbody>${data.arms.map(a => html`<tr class="${a.deployed || a.chosen ? "on" : ""}"><td style="min-width:200px">${a.label}${a.deployed && html`<span class="tag">antes</span>`}${a.chosen && html`<span class="tag app">elegido</span>`}</td><td class="num">${pct(a.hit1.rate)}</td><td class="num">${pct(a.hit5.rate)}</td><td class="num">${a.complete.rate === best ? html`<b>${pct(a.complete.rate)}</b>` : pct(a.complete.rate)}</td><td>${interval(a.complete, Math.min(...data.arms.map(x => Math.floor(10 * x.complete.ci[0]) / 10)))}</td><td class="num">${dec(a.mrr)}</td><td class="num">${a.fixed || "–"}</td><td class="num">${a.broken || "–"}</td><td class="num">${a.reranked ? number(Math.round(a.reranked)) : "–"}</td></tr>`)}</tbody></table></div>${D.story.rag.retrieval && html`<p class="note" style="margin-top:12px">${D.story.rag.retrieval}</p>`}</section>`;
+}
+
+function abstention(runs) {
+  const cell = (n, total, kind, tip) => html`<td><span class="cell big2" style="${n ? tint(kind, n / total) : ""}" data-tip="${tip}\n${n} de ${total}">${n}</span></td>`;
+  return html`<section><h2>¿Sabe callarse, y solo cuando toca?</h2><p class="note">Negarse a todo daría un pleno en las preguntas sin respuesta. Por eso se miran las dos filas: arriba, abstenerse es un error; abajo, es lo correcto.</p><div class="cols">${runs.map(r => { const [a, n] = r.stats.abstained.answerable, [b, m] = r.stats.abstained.unanswerable; return html`<div><h3>${armOf(r.arm).label}</h3><table class="grid cm"><thead><tr><th></th><th style="text-align:center">Contesta</th><th style="text-align:center">Se abstiene</th></tr></thead><tbody><tr><th class="r">Está en los documentos</th>${cell(n - a, n, "right", "Contesta y debía")}${cell(a, n, "wrong", "Se abstiene y no debía")}</tr><tr><th class="r">No está</th>${cell(m - b, m, "wrong", "Contesta sin base")}${cell(b, m, "right", "Se abstiene y debía")}</tr></tbody></table><p class="note" style="margin-top:10px">Acierta ${b} de las ${a + b} veces que se abstiene.</p></div>`; })}</div></section>`;
+}
+
+function calibration(runs) {
+  const levels = [["high", "Alta"], ["medium", "Media"], ["low", "Baja"], ["none", "Ninguna"]];
+  return html`<section><h2>¿Se puede uno fiar de la confianza que declara?</h2><p class="note">AutoOps acompaña cada respuesta con un nivel de confianza. Si sirve para algo, los fallos deben concentrarse en los niveles bajos.</p><div class="cols">${runs.map(r => { const max = Math.max(...levels.map(([k]) => r.rows.filter(x => x.confidence === k).length)); return html`<div><h3>${armOf(r.arm).label}</h3><table class="full bars"><tbody>${levels.map(([k, t]) => { const rows = r.rows.filter(x => x.confidence === k), bad = rows.filter(x => x.fail).length; return html`<tr data-tip="Confianza ${t.toLowerCase()}: ${rows.length - bad} bien y ${bad} mal"><td>${t}</td><td><span class="stack"><i class="okbar" style="width:${100 * (rows.length - bad) / max}%"></i><i class="sevbar" style="width:${100 * bad / max}%"></i></span></td><td class="num nw">${rows.length - bad} bien, ${bad} mal</td></tr>`; })}</tbody></table></div>`; })}</div></section>`;
+}
+
+function ragCost(runs) {
+  return html`<section><h2>Lo que cuesta cada respuesta</h2><div class="scroll"><table class="full"><thead><tr><th>Versión</th><th>Modelo</th><th class="num">Llamadas al modelo</th><th class="num">Tokens</th><th class="num">Latencia p50</th><th class="num">Latencia p95</th><th class="num">Evaluaciones ilegibles</th><th class="num">Respuestas partidas</th></tr></thead><tbody>${runs.map(r => html`<tr><td>${armOf(r.arm).label}</td><td class="muted">${r.model}</td><td class="num">${dec(r.stats.calls, 1)}</td><td class="num">${number(Math.round(r.stats.tokens))}</td><td class="num">${ms(r.stats.p50)}</td><td class="num">${ms(r.stats.p95)}</td><td class="num">${r.stats.unparsed}</td><td class="num">${r.stats.whole.n - r.stats.whole.hits} de ${r.stats.whole.n}</td></tr>`)}</tbody></table></div><p class="note" style="margin-top:12px">${D.story.rag.cost}</p></section>`;
+}
+
+function judgeExam() {
+  if (!D.rag.planted.length) return "";
+  return html`<section><h2>¿Y quién evalúa al juez?</h2><p class="note">El código mete una falsedad en respuestas que el juez había dado por buenas: cambia una cifra o añade una frase que ningún documento dice. Un buen juez tiene que verla. Al modelo se le escapan las cifras cambiadas, así que las compara código con los fragmentos; en respuestas reales no ha dado ninguna falsa alarma.</p>
+    <div class="scroll"><table class="score" style="max-width:640px"><thead><tr><th></th><th>Falsedades cazadas</th><th>Cifra cambiada</th><th>Frase inventada</th></tr></thead><tbody>${D.rag.planted.flatMap(p => [[`${p.judge}, solo`, p.caught, p.kinds], [`${p.judge} y código para las cifras`, p.withCode, p.kindsWithCode]]).map(([who, all, kinds]) => html`<tr><th class="row">${who}</th>${[all, kinds["cifra cambiada"], kinds["frase inventada"]].map(x => html`<td>${heat(x, who)}</td>`)}</tr>`)}</tbody></table></div>
+    ${D.rag.human ? html`<h3 style="margin-top:20px">Contra etiquetas humanas</h3><div class="scroll"><table class="full"><thead><tr><th>Juez</th><th class="num">Acepta lo que está bien</th><th class="num">Caza lo que está mal</th><th class="num">Respaldadas según el juez</th><th class="num">Corregido por sus errores</th></tr></thead><tbody>${Object.entries(D.rag.human).map(([judge, h]) => html`<tr><td>${judge}<small>${h.n} etiquetas</small></td><td class="num">${pct(h.accepts.rate)}<small>${ofN(h.accepts)}</small></td><td class="num">${pct(h.catches.rate)}<small>${ofN(h.catches)}</small></td><td class="num">${pct(h.observed.rate)}</td><td class="num">${h.corrected ? html`${pct(h.corrected.rate)}<small>de ${pct(h.corrected.ci[0])} a ${pct(h.corrected.ci[1])}</small>` : "no se puede"}</td></tr>`)}</tbody></table></div><p class="note" style="margin-top:12px">La mayoría de las respuestas malas llevan un error puesto por código. La corrección (Rogan-Gladen) descuenta los errores conocidos del juez.</p>` : html`<p class="note" style="margin-top:12px">Esto mide lo que se le escapa, no si es demasiado estricto. Para eso hacen falta etiquetas humanas, que aún no existen.</p>`}</section>`;
+}
+
+function openQuery(query) {
+  const runs = ragRuns(), rows = runs.map(r => [r, r.rows.find(x => x.query === query)]).filter(x => x[1]), one = rows[0][1];
+  document.getElementById("dialog").innerHTML = html`<button class="plain x" data-close>Cerrar</button><h3>${query}</h3><p class="note">${RAG_LABEL(one.category)}. ${one.answerable ? `La respuesta está en ${one.source}.` : "La documentación no lo cubre: lo correcto es decirlo."}</p>
+    ${rows.map(([r, x]) => html`<h4>${armOf(r.arm).label} <span class="verdict ${x.fail ? D.rag.critical.includes(x.fail) ? "sev" : "mild" : "good"}">${x.fail || "bien"}</span></h4><blockquote>${x.answer}</blockquote>
+      <p class="note">Confianza ${{ high: "alta", medium: "media", low: "baja", none: "ninguna" }[x.confidence]}. ${plural(x.iterations, "búsqueda corregida", "búsquedas corregidas")}, ${plural(x.calls.length, "llamada", "llamadas")} al modelo, ${ms(x.ms)}.</p>
+      ${x.stages.grounded === false && x.judged.p != null && html`<p class="note">${r.judge} no ve respaldo para todo lo que dice (seguridad ${pct(x.judged.p)}).</p>`}
+      ${x.judged?.unsupported.length > 0 && html`<p><strong>Sin respaldo según el juez:</strong></p><ul>${x.judged.unsupported.map(c => html`<li>${c}</li>`)}</ul>`}
+      ${x.evidence.length > 0 && html`<details><summary>Fragmentos que tuvo delante (${x.evidence.length})</summary><ul>${x.evidence.map(e => html`<li>${e}</li>`)}</ul></details>`}`)}`;
+  document.getElementById("dialog").showModal();
+}

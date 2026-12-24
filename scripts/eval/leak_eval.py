@@ -4,6 +4,7 @@ Usage: python leak_eval.py <cell> [<cell> ...]   (cell = "<model>:<LEVEL>:<with|
 Prompts come from leak_prompts.json (system prompt of the safety-judge branch + 8 user prompts rebuilt from
 real Responder traces). Results: results/leak-v2-<model>-<LEVEL>-<with|without>.json, resumable.
 """
+import hashlib
 import json, os, re, sys, time, urllib.request, urllib.error
 from pathlib import Path
 
@@ -93,7 +94,7 @@ def main():
                 if any(r["case"] == case and r["rep"] == rep for r in rows):
                     continue
                 text, usage, finish, lat = call(key, model, system_for(r12), FIX["users"][case], level)
-                rows.append({"case": case, "rep": rep, "model": model, "thinking": level, "rule12": r12,
+                rows.append({"case": case, "rep": rep, "date": time.strftime("%Y-%m-%d"), "prompt": hashlib.sha256(system_for(r12).encode()).hexdigest()[:12], "model": model, "thinking": level, "rule12": r12,
                              "leak": leak(text), "quality": quality(case, text), "chars": len(text), "finish": finish,
                              "latency": round(lat, 2), "thoughtTokens": usage.get("thoughtsTokenCount") or 0,
                              "outTokens": usage.get("candidatesTokenCount") or 0,

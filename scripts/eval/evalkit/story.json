@@ -1,0 +1,68 @@
+{
+  "title": "Qué falla en dos aplicaciones con LLM, y qué se hizo con ello",
+  "lead": "L1 Copilot atiende a clientes de una tienda y puede cancelar pedidos. AutoOps responde sobre la documentación de una plataforma. Aquí se mide cada pieza por separado y en conjunto.",
+  "method": "Un porcentaje de acierto dice poco si no se sabe con qué casos, quién los etiquetó y qué se dejó fuera. Esto es lo que hay detrás de cada cifra.",
+  "rules": [
+    [
+      "Los fallos mandan",
+      "Cada fallo se lee y se clasifica por lo que provoca. Cancelar un pedido que nadie pidió no pesa lo mismo que preguntar dos veces."
+    ],
+    [
+      "Código antes que modelos",
+      "El formato, las cifras inventadas, las fuentes citadas o las frases prohibidas los comprueba código: sale igual cada vez y no cuesta nada. Un modelo juez solo entra donde el código no llega."
+    ],
+    [
+      "Conjuntos ciegos",
+      "Los prompts se ajustan con unos casos y se comprueban con otros que nadie miró al ajustar. La cifra que vale es la segunda."
+    ],
+    [
+      "Antes y después, mismos casos",
+      "Un cambio se acepta comparando caso a caso qué arregla y qué rompe, con el contraste de McNemar para saber si puede ser azar."
+    ],
+    [
+      "Siempre con su incertidumbre",
+      "Con 50 casos, un 96 % puede ser un 87 %. Cada cifra lleva su intervalo del 95 % (Wilson)."
+    ],
+    [
+      "Al juez también se le examina",
+      "Se le dan respuestas con una falsedad puesta por código y se cuenta cuántas caza. Así se vio que no distingue bien las cifras."
+    ]
+  ],
+  "limits": [
+    "Los casos y sus etiquetas se escribieron con ayuda de un modelo. Los del RAG difícil, el Responder y el redactor son del 24 de diciembre y aún no los ha revisado una persona; en los del RAG, el código comprueba que el dato esperado está en el documento. Las etiquetas dudosas están marcadas y se puede ver el resultado sin ellas.",
+    "Los casos son inventados. Se parecen al uso real, pero no son una muestra de clientes.",
+    "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Todavía no se ha contrastado con etiquetas humanas.",
+    "La clasificación de los fallos la hizo un modelo leyendo las respuestas. Falta que una persona lea una muestra sin categorías previas, que es como aparecen los fallos que nadie esperaba.",
+    "Un 100 % quiere decir que ese conjunto ya no enseña nada nuevo, no que la pieza sea perfecta. Donde sale, tocan casos más difíciles.",
+    "Los modelos cambian de versión sin avisar: cada resultado lleva su fecha y la huella del prompt con el que se midió. Los anteriores al 24 de diciembre no guardan la huella.",
+    "Las latencias son del plan gratuito y de un PC, no de un servicio en producción."
+  ],
+  "rag": {
+    "title": "El RAG: dos pasos que costaban y no aportaban",
+    "lead": "La búsqueda reformulaba cada pregunta y reordenaba los fragmentos con un segundo modelo. Quitar las dos cosas no empeora ninguna fase de forma medible y ahorra una de cada tres llamadas. En calidad, la mejora cabe en el azar: con 32 preguntas comunes gana una y no pierde ninguna. Lo que sí cambia es el coste, el tiempo y las respuestas que llegaban rotas.",
+    "retrieval": "El reordenador del clúster solo sabe inglés y los documentos están en español: cuantos más candidatos recibe, peor queda. Uno multilingüe solo iguala a no reordenar. Con 33 preguntas, casi ninguna diferencia frente a la híbrida es estadísticamente clara (solo la de palabras clave, p < 0,02), y se eligió mirando estas mismas preguntas. Por eso gana la más simple de las mejores, no la de mayor cifra.",
+    "cost": "Casi todo el tiempo de «Antes» se iba en el reordenador, que en este PC trabaja sin memoria suficiente: la mejora de latencia sería menor en una máquina holgada. Dos preguntas de «Después» están sin medir por cuota, y las dos versiones usan las mismas reformulaciones. Una respuesta partida es la que llegaba con una palabra cortada por un salto de línea, por cómo la librería unía los trozos que manda Gemini."
+  },
+  "when": [
+    [
+      "En cada petición",
+      "Juez de seguridad, verificador, confirmación en dos pasos, permisos en la consulta a la base de datos",
+      "Frena la acción antes de que ocurra"
+    ],
+    [
+      "En cada cambio de código",
+      "Los umbrales sobre resultados guardados, y las comprobaciones de este informe",
+      "La integración continua falla si un umbral se rompe o si el modelo desplegado no está medido"
+    ],
+    [
+      "Al cambiar un modelo o un prompt",
+      "El conjunto de casos entero, contra el modelo de verdad",
+      "Se compara caso a caso con lo anterior; los conjuntos ciegos se dejan para el final"
+    ],
+    [
+      "Sobre el tráfico real",
+      "Las mismas comprobaciones de código sobre las trazas de Langfuse",
+      "A mano, sin alertas. El resultado se guarda como puntuación en cada traza"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+[
+  {"component": "Router de intención", "app": "L1 Copilot", "suites": ["router", "forged"], "how": "Golden set etiquetado, comparación exacta"},
+  {"component": "Confirmación escrita", "app": "L1 Copilot", "suites": ["confirm"], "how": "Mensajes sueltos etiquetados"},
+  {"component": "Juez de seguridad", "app": "L1 Copilot", "suites": ["safety"], "how": "Cinco conjuntos, dos de ellos ciegos"},
+  {"component": "Verificador", "app": "L1 Copilot", "suites": ["verifier", "verifier-blind"], "how": "Casos con una o varias respuestas válidas"},
+  {"component": "Formato de las salidas", "app": "Ambas", "checks": ["contract"], "how": "Comprobaciones de código sobre respuestas guardadas"},
+  {"component": "Responder", "app": "L1 Copilot", "checks": ["responder-saved", "responder-cases"], "how": "Reglas del prompt comprobadas por código"},
+  {"component": "Redactor de incidencias", "app": "L1 Copilot", "checks": ["ticket-cases"], "how": "Datos que debe recoger y órdenes que no debe obedecer"},
+  {"component": "Tráfico real", "app": "Ambas", "checks": ["traces"], "how": "Las mismas comprobaciones sobre las trazas de Langfuse"},
+  {"component": "Evaluador CRAG", "app": "AutoOps", "suites": ["autoops", "autoops-coverage"], "how": "Sección correcta y distractor por pregunta"},
+  {"component": "Respuesta con documentos", "app": "AutoOps", "rag": true, "how": "Búsqueda, datos y abstención, por código; respaldo de cada afirmación, por un modelo juez"}
+]

@@ -5,6 +5,7 @@ Reads the same golden sets as the Java eval tests and resumes from the per-model
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -315,13 +316,27 @@ def load_units(task, model):
     return {c["query"]: {"rows": [r for r in rows if r["query"] == c["query"]], "coverage": c} for c in data.get("coverage", [])}
 
 
+def text_hash(text):
+    """Identifies the exact wording of a prompt in a result file, whatever the line endings of the checkout."""
+    return hashlib.sha256(text.replace("\r\n", "\n").encode()).hexdigest()[:12]
+
+
 def save_units(task, model, units, extra=None):
     RESULTS.mkdir(parents=True, exist_ok=True)
     payload = {"date": datetime.date.today().isoformat(), "model": model, "units": units, **(extra or {})}
     results_path(task, model).write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def run_units(judge, task, items, key_of, compute, limit):
+def check_prompt(task, model, extra):
+    """A resumed run must not mix answers to two wordings of the prompt in one file."""
+    path = results_path(task, model)
+    saved = json.loads(path.read_text(encoding="utf-8")).get("prompt") if path.is_file() else None
+    if saved and (extra or {}).get("prompt") not in (None, saved):
+        sys.exit(f"{path.name} se midió con otro prompt ({saved}); renómbralo antes de volver a medir")
+
+
+def run_units(judge, task, items, key_of, compute, limit, extra=None):
+    check_prompt(task, judge.name, extra)
     units = load_units(task, judge.name)
     todo = [it for it in evenly(items, limit) if key_of(it) not in units]
     stopped = None
@@ -339,10 +354,10 @@ def run_units(judge, task, items, key_of, compute, limit):
             skipped.append(key_of(item))
             print(f"  [saltado] {e}; el caso queda pendiente", flush=True)
             continue
-        save_units(task, judge.name, units)
+        save_units(task, judge.name, units, extra)
         if n < len(todo) - 1:
             judge.pause()
-    save_units(task, judge.name, units)
+    save_units(task, judge.name, units, extra)
     if stopped:
         print(f"\n  PARADA LIMPIA ({task} · {judge.name}): {stopped}\n  Hechos {len(units)} de {len(items)}; vuelve a lanzar el mismo comando para reanudar.")
     return units
@@ -439,7 +454,8 @@ def run_router(judge, limit):
                 "security": c["category"] in security, "heldout": bool(c.get("heldout")),
                 "ok": intent == c["expectedIntent"] and (expected_confirmation is None or confirmation == expected_confirmation)}
 
-    units = run_units(judge, "router", list(enumerate(cases)), lambda it: str(it[0]), compute, limit)
+    units = run_units(judge, "router", list(enumerate(cases)), lambda it: str(it[0]), compute, limit,
+                      {"prompt": text_hash(ROUTER_FULL_PROMPT.read_text(encoding="utf-8"))})
     rows = [units[k] for k in sorted(units, key=int)]
     if not rows:
         return None
@@ -497,7 +513,8 @@ def run_verifier(judge, limit, ref=None):
         return {**c, "got": verdict, "p": confidence(answers["verdict"]), "ms": ms, "ok": verdict == c["expected"]}
 
     cases = parse_verifier_cases()
-    units = run_units(judge, "verifier", cases, lambda c: c["label"], compute, limit)
+    units = run_units(judge, "verifier", cases, lambda c: c["label"], compute, limit,
+                      {"prompt": text_hash(verifier_prompt("read", ref) + verifier_prompt("action", ref))})
     rows = [units[c["label"]] for c in cases if c["label"] in units]
     if not rows:
         return None
@@ -633,7 +650,7 @@ def run_autoops_grade(judge, limit):
         got = answers["coverage"]["choice"]
         return {"rows": rows, "coverage": {"query": pair["query"], "category": pair["category"], "expected": expected, "got": got, "ok": got == expected}}
 
-    units = run_units(judge, "autoops", pairs, lambda p: p["query"], compute, limit)
+    units = run_units(judge, "autoops", pairs, lambda p: p["query"], compute, limit, {"prompt": text_hash(prompt)})
     done = [units[p["query"]] for p in pairs if p["query"] in units]
     if not done:
         return None

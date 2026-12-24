@@ -65,7 +65,9 @@ def load(model, variant):
 
 def save(model, variant, units):
     de.RESULTS.mkdir(parents=True, exist_ok=True)
-    path(model, variant).write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "model": model, "variant": variant, "units": units},
+    template = VARIANT_FILE if variant == "B" else de.ROUTER_FULL_PROMPT
+    path(model, variant).write_text(json.dumps({"date": time.strftime("%Y-%m-%d"), "model": model, "variant": variant,
+                                                "prompt": de.text_hash(template.read_text(encoding="utf-8")), "units": units},
                                                ensure_ascii=False, indent=1), encoding="utf-8")
 
 

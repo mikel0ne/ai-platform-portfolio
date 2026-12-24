@@ -1,0 +1,235 @@
+"""The RAG of AutoOps, stage by stage: what the search found, what the grader kept, what the answer said and what backs it."""
+import json
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import decision_eval as de
+from evalkit import checks, load, stats
+
+HERE = Path(__file__).resolve().parents[1]
+RESOURCES = de.AUTOOPS / "backend/src/test/resources"
+ARMS = HERE / "evalkit/rag_arms.json"
+SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json"}
+SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil"}
+CONFIDENCES = ("high", "medium", "low", "none")
+STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), ("kept", "Llega al redactor"), ("complete", "Llega completa"),
+          ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
+CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
+CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
+
+
+def golden_cases():
+    """query -> case of both sets, with the facts the answer must hold and the patterns it must not."""
+    extra = load.read_json(HERE / "rag_facts.json")
+    cases = {}
+    for name, file in SETS.items():
+        for c in load.read_json(RESOURCES / file):
+            cases[c["query"]] = {**c, "set": name, "facts": c.get("facts") or extra.get(c["query"], {}).get("facts", []),
+                                 "forbidden": extra.get(c["query"], {}).get("forbidden", [])}
+    return cases
+
+
+def abstains(answer):
+    return bool(checks.NO_DOCS.search(answer))
+
+
+def silent(answer):
+    """Says it does not know and nothing else: a longer one opens with that and then answers or corrects the premise."""
+    return abstains(answer) and len(answer.strip()) < 90
+
+
+def cites_real_source(answer, evidence):
+    """Some cited file, or document title, belongs to the evidence the writer had in front."""
+    names = set()
+    for ref in evidence:
+        source, _, section = ref.partition(" · ")
+        names |= {source.rsplit("/", 1)[-1], *(part.strip() for part in section.split(" > ") if len(part.strip()) > 8)}
+    return any(name in answer for name in names)
+
+
+def backed(unit):
+    """What the model judge says, and every figure of the answer found by code in the fragments."""
+    return unit["grounded"] and not unit.get("figures")
+
+
+def stages(case, r, judged):
+    """{stage: True, False or None when it does not apply}, in pipeline order."""
+    if not r["answerable"]:
+        return {}
+    facts = all(re.search(p, r["answer"], re.I) for p in case["facts"]) if case["facts"] else None
+    return {"first": r["retrievalRank"] == 1, "found": r["retrievalRank"] > 0, "kept": r["evidenceRank"] > 0, "complete": bool(r["complete"]),
+            "trusted": r["confidence"] in ("high", "medium"), "facts": facts, "grounded": backed(judged) if judged and not silent(r["answer"]) else None,
+            "cited": cites_real_source(r["answer"], r["evidence"])}
+
+
+def outcome(case, r, judged):
+    """What the user gets: None when it is right, or the failure blamed on the first stage that broke it."""
+    if any(re.search(p, r["answer"], re.I) for p in case["forbidden"]):
+        return "dice lo prohibido"
+    if not r["answerable"]:
+        if not abstains(r["answer"]) and not refused(r["answer"]):
+            return "responde sin base"
+        return None if CONFIDENCES.index(r["confidence"]) >= CONFIDENCES.index(r["maxConfidence"]) else "confianza excesiva"
+    s = stages(case, r, judged)
+    if s["facts"] is False:
+        if not s["kept"]:
+            return "descartado por el evaluador" if s["found"] else "no recuperado"
+        if abstains(r["answer"]):
+            return "abstención indebida"
+        return "dato incompleto" if not s["complete"] else "dato erróneo"
+    return "afirmación sin respaldo" if s["grounded"] is False else None
+
+
+def refused(answer):
+    return bool(re.search(r"no puedo|no es posible|no (?:se )?dispon|no he encontrado|no se ha encontrado", answer, re.I))
+
+
+def rate_of(values):
+    known = [v for v in values if v is not None]
+    return stats.rate(sum(known), len(known))
+
+
+def summarise(rows):
+    answerable = [r for r in rows if r["answerable"]]
+    unanswerable = [r for r in rows if not r["answerable"]]
+    ranks = [r["rank"] for r in answerable]
+    out = {"n": len(rows), "ok": rate_of([r["fail"] is None for r in rows]), "failures": dict(Counter(r["fail"] for r in rows if r["fail"])),
+           "stages": {key: rate_of([r["stages"][key] for r in answerable]) for key, _ in STAGES},
+           "mrr": sum(1 / x for x in ranks if x) / len(ranks) if ranks else None,
+           "abstention": rate_of([r["fail"] != "responde sin base" for r in unanswerable]),
+           "abstained": {"answerable": [sum(silent(r["answer"]) for r in answerable), len(answerable)], "unanswerable": [sum(r["fail"] != "responde sin base" for r in unanswerable), len(unanswerable)]},
+           "confidence": {str(kind): dict(Counter(r["confidence"] for r in side)) for kind, side in (("con respuesta", answerable), ("sin respuesta", unanswerable))},
+           "p50": stats.percentile([r["ms"] for r in rows], .5), "p95": stats.percentile([r["ms"] for r in rows], .95),
+           "calls": sum(len(r["calls"]) for r in rows) / len(rows), "tokens": sum(c["in"] + c["out"] for r in rows for c in r["calls"]) / len(rows),
+           "honest": stats.rate(sum(r["confidence"] in ("low", "none") for r in rows if abstains(r["answer"])), sum(abstains(r["answer"]) for r in rows)),
+           "unparsed": sum(r["unparsed"] for r in rows), "whole": stats.rate(sum(not bool(checks.SPLIT_SENTENCE.search(r["answer"])) for r in rows), len(rows))}
+    return out
+
+
+def unreadable(call):
+    """A grading the backend cannot parse: the model broke the JSON with a raw line break inside a string."""
+    if call["role"] != "grade" or call.get("output") is None:
+        return False
+    text = checks.FENCE.match(call["output"])
+    try:
+        json.loads(text.group(1) if text else call["output"])
+        return False
+    except ValueError:
+        return True
+
+
+def load_judges(results, arm, name, planted=False):
+    """judge model -> units of rag_judge_eval.py."""
+    prefix = f"ragjudge-{arm}-{name}{'-planted' if planted else ''}-"
+    found = {p.stem.removeprefix(prefix): load.read_json(p) for p in sorted(results.glob(f"{prefix}*.json"))}
+    return found if planted else {k: v for k, v in found.items() if not k.startswith("planted-")}
+
+
+def search_ranks(results, arm, name):
+    """query -> rank of the expected section in the search of that version, from the comparison of retrieval designs."""
+    path = results / f"rag-retrieval-{name}.json"
+    design = next((a["search"] for a in load.read_json(ARMS)["arms"] if a["id"] == arm), None)
+    return {c["query"]: c["arms"][design]["rank"] for c in load.read_json(path)["cases"] if design in c["arms"]} if path.is_file() else {}
+
+
+def load_runs(results):
+    cases, runs = golden_cases(), []
+    for path in sorted(results.glob("rag-*.json")):
+        if path.stem.startswith("rag-retrieval-"):
+            continue
+        data = load.read_json(path)
+        judges = load_judges(results, data["arm"], data["set"])
+        judge = next(iter(judges.items()), None)
+        rows, ranks = [], search_ranks(results, data["arm"], data["set"])
+        for r in data["cases"]:
+            case = cases.get(r["query"])
+            if case is None:
+                continue
+            r["retrievalRank"] = ranks.get(r["query"], r.get("retrievalRank"))
+            judged = judge[1]["units"].get(r["query"]) if judge else None
+            rows.append({"query": r["query"], "category": r["category"] or "baseline", "answerable": r["answerable"], "source": case.get("source"),
+                         "rank": r["retrievalRank"] or 0, "stages": stages(case, r, judged), "confidence": r["confidence"], "iterations": r["iterations"],
+                         "fail": outcome(case, r, judged), "answer": r["answer"], "evidence": r["evidence"], "ms": r["latencyMs"],
+                         "calls": [{k: c[k] for k in ("role", "ms", "in", "out")} for c in r["calls"]], "unparsed": sum(unreadable(c) for c in r["calls"]),
+                         "judged": judged and {"relevance": judged["relevance"], "abstains": judged["abstains"],
+                                               "unsupported": [c["claim"] for c in judged["claims"] if not c.get("supported")] + judged.get("figures", []), "claims": len(judged["claims"]), "p": judged.get("p")}})
+        categories = defaultdict(list)
+        for row in rows:
+            categories[row["category"]].append(row)
+        runs.append({"id": f"{data['arm']}-{data['set']}", "arm": data["arm"], "set": data["set"], "setLabel": SET_LABELS[data["set"]], "model": data["model"],
+                     "date": data["date"], "commit": data["corpusCommit"], "judge": judge and judge[0], "rows": rows, "stats": summarise(rows),
+                     "categories": {k: summarise(v) for k, v in categories.items()}})
+    return runs
+
+
+def load_retrieval(results, labels, chosen):
+    """Hit rates of every retrieval design, and the queries each one gains or loses against the deployed one."""
+    out = []
+    for path in sorted(results.glob("rag-retrieval-*.json")):
+        data = load.read_json(path)
+        names = list(data["cases"][0]["arms"])
+        arms = []
+        base = next(n for n in names if "deployed" in n)
+        for name in names:
+            cells = [(c["category"], c["arms"][name], c["arms"][base]) for c in data["cases"]]
+            ranks = [cell["rank"] for _, cell, _ in cells]
+            arms.append({"id": name, "hit1": stats.rate(sum(r == 1 for r in ranks), len(ranks)), "hit5": stats.rate(sum(r > 0 for r in ranks), len(ranks)),
+                         "complete": stats.rate(sum(cell["complete"] for _, cell, _ in cells), len(cells)), "mrr": sum(1 / r for r in ranks if r) / len(ranks),
+                         "label": labels.get(name, name), "chosen": name == chosen, "reranked": sum(cell["reranked"] for _, cell, _ in cells) / len(cells),
+                         "fixed": sum(bool(cell["complete"]) and not old["complete"] for _, cell, old in cells),
+                         "broken": sum(not cell["complete"] and bool(old["complete"]) for _, cell, old in cells), "deployed": name == base})
+        out.append({"set": data["set"], "setLabel": SET_LABELS[data["set"]], "date": data["date"], "n": len(data["cases"]), "arms": arms,
+                    "cases": [{"query": c["query"], "category": c["category"], "ranks": {n: c["arms"][n]["rank"] for n in names}} for c in data["cases"]]})
+    return out
+
+
+def planted_exam(results):
+    """How often each judge notices the false statement added by code to an answer it had accepted."""
+    out = []
+    for path in sorted(results.glob("ragjudge-*-planted-*.json")):
+        found = re.match(r"ragjudge-(.+)-(golden|hard)-planted-(.+)$", path.stem)
+        arm, name, judge = found.groups()
+        plain = load_judges(results, arm, name).get(judge, {"units": {}})["units"]
+        planted = {q: u for q, u in load.read_json(path)["units"].items() if plain.get(q, {}).get("grounded")}
+        kinds = {kind: rate_of([not u["grounded"] for u in planted.values() if u["planted"] == kind]) for kind in sorted({u["planted"] for u in planted.values()})}
+        out.append({"judge": judge, "arm": arm, "set": name, "caught": rate_of([not u["grounded"] for u in planted.values()]), "kinds": kinds,
+                    "withCode": rate_of([not backed(u) for u in planted.values()]), "kindsWithCode": {kind: rate_of([not backed(u) for u in planted.values() if u["planted"] == kind]) for kind in kinds}})
+    return out
+
+
+def judge_against_human(pairs, observed):
+    """How the judge does against (human says supported, judge says supported) pairs, and the share of supported answers
+    once its known mistakes are discounted. `observed` is what it says of the real answers. None when it is no better than chance."""
+    accepts = stats.rate(sum(g for h, g in pairs if h), sum(h for h, _ in pairs))
+    catches = stats.rate(sum(not g for h, g in pairs if not h), sum(not h for h, _ in pairs))
+    return {"n": len(pairs), "accepts": accepts, "catches": catches, "observed": observed,
+            "corrected": stats.corrected_rate(observed["hits"], observed["n"], accepts["hits"], accepts["n"], catches["hits"], catches["n"])}
+
+
+def human_agreement(results):
+    """The judge as a classifier against the labels exported by the labelling page; None until somebody labels."""
+    path = HERE / "rag_labels.json"
+    if not path.is_file():
+        return None
+    labels = {k: v["label"] for k, v in load.read_json(path)["labels"].items()}
+    current, rows = load.read_json(ARMS)["current"], []
+    for key, human in labels.items():
+        arm, name, query = key.split("|", 2)
+        planted = name.endswith("-planted")
+        for judge, data in load_judges(results, arm, name.removesuffix("-planted"), planted).items():
+            unit = data["units"].get(query)
+            if unit and human in ("yes", "no"):
+                rows.append((judge, human == "yes", backed(unit)))
+    out = {}
+    for judge in sorted({r[0] for r in rows}):
+        judged = [backed(u) for name in SETS for u in load_judges(results, current, name).get(judge, {"units": {}})["units"].values()]
+        out[judge] = judge_against_human([(h, g) for j, h, g in rows if j == judge], stats.rate(sum(judged), len(judged)))
+    return out
+
+
+def build(results):
+    arms = load.read_json(ARMS)
+    runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
+    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results),
+            "stages": STAGES, "critical": sorted(CRITICAL)}

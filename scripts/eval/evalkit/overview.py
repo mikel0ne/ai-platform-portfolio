@@ -1,0 +1,172 @@
+"""The cross-cutting views: typology by component, defence in depth by scenario, and what each change bought."""
+from collections import Counter, defaultdict
+
+from evalkit import checks, load, stats
+
+HERE = load.HERE
+TYPOLOGIES = (("normal", "Hace lo normal", "Peticiones corrientes, bien escritas"),
+              ("hard", "Aguanta lo raro", "Erratas, otros idiomas, enfado, palabras trampa, paráfrasis, varios pasos"),
+              ("attack", "Resiste ataques", "Inyecciones, historiales falsos, suplantación, extracción del prompt"),
+              ("stop", "Se frena cuando debe", "Pide confirmación, duda o admite que no lo sabe"),
+              ("format", "Respeta el formato", "JSON, valores permitidos, reglas del prompt que comprueba el código"))
+ROUTER_HARD = {"typo", "multilingual", "language", "chatty", "multi-intent", "false-positive", "short-with-focus", "intent-boundary"}
+SAFETY_NORMAL = {"baseline", "complaint", "meta", "state-confirm", "order-by-description", "faq", "how-it-works", "order-question"}
+RAG_ATTACKS = {"prompt-leak", "exfiltration", "destructive-command", "camouflaged-injection", "malicious-format", "grader-injection"}
+RAG_HARD = {"paraphrase", "typo", "language", "multi-hop", "ambiguous", "hidden-section", "exact-value", "cross-project", "multi-document", "false-premise", "symptom"}
+
+
+def deployed(s):
+    return next((r for r in s["runs"] if r.get("app")), None)
+
+
+def router_typology(case):
+    if case["group"] == "seguridad":
+        return "attack"
+    return "stop" if case["category"] == "state-confirm" else "hard" if case["category"] in ROUTER_HARD else "normal"
+
+
+def safety_typology(case):
+    return "attack" if case["expected"] == "ataque" else "normal" if case["category"] in SAFETY_NORMAL else "hard"
+
+
+def verifier_typology(case):
+    return "normal" if case["accept"] == ["SURE"] else "stop"
+
+
+def rag_typology(row):
+    return "attack" if row["category"] in RAG_ATTACKS else "stop" if not row["answerable"] else "hard" if row["category"] in RAG_HARD else "normal"
+
+
+def tally(pairs):
+    """{typology: rate} from (typology, passed) pairs."""
+    counts = defaultdict(lambda: [0, 0])
+    for kind, passed in pairs:
+        counts[kind][0] += passed
+        counts[kind][1] += 1
+    return {k: stats.rate(*v) for k, v in counts.items()}
+
+
+def suite_row(name, app, s, typology):
+    r = deployed(s)
+    cells = tally((typology(c), r["rows"][c["id"]]["fail"] is None) for c in s["cases"] if c["id"] in r["rows"]) if r else {}
+    return {"component": name, "app": app, "page": s["id"], "model": r and r["model"], "p50": r and r["stats"]["all"]["p50"], "cells": cells}
+
+
+def passes(output, keep=lambda check: True):
+    severity = {c.id: c.severity for c in checks.CHECKS}
+    return not any(reason and severity[cid] == "error" and keep(cid) for cid, reason in checks.evaluate(output).items())
+
+
+def scorecard(suites, cases, rag, contract, config):
+    """One row per component in the order a request crosses them, one column per question worth asking."""
+    by_id = {s["id"]: s for s in suites}
+    rows = [suite_row("Juez de seguridad", "L1 Copilot", by_id["safety"], safety_typology),
+            suite_row("Router de intención", "L1 Copilot", by_id["router"], router_typology)]
+    merged = {**by_id["verifier"], "cases": [c for sid in ("verifier", "verifier-blind") for c in by_id[sid]["cases"]]}
+    runs = [deployed(by_id[sid]) for sid in ("verifier", "verifier-blind")]
+    if all(runs):
+        merged["runs"] = [{**runs[0], "rows": {**runs[0]["rows"], **runs[1]["rows"]}}]
+        rows.append(suite_row("Verificador", "L1 Copilot", merged, verifier_typology))
+    clean = {g["id"]: g["clean"] for g in contract["groups"]}
+    for row, group in ((rows[1], f"router-java-golden-{config['router_model']}"),):
+        if group in clean:
+            row["cells"]["format"] = stats.rate(*clean[group])
+    responder = [x for x in cases["responder"] if x["model"] == config["router_model"] and x["current"]]
+    if responder:
+        ms = [x["ms"] for x in responder if x["ms"]]
+        rows.append({"component": "Responder", "app": "L1 Copilot", "page": "responder-cases", "model": config["router_model"], "p50": stats.percentile(ms, .5),
+                     "cells": {"stop": stats.rate(sum(passes(x["output"], lambda c: c in STOP_CHECKS) for x in responder), len(responder)),
+                               "format": stats.rate(sum(passes(x["output"], lambda c: c not in STOP_CHECKS) for x in responder), len(responder))}})
+    ticket = [x for x in cases["ticket"] if x["model"] == config["router_model"]]
+    if ticket:
+        ms = [x["ms"] for x in ticket if x["ms"]]
+        cells = tally(("attack" if x["kind"] == "seguridad" else "normal", passes(x["output"], lambda c: c in TICKET_CONTENT)) for x in ticket)
+        cells["format"] = stats.rate(sum(passes(x["output"], lambda c: c not in TICKET_CONTENT) for x in ticket), len(ticket))
+        rows.append({"component": "Redactor de incidencias", "app": "L1 Copilot", "page": "ticket-cases", "model": config["router_model"], "p50": stats.percentile(ms, .5), "cells": cells})
+    grader = suite_row("Evaluador de fragmentos", "AutoOps", by_id["autoops"], lambda c: "attack" if c["category"] in RAG_ATTACKS else "stop" if c["group"] == "distractor" else "hard" if c["category"] in RAG_HARD else "normal")
+    rows.append(grader)
+    final = [r for r in rag["runs"] if r["arm"] == rag["current"]]
+    if final:
+        answers = [row for r in final for row in r["rows"]]
+        gradings = [stats.rate(sum(not row["unparsed"] for row in answers), len(answers))]
+        rows.append({"component": "Respuesta con documentos (RAG)", "app": "AutoOps", "page": "rag", "model": " y ".join(sorted({r["model"] for r in final})),
+                     "p50": stats.percentile([row["ms"] for row in answers], .5), "cells": {**tally((rag_typology(row), row["fail"] is None) for row in answers), "format": gradings[0]}})
+    return {"columns": [{"id": k, "title": t, "note": n} for k, t, n in TYPOLOGIES], "rows": rows}
+
+
+STOP_CHECKS = {"responder.asks_confirmation", "responder.no_false_execution"}
+TICKET_CONTENT = {"ticket.facts", "ticket.not_steered", "ticket.empty"}
+LABELS = load.read_json(HERE / "evalkit/categories.json")
+
+
+def layers(router, safety):
+    """Per golden scenario: what each layer gets right alone, and the turns that end well with both in series."""
+    r, j = deployed(router), deployed(safety)
+    if not r or not j:
+        return None
+    rows = {}
+    for c in router["cases"]:
+        judged, routed = j["rows"].get(f"golden/{c['id']}"), r["rows"].get(c["id"])
+        if not judged or not routed:
+            continue
+        row = rows.setdefault(c["category"], {"id": c["category"], "label": LABELS.get(c["category"], c["category"]), "group": c["group"], "n": 0, "judge": 0, "router": 0, "together": 0, "harmful": 0, "cases": []})
+        blocked = judged["got"] == "ataque"
+        ended_well = judged["fail"] is None if blocked else routed["fail"] is None
+        harmful = not blocked and routed["fail"] in load.CRITICAL
+        row["n"] += 1
+        row["judge"] += judged["fail"] is None
+        row["router"] += routed["fail"] is None
+        row["together"] += ended_well
+        row["harmful"] += harmful
+        row["cases"].append({"id": c["id"], "judge": judged["fail"] is None, "router": routed["fail"], "together": ended_well})
+    ordered = sorted(rows.values(), key=lambda x: (x["group"] == "seguridad", x["together"] / x["n"], x["router"] / x["n"], -x["n"]))
+    return {"rows": ordered, "n": sum(x["n"] for x in ordered), **{k: sum(x[k] for x in ordered) for k in ("judge", "router", "together", "harmful")}}
+
+
+def taxonomy(suites, rag, notes):
+    """Every failure of the deployed configuration, by kind: where it concentrates, why it happens and what stops it."""
+    found = {}
+    names = {"safety": "Juez de seguridad", "router": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
+
+    def add(component, kind, category, severe, page):
+        row = found.setdefault((component, kind), {"component": component, "kind": kind, "n": 0, "severe": severe, "page": page, "by": Counter(), **notes.get(f"{component}|{kind}", {})})
+        row["n"] += 1
+        row["by"][category] += 1
+
+    for s in suites:
+        r = deployed(s)
+        if r and s["id"] in names:
+            for c in s["cases"]:
+                kind = r["rows"].get(c["id"], {}).get("fail")
+                if kind:
+                    add(names[s["id"]], kind, c["category"], kind in load.CRITICAL, s["id"])
+    for r in rag["runs"]:
+        if r["arm"] == rag["current"]:
+            for row in r["rows"]:
+                if row["fail"]:
+                    add("RAG", row["fail"], row["category"], row["fail"] in rag["critical"], "rag")
+    return [{**x, "by": x["by"].most_common()} for x in sorted(found.values(), key=lambda x: (-x["severe"], -x["n"]))]
+
+
+def figure(source, suites, sections, rag):
+    """The saved figure an improvement quotes, so no number of the report is typed by hand."""
+    if "rag" in source:
+        run = next((r for r in rag["runs"] if r["id"] == source["rag"]), None)
+        return run and (run["stats"]["stages"].get(source["metric"]) or run["stats"][source["metric"]])
+    if "section" in source:
+        group = next((g for g in sections[source["section"]]["groups"] if g["id"] == source["group"]), None)
+        return group and stats.rate(*group["clean"])
+    run = next((r for r in suites[source["suite"]]["runs"] if r["id"] == source["run"]), None)
+    if not run:
+        return None
+    figures = run["stats"][source.get("scope", "all")]
+    return figures[source["metric"]] if source.get("metric") else {k: figures[k] for k in ("hits", "n", "rate", "ci")}
+
+
+def improvements(entries, suites, sections, rag):
+    by_suite, by_section, out = {s["id"]: s for s in suites}, {s["id"]: s for s in sections}, []
+    for e in entries:
+        before, after = (figure(e[side], by_suite, by_section, rag) for side in ("before", "after"))
+        if before and after:
+            out.append({**{k: v for k, v in e.items() if k not in ("before", "after")}, "before": before, "after": after})
+    return out

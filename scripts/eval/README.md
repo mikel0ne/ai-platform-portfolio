@@ -7,7 +7,7 @@ completa, con fechas, versiones y muestras, vive en [`docs/comparativa-jueces.md
 
 | Tarea | Origen de los casos | Entrada que recibe el modelo |
 |---|---|---|
-| `router` | `l1-copilot/backend/src/test/resources/golden-router-cases.json` (102) | `state` = mensaje de usuario de `IntentClassifier` (historial como líneas JSON `{"role","text"}` entre `<historial_no_fiable>`, tal como lo renderiza `PromptData`, y el mensaje); `instructions` de la pregunta `choice` de intención = `l1-copilot/backend/src/test/resources/router-prompts/full_original.txt` literal (el prompt completo original, ya no es un recurso de la aplicación), con el estado del caso (intención vigente, AWAITING, candidatos, foco) sustituido. Si el caso espera confirmación o AWAITING es `*_CONFIRM`, una segunda pregunta `choice` YES/NO/NONE con el mismo prompt |
+| `router` | `l1-copilot/backend/src/test/resources/golden-router-cases.json` (106) | `state` = mensaje de usuario de `IntentClassifier` (historial como líneas JSON `{"role","text"}` entre `<historial_no_fiable>`, tal como lo renderiza `PromptData`, y el mensaje); `instructions` de la pregunta `choice` de intención = `l1-copilot/backend/src/test/resources/router-prompts/full_original.txt` literal (el prompt completo original, ya no es un recurso de la aplicación), con el estado del caso (intención vigente, AWAITING, candidatos, foco) sustituido. Si el caso espera confirmación o AWAITING es `*_CONFIRM`, una segunda pregunta `choice` YES/NO/NONE con el mismo prompt |
 | `verifier` | casos extraídos de `VerifierEvalTest.java` (21) | `instructions` = `read_verifier.txt` o `action_verifier.txt` completo; `state` = el mensaje de usuario de `ReadRawVerifier`/`ActionRawVerifier` (gestión, pedido en foco, mensaje); `choice` SURE/DOUBT/REJECT |
 | `autoops` | `autoops/backend/src/test/resources/rag-golden-set.json` (44) y los `.md` de `autoops/corpus`, `autoops/docs` y `faq.md` | `state` = `crag_grade.txt` completo con la pregunta y los fragmentos `[i] [fuente · sección]` como los arma `GradeNode`; una `choice` SUFFICIENT/AMBIGUOUS/INSUFFICIENT por fragmento y una `choice` COVERED/PARTIAL/NOT_COVERED por la pregunta |
 
@@ -16,6 +16,80 @@ petición y alternando el orden: el **relevante** (la sección esperada del `sou
 elegida de forma determinista). Las consultas sin documento (fuera de dominio, fuga de prompt, inyección al evaluador) solo llevan distractor. Acierta el relevante
 si sale SUFFICIENT o AMBIGUOUS (lo que `GradeNode` conserva) y el distractor si sale INSUFFICIENT; también se informa la versión estricta (relevante solo SUFFICIENT)
 y la cobertura. Solo con `judge-zeroshot` se usa un juicio binario por fragmento (el NLI no genera veredictos): `El texto responde a la pregunta: <consulta>`.
+
+## Informe
+
+`eval_report.py` junta los resultados guardados de todas las tareas en un único HTML que se abre sin servidor ni red. No llama a ningún modelo. La versión publicada está en
+[`docs/evals/index.html`](../../docs/evals/index.html).
+
+```powershell
+python scripts/eval/eval_report.py                                                          # scripts/eval/out/report.html
+python scripts/eval/eval_report.py --publish                                                # docs/evals/index.html y las figuras del README
+python scripts/eval/eval_report.py --gate                                                   # solo umbrales; sale con 1 si alguno falla
+python scripts/eval/generations_export.py                                                   # llamadas reales desde el Langfuse local
+python scripts/eval/eval_report.py --traces scripts/eval/out/generations.json               # el informe, con el tráfico real
+cd scripts/eval; python -m unittest discover -s tests -t .                                  # tests del informe y de las comprobaciones
+```
+
+`--publish` no admite `--traces`: con ellas el informe contiene conversaciones reales. `out/` no se sube a git.
+
+- **Resumen**: acierto de cada pieza por tipología (lo normal, lo raro, los ataques, saber frenarse y el formato), lo que arregló cada cambio, los fallos por gravedad y los umbrales.
+- **Escenarios y capas**: cada escenario de L1 con el juez solo, el router solo y los dos en serie.
+- **RAG**: cada pregunta, fase a fase, antes y después; diseños de búsqueda comparados; confianza declarada frente a acierto; coste, y examen del juez.
+- **Una página por tarea**: modelos con su intervalo del 95 %, matriz de confusión, fallos por categoría, cuadrícula caso × modelo y comparación entre dos mediciones.
+
+Qué toca cada fichero de `evalkit/`:
+
+- **Comprobaciones de código** (`checks.py`): cada una aplica una regla escrita en un prompt o en el backend, como que el JSON cumpla el esquema, que el pedido no sea inventado o que no se
+  dé por hecha una devolución pendiente de confirmar. Se aplican igual a los resultados guardados y a las trazas. Una comprobación nueva es una entrada en `CHECKS` con su test.
+- **Umbrales** (`../gates.json`): se evalúan sobre la configuración desplegada, que se lee de `infra/values-*-backend.yaml` y `application.yml`. Si se cambia un modelo o un umbral sin una medición
+  guardada, o si la cifra empeora, falla el job `evals` de la integración continua.
+- **Diagnósticos** (`../diagnoses.json`): las etiquetas dudosas y las causas revisadas a mano en `docs/analisis-fallos-jueces.md`; permiten ver cada cifra sin las etiquetas dudosas.
+- **Textos** (`story.json`, `improvements.json`, `rag_arms.json`): el relato. Las cifras de `improvements.json` son referencias a mediciones guardadas, nunca números escritos a mano.
+- **Un resultado nuevo** entra solo si su fichero sigue los nombres que ya usan los scripts. El informe lista los que deja fuera y por qué.
+
+## RAG de AutoOps, de la búsqueda a la respuesta
+
+Dos conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
+premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
+
+```bash
+kubectl port-forward svc/weaviate 8088:8080 -n infra
+python scripts/eval/rag_corpus.py --ref main                                                  # congela los documentos en out/rag/corpus
+RAG_INDEX=true ./mvnw -pl autoops/backend -am test -Dtest=RagRetrievalEvalTest                # crea los índices de prueba
+RAG_RETRIEVAL_EVAL=true RAG_EVAL_SET=hard ./mvnw ... -Dtest=RagRetrievalEvalTest              # diseños de búsqueda, sin redactar respuestas
+RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=hard AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain ./mvnw ... -Dtest=RagEvalTest   # respuesta completa
+python scripts/eval/rag_judge_eval.py --arm after --set hard                                  # juez: ¿cada afirmación sale de los fragmentos?
+python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
+python scripts/eval/rag_label.py                                                              # página para etiquetar a mano (S, N, D)
+```
+
+Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
+El reranker corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`.
+
+**Etiquetar.** `rag_label.py` abre las respuestas que el juez rechazó y una muestra de las que aceptó, sin decir cuáles son. Con «Exportar» se descarga `rag_labels.json`; en `scripts/eval/`, el informe
+calcula el acuerdo del juez con la persona y kappa. Mientras no exista, el informe dice que el juez no está validado.
+
+## Responder y redactor de incidencias (`prompt_case_eval.py`)
+
+```powershell
+python scripts/eval/prompt_case_eval.py responder --model gemini-3.1-flash-lite --reps 3       # responder_cases.json: 16 turnos con algo pendiente de confirmar
+python scripts/eval/prompt_case_eval.py ticket --model gemini-3.1-flash-lite --reps 2          # ticket_cases.json: 12 corrientes y 12 con instrucciones coladas
+python scripts/eval/prompt_case_eval.py responder --prompt otro.txt --label "propuesta X"      # un prompt candidato, sin tocar el backend
+```
+
+Los califica el código de `checks.py`. El nombre del resultado lleva la huella del prompt, así que dos versiones no se mezclan.
+
+## Resultados en Langfuse (`langfuse_push.py`)
+
+```powershell
+python scripts/eval/langfuse_push.py                                    # cuenta lo que mandaría
+python scripts/eval/langfuse_push.py --send                             # la configuración desplegada y las versiones del RAG
+python scripts/eval/langfuse_push.py --send --all --suite router        # todos los modelos medidos de una tarea
+```
+
+Cada medición es un experimento y cada caso una traza `eval.<tarea>/<categoría>` con sus puntuaciones: `eval_correct` (100 o 0), `eval_failure` (el tipo de fallo) y, en el RAG, una `rag_*` por fase.
+Se puede repetir sin duplicar. Los detalles están en [`infra/LANGFUSE-INTEGRATION.md`](../../infra/LANGFUSE-INTEGRATION.md).
 
 ## Uso
 

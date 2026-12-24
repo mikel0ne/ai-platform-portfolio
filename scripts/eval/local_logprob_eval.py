@@ -46,9 +46,17 @@ def load_units(task, model, mode="logprob"):
     return json.loads(path.read_text(encoding="utf-8"))["units"] if path.is_file() else {}
 
 
+def prompt_hash(task):
+    if task == "router":
+        return de.text_hash(de.ROUTER_FULL_PROMPT.read_text(encoding="utf-8"))
+    if task == "verifier":
+        return de.text_hash(de.verifier_prompt("read", None) + de.verifier_prompt("action", None))
+    return de.text_hash((de.AUTOOPS / "backend/src/main/resources/prompts/crag_grade.txt").read_text(encoding="utf-8"))
+
+
 def save_units(task, model, units, mode="logprob"):
     de.RESULTS.mkdir(parents=True, exist_ok=True)
-    payload = {"date": time.strftime("%Y-%m-%d"), "model": model, "method": METHODS[mode], "units": units}
+    payload = {"date": time.strftime("%Y-%m-%d"), "model": model, "method": METHODS[mode], "prompt": prompt_hash(task), "units": units}
     results_path(task, model, mode).write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

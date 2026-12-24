@@ -1,0 +1,31 @@
+{
+  "current": "after",
+  "arms": [
+    {"id": "before", "label": "Antes", "search": "variants+rerank@5 (deployed)", "note": "Reordena 5 por búsqueda; la confianza mira las reformulaciones"},
+    {"id": "after", "label": "Después", "search": "hybrid", "note": "Búsqueda híbrida sin reordenar; la confianza mira la pregunta; abstenerse lo decide el código"}
+  ],
+  "retrieval": {
+    "chosen": "hybrid",
+    "labels": {
+      "keyword": "Solo palabras clave (BM25)",
+      "vector": "Solo vectores",
+      "hybrid": "Híbrida",
+      "hybrid+rerank@5": "Híbrida, reordena 5",
+      "hybrid+rerank@20": "Híbrida, reordena 20",
+      "variants+rerank@5 (deployed)": "Con reformulaciones, reordena 5 en cada una",
+      "variants, no rerank": "Con reformulaciones, sin reordenar",
+      "variants@10+rerank once": "Con reformulaciones, reordena 10 una vez",
+      "variants@20+rerank once": "Con reformulaciones, reordena 20 una vez",
+      "variants@40+rerank once": "Con reformulaciones, reordena 40 una vez",
+      "context in vector: hybrid": "Título en el vector: híbrida",
+      "context in vector: variants, no rerank": "Título en el vector: sin reordenar",
+      "context in vector: variants@20+rerank once": "Título en el vector: reordena 20 una vez",
+      "extra documents: variants@20+rerank once": "Reordena 20 una vez, con los ADR también en inglés",
+      "bge-reranker-base: hybrid+rerank@20": "Híbrida, reordena 20 con un modelo multilingüe",
+      "bge-reranker-base: variants@20+rerank once": "Con reformulaciones, reordena 20 con un modelo multilingüe",
+      "context in text: hybrid": "Título en el texto: híbrida",
+      "context in text: variants, no rerank": "Título en el texto: sin reordenar",
+      "context in text: variants@20+rerank once": "Título en el texto: reordena 20 una vez"
+    }
+  }
+}
