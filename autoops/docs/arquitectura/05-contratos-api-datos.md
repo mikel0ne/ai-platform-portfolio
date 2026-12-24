@@ -85,7 +85,8 @@ configurado responde `401`.
 
 Sin autenticación en el MVP (solo lectura de documentación pública interna). Reutiliza el núcleo RAG. Está limitado
 por un contador **global** en memoria (`autoops.search.max-requests-per-minute`, 30 por defecto): al superarlo
-responde `429` sin llamar al LLM, y solo vale con una réplica. Si el modelo falla o agota su cuota responde `503`
+responde `429` sin llamar al LLM, y solo vale con una réplica. Si el modelo falla o agota su cuota devuelve los
+documentos encontrados, sin comprobar y con confianza `low`; si tampoco puede buscar por el modelo, responde `503`
 (`application/problem+json`) y no `500`.
 
 ### POST `/search`

@@ -127,6 +127,10 @@ propio…) con el modelo de `chat-model-name`; los embeddings siguen en Gemini, 
 consulta falla, `WeaviateGateway` busca solo con BM25 (`alpha` 0) y marca el span con `keywordOnly`, en lugar de
 responder 503.
 
+**Sin modelo de chat, los documentos sin comprobar.** Si no contesta el evaluador, la búsqueda devuelve lo que encontró con confianza
+`low`, o lo que aprobó la vuelta anterior; si no contesta el redactor, `/search` lo dice y enseña esos documentos. Los errores que sí salen,
+por HTTP o por MCP, llevan un mensaje propio (`PublicError`): nunca el del proveedor.
+
 ## 4. Añadir un proveedor nuevo (receta)
 
 Ejemplo: Azure OpenAI. Total: 1 dependencia + 1 clase + configuración. Cero cambios en tools, RAG, CRAG o K8s.
