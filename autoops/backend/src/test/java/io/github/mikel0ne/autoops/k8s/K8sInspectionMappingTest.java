@@ -5,6 +5,7 @@ import io.github.mikel0ne.autoops.k8s.model.PodDiagnosis;
 import io.github.mikel0ne.autoops.k8s.model.PodStatus;
 import io.fabric8.kubernetes.api.model.Event;
 import io.fabric8.kubernetes.api.model.EventBuilder;
+import io.fabric8.kubernetes.api.model.MicroTime;
 import io.fabric8.kubernetes.api.model.Pod;
 import io.fabric8.kubernetes.api.model.PodBuilder;
 import org.junit.jupiter.api.Test;
@@ -106,6 +107,25 @@ class K8sInspectionMappingTest {
 
         assertThat(recent).hasSize(K8sInspectionService.MAX_EVENTS);
         assertThat(recent.get(recent.size() - 1).reason()).isEqualTo("r" + (K8sInspectionService.MAX_EVENTS + 9));
+    }
+
+    @Test
+    void the_age_of_an_event_without_the_old_timestamps_comes_from_the_new_ones() {
+        String anHourAgo = Instant.now().minusSeconds(3700).toString();
+        String aMinuteAgo = Instant.now().minusSeconds(70).toString();
+        Event scheduled = new EventBuilder().withReason("Scheduled").withEventTime(new MicroTime(anHourAgo)).build();
+        Event repeated = new EventBuilder(scheduled).withNewSeries().withLastObservedTime(new MicroTime(aMinuteAgo)).endSeries().build();
+        Event bare = new EventBuilder().withNewMetadata().withCreationTimestamp(anHourAgo).endMetadata().build();
+
+        assertThat(K8sInspectionService.toEventInfo(scheduled).ago()).isEqualTo("1h");
+        assertThat(K8sInspectionService.toEventInfo(repeated).ago()).isEqualTo("1m");
+        assertThat(K8sInspectionService.toEventInfo(bare).ago()).isEqualTo("1h");
+    }
+
+    @Test
+    void says_that_the_node_dropped_the_previous_logs_instead_of_passing_its_error_as_the_log() {
+        assertThat(K8sInspectionService.readable("unable to retrieve container logs for docker://0a1b2c")).isEqualTo(K8sInspectionService.LOGS_GONE);
+        assertThat(K8sInspectionService.readable("started in 3 s")).isEqualTo("started in 3 s");
     }
 
     @Test

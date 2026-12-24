@@ -28,10 +28,9 @@ public final class SecretRedactor {
             rule("(?i)((?:authorization|cookie)[\\w.-]{0,128}+\\\\{0,8}+[\"']?+[ \\t]{0,16}+[:=][ \\t]{0,16}+)[^\\r\\n]++", "$1" + MASK),
             rule("(?i)\\b(bearer|basic)\\s{1,16}+[\\w.~+/=-]{8,}+", "$1 " + MASK),
             rule("(://[^\\s:/@]*+):[^\\s/@]++@", "$1:" + MASK + "@"),
-            rule("(?i)(" + ASSIGNED + ")\\[(?!REDACTED])[^\\]\\r\\n]++]?+", "$1" + MASK),
             // A value whose closing quote never comes, as in a truncated line, is hidden up to the end of the line.
             rule("(?im)(" + ASSIGNED + ")(\\\\{0,8}+[\"'])(?!\\2).+?((?<!\\\\)\\2|$)", "$1$2" + MASK + "$3"),
-            rule("(?i)(" + ASSIGNED + ")(?![\\\\\"'\\s\\[])[^\\s\"'\\\\]++(?: \\[REDACTED])?+", "$1" + MASK));
+            rule("(?i)(" + ASSIGNED + ")(?:\\[(?!REDACTED])[^\\]\\r\\n]++]?+|(?![\\\\\"'\\s\\[])[^\\s\"'\\\\]++(?: \\[REDACTED])?+)", "$1" + MASK));
 
     // Colour codes, invisible and direction-changing characters: what the reader cannot see, the model would still read.
     private static final Pattern HIDDEN = Pattern.compile("\\x1B\\[[0-9;?]*+[ -/]*+[@-~]|[\\p{Cf}\\p{Cc}&&[^\\n\\r\\t]]");

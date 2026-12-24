@@ -26,7 +26,9 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 @Slf4j
@@ -36,6 +38,9 @@ public class K8sInspectionService {
     private static final int DOSSIER_LOG_LINES = 50;
     static final int MAX_LOG_LINES = 1000;
     static final int MAX_EVENTS = 50;
+    // What the kubelet answers, as if it were the log, once it has deleted the container of the previous start.
+    private static final String GONE_FROM_THE_NODE = "unable to retrieve container logs";
+    static final String LOGS_GONE = "(the node no longer keeps the logs of that start; query_logs has the history)";
 
     private final ObjectProvider<KubernetesClient> clientProvider;
     private final NamespacePolicy namespaces;
@@ -180,13 +185,16 @@ public class K8sInspectionService {
         try {
             var pod = client().pods().inNamespace(namespace).withName(name);
             var base = (container == null || container.isBlank()) ? pod : pod.inContainer(container);
-            return SecretRedactor.redact(previous
-                    ? base.terminated().tailingLines(lines).getLog()
-                    : base.tailingLines(lines).getLog());
+            String text = previous ? base.terminated().tailingLines(lines).getLog() : base.tailingLines(lines).getLog();
+            return readable(text);
         } catch (RuntimeException ex) {
             log.debug("Could not fetch logs for {}/{}: {}", namespace, name, ex.getMessage());
-            return "(no logs available: " + SecretRedactor.redact(ex.getMessage()) + ")";
+            return "(no logs available: " + readable(ex.getMessage()) + ")";
         }
+    }
+
+    static String readable(String text) {
+        return text != null && text.strip().startsWith(GONE_FROM_THE_NODE) ? LOGS_GONE : SecretRedactor.redact(text);
     }
 
     private static String name(Pod pod) {
@@ -293,14 +301,15 @@ public class K8sInspectionService {
         return ago(parseInstant(pod.getMetadata().getCreationTimestamp()));
     }
 
-    private static Instant eventInstant(Event e) {
-        if (e.getLastTimestamp() != null) {
-            return parseInstant(e.getLastTimestamp());
-        }
-        if (e.getFirstTimestamp() != null) {
-            return parseInstant(e.getFirstTimestamp());
-        }
-        return null;
+    // The scheduler and other newer components fill eventTime (and series when it repeats) and leave the old timestamps empty.
+    static Instant eventInstant(Event e) {
+        String lastSeen = e.getSeries() == null || e.getSeries().getLastObservedTime() == null
+                ? null : e.getSeries().getLastObservedTime().getTime();
+        String happened = e.getEventTime() == null ? null : e.getEventTime().getTime();
+        String created = e.getMetadata() == null ? null : e.getMetadata().getCreationTimestamp();
+        return Stream.of(Optional.ofNullable(lastSeen), Optional.ofNullable(e.getLastTimestamp()), Optional.ofNullable(happened),
+                        Optional.ofNullable(e.getFirstTimestamp()), Optional.ofNullable(created))
+                .flatMap(Optional::stream).map(K8sInspectionService::parseInstant).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     private static Instant parseInstant(String rfc3339) {
