@@ -5,6 +5,9 @@ autoops:
     host: weaviate.infra.svc.cluster.local
     port: 8080
     class-name: AutoopsDocChunk
+  # Somebody is waiting for the search; the 70 s of application.yml suit evaluations.
+  llm-retry:
+    rate-limit-max-wait: 15s
   loki:
     host: loki.observability.svc.cluster.local
     port: 3100

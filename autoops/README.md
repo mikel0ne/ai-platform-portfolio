@@ -74,11 +74,13 @@ flowchart LR
 | `diagnose_pod` | One-call dossier of a pod: phase, conditions, not-ready reason, restarts, recent events and log tail. |
 | `list_pods` / `list_workloads` | Status of pods and Deployments/StatefulSets/DaemonSets. |
 | `describe_pod` / `list_events` / `pod_logs` | Building blocks for the client's own analysis. |
-| `query_logs` | Aggregated history across pods and namespaces from Loki, narrowed by time window or timestamp. |
+| `query_logs` | Aggregated history across the pods of a namespace from Loki, narrowed by time window or timestamp. |
 | `ping` | Connectivity check. |
 
 Cluster access is **strictly read-only**: the ServiceAccount in [`infra/rbac-autoops.yaml`](../infra/rbac-autoops.yaml)
-cannot write anything and cannot read Secrets.
+cannot write anything and cannot read Secrets. On top of that, in code: an allowlist of namespaces for every tool
+(`autoops.tools.allowed-namespaces`), credentials redacted from logs and events, and that text returned as untrusted
+data. What this does and does not solve is in the [threat model](docs/threat-model.md).
 
 ## Stack
 
@@ -160,7 +162,7 @@ RAG_EVAL=true GEMINI_API_KEY=... AUTOOPS_WEAVIATE_CLASS_NAME=AutoopsDocChunk ./m
 
 ## Design decisions
 
-The ADRs are in [`docs/arquitectura/02-arquitectura-sistema.md`](docs/arquitectura/02-arquitectura-sistema.md) (Spanish):
+The full text is in [`docs/adr.md`](docs/adr.md):
 
 | ADR | Decision |
 |---|---|
@@ -179,8 +181,7 @@ The ADRs are in [`docs/arquitectura/02-arquitectura-sistema.md`](docs/arquitectu
 
 - `/admin/*` (ingestion, vector store drop) requires the `X-Admin-Token` header and is not routed by the Ingress.
 - Actuator exposes only `health` and `info`.
-- `/mcp` requires the `X-MCP-Token` header whenever `AUTOOPS_MCP_TOKEN` is set; the cluster deploy makes that secret
-  mandatory, while a local run without it leaves the endpoint open. `/search` has no authentication: this is a local
+- `/mcp` requires the `X-MCP-Token` header and stays closed (401) while `AUTOOPS_MCP_TOKEN` is not set. `/search` has no authentication: this is a local
   demo. A real deployment would put OAuth (the MCP authorization spec) or an authenticating gateway in front of both.
 - `/search` is capped by `SearchRateLimiter`, a global in-memory counter (not per client): it only holds with a
   single replica, and a scaled-out deployment would need a shared store or a gateway-level limit.

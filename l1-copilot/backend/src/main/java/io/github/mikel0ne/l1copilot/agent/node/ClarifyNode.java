@@ -45,6 +45,7 @@ public class ClarifyNode implements NodeAction<SupportState> {
         updates.put(SupportState.AWAITING, Awaiting.NOTHING.name());
         if (lead) {
             updates.put(SupportState.OFFERED_INTENT, suspected.name());
+            updates.put(SupportState.OFFERED_ORDER_ID, state.proposedOrderId().orElse(0L));
         }
         return updates;
     }

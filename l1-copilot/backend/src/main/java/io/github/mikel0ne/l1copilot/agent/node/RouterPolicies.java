@@ -79,7 +79,8 @@ final class RouterPolicies {
 
     static void bindConfirmation(RouterTurn t) {
         Awaiting awaiting = t.state().awaiting();
-        if (awaiting != Awaiting.CANCEL_CONFIRM && awaiting != Awaiting.RETURN_CONFIRM) {
+        if (awaiting != Awaiting.CANCEL_CONFIRM && awaiting != Awaiting.RETURN_CONFIRM
+                && awaiting != Awaiting.TICKET_CONFIRM) {
             return;
         }
         Confirmation confirmation = Confirmation.fromState(t.decision().confirmation());
@@ -101,10 +102,7 @@ final class RouterPolicies {
     }
 
     static boolean routesToVerify(RouterTurn t) {
-        Intent intent = t.intent();
-        boolean verifiable = intent == Intent.TRACKING || intent == Intent.CANCEL
-                || intent == Intent.RETURN;
-        return verifiable && t.effectiveAwaiting() == Awaiting.NOTHING && t.effectiveTicketDraftBlank();
+        return t.intent().needsVerify() && t.effectiveAwaiting() == Awaiting.NOTHING && t.effectiveTicketDraftBlank();
     }
 
     // A typed YES only executes the action and order the confirmation card was shown for.
@@ -112,6 +110,7 @@ final class RouterPolicies {
         Intent pendingAction = switch (t.state().awaiting()) {
             case CANCEL_CONFIRM -> Intent.CANCEL;
             case RETURN_CONFIRM -> Intent.RETURN;
+            case TICKET_CONFIRM -> Intent.SUPPORT;
             default -> Intent.NONE;
         };
         Intent effectiveIntent = t.intent() == Intent.NONE ? t.state().intent() : t.intent();

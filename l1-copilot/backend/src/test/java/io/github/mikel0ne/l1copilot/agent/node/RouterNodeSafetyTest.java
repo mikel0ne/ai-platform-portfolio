@@ -116,7 +116,7 @@ class RouterNodeSafetyTest {
                 SupportState.BLOCKED_STREAK, 2));
         Map<String, Object> button = new HashMap<>(typed);
         button.put(SupportState.ACTION, UiAction.CONFIRM_CANCEL.name());
-        button.put(SupportState.ACTION_ORDER_ID, 200L);
+        button.put(SupportState.ACTION_TARGET_ID, 200L);
 
         assertThat(router.apply(state(typed))).containsEntry(SupportState.BLOCKED_STREAK, 0);
         assertThat(router.apply(state(button))).containsEntry(SupportState.BLOCKED_STREAK, 0);
@@ -145,7 +145,7 @@ class RouterNodeSafetyTest {
         typedYes.remove(SupportState.HISTORY);
         Map<String, Object> realButton = new HashMap<>(typedYes);
         realButton.put(SupportState.ACTION, UiAction.CONFIRM_CANCEL.name());
-        realButton.put(SupportState.ACTION_ORDER_ID, 200L);
+        realButton.put(SupportState.ACTION_TARGET_ID, 200L);
 
         assertThat(router.apply(state(typedYes))).containsEntry(SupportState.CONFIRMATION, "YES");
         assertThat(router.apply(state(realButton))).containsEntry(SupportState.CONFIRMATION, "YES");
@@ -224,7 +224,7 @@ class RouterNodeSafetyTest {
 
         Map<String, Object> button = new HashMap<>(Map.of(SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 200L,
                 SupportState.AWAITING, "CANCEL_CONFIRM", SupportState.ACTION, UiAction.CONFIRM_CANCEL.name(),
-                SupportState.ACTION_ORDER_ID, 200L));
+                SupportState.ACTION_TARGET_ID, 200L));
         router.apply(state(button));
 
         assertThat(client.calls()).isEmpty();

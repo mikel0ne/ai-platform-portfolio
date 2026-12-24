@@ -6,12 +6,14 @@ import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.agent.Turn;
 import io.github.mikel0ne.l1copilot.agent.UiAction;
+import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.config.TreatmentPolicy;
 import io.github.mikel0ne.l1copilot.domain.repository.UserRepository;
 import io.github.mikel0ne.l1copilot.dto.ConfirmActionDto;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import io.github.mikel0ne.l1copilot.dto.ReturnCardDto;
 import io.github.mikel0ne.l1copilot.dto.TicketCardDto;
+import io.github.mikel0ne.l1copilot.dto.TicketPreviewDto;
 import io.github.mikel0ne.l1copilot.observability.LangfuseTurnTracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,21 +38,34 @@ public class ConversationService {
     private final UserRepository userRepository;
     private final TreatmentPolicy treatmentPolicy;
     private final LangfuseTurnTracer turnTracer;
+    private final ConversationTurns turns;
 
     public ChatResult chat(String userId, String conversationId, String message) {
         return chat(userId, conversationId, message, null, null);
     }
 
     // A turn carries either the typed message or, for a click, the server-made marker line of that action.
-    public ChatResult chat(String userId, String conversationId, String message, UiAction action, Long orderId) {
-        String text = action == null ? message : action.marker(orderId);
-        try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, text)) {
-            return runTurn(trace, userId, conversationId, text, action, orderId);
+    public ChatResult chat(String userId, String conversationId, String message, UiAction action, Long targetId) {
+        String text = action == null ? withoutInvisible(message, conversationId) : action.marker(targetId);
+        return turns.oneAtATime(threadId(userId, conversationId), () -> {
+            try (LangfuseTurnTracer.TurnTrace trace = turnTracer.start(userId, conversationId, text)) {
+                return runTurn(trace, userId, conversationId, text, action, targetId);
+            }
+        });
+    }
+
+    // The customer cannot see these characters, but the models would read whatever is hidden in them.
+    private static String withoutInvisible(String message, String conversationId) {
+        String visible = PromptData.withoutInvisible(message);
+        if (visible.length() < message.length()) {
+            log.warn("Removed {} invisible characters from a message of conversation {}",
+                    message.length() - visible.length(), conversationId);
         }
+        return visible;
     }
 
     private ChatResult runTurn(LangfuseTurnTracer.TurnTrace trace, String userId, String conversationId,
-                               String message, UiAction action, Long orderId) {
+                               String message, UiAction action, Long targetId) {
         log.debug("Conversation turn {} (user {})", conversationId, userId);
 
         Treatment treatment = userRepository.findById(userId)
@@ -68,7 +83,7 @@ public class ConversationService {
         input.put(SupportState.HISTORY, List.of(Turn.user(message)));
         if (action != null) {
             input.put(SupportState.ACTION, action.name());
-            input.put(SupportState.ACTION_ORDER_ID, orderId);
+            input.put(SupportState.ACTION_TARGET_ID, targetId);
         }
 
         SupportState state;
@@ -97,6 +112,8 @@ public class ConversationService {
         ConfirmActionDto confirm = state.pendingCancelId()
                 .map(id -> cancelConfirmation(id, state.treatment()))
                 .or(() -> state.pendingReturnId().map(id -> returnConfirmation(id, state.treatment())))
+                .or(() -> state.ticketPreview().filter(p -> state.pendingTicket())
+                        .map(preview -> ticketConfirmation(state.ticketPreviewId(), preview, state.treatment())))
                 .orElse(null);
 
         String reply = stripThoughts(state.reply());
@@ -104,6 +121,7 @@ public class ConversationService {
         boolean ordersSelectable = state.awaiting() == Awaiting.ORDER_CHOICE;
 
         String intent = mode(state);
+        Long orderId = action == null || action.targetsDraft() ? null : targetId;
         trace.complete(state, reply, intent, action, orderId, orders.size(), tickets.size());
 
         return new ChatResult(reply, intent,
@@ -127,7 +145,7 @@ public class ConversationService {
                 ? String.format("¿Confirma la cancelación del pedido #%d?", orderId)
                 : String.format("¿Confirmas la cancelación del pedido #%d?", orderId);
         return new ConfirmActionDto(
-                orderId,
+                orderId, null, null,
                 title,
                 "Esta acción no se puede deshacer.",
                 "Sí, cancelar el pedido", UiAction.CONFIRM_CANCEL,
@@ -139,13 +157,26 @@ public class ConversationService {
                 ? String.format("¿Confirma que desea iniciar la devolución del pedido #%d?", orderId)
                 : String.format("¿Confirmas que quieres iniciar la devolución del pedido #%d?", orderId);
         return new ConfirmActionDto(
-                orderId,
+                orderId, null, null,
                 title,
                 treatment == Treatment.USTED
                         ? "La etiqueta de devolución solo se generará si lo confirma."
                         : "La etiqueta de devolución solo se generará si lo confirmas.",
                 "Sí, iniciar la devolución", UiAction.CONFIRM_RETURN,
                 "No, conservarlo", UiAction.ABORT_RETURN);
+    }
+
+    static ConfirmActionDto ticketConfirmation(long draftId, TicketPreviewDto preview, Treatment treatment) {
+        return new ConfirmActionDto(
+                null, draftId, preview,
+                treatment == Treatment.USTED
+                        ? "¿Confirma que se abra esta incidencia?"
+                        : "¿Confirmas que se abra esta incidencia?",
+                treatment == Treatment.USTED
+                        ? "Todavía no se ha enviado: un agente humano la recibirá solo si la confirma."
+                        : "Todavía no se ha enviado: un agente humano la recibirá solo si la confirmas.",
+                "Sí, abrir la incidencia", UiAction.CONFIRM_TICKET,
+                "No, descartarla", UiAction.ABORT_TICKET);
     }
 
     private static String stripThoughts(String reply) {

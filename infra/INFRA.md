@@ -399,7 +399,7 @@ Langfuse admite inicialización headless (`LANGFUSE_INIT_*`), pero solo crea **u
 ```
 <repo>/                         # un solo repo/rama con la plataforma + un dir por proyecto
 ├── pom.xml                     # agregador Maven (reactor): platform-commons, l1-copilot/backend, autoops/backend
-├── platform-commons/           # librería sin Spring compartida por los dos backends (caché de respuestas LLM, trazas Langfuse)
+├── platform-commons/           # librería sin Spring compartida por los dos backends (caché de respuestas LLM, reintentos, trazas Langfuse)
 ├── infra/                      # TODO lo cross-project (charts, scripts, manifests compartidos)
 ├── docker/                     # Dockerfiles genéricos (backend Java, frontend nginx) — compartidos
 ├── .run/                       # Run configs IntelliJ (prefijo por proyecto: «autoops · …»)

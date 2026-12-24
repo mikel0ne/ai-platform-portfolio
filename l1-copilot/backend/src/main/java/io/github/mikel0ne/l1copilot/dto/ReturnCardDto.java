@@ -1,16 +1,20 @@
 package io.github.mikel0ne.l1copilot.dto;
 
-import io.github.mikel0ne.l1copilot.domain.OrderStatus;
+import io.github.mikel0ne.l1copilot.domain.Order;
 
 import java.io.Serializable;
-import java.time.Instant;
 
 public record ReturnCardDto(Long id, String code, String description, String status, String createdAt)
         implements Serializable {
 
-    public static ReturnCardDto requested(long orderId, String description) {
-        return new ReturnCardDto(orderId, code(orderId), description, OrderStatus.RETURN_REQUESTED.name(),
-                Instant.now().toString());
+    public static ReturnCardDto from(Order order) {
+        return new ReturnCardDto(order.getId(), code(order.getId()), order.getDescription(),
+                order.getStatus().name(), requestedAt(order));
+    }
+
+    // Null for the returns started before the date was stored.
+    static String requestedAt(Order order) {
+        return order.getReturnRequestedAt() == null ? null : order.getReturnRequestedAt().toString();
     }
 
     public static String code(long orderId) {

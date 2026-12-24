@@ -102,7 +102,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("Creates an OPEN ticket linked to the user's own order")
     void createTicketForOwnOrder() {
-        TicketCreated t = ticketService.createTicket("u-001", 123L,
+        TicketCreated t = ticketService.createTicket("draft-1", "u-001", 123L,
                 "Pantalla rota", "El portátil llegó con la pantalla rota");
 
         assertThat(t.status()).isEqualTo(TicketStatus.OPEN.name());
@@ -113,7 +113,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("SECURITY: a ticket cannot be opened on someone else's order")
     void cannotCreateTicketForForeignOrder() {
-        assertThatThrownBy(() -> ticketService.createTicket("u-001", 201L, "x", "y"))
+        assertThatThrownBy(() -> ticketService.createTicket("draft-2", "u-001", 201L, "x", "y"))
                 .isInstanceOf(OrderNotFoundException.class);
     }
 }

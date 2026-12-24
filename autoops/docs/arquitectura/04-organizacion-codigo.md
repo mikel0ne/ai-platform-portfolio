@@ -155,7 +155,8 @@ io.github.mikel0ne.autoops
 │   └── LangfuseTracing / LangfuseTracingConfig / LangfuseProperties / LangfuseScoreGateway
 ├── github/                    # GitHubGateway (API de GitHub para la ingesta)
 ├── wikijs/                    # WikiJsGateway (GraphQL) para WikiJsSource
-├── security/                  # AdminTokenFilter: X-Admin-Token en /admin/*, X-MCP-Token en /mcp
+├── security/                  # AdminTokenFilter: X-Admin-Token en /admin/*, X-MCP-Token en /mcp; NamespacePolicy, SecretRedactor y
+│                              # Untrusted limitan lo que devuelven las tools (docs/threat-model.md)
 ├── llm/provider/              # abstracción de proveedor (doc 06) — única clase que conoce el vendor
 │   └── GeminiModelConfig.java
 ├── config/                    # configuración tipada transversal

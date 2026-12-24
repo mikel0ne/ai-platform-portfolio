@@ -1,6 +1,6 @@
 # L1 Support Copilot
 
-An autonomous **level-1 support agent** for an e-commerce site, built with **Spring Boot, LangChain4j,
+A **level-1 support agent** for an e-commerce site, built with **Spring Boot, LangChain4j,
 LangGraph4j and Gemini**. It tracks orders, cancels them, starts returns, looks up tickets and escalates to a
 human by opening one, with real effects on the database.
 
@@ -26,6 +26,10 @@ can be cancelled. This agent splits the work: **the LLM classifies, Java code de
 pure functions over the graph state, business rules live in the domain services (`OrderStatus.isCancellable()`, not a
 prompt) and every irreversible action needs an explicit confirmation from the user.
 
+That makes it an **agentic workflow, not an autonomous agent**: the model interprets the message and words the reply,
+but it never picks a tool nor the next step. The trade-off is deliberate. A new capability needs a new intent and new
+code; in return, what a manipulated or mistaken model can cause is a short, known list, and it is covered by tests.
+
 ## Agent graph
 
 Every HTTP turn runs the graph from start to end; the in-memory checkpointer (`BoundedMemorySaver`), keyed by user and conversation id,
@@ -33,7 +37,8 @@ carries the state into the next turn.
 
 ```mermaid
 flowchart LR
-    start((turn)) --> router{router<br/>LLM intent + slots}
+    start((turn)) --> router{router<br/>safety judge, then<br/>LLM intent + slots}
+    router -- blocked --> respond
     router -- fresh action --> verify{verify<br/>SURE / DOUBT / REJECT}
     verify -- doubt or reject --> clarify
     verify -- sure --> resolve[resolve_order]
@@ -43,7 +48,7 @@ flowchart LR
     resolve --> return_check --> return_exec
     resolve --> support[support<br/>ticket gate]
     router --> tickets & faq & chatty & fallback
-    tracking & cancel_exec & return_exec & support & tickets & faq & chatty & fallback & clarify --> respond[respond<br/>LLM wording] --> stop((reply))
+    tracking & cancel_exec & return_exec & support & tickets & faq & chatty & fallback & clarify --> respond[respond<br/>LLM wording, or a coded<br/>receipt after an action] --> stop((reply))
 ```
 
 The full topology, including digressions (an FAQ in the middle of a cancellation suspends and later resumes
@@ -64,7 +69,7 @@ it) and navigation (back to the list, back to the menu), is in
 
 ## Design decisions
 
-The ADRs are in [`docs/arquitectura/02-arquitectura-sistema.md`](docs/arquitectura/02-arquitectura-sistema.md) (Spanish):
+The full text is in [`docs/adr.md`](docs/adr.md):
 
 | ADR | Decision |
 |---|---|
@@ -84,6 +89,11 @@ Other choices visible in the code:
   never depends on how the LLM reads a message. `RouterNode` only orchestrates: `RouterActions` (buttons and cards, before the LLM),
   `RouterNavigation` (back to the list or menu), and `RouterPolicies`, ordered steps over a `RouterTurn`
   (digression, intent, ticket draft, focus, confirmation, clarification attempts).
+- **A receipt the model cannot lose**: once a cancellation, return or ticket is committed, code writes the reply. A model
+  that fails at that point used to turn a finished action into a 503, and the customer would try again.
+- **Confirmations are idempotent**: each ticket draft has a unique key in the database, orders are locked while they
+  change, and the turns of a conversation run one at a time. Twelve parallel clicks used to open nine tickets; now one
+  (`ParallelConfirmationTest`).
 - **Per-role conversation memory**: each LLM sees its own window of the history, which stores only the user's
   messages and the agent's final replies.
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back

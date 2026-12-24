@@ -15,9 +15,9 @@ import io.github.mikel0ne.l1copilot.resilience.FallbackChatModel;
 import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import io.github.mikel0ne.l1copilot.resilience.LlmFallbackProperties;
-import io.github.mikel0ne.l1copilot.resilience.LlmFailureClassifier;
 import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
-import io.github.mikel0ne.l1copilot.resilience.RetryingChatModel;
+import io.github.mikel0ne.platform.commons.resilience.LlmFailureClassifier;
+import io.github.mikel0ne.platform.commons.resilience.RetryingChatModel;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseCacheHitTracer;
@@ -127,7 +127,7 @@ public class ChatModelConfig {
 
     private ChatModel withRetries(String role, ChatModel model) {
         return retryProperties.enabled()
-                ? new RetryingChatModel(model, failureClassifier, retryProperties, role)
+                ? new RetryingChatModel(model, failureClassifier, retryProperties.policy(), role)
                 : model;
     }
 

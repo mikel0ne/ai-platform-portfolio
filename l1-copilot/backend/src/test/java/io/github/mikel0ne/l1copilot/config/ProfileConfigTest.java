@@ -1,13 +1,17 @@
 package io.github.mikel0ne.l1copilot.config;
 
+import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.ContextConsumer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,6 +68,18 @@ class ProfileConfigTest {
             assertThat(env.getProperty("spring.jpa.open-in-view")).isEqualTo("false");
             assertActuatorHidesEnvironment(env);
         });
+    }
+
+    @Test
+    @DisplayName("Only the deployed chat gives up early on a per-minute quota; evaluations wait the whole window")
+    void onlyProdShortensTheRateLimitWait() {
+        runWithProfile("prod", context -> assertThat(rateLimitWait(context)).isEqualTo(Duration.ofSeconds(15)));
+        runWithProfile("dev", context -> assertThat(rateLimitWait(context)).isEqualTo(Duration.ofSeconds(70)));
+    }
+
+    private static Duration rateLimitWait(ConfigurableApplicationContext context) {
+        return Binder.get(context.getEnvironment())
+                .bind("copilot.llm-retry", LlmRetryProperties.class).get().policy().rateLimitMaxWait();
     }
 
     private static void assertActuatorHidesEnvironment(Environment env) {

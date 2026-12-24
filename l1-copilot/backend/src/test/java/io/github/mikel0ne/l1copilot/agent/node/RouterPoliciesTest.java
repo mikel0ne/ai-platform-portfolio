@@ -131,7 +131,7 @@ class RouterPoliciesTest {
 
         RouterPolicies.dropTicketDraft(turn);
 
-        assertThat(turn.updates()).containsOnlyKeys(SupportState.TICKET_DRAFT);
+        assertThat(turn.updates()).containsOnlyKeys(SupportState.TICKET_DRAFT, SupportState.TICKET_PREVIEW);
     }
 
     @Test

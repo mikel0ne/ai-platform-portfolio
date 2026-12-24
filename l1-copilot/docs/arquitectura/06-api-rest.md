@@ -35,14 +35,15 @@ Una **acción explícita** (clic en una tarjeta de pedido o en un botón de conf
 | `PICK_ORDER` | tarjeta de pedido del listado ofrecido (`ordersSelectable=true`) |
 | `CONFIRM_CANCEL` / `ABORT_CANCEL` | botones de la confirmación de cancelación |
 | `CONFIRM_RETURN` / `ABORT_RETURN` | botones de la confirmación de devolución |
+| `CONFIRM_TICKET` / `ABORT_TICKET` | botones de la incidencia redactada; llevan `draftId` en vez de `orderId` |
 
 Reglas del contrato (se validan antes de gastar tokens, `400` con `detail` genérico):
 
-- Sin `action`: `message` obligatorio y `orderId` ausente. Un texto escrito a mano **nunca** se interpreta como acción, aunque imite un botón.
-- Con `action`: `orderId` obligatorio y positivo, y `message` **ausente**: si llegan `message` y `action` a la vez, o ninguno, o `action` sin `orderId`, la respuesta es `400`. El turno queda en el historial como una línea generada en el servidor y marcada como pulsación (`UiAction.marker`, p. ej. `[El cliente ha elegido el pedido #456]`), de modo que ningún texto del cliente llega al modelo por esta vía; el front sigue mostrando al usuario la etiqueta legible, solo en local.
+- Sin `action`: `message` obligatorio (los caracteres invisibles no cuentan) y `orderId` y `draftId` ausentes. Un texto escrito a mano **nunca** se interpreta como acción, aunque imite un botón.
+- Con `action`: el id de su objetivo obligatorio y positivo (`draftId` en las de ticket, `orderId` en el resto, nunca los dos), y `message` **ausente**: si llegan `message` y `action` a la vez, o ninguno, o `action` sin su id, la respuesta es `400`. El turno queda en el historial como una línea generada en el servidor y marcada como pulsación (`UiAction.marker`, p. ej. `[El cliente ha elegido el pedido #456]`), de modo que ningún texto del cliente llega al modelo por esta vía; el front sigue mostrando al usuario la etiqueta legible, solo en local.
 - Un `action` desconocido o un campo desconocido en el cuerpo es `400` con `"Malformed request body"` (sin nombres de clases ni de campos internos); `spring.jackson.deserialization.fail-on-unknown-properties=true`.
 
-La acción solo recibe **validación determinista en código**, sin router, juez de seguridad, verificador ni LLM: `PICK_ORDER` exige `awaiting=ORDER_CHOICE`, una petición de pedido en curso y que el pedido figure en la lista ofrecida (que sale de la BD filtrada por usuario); los botones exigen la confirmación pendiente de esa misma acción y de ese mismo pedido. Una acción que no encaja (falsificada, repetida o caducada) no cambia nada: la respuesta es `200` con un texto (redactado por el Responder, sin tono de error) que explica que esa opción ya no está vigente porque la conversación avanzó y ofrece seguir, y si había una confirmación pendiente se vuelve a mostrar su tarjeta. El texto fijo de la tarjeta de devolución es condicional («La etiqueta de devolución solo se generará si lo confirmas»). La ejecución real (cancelar, devolver) sigue exigiendo el botón de confirmar en el estado correcto.
+La acción solo recibe **validación determinista en código**, sin router, juez de seguridad, verificador ni LLM: `PICK_ORDER` exige `awaiting=ORDER_CHOICE`, una petición de pedido en curso y que el pedido figure en la lista ofrecida (que sale de la BD filtrada por usuario); los botones exigen la confirmación pendiente de esa misma acción y de ese mismo pedido o borrador. Una acción que no encaja (falsificada, repetida o caducada) no cambia nada: la respuesta es `200` con un texto (redactado por el Responder, sin tono de error) que explica que esa opción ya no está vigente porque la conversación avanzó y ofrece seguir, y si había una confirmación pendiente se vuelve a mostrar su tarjeta (o el listado, si se estaba eligiendo pedido). El texto fijo de la tarjeta de devolución es condicional («La etiqueta de devolución solo se generará si lo confirmas»). La ejecución real (cancelar, devolver, crear la incidencia) sigue exigiendo el botón de confirmar en el estado correcto.
 
 Cabecera: `Authorization: Bearer <token>`, donde el token sale de `POST /api/copilot/login` con `{"userId":"u-001"}` (token de *demo* firmado, no autenticación real — ver nota de seguridad).
 
@@ -68,7 +69,7 @@ Semántica de los campos:
 | `orders` | tarjetas de pedido para renderizar (menú de elección o ilustración del pedido informado) |
 | `tickets` | tarjetas-enlace a incidencias creadas en el turno (abren `/tickets/{id}`) |
 | `returns` | tarjetas-enlace a devoluciones iniciadas en el turno (abren la etiqueta `/returns/{id}`) |
-| `confirm` | acción de confirmación (botones) de una operación irreversible pendiente —cancelación o devolución—; `null` si no hay ninguna. Cada botón lleva su `UiAction` (`confirmAction`, `cancelAction`) y el pedido en `orderId`; el front los devuelve tal cual en la petición siguiente |
+| `confirm` | acción de confirmación (botones) de una operación pendiente —cancelación, devolución o incidencia—; `null` si no hay ninguna. Cada botón lleva su `UiAction` (`confirmAction`, `cancelAction`) y el pedido en `orderId`, o el borrador en `draftId` con su texto en `ticket` (`subject`, `description`, `orderId`); el front los devuelve tal cual en la petición siguiente |
 
 ### `GET /api/copilot/tickets/{id}` — detalle de una incidencia
 
@@ -102,8 +103,9 @@ Devuelve los usuarios del seed para el selector de "login" simulado del frontend
 public record ChatRequest(
         @NotBlank @Size(max = 64) String conversationId,
         @Size(max = 2000) String message,      // obligatorio salvo que haya action; con action debe faltar
-        UiAction action,                       // PICK_ORDER, CONFIRM_CANCEL, ABORT_CANCEL, CONFIRM_RETURN, ABORT_RETURN
-        Long orderId) {}                       // obligatorio con action, prohibido sin ella
+        UiAction action,                       // PICK_ORDER, CONFIRM_CANCEL, ABORT_CANCEL, CONFIRM_RETURN, ABORT_RETURN, CONFIRM_TICKET, ABORT_TICKET
+        Long orderId,                          // objetivo de las acciones de pedido
+        Long draftId) {}                       // objetivo de las acciones de ticket
 
 public record ChatResponse(String conversationId, String reply, String intent, boolean resolved,
                            List<OrderCardDto> orders, boolean ordersSelectable,

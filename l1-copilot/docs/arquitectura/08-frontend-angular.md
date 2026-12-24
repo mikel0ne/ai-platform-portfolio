@@ -60,7 +60,7 @@ export interface ChatResponse {
   ordersSelectable?: boolean; // true → listado clicable; false → detalle en foco (no clicable)
   tickets?: TicketCard[];   // enlaces a incidencias creadas (popup /tickets/:id)
   returns?: ReturnCard[];   // enlaces a devoluciones iniciadas (popup /returns/:id)
-  confirm?: ConfirmAction | null;  // botones de una operación irreversible (cancelación o devolución)
+  confirm?: ConfirmAction | null;  // botones de una operación irreversible (cancelación, devolución o incidencia)
 }
 export interface ChatMessage {            // modelo de UI
   from: 'user' | 'agent';

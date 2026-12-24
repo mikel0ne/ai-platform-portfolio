@@ -67,7 +67,7 @@ Windows, variable de entorno de usuario `AUTOOPS_MCP_TOKEN` y reiniciar el clien
 
 El repo ya trae este bloque en [`.mcp.json`](../../../.mcp.json). Para una ejecución local sin desplegar
 (`./mvnw spring-boot:run`, ver el README de AutoOps) el endpoint es `http://localhost:8080/mcp`; sin
-`AUTOOPS_MCP_TOKEN` configurado en el servidor, no exige la cabecera.
+`AUTOOPS_MCP_TOKEN` configurado en el servidor, responde siempre `401`.
 
 Tras registrarlo, el cliente debe **listar** las tools (`search_docs`, `diagnose_pod`, `pod_logs`…).
 

@@ -36,11 +36,16 @@ flowchart LR
 
 ### 1.2 Kubernetes (todas de solo lectura)
 
+> **Límites comunes a estas tools y a `query_logs`** ([modelo de amenazas](../threat-model.md)): solo los namespaces de
+> `autoops.tools.allowed-namespaces` (cualquier otro se rechaza antes de llamar a Kubernetes o a Loki). `diagnose_pod`,
+> `list_events`, `pod_logs` y `query_logs` devuelven `{ notice, data }`: `data` es texto de las cargas de trabajo, con las
+> credenciales reconocibles tapadas y sin caracteres invisibles, y `notice` avisa de que no es de fiar.
+
 | Tool | Parámetros | Devuelve |
 |---|---|---|
 | `diagnose_pod` | `namespace`, `name` | Dossier: fase, condiciones, motivo de no-Ready, eventos recientes, reinicios por contenedor y cola de logs. **Una llamada, todo el contexto.** |
 | `list_pods` | `namespace`, `selector?` | Pods con fase, READY, reinicios y antigüedad. |
-| `list_workloads` | `namespace?` | Deployments/StatefulSets/DaemonSets con réplicas deseadas vs disponibles. |
+| `list_workloads` | `namespace?` | (sin `namespace`, los de todos los permitidos) Deployments/StatefulSets/DaemonSets con réplicas deseadas vs disponibles. |
 | `describe_pod` | `namespace`, `name` | Detalle tipo `kubectl describe` (contenedores, imágenes, requests/limits, condiciones). |
 | `list_events` | `namespace`, `object?` | Hasta 50 eventos recientes del namespace u objeto. |
 | `pod_logs` | `namespace`, `name`, `container?`, `lines=200` (máx. 1000), `previous=false` | Cola de logs (o del arranque anterior si `previous`). |
@@ -82,10 +87,10 @@ public class KubernetesTools {
     @Tool(name = "diagnose_pod",
           description = "Diagnostic dossier for a pod: phase, conditions, not-ready reason, containers with restarts, "
                   + "recent events and log tail. Start here to debug a failing pod.")
-    public PodDiagnosis diagnosePod(
+    public Untrusted<PodDiagnosis> diagnosePod(
             @ToolParam(description = "Pod namespace") String namespace,
             @ToolParam(description = "Pod name") String name) {
-        return k8s.diagnose(namespace, name);   // objeto estructurado → MCP lo serializa a JSON
+        return Untrusted.of(k8s.diagnose(namespace, name));   // objeto estructurado → MCP lo serializa a JSON
     }
     // list_pods, list_workloads, describe_pod, list_events y pod_logs siguen el mismo patrón
 }
@@ -122,8 +127,8 @@ spring:
           keep-alive-interval: 20s   # los clientes basados en Node/undici cortan conexiones inactivas a los ~300 s
 ```
 
-Con `autoops.mcp.token` (`AUTOOPS_MCP_TOKEN`) definido, un filtro exige la cabecera `X-MCP-Token` en `/mcp`; sin
-token el endpoint queda abierto (solo ocurre en ejecuciones locales: el despliegue en el clúster lo hace obligatorio).
+Un filtro exige la cabecera `X-MCP-Token` en `/mcp` con el valor de `autoops.mcp.token` (`AUTOOPS_MCP_TOKEN`); sin token
+configurado el endpoint queda cerrado (401), también en local.
 
 El `K8sInspectionService` y el cliente fabric8 read-only se detallan en [04-organizacion-codigo.md](04-organizacion-codigo.md)
 y en la guía de infraestructura `02-topologia-kubernetes.md` (RBAC).

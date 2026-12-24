@@ -13,8 +13,8 @@ El front principal. Publica las **tools** que consume el cliente MCP (Claude Cod
 - Expone como tools MCP los beans Java anotados con `@Tool` (catálogo completo en [03-tools-mcp.md](03-tools-mcp.md)).
 - **Transporte**: **Streamable HTTP** (Spring AI 2.0, con keep-alive de 20 s), tanto desplegado como en local
   (`:8080/mcp`). El starter sin WebMVC permitiría stdio, pero no está configurado.
-- **Autenticación**: el endpoint `/mcp` exige la cabecera `X-MCP-Token` cuando hay token configurado
-  (`AUTOOPS_MCP_TOKEN`); en el clúster el secreto es obligatorio, en una ejecución local sin él el endpoint queda abierto.
+- **Autenticación**: el endpoint `/mcp` exige la cabecera `X-MCP-Token`
+  (`AUTOOPS_MCP_TOKEN`); sin token configurado el endpoint queda cerrado (401), también en local.
 - No contiene lógica de negocio: cada tool delega en el núcleo RAG o en el servicio K8s.
 
 ### Núcleo RAG (LangChain4j + Weaviate + CRAG)
@@ -92,6 +92,8 @@ flowchart TB
 Reglas de dependencia: `MCP/Chat → {RAG, K8s, Observabilidad} → {Weaviate, LLM, API K8s, Loki}`. Nunca al revés.
 
 ## 3. Decisiones de arquitectura (ADRs)
+
+Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actualizar las dos.
 
 ### ADR-001 — El producto es un servidor MCP, no un copiloto
 
@@ -254,7 +256,7 @@ Reglas de dependencia: `MCP/Chat → {RAG, K8s, Observabilidad} → {Weaviate, L
 | Atributo | Mecanismo |
 |---|---|
 | Fiabilidad de la recuperación | Híbrido + reranking + bucle correctivo CRAG con tope de iteraciones |
-| Seguridad | RBAC read-only sin Secrets; ninguna tool de escritura; el clúster no puede ser modificado; `/mcp` con `X-MCP-Token` y `/admin/*` con `X-Admin-Token` |
+| Seguridad | Lista de namespaces permitidos en código, credenciales tapadas y logs marcados como datos no fiables ([modelo de amenazas](../threat-model.md)); RBAC read-only sin Secrets; ninguna tool de escritura; el clúster no puede ser modificado; `/mcp` con `X-MCP-Token` y `/admin/*` con `X-Admin-Token` |
 | Evolución | Proveedor LLM/embeddings intercambiable (config); tools como beans `@Tool` enchufables |
 | Reutilización | Es un MCP estándar: cualquier cliente MCP lo aprovecha sin UI propia |
 | Trazabilidad | Logs por tool y por iteración del bucle CRAG |

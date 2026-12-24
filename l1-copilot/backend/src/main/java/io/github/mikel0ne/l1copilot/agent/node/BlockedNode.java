@@ -4,6 +4,7 @@ import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
@@ -27,6 +28,7 @@ public class BlockedNode implements NodeAction<SupportState> {
             + "atender y no se ha ejecutado nada. Mensaje no atendido %d de %d seguidos.";
 
     private final SafetyJudge safetyJudge;
+    private final OrderService orderService;
 
     @Override
     public Map<String, Object> apply(SupportState state) {
@@ -53,27 +55,18 @@ public class BlockedNode implements NodeAction<SupportState> {
         updates.put(SupportState.TOOL_RESULT, facts + " " + pending
                 .map(p -> "Sigue pendiente: " + p.waiting() + ".")
                 .orElse("No hay ninguna gestión pendiente."));
-        showConfirmationCardAgain(state, updates);
+        PendingStep.showAgain(state, orderService, updates);
         return updates;
-    }
-
-    // The card ids come from the stored state, never from the message, so it is the card already offered.
-    private static void showConfirmationCardAgain(SupportState state, Map<String, Object> updates) {
-        state.orderId().ifPresent(orderId -> {
-            if (state.awaiting() == Awaiting.CANCEL_CONFIRM) {
-                updates.put(SupportState.PENDING_CANCEL_ID, orderId);
-            } else if (state.awaiting() == Awaiting.RETURN_CONFIRM) {
-                updates.put(SupportState.PENDING_RETURN_ID, orderId);
-            }
-        });
     }
 
     private static void discardPending(Map<String, Object> updates) {
         updates.put(SupportState.AWAITING, Awaiting.NOTHING.name());
         updates.put(SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.TICKET_DRAFT, AgentState.MARK_FOR_REMOVAL);
+        updates.put(SupportState.TICKET_PREVIEW, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.SUSPENDED_INTENT, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.OFFERED_INTENT, Intent.NONE.name());
+        updates.put(SupportState.OFFERED_ORDER_ID, 0L);
         updates.put(SupportState.CLARIFY_ATTEMPTS, 0);
     }
 
@@ -95,6 +88,9 @@ public class BlockedNode implements NodeAction<SupportState> {
             case TICKET_INFO -> Optional.of(new Pending(
                     "que el cliente describa de nuevo qué ha pasado para abrir la incidencia" + ofOrder,
                     "la incidencia que se estaba preparando" + ofOrder));
+            case TICKET_CONFIRM -> Optional.of(new Pending(
+                    "que el cliente confirme o descarte el borrador de incidencia mostrado" + ofOrder,
+                    "el borrador de incidencia" + ofOrder));
             case NOTHING -> Optional.empty();
         };
     }

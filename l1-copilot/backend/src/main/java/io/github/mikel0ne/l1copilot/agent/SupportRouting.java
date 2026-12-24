@@ -87,8 +87,7 @@ public final class SupportRouting {
     }
 
     public static boolean proceedsAfterVerify(Verdict verdict, Intent intent) {
-        boolean action = intent == Intent.CANCEL || intent == Intent.RETURN || intent == Intent.SUPPORT;
-        return !(verdict == Verdict.REJECT || (verdict == Verdict.DOUBT && action));
+        return !(verdict == Verdict.REJECT || (verdict == Verdict.DOUBT && intent.isAction()));
     }
 
     public static String fromResolveOrder(SupportState state) {

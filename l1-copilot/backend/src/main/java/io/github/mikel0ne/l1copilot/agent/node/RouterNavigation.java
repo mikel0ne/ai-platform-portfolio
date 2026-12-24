@@ -37,7 +37,7 @@ final class RouterNavigation {
     }
 
     static Intent targetForBackToList(Intent turnIntent, Intent currentIntent) {
-        if (turnIntent == Intent.TRACKING || turnIntent == Intent.CANCEL || turnIntent == Intent.RETURN) {
+        if (turnIntent.needsVerify()) {
             return turnIntent;
         }
         if (currentIntent == Intent.CANCEL || currentIntent == Intent.RETURN) {
@@ -51,6 +51,7 @@ final class RouterNavigation {
         updates.put(SupportState.ORDER_ID, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.TICKET_DRAFT, AgentState.MARK_FOR_REMOVAL);
+        updates.put(SupportState.TICKET_PREVIEW, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.SUSPENDED_INTENT, AgentState.MARK_FOR_REMOVAL);
         updates.put(SupportState.AWAITING, Awaiting.NOTHING.name());
         updates.put(SupportState.CLARIFY_ATTEMPTS, 0);

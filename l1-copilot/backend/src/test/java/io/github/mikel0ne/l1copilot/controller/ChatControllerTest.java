@@ -10,6 +10,9 @@ import io.github.mikel0ne.l1copilot.security.UserRateLimiter;
 import io.github.mikel0ne.l1copilot.service.ConversationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -87,6 +90,42 @@ class ChatControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(conversationService);
+    }
+
+    @Test
+    @DisplayName("Confirming a drafted ticket travels with the draft id")
+    void ticketConfirmationCarriesTheDraftId() throws Exception {
+        when(userRepository.existsById("u-001")).thenReturn(true);
+        when(conversationService.chat("u-001", "conv-1", null, UiAction.CONFIRM_TICKET, 2L))
+                .thenReturn(new ConversationService.ChatResult("Creada", "SUPPORT", true, List.of(), false, List.of(), List.of(), null));
+
+        mockMvc.perform(actionRequest("""
+                        {"conversationId":"conv-1","action":"CONFIRM_TICKET","draftId":2}
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reply").value("Creada"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"conversationId\":\"conv-1\",\"action\":\"CONFIRM_TICKET\"}",
+            "{\"conversationId\":\"conv-1\",\"action\":\"CONFIRM_TICKET\",\"orderId\":2}",
+            "{\"conversationId\":\"conv-1\",\"action\":\"CONFIRM_CANCEL\",\"draftId\":2}",
+            "{\"conversationId\":\"conv-1\",\"action\":\"CONFIRM_TICKET\",\"draftId\":2,\"orderId\":2}",
+            "{\"conversationId\":\"conv-1\",\"message\":\"sí\",\"draftId\":2}",
+            "{\"conversationId\":\"conv-1\",\"message\":\"\\u200b\\u2060\"}"})
+    @DisplayName("An action with the id of another kind of target, or a message with nothing visible, is a 400")
+    void inconsistentTargetsAreRejected(String body) throws Exception {
+        when(userRepository.existsById("u-001")).thenReturn(true);
+
+        mockMvc.perform(actionRequest(body)).andExpect(status().isBadRequest());
+
+        verifyNoInteractions(conversationService);
+    }
+
+    private MockHttpServletRequestBuilder actionRequest(String body) {
+        return post("/copilot/chat").header(SessionUsers.HEADER, bearer("u-001"))
+                .contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
     @Test

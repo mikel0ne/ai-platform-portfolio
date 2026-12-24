@@ -15,7 +15,7 @@ Las herramientas son **código Java determinista** invocado desde los nodos del 
 | `cancelOrder` | CANCEL | `orderId`, `userId` | `CancellationResult` | revalida y ejecuta en transacción |
 | `checkReturnable` | RETURN | `orderId`, `userId` | `ReturnCheck` (sin ejecutar) | devolvible ⇔ `DELIVERED` |
 | `requestReturn` | RETURN | `orderId`, `userId` | `ReturnResult` | revalida, pone el pedido en `RETURN_REQUESTED` y emite la referencia de la etiqueta |
-| `createTicket` | SUPPORT | `userId`, `orderId?`, `subject`, `description` | `TicketCreated` | si hay `orderId`, debe ser del usuario |
+| `createTicket` | SUPPORT | `draftKey`, `userId`, `orderId?`, `subject`, `description` | `TicketCreated` | si hay `orderId`, debe ser del usuario; `draftKey` es única: repetirla devuelve la incidencia ya creada |
 | `listTickets` | TICKETS | `userId` | `List<TicketSummary>` | solo tickets del usuario, del más reciente al más antiguo (`TicketService`) |
 
 ## `OrderService`
@@ -104,8 +104,8 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final OrderRepository orderRepository;
 
-    @Transactional
-    public TicketCreated createTicket(String userId, Long orderId, String subject, String description) {
+    // Sin @Transactional: si la clave única choca, la incidencia existente se lee en otra transacción.
+    public TicketCreated createTicket(String draftKey, String userId, Long orderId, String subject, String description) {
         if (orderId != null) {
             orderRepository.findByIdAndUserId(orderId, userId)
                     .orElseThrow(() -> new OrderNotFoundException(orderId));
@@ -117,7 +117,12 @@ public class TicketService {
         t.setDescription(description);
         t.setStatus(TicketStatus.OPEN);
         t.setCreatedAt(Instant.now());
-        t = ticketRepository.save(t);
+        t.setDraftKey(draftKey);
+        try {
+            t = ticketRepository.save(t);
+        } catch (DataIntegrityViolationException e) {
+            t = ticketRepository.findByDraftKeyAndUserId(draftKey, userId).orElseThrow(() -> e);
+        }
         return new TicketCreated(t.getId(), t.getSubject(), t.getStatus().name(), t.getCreatedAt());
     }
 }
@@ -132,7 +137,7 @@ Defensas en capas:
 1. **El `userId` nunca sale del texto.** Entra por la petición HTTP (token de sesión firmado), se fija en el `AgentState` al inicio del turno y las tools lo reciben **del estado**, no de la salida del LLM. El `IntentClassifier` ni siquiera tiene un campo `userId` en su salida estructurada.
 2. **Queries de propiedad obligatoria.** Todos los accesos por id usan `findByIdAndUserId`. Aunque el LLM extrajera/alucinara un `orderId` ajeno (p.ej. #201 de u-002), la tool lanza `OrderNotFoundException` y el agente responde "no encuentro ese pedido entre los tuyos".
 3. **El LLM nunca redacta datos que no estén en `toolResult`.** El nodo `respond` instruye al modelo a usar solo el resultado de la tool; si está vacío, debe decir que no tiene la información.
-4. **Acciones transaccionales con confirmación.** `cancelOrder` solo se alcanza tras el ciclo de confirmación (`awaiting=CANCEL_CONFIRM`), y revalida las reglas en el momento de ejecutar (el estado pudo cambiar entre turnos). `requestReturn` sigue el mismo patrón (`awaiting=RETURN_CONFIRM`) y revalida `isReturnable()` antes de iniciar la devolución.
+4. **Acciones transaccionales con confirmación.** `cancelOrder` solo se alcanza tras el ciclo de confirmación (`awaiting=CANCEL_CONFIRM`), y revalida las reglas en el momento de ejecutar (el estado pudo cambiar entre turnos). `requestReturn` sigue el mismo patrón (`awaiting=RETURN_CONFIRM`) y revalida `isReturnable()` antes de iniciar la devolución. Las dos bloquean la fila del pedido mientras deciden (`lockByIdAndUserId`), así que de varias confirmaciones simultáneas solo una lo cambia.
 
 ## Manejo de errores
 

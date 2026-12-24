@@ -5,6 +5,9 @@ Contratos estables de AutoOps: las **tools MCP** (lo que ve el cliente), el **en
 
 ## 1. Contrato de las tools MCP
 
+`diagnose_pod`, `list_events`, `pod_logs` y `query_logs` devuelven su salida dentro de `{ "notice": "…", "data": … }`: lo que
+se describe abajo es `data`. Un `namespace` fuera de `autoops.tools.allowed-namespaces` da error, con la lista de los permitidos.
+
 El cliente MCP descubre las tools por *introspección* (Spring AI publica nombre, descripción y esquema de
 parámetros). Forma canónica de cada una:
 
@@ -74,9 +77,9 @@ parámetros). Forma canónica de cada una:
 **Invariante de seguridad:** ninguna tool acepta operaciones de escritura ni expone Secrets. El RBAC del
 ServiceAccount lo garantiza a nivel de clúster (guía de infraestructura `02`).
 
-**Autenticación del endpoint:** `/mcp` exige la cabecera `X-MCP-Token` cuando `autoops.mcp.token`
-(`AUTOOPS_MCP_TOKEN`) está definido; el despliegue en el clúster lo hace obligatorio (Secret `autoops-mcp-token`).
-Sin cabecera o con un valor distinto responde `401`.
+**Autenticación del endpoint:** `/mcp` exige la cabecera `X-MCP-Token` con el valor de `autoops.mcp.token`
+(`AUTOOPS_MCP_TOKEN`; Secret `autoops-mcp-token` en el clúster). Sin cabecera, con un valor distinto o sin token
+configurado responde `401`.
 
 ## 2. API del chat de búsqueda (front secundario)
 

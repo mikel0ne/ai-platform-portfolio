@@ -90,6 +90,7 @@ class RouterNavigationTest {
 
         assertThat(updates).containsOnlyKeys(
                 SupportState.ORDER_ID, SupportState.CANDIDATES, SupportState.TICKET_DRAFT,
+                SupportState.TICKET_PREVIEW,
                 SupportState.SUSPENDED_INTENT, SupportState.AWAITING, SupportState.CLARIFY_ATTEMPTS,
                 SupportState.NAVIGATING, SupportState.INTENT);
         assertThat(updates)

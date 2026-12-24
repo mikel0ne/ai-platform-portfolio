@@ -6,11 +6,11 @@
 
     <groupId>io.github.mikel0ne</groupId>
     <artifactId>l1-copilot-backend</artifactId>
-    <version>1.6.16</version>
+    <version>1.6.20</version>
     <packaging>jar</packaging>
 
     <name>L1 Support Copilot</name>
-    <description>Autonomous L1 support agent built with Spring Boot, LangChain4j, LangGraph4j and Gemini (Google AI Studio)</description>
+    <description>L1 support agent (LLM classifies, code decides) built with Spring Boot, LangChain4j, LangGraph4j and Gemini (Google AI Studio)</description>
 
     <parent>
         <groupId>org.springframework.boot</groupId>

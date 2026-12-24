@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Copilot", description = "Autonomous L1 support agent (LangGraph4j)")
+@Tag(name = "Copilot", description = "L1 support agent: the LLM classifies, a code-controlled LangGraph4j workflow decides and executes")
 @RestController
 @RequestMapping("/copilot")
 @RequiredArgsConstructor
@@ -41,7 +41,7 @@ public class ChatController {
         userRateLimiter.acquire(owner);
         ConversationService.ChatResult result =
                 conversationService.chat(owner, request.conversationId(), request.message(),
-                        request.action(), request.orderId());
+                        request.action(), request.targetId());
         return new ChatResponse(request.conversationId(), result.reply(), result.intent(),
                 result.resolved(), result.orders(), result.ordersSelectable(), result.tickets(),
                 result.returns(), result.confirm());

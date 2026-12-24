@@ -18,8 +18,12 @@ public class ControlCharTolerantChatModel implements ChatModel {
     @Override
     public ChatResponse doChat(ChatRequest request) {
         ChatResponse response = delegate.chat(request);
+        String text = response.aiMessage().text();
+        if (!DecisionParser.hasJsonObject(text)) {
+            return response;
+        }
         return ChatResponse.builder()
-                .aiMessage(AiMessage.from(DecisionParser.sanitize(response.aiMessage().text())))
+                .aiMessage(AiMessage.from(DecisionParser.sanitize(text)))
                 .metadata(response.metadata())
                 .build();
     }

@@ -225,7 +225,7 @@ class RouterNodeTest {
     private SupportState action(UiAction action, long orderId, Map<String, Object> data) {
         Map<String, Object> all = new HashMap<>(data);
         all.put(SupportState.ACTION, action.name());
-        all.put(SupportState.ACTION_ORDER_ID, orderId);
+        all.put(SupportState.ACTION_TARGET_ID, orderId);
         return new SupportState(all);
     }
 

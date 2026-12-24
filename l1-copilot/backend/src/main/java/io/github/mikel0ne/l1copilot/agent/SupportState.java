@@ -3,6 +3,7 @@ package io.github.mikel0ne.l1copilot.agent;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import io.github.mikel0ne.l1copilot.dto.ReturnCardDto;
 import io.github.mikel0ne.l1copilot.dto.TicketCardDto;
+import io.github.mikel0ne.l1copilot.dto.TicketPreviewDto;
 import org.bsc.langgraph4j.state.AgentState;
 import org.bsc.langgraph4j.state.Channel;
 import org.bsc.langgraph4j.state.Channels;
@@ -21,6 +22,7 @@ public class SupportState extends AgentState {
     public static final String INTENT = "intent";
     public static final String SUSPENDED_INTENT = "suspendedIntent";
     public static final String OFFERED_INTENT = "offeredIntent";
+    public static final String OFFERED_ORDER_ID = "offeredOrderId";
     public static final String ORDER_ID = "orderId";
     public static final String CANDIDATES = "candidates";
     public static final String PROPOSED_ORDER_ID = "proposedOrderId";
@@ -36,7 +38,14 @@ public class SupportState extends AgentState {
     public static final String PENDING_RETURN_ID = "pendingReturnId";
     public static final String CONFIRMATION = "confirmation";
     public static final String TICKET_DRAFT = "ticketDraft";
+    public static final String TICKET_PREVIEW = "ticketPreview";
+    public static final String TICKET_PREVIEW_ID = "ticketPreviewId";
+    public static final String PENDING_TICKET = "pendingTicket";
+    public static final String SUPPORT_REQUEST = "supportRequest";
+    public static final String CHOICE_FOR = "choiceFor";
+    public static final String TICKET_DRAFT_KEY = "ticketDraftKey";
     public static final String TOOL_RESULT = "toolResult";
+    public static final String RECEIPT = "receipt";
     public static final String MISSING_ORDER_ID = "missingOrderId";
     public static final String REPLY = "reply";
     public static final String RESOLVED = "resolved";
@@ -49,7 +58,7 @@ public class SupportState extends AgentState {
     public static final String BLOCKED_STREAK = "blockedStreak";
     public static final String UNJUDGED = "unjudged";
     public static final String ACTION = "action";
-    public static final String ACTION_ORDER_ID = "actionOrderId";
+    public static final String ACTION_TARGET_ID = "actionTargetId";
     public static final String ACTION_ACCEPTED = "actionAccepted";
 
     static final double NO_SAFETY_SCORE = -1.0;
@@ -71,6 +80,7 @@ public class SupportState extends AgentState {
             Map.entry(NAVIGATING, false),
             Map.entry(PROPOSED_ORDER_ID, 0L),
             Map.entry(TOOL_RESULT, ""),
+            Map.entry(RECEIPT, ""),
             Map.entry(MISSING_ORDER_ID, 0L),
             Map.entry(REPLY, ""),
             Map.entry(RESOLVED, false),
@@ -79,11 +89,13 @@ public class SupportState extends AgentState {
             Map.entry(RETURN_CARDS, List.of()),
             Map.entry(PENDING_CANCEL_ID, 0L),
             Map.entry(PENDING_RETURN_ID, 0L),
+            Map.entry(PENDING_TICKET, false),
+            Map.entry(CHOICE_FOR, ""),
             Map.entry(BLOCKED, false),
             Map.entry(BLOCK_FINAL, false),
             Map.entry(UNJUDGED, false),
             Map.entry(ACTION, ""),
-            Map.entry(ACTION_ORDER_ID, 0L),
+            Map.entry(ACTION_TARGET_ID, 0L),
             Map.entry(ACTION_ACCEPTED, false),
             Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
 
@@ -141,6 +153,18 @@ public class SupportState extends AgentState {
 
     public Optional<Intent> offeredIntent() {
         return this.<String>value(OFFERED_INTENT).map(Intent::fromLlm).filter(i -> i != Intent.NONE);
+    }
+
+    public Optional<String> receipt() {
+        return this.<String>value(RECEIPT).filter(text -> !text.isBlank());
+    }
+
+    public Optional<String> ticketDraftKey() {
+        return this.value(TICKET_DRAFT_KEY);
+    }
+
+    public Optional<Long> offeredOrderId() {
+        return this.<Number>value(OFFERED_ORDER_ID).map(Number::longValue).filter(id -> id > 0);
     }
 
     public Optional<Long> orderId() {
@@ -209,6 +233,27 @@ public class SupportState extends AgentState {
         return this.value(TICKET_DRAFT, "");
     }
 
+    public Optional<TicketPreviewDto> ticketPreview() {
+        return this.value(TICKET_PREVIEW);
+    }
+
+    public long ticketPreviewId() {
+        return this.<Number>value(TICKET_PREVIEW_ID).map(Number::longValue).orElse(0L);
+    }
+
+    public boolean pendingTicket() {
+        return this.value(PENDING_TICKET, false);
+    }
+
+    public Optional<String> supportRequest() {
+        return this.value(SUPPORT_REQUEST);
+    }
+
+    /** The request the customer was choosing an order for when this turn started. */
+    public Optional<Intent> choiceFor() {
+        return this.<String>value(CHOICE_FOR).map(Intent::fromLlm).filter(i -> i != Intent.NONE);
+    }
+
     public String toolResult() {
         return this.value(TOOL_RESULT, "");
     }
@@ -231,8 +276,8 @@ public class SupportState extends AgentState {
         return UiAction.fromState(this.value(ACTION, ""));
     }
 
-    public long actionOrderId() {
-        return this.<Number>value(ACTION_ORDER_ID).map(Number::longValue).orElse(0L);
+    public long actionTargetId() {
+        return this.<Number>value(ACTION_TARGET_ID).map(Number::longValue).orElse(0L);
     }
 
     public boolean actionAccepted() {

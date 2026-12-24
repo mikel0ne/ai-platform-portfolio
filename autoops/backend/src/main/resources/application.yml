@@ -30,8 +30,15 @@ autoops:
     chat-model-name: gemini-3.1-flash-lite
     embedding-model-name: gemini-embedding-2
     timeout: 30s
-    max-retries: 2
+    max-retries: 2         # embeddings only; chat calls follow llm-retry
     temperature: 0.2
+  # Retries of every chat call: 5xx and timeouts back off (2 s, 4 s, 8 s); a per-minute 429 waits the provider's hint
+  # and fails at once when it exceeds rate-limit-max-wait; a daily 429 is never retried.
+  llm-retry:
+    max-attempts: 4
+    transient-delay: 2s
+    max-transient-delay: 20s
+    rate-limit-max-wait: 70s
   # Every outbound REST client (GitHub, Loki, Wiki.js).
   http:
     connect-timeout: 5s
@@ -78,9 +85,12 @@ autoops:
     sample-ratio: 1.0
     capture-content: true      # false: neither prompts nor answers leave the pod
     timeout: 10s
-  # /mcp requires the X-MCP-Token header once a token is set; without one it stays open (opt-in).
+  # /mcp requires the X-MCP-Token header; without a token the endpoint stays closed.
   mcp:
     token: ${AUTOOPS_MCP_TOKEN:}
+  # Namespaces the Kubernetes and Loki tools may read; any other is refused in code.
+  tools:
+    allowed-namespaces: autoops, l1-copilot, infra, observability, demo-broken
   # /admin/* requires the X-Admin-Token header; without a token the endpoints stay closed.
   admin:
     token: ${AUTOOPS_ADMIN_TOKEN:}

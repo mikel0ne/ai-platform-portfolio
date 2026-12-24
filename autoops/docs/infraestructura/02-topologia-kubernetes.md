@@ -49,7 +49,7 @@ Los **valores reales** no se commitean: viven en `infra/.env.local` (compartida 
 portfolio; opcionalmente `infra/.env.autoops.local`, ambas gitignored). Si una variable obligatoria está vacía,
 `deploy.sh` **aborta antes de tocar el clúster** (solo las de `OPTIONAL_SECRET_VARS`, como `WIKIJS_API_KEY`,
 solo avisan; `--allow-empty` lo degrada a aviso). `AUTOOPS_MCP_TOKEN` es obligatoria a propósito: sin ella `/mcp`
-quedaría abierto. Una clave vacía nunca pisa un valor no vacío que ya tenga el Secret en el clúster.
+responde siempre 401. Una clave vacía nunca pisa un valor no vacío que ya tenga el Secret en el clúster.
 
 ## 3. RBAC de AutoOps (lectura del clúster)
 

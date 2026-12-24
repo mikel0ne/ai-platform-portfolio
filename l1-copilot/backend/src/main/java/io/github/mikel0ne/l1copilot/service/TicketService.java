@@ -8,6 +8,7 @@ import io.github.mikel0ne.l1copilot.dto.result.TicketCreated;
 import io.github.mikel0ne.l1copilot.dto.result.TicketSummary;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +33,9 @@ public class TicketService {
         return tickets;
     }
 
-    @Transactional
-    public TicketCreated createTicket(String userId,
+    // Not transactional: after losing the race for the key, its winner has to be read in a transaction of its own.
+    public TicketCreated createTicket(String draftKey,
+                                      String userId,
                                       Long orderId,
                                       String subject,
                                       String description) {
@@ -42,14 +44,20 @@ public class TicketService {
                     .orElseThrow(() -> new OrderNotFoundException(orderId));
         }
         Ticket t = new Ticket();
+        t.setDraftKey(draftKey);
         t.setUserId(userId);
         t.setOrderId(orderId);
         t.setSubject(subject);
         t.setDescription(description);
         t.setStatus(TicketStatus.OPEN);
         t.setCreatedAt(Instant.now());
-        t = ticketRepository.save(t);
-        log.info("Ticket {} created for user {} (order: {})", t.getId(), userId, orderId);
+        try {
+            t = ticketRepository.saveAndFlush(t);
+            log.info("Ticket {} created for user {} (order: {})", t.getId(), userId, orderId);
+        } catch (DataIntegrityViolationException e) {
+            t = ticketRepository.findByDraftKeyAndUserId(draftKey, userId).orElseThrow(() -> e);
+            log.info("Draft already filed as ticket {}: nothing created", t.getId());
+        }
         return new TicketCreated(t.getId(), t.getSubject(), t.getStatus().name(), t.getCreatedAt());
     }
 }

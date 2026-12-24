@@ -7,6 +7,11 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot}
 
+# A customer is waiting: a longer quota window fails at once. The 70 s of application.yml suit evaluations.
+copilot:
+  llm-retry:
+    rate-limit-max-wait: 15s
+
 logging:
   level:
     io.github.mikel0ne.l1copilot: INFO

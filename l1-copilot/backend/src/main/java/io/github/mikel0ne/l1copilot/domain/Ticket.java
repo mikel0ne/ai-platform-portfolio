@@ -50,4 +50,7 @@ public class Ticket {
     @NotNull
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    @Column(name = "draft_key", unique = true, length = 36)
+    private String draftKey;
 }

@@ -139,7 +139,8 @@ class IntentPromptAssemblerTest {
 
     private static List<Shape> allShapes() {
         List<Shape> shapes = new ArrayList<>();
-        for (Awaiting awaiting : Awaiting.values()) {
+        List<Awaiting> seenByRouter = Stream.of(Awaiting.values()).map(Awaiting::asSeenByRouter).distinct().toList();
+        for (Awaiting awaiting : seenByRouter) {
             for (boolean candidates : new boolean[]{false, true}) {
                 for (boolean focus : new boolean[]{false, true}) {
                     shapes.add(new Shape(awaiting, candidates, focus));

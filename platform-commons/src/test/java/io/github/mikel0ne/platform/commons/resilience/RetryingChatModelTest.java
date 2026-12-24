@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;
@@ -38,7 +38,7 @@ class RetryingChatModelTest {
     private final List<Duration> waits = new ArrayList<>();
 
     private RetryingChatModel model(int maxAttempts) {
-        var props = new LlmRetryProperties(true, maxAttempts, Duration.ofSeconds(2),
+        var props = new RetryPolicy(maxAttempts, Duration.ofSeconds(2),
                 Duration.ofSeconds(20), Duration.ofSeconds(70));
         return new RetryingChatModel(delegate, new GoogleAiFailureClassifier(), props, "test", waits::add);
     }
@@ -116,7 +116,7 @@ class RetryingChatModelTest {
 
     @Test
     void failsFastWhenThePerMinuteWaitExceedsTheCap() {
-        var props = new LlmRetryProperties(true, 4, Duration.ofSeconds(2),
+        var props = new RetryPolicy(4, Duration.ofSeconds(2),
                 Duration.ofSeconds(20), Duration.ofSeconds(10));
         var model = new RetryingChatModel(delegate, new GoogleAiFailureClassifier(), props, "test", waits::add);
         when(delegate.chat(any(ChatRequest.class))).thenThrow(new RateLimitException(MINUTE_QUOTA));

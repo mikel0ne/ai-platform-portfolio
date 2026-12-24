@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { finalize } from 'rxjs/operators';
 import { ChatApiService } from '../core/chat-api.service';
-import { ChatMessage, ChatRequest, UiAction } from '../core/models';
+import { ChatMessage, ChatRequest, UiAction, targetsDraft } from '../core/models';
 
 // crypto.randomUUID() needs a secure context and the demo runs on plain http://l1-copilot.local.
 function randomConversationId(): string {
@@ -46,12 +46,13 @@ export class ChatStore {
     this.dispatch({ conversationId: this._conversationId, message }, message);
   }
 
-  // The label is only shown locally; the request carries action and orderId and no text.
-  act(action: UiAction, orderId: number, label: string): void {
+  // The label is only shown locally; the request carries the action and its target and no text.
+  act(action: UiAction, targetId: number, label: string): void {
     const active = this.activeIndex();
     if (active < 0) return;
-    this.messages.update(m => m.map((msg, i) => i === active ? { ...msg, chosen: { action, orderId } } : msg));
-    this.dispatch({ conversationId: this._conversationId, action, orderId }, label);
+    this.messages.update(m => m.map((msg, i) => i === active ? { ...msg, chosen: { action, targetId } } : msg));
+    const target = targetsDraft(action) ? { draftId: targetId } : { orderId: targetId };
+    this.dispatch({ conversationId: this._conversationId, action, ...target }, label);
   }
 
   private dispatch(request: ChatRequest, bubble: string): void {

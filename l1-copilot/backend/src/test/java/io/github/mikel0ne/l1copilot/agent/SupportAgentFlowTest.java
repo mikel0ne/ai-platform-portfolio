@@ -20,6 +20,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -211,7 +213,7 @@ class SupportAgentFlowTest {
     }
 
     @Test
-    @DisplayName("Support: proposes the ticket (does not create it), asks for detail and creates it on confirmation")
+    @DisplayName("Support: proposes the ticket (does not create it), asks for detail, shows the draft and creates it on confirmation")
     void supportProposesThenCreatesTicket() {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"))
@@ -230,15 +232,22 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-001", "conv-support",
                 "El monitor que compré llegó con la pantalla agrietada por la esquina superior y no enciende");
 
-        assertThat(turn2.resolved()).isTrue();
+        assertThat(turn2.resolved()).isFalse();
+        assertThat(turn2.tickets()).isEmpty();
+        assertThat(turn2.confirm().ticket().subject()).isEqualTo("Monitor recibido con la pantalla agrietada");
 
-        assertThat(turn2.reply()).contains("Ticket de soporte").contains("SUP-");
+        var turn3 = conversationService.chat("u-001", "conv-support", null,
+                UiAction.CONFIRM_TICKET, turn2.confirm().draftId());
 
-        assertThat(turn2.tickets()).hasSize(1);
-        assertThat(turn2.tickets().get(0).code()).startsWith("SUP-");
-        assertThat(turn2.tickets().get(0).id()).isNotNull();
+        assertThat(turn3.resolved()).isTrue();
 
-        assertThat(turn2.tickets().get(0).title()).isEqualTo("Monitor recibido con la pantalla agrietada");
+        assertThat(turn3.reply()).contains("incidencia").contains("SUP-");
+
+        assertThat(turn3.tickets()).hasSize(1);
+        assertThat(turn3.tickets().get(0).code()).startsWith("SUP-");
+        assertThat(turn3.tickets().get(0).id()).isNotNull();
+
+        assertThat(turn3.tickets().get(0).title()).isEqualTo("Monitor recibido con la pantalla agrietada");
 
         ArgumentCaptor<String> rawCaptor = ArgumentCaptor.forClass(String.class);
         verify(ticketWriter).draft(rawCaptor.capture());
@@ -386,7 +395,7 @@ class SupportAgentFlowTest {
     }
 
     @Test
-    @DisplayName("Verify DOUBT → the user confirms the ticket: it is created WITHOUT asking again")
+    @DisplayName("Verify DOUBT → the user accepts the ticket: the draft is shown WITHOUT asking again and one yes creates it")
     void clarifyThenConfirmCreatesTicketWithoutReasking() {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
 
@@ -406,8 +415,13 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-001", "conv-clar",
                 "sí, ábrela: el monitor llegó dañado y no enciende, quiero que lo revise alguien");
 
-        assertThat(turn2.tickets()).hasSize(1);
-        assertThat(turn2.reply()).contains("Ticket de soporte");
+        assertThat(turn2.tickets()).isEmpty();
+        assertThat(turn2.confirm().ticket().subject()).isEqualTo("Monitor que no enciende");
+
+        var turn3 = conversationService.chat("u-001", "conv-clar", "sí");
+
+        assertThat(turn3.tickets()).hasSize(1);
+        assertThat(turn3.reply()).contains(turn3.tickets().get(0).code());
 
         verify(verifier, times(1)).verify(any(), any(), any());
 
@@ -459,10 +473,15 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-focus",
                 "El monitor Dell figura como entregado pero no lo he recibido en casa, llevo días esperándolo");
-        assertThat(turn3.resolved()).isTrue();
-        assertThat(turn3.tickets()).hasSize(1);
+        assertThat(turn3.tickets()).isEmpty();
+        assertThat(turn3.confirm().ticket().orderId()).isEqualTo(789L);
 
-        Long newTicketId = turn3.tickets().get(0).id();
+        var turn4 = conversationService.chat("u-001", "conv-focus", null,
+                UiAction.CONFIRM_TICKET, turn3.confirm().draftId());
+        assertThat(turn4.resolved()).isTrue();
+        assertThat(turn4.tickets()).hasSize(1);
+
+        Long newTicketId = turn4.tickets().get(0).id();
         assertThat(ticketRepository.findById(newTicketId).orElseThrow().getOrderId())
                 .isEqualTo(789L);
     }
@@ -690,6 +709,8 @@ class SupportAgentFlowTest {
         assertThat(turn2.returns().get(0).id()).isEqualTo(789L);
         assertThat(turn2.returns().get(0).code()).isEqualTo("RET-0789");
         assertThat(turn2.reply()).contains("RET-0789");
+        assertThat(turn2.returns().get(0).createdAt())
+                .isEqualTo(orderRepository.findById(789L).orElseThrow().getReturnRequestedAt().toString());
     }
 
     @Test
@@ -745,6 +766,7 @@ class SupportAgentFlowTest {
     void alreadyReturningReoffersLabel() {
         var order = orderRepository.findById(789L).orElseThrow();
         order.setStatus(OrderStatus.RETURN_REQUESTED);
+        order.setReturnRequestedAt(Instant.parse("2026-12-01T10:15:30Z"));
         orderRepository.save(order);
 
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
@@ -756,6 +778,7 @@ class SupportAgentFlowTest {
         assertThat(turn.returns()).hasSize(1);
         assertThat(turn.returns().get(0).id()).isEqualTo(789L);
         assertThat(turn.returns().get(0).code()).isEqualTo("RET-0789");
+        assertThat(turn.returns().get(0).createdAt()).isEqualTo("2026-12-01T10:15:30Z");
         assertThat(turn.reply()).contains("etiqueta");
 
         assertThat(turn.confirm()).isNull();

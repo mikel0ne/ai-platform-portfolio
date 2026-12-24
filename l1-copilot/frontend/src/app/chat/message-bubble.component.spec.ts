@@ -72,7 +72,7 @@ describe('MessageBubbleComponent actions', () => {
   });
 
   it('highlights the chosen option and disables the whole group', () => {
-    render({ ...orderMessage, chosen: { action: 'PICK_ORDER', orderId: 2 } }, false);
+    render({ ...orderMessage, chosen: { action: 'PICK_ORDER', targetId: 2 } }, false);
     const [first, second] = buttons('.order-card');
     expect(second.classList).toContain('chosen');
     expect(second.getAttribute('aria-pressed')).toBe('true');
@@ -105,6 +105,39 @@ describe('MessageBubbleComponent actions', () => {
     render(confirmMessage, true);
     buttons('.confirm-buttons button')[1].click();
 
-    expect(triggered).toHaveBeenCalledWith({ action: 'ABORT_CANCEL', orderId: 1, label: 'No' });
+    expect(triggered).toHaveBeenCalledWith({ action: 'ABORT_CANCEL', targetId: 1, label: 'No' });
+  });
+
+  it('shows the drafted incident and its buttons point at the draft', () => {
+    render({
+      from: 'agent', text: 'Revísala', at: new Date(),
+      confirm: {
+        draftId: 3,
+        ticket: { subject: 'Portátil que no enciende', description: 'Llegó <b>roto</b>.', orderId: 123 },
+        title: '¿Confirmas que se abra esta incidencia?', warning: 'Todavía no se ha enviado.',
+        confirmLabel: 'Sí, abrir la incidencia', confirmAction: 'CONFIRM_TICKET',
+        cancelLabel: 'No, descartarla', cancelAction: 'ABORT_TICKET',
+      },
+    }, true);
+    const triggered = spyOn(component.actionTriggered, 'emit');
+
+    const preview: HTMLElement = fixture.nativeElement.querySelector('.ticket-preview');
+    expect(preview.textContent).toContain('Portátil que no enciende');
+    expect(preview.textContent).toContain('Pedido #123');
+    expect(preview.textContent).toContain('Llegó <b>roto</b>.');
+    fixture.nativeElement.querySelector('.btn-ticket').click();
+    expect(triggered).toHaveBeenCalledWith({ action: 'CONFIRM_TICKET', targetId: 3, label: 'Sí, abrir la incidencia' });
+  });
+
+  it('shows when the return was requested, and nothing when the date is unknown', () => {
+    const card = { code: 'RET-0789', description: 'Monitor', status: 'RETURN_REQUESTED' };
+    render({
+      from: 'agent', text: 'Aquí la tienes', at: new Date(),
+      returns: [{ ...card, id: 789, createdAt: '2026-12-01T10:15:30' }, { ...card, id: 790, createdAt: null }],
+    }, true);
+
+    const statuses = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.return-status'))
+      .map(e => e.textContent!.trim());
+    expect(statuses).toEqual(['Devolución iniciada el 01/12/2026 10:15', 'Devolución iniciada']);
   });
 });

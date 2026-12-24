@@ -17,9 +17,14 @@ class VerifyNodeStageTest {
             "#789 Teclado mecánico (PAID, pedido el 2026-12-12)");
 
     private static SupportState state(long proposed, List<String> candidates) {
+        return state(proposed, candidates, "CANCEL");
+    }
+
+    private static SupportState state(long proposed, List<String> candidates, String choiceFor) {
         Map<String, Object> data = new HashMap<>();
         data.put(SupportState.USER_ID, "u-001");
         data.put(SupportState.INTENT, "CANCEL");
+        data.put(SupportState.CHOICE_FOR, choiceFor);
         data.put(SupportState.PROPOSED_ORDER_ID, proposed);
         data.put(SupportState.CANDIDATES, candidates);
         return new SupportState(data);
@@ -28,6 +33,11 @@ class VerifyNodeStageTest {
     @Test
     void choosingAnOfferedOrderIsAnOrderChoiceForTheIntent() {
         assertThat(VerifyNode.stage(state(456L, OFFERED))).isEqualTo(Verifier.Stage.orderChoice("CANCEL"));
+    }
+
+    @Test
+    void theOfferedListIsNoChoiceOnceTheRouterFoundNoChoicePending() {
+        assertThat(VerifyNode.stage(state(456L, OFFERED, ""))).isEqualTo(Verifier.Stage.NONE);
     }
 
     @Test

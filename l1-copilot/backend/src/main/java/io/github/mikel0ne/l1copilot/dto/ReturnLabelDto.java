@@ -19,7 +19,7 @@ public record ReturnLabelDto(Long id, String code, String orderDescription, Stri
                 DESTINATION_NAME,
                 DESTINATION_ADDRESS,
                 barcodeFor(order.getId()),
-                order.getOrderDate() != null ? order.getOrderDate().toString() : null);
+                ReturnCardDto.requestedAt(order));
     }
 
     public static String barcodeFor(long orderId) {

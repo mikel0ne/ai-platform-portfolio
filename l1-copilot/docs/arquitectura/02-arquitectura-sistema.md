@@ -82,6 +82,8 @@ En el **segundo turno** ("El portátil"), `ConversationService` invoca el grafo 
 
 ## Decisiones de arquitectura (ADR resumidos)
 
+Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actualizar las dos.
+
 ### ADR-1: LangGraph4j para el agente, no cadenas LangChain4j
 **Decisión:** El flujo del agente se modela como `StateGraph` con aristas condicionales y ciclos.
 **Motivo:** El requisito central es manejar ambigüedad con vueltas atrás (pedir clarificación y reanudar). Las cadenas lineales no modelan ciclos ni estado mutable compartido.

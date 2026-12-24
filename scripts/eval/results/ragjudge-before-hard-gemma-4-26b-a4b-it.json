@@ -502,6 +502,72 @@
    "relevance": "YES",
    "abstains": false,
    "ms": 3392
+  },
+  "El chat no recuerda lo que le dije en el mensaje anterior": {
+   "sha": "ee169408ad54",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": true,
+   "ms": 1114
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "d16b9fea7a77",
+   "grounded": true,
+   "claims": [
+    {
+     "claim": "Si aparece el error de que la base de datos `l1_copilot` no existe (lo cual hace que el Readiness nunca pase), debes ejecutar el siguiente script para crearla y aplicar el esquema y el seed",
+     "fragment": 4,
+     "supported": true
+    },
+    {
+     "claim": "El script `bash l1-copilot/scripts/setup-l1-copilot-db.sh` crea la base de datos, aplica el esquema y el seed",
+     "fragment": 2,
+     "supported": true
+    },
+    {
+     "claim": "El error `database \"l1_copilot\" does not exist` hace que el Readiness nunca pase",
+     "fragment": 4,
+     "supported": true
+    },
+    {
+     "claim": "El script `bash l1-copilot/scripts/setup-l1-copilot-db.sh` sirve para Bootstrap completo (BD + esquema + seed)",
+     "fragment": 2,
+     "supported": true
+    }
+   ],
+   "relevance": "YES",
+   "abstains": false,
+   "ms": 4845
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "4401ebc9a8a2",
+   "grounded": true,
+   "claims": [
+    {
+     "claim": "Esto ocurre porque se está utilizando la política `IfNotPresent` junto con una etiqueta reutilizada (o el tag `:latest`).",
+     "fragment": 1,
+     "supported": true
+    },
+    {
+     "claim": "Como Kubernetes ya conoce esa etiqueta, no re-descarga la imagen y se despliega el código viejo.",
+     "fragment": 1,
+     "supported": true
+    },
+    {
+     "claim": "Para solucionarlo, debes usar un tag de imagen único por cada *build* para garantizar despliegues deterministas.",
+     "fragment": 1,
+     "supported": true
+    },
+    {
+     "claim": "El uso de una etiqueta reutilizada con `imagePullPolicy: IfNotPresent` hace que el pod nunca se actualice.",
+     "fragment": 2,
+     "supported": true
+    }
+   ],
+   "relevance": "YES",
+   "abstains": false,
+   "ms": 3925
   }
  }
 }

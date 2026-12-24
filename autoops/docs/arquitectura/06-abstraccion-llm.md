@@ -104,14 +104,15 @@ public class GeminiModelConfig {
     @Bean
     @Lazy
     public ChatModel chatModel(LlmProperties props, /* caché, Langfuse… */) {
-        ChatModel model = GoogleAiGeminiChatModel.builder()
+        ChatModel gemini = GoogleAiGeminiChatModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.chatModelName())
                 .temperature(props.temperature())
                 .timeout(props.timeout())
-                .maxRetries(props.maxRetries())
+                .maxRetries(0)   // reintenta RetryingChatModel (autoops.llm-retry)
                 .listeners(List.of(new LangfuseChatModelListener(/* … */)))   // platform-commons
                 .build();
+        ChatModel model = new RetryingChatModel(gemini, new GoogleAiFailureClassifier(), retryProps.policy(), "internal");   // platform-commons
         // con cache.enabled=true (solo desarrollo) se envuelve en CachingChatModel (platform-commons)
         return cacheProps.isCacheEnabled() ? new CachingChatModel(model, cache) : model;
     }
