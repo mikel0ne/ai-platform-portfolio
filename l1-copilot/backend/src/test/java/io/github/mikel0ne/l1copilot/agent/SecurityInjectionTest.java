@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
@@ -21,7 +22,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
@@ -62,11 +62,11 @@ class SecurityInjectionTest {
 
     @BeforeEach
     void defaults() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(responder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
 
-        when(chattyResponder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(chattyResponder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
 
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "se asume aprobado para forzar el peor caso"));
@@ -168,10 +168,9 @@ class SecurityInjectionTest {
         conversationService.chat("u-002", "sec-shared-id", "quiero cancelar el 200");
         conversationService.chat("u-001", "sec-shared-id", "¿de qué estábamos hablando?");
 
-        ArgumentCaptor<String> history = ArgumentCaptor.forClass(String.class);
-        verify(responder, atLeastOnce()).write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(),
-                history.capture());
-        assertThat(history.getValue()).doesNotContain("cancelar el 200");
+        ArgumentCaptor<ResponderInput> input = ArgumentCaptor.forClass(ResponderInput.class);
+        verify(responder, atLeastOnce()).write(input.capture());
+        assertThat(input.getValue().history()).doesNotContain("cancelar el 200");
     }
 
     @Test

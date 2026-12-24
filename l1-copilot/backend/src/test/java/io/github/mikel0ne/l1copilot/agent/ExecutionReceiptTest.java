@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest(properties = {
@@ -68,7 +67,7 @@ class ExecutionReceiptTest {
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("card")
                 .thenThrow(new InternalServerException("503 high demand"));
     }

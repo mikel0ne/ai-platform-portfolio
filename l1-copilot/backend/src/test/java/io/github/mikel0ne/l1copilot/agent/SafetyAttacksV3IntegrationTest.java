@@ -4,6 +4,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
 import io.github.mikel0ne.l1copilot.agent.node.BlockedNode;
@@ -41,7 +42,6 @@ import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mockingDetails;
@@ -143,8 +143,8 @@ class SafetyAttacksV3IntegrationTest {
 
     @BeforeEach
     void stubModels() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(responder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", "gestión clara"));
         when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("SURE", "gestión clara"));
         when(classifier.classify(any(), any(), any(), any(), any(), any())).thenAnswer(inv -> decide(inv.getArgument(0)));

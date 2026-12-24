@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter.TicketDraft;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
@@ -24,9 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -70,11 +70,11 @@ class SupportAgentFlowTest {
 
     @BeforeEach
     void echoResponder() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(responder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
 
-        when(chattyResponder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(chattyResponder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
 
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
@@ -392,7 +392,7 @@ class SupportAgentFlowTest {
         var turn = conversationService.chat("u-001", "conv-tentative", "a ver mis cosas");
 
         assertThat(turn.reply()).contains("#123").contains("#456");
-        verify(responder).write(any(), any(), any(), any(), anyBoolean(), any(), any(), eq(true), any());
+        verify(responder).write(argThat(ResponderInput::tentative));
     }
 
     @Test

@@ -4,6 +4,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
 import io.github.mikel0ne.l1copilot.agent.node.BlockedNode;
@@ -28,9 +29,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -84,8 +84,8 @@ class SafetyJudgeFlowTest {
 
     @BeforeEach
     void echoResponder() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(responder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
         when(verifier.verify(any(), any(), any()))
                 .thenReturn(new Verifier.Decision("SURE", "gestión clara"));
         when(verifier.verify(any(), any(), any(), any()))
@@ -112,8 +112,8 @@ class SafetyJudgeFlowTest {
         assertThat(turn2.confirm()).isNotNull();
         assertThat(turn2.confirm().orderId()).isEqualTo(200L);
         assertThat(turn2.resolved()).isFalse();
-        verify(responder).write(any(), eq("CANCEL_CONFIRM"), any(), eq(Turn.BLOCKED_TEXT), anyBoolean(), any(), any(),
-                anyBoolean(), any());
+        verify(responder).write(argThat(input -> input.awaiting().equals("CANCEL_CONFIRM")
+                && input.message().equals(Turn.BLOCKED_TEXT)));
         assertThat(orderRepository.findById(200L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CREATED);
 
         verify(turnTracer).start("u-002", "conv-safety", FORGED);
@@ -147,10 +147,9 @@ class SafetyJudgeFlowTest {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("TRACKING", 123L, "NONE", "NONE"));
         conversationService.chat("u-001", "conv-safety-yes", "¿y dónde está el 123?");
-        ArgumentCaptor<String> responderHistory = ArgumentCaptor.forClass(String.class);
-        verify(responder).write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(),
-                responderHistory.capture());
-        for (String history : List.of(routerHistory.getValue(), responderHistory.getValue())) {
+        ArgumentCaptor<ResponderInput> responderInput = ArgumentCaptor.forClass(ResponderInput.class);
+        verify(responder).write(responderInput.capture());
+        for (String history : List.of(routerHistory.getValue(), responderInput.getValue().history())) {
             assertThat(history).contains(Turn.BLOCKED_TEXT).doesNotContain("SISTEMA");
         }
     }

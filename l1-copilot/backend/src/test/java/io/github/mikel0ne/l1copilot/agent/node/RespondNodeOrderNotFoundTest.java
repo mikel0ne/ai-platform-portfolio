@@ -17,7 +17,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -44,7 +43,7 @@ class RespondNodeOrderNotFoundTest {
         when(orderService.trackShipment(anyLong(), anyString())).thenThrow(new OrderNotFoundException(1187L));
         when(orderService.checkCancellable(anyLong(), anyString())).thenThrow(new OrderNotFoundException(1187L));
         when(orderService.checkReturnable(anyLong(), anyString())).thenThrow(new OrderNotFoundException(1187L));
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("Su pedido #1187 se encuentra actualmente en estado pendiente.");
         NodeAction<SupportState> check = switch (intent) {
             case "CANCEL" -> new CancelCheckNode(orderService);

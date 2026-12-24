@@ -53,13 +53,13 @@ public class AgentConfig {
     @Bean
     @Primary
     public Responder responder(@ResponseModel ChatModel responseChatModel) {
-        return AiServices.create(Responder.class, responseChatModel);
+        return Responder.over(responseChatModel);
     }
 
     @Bean
     @ChattyResponder
     public Responder chattyResponder(@ChattyModel ChatModel chatChatModel) {
-        return AiServices.create(Responder.class, chatChatModel);
+        return Responder.over(chatChatModel);
     }
 
     @Bean

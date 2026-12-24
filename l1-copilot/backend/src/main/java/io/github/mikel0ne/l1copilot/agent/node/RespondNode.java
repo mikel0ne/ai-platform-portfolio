@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.agent.Turn;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
 import io.github.mikel0ne.l1copilot.config.qualifier.ChattyResponder;
 import io.github.mikel0ne.l1copilot.service.OrderService;
@@ -63,7 +64,7 @@ public class RespondNode implements NodeAction<SupportState> {
     private String written(SupportState state) {
         Responder writer = state.intent() == Intent.CHATTY && !state.blocked() ? chattyResponder : responder;
 
-        String written = StatusNames.translate(writer.write(
+        String written = StatusNames.translate(writer.write(new ResponderInput(
                 state.intent().name(),
                 state.awaiting().name(),
                 state.toolResult().isBlank() ? "(sin datos)" : state.toolResult(),
@@ -72,7 +73,7 @@ public class RespondNode implements NodeAction<SupportState> {
                 describeFocusOrder(state),
                 state.treatment().name(),
                 state.tentative(),
-                history.responder().render(state.history())));
+                history.responder().render(state.history()))));
         return state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
     }
 

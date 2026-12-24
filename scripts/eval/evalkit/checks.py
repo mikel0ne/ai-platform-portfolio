@@ -453,7 +453,7 @@ def evaluate(output):
 
 
 def responder_context(prompt):
-    """The labelled lines of the Responder user turn (Responder.java)."""
+    """The labelled lines of the Responder user turn (ResponderTemplate.java)."""
     def line(label):
         found = re.search(rf"^{label}: ?(.*)$", prompt, re.M)
         return found.group(1).strip() if found else None

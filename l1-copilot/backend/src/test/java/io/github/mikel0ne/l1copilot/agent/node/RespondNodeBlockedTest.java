@@ -3,6 +3,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Turn;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +17,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -37,7 +37,7 @@ class RespondNodeBlockedTest {
 
     private SupportState blockedTurn(boolean last, String intent) {
         when(orderService.findOrder(anyLong(), anyString())).thenReturn(Optional.empty());
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("No he podido atender ese mensaje.");
         List<Turn> retracted = List.of(Turn.user("cancela el 200"), Turn.agent("¿Confirmas?"),
                 Turn.user(Turn.BLOCKED_TEXT));
@@ -54,14 +54,11 @@ class RespondNodeBlockedTest {
     void responderSeesTheFactsAndTheMarker() {
         Map<String, Object> updates = node.apply(blockedTurn(false, "CANCEL"));
 
-        ArgumentCaptor<String> toolResult = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> message = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<String> history = ArgumentCaptor.forClass(String.class);
-        verify(responder).write(any(), any(), toolResult.capture(), message.capture(), anyBoolean(), any(), any(),
-                anyBoolean(), history.capture());
-        assertThat(toolResult.getValue()).isEqualTo(FACTS);
-        assertThat(message.getValue()).isEqualTo(Turn.BLOCKED_TEXT);
-        assertThat(history.getValue()).doesNotContain("SISTEMA").contains("cancela el 200");
+        ArgumentCaptor<ResponderInput> input = ArgumentCaptor.forClass(ResponderInput.class);
+        verify(responder).write(input.capture());
+        assertThat(input.getValue().toolResult()).isEqualTo(FACTS);
+        assertThat(input.getValue().message()).isEqualTo(Turn.BLOCKED_TEXT);
+        assertThat(input.getValue().history()).doesNotContain("SISTEMA").contains("cancela el 200");
         assertThat(updates).containsEntry(SupportState.REPLY, "No he podido atender ese mensaje.");
     }
 
