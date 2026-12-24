@@ -16,6 +16,8 @@ import io.github.mikel0ne.l1copilot.service.ConversationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -237,6 +239,34 @@ class PendingStepFlowTest {
         conversation.chat(USER, "p-faq", "vale");
 
         assertThat(ticketCount()).isEqualTo(before + 1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"FAQ", "CHATTY"})
+    @DisplayName("A side question shows the pending confirmation card again, and its button still works")
+    void aSideQuestionShowsTheCardAgain(String digression) {
+        String id = "p-side-" + digression;
+        routerAnswers(decision("CANCEL", 456L), decision(digression, null));
+        when(chattyResponder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any())).thenReturn("charla");
+        var offered = conversation.chat(USER, id, "cancela el pedido 456").confirm();
+
+        var side = conversation.chat(USER, id, "¿cuánto tarda un reembolso?");
+        assertThat(side.confirm()).isNotNull().isEqualTo(offered);
+
+        conversation.chat(USER, id, null, UiAction.CONFIRM_CANCEL, 456L);
+        assertThat(orders.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    @Test
+    @DisplayName("A side question while choosing an order shows the same selectable list again")
+    void aSideQuestionShowsTheListAgain() {
+        routerAnswers(decision("CANCEL", null), decision("FAQ", null));
+        var listed = conversation.chat(USER, "p-side-list", "quiero cancelar un pedido");
+
+        var side = conversation.chat(USER, "p-side-list", "¿cuánto tarda un reembolso?");
+
+        assertThat(side.ordersSelectable()).isTrue();
+        assertThat(side.orders()).isEqualTo(listed.orders());
     }
 
     @Test

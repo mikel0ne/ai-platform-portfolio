@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent;
 
 import dev.langchain4j.model.chat.ChatModel;
+import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
@@ -500,7 +501,10 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-001", "conv-back", "enséñame todos mis pedidos");
 
         assertThat(turn2.resolved()).isFalse();
-        assertThat(turn2.reply()).contains("#123").contains("#456").contains("#789");
+        assertThat(turn2.ordersSelectable()).isTrue();
+        assertThat(turn2.orders()).extracting(OrderCardDto::id).contains(123L, 456L, 789L);
+        assertThat(turn2.reply()).as("the cards are the answer: nothing to ask").isEqualTo(
+                "Estos son tus pedidos. Si quieres el detalle de alguno, selecciónalo.");
     }
 
     @Test

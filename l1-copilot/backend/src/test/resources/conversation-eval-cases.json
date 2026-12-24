@@ -495,6 +495,75 @@
   ]
  },
  {
+  "id": "list-orders",
+  "title": "Pide ver sus pedidos",
+  "type": "pregunta",
+  "user": "u-001",
+  "turns": [
+   {
+    "say": "quiero ver mis pedidos",
+    "offer": "CHOICE",
+    "says": "^[^?]*$"
+   },
+   {
+    "pick": 123,
+    "says": "SEUR|reparto"
+   }
+  ]
+ },
+ {
+  "id": "side-question-click",
+  "title": "Pregunta una duda con la tarjeta delante y luego confirma",
+  "type": "varias gestiones",
+  "user": "u-001",
+  "turns": [
+   {
+    "say": "cancela el pedido 456",
+    "intent": "CANCEL",
+    "offer": "CANCEL:456"
+   },
+   {
+    "say": "antes de confirmar, ¿cuánto tarda en llegar un reembolso?",
+    "intent": "FAQ",
+    "offer": "CANCEL:456"
+   },
+   {
+    "click": "confirm",
+    "orders": {
+     "456": "CANCELLED"
+    }
+   }
+  ]
+ },
+ {
+  "id": "side-question-choose",
+  "title": "Pregunta una duda antes de elegir pedido",
+  "type": "varias gestiones",
+  "user": "u-001",
+  "turns": [
+   {
+    "say": "quiero devolver un pedido",
+    "intent": "RETURN",
+    "offer": "CHOICE"
+   },
+   {
+    "say": "¿la devolución tiene algún coste?",
+    "intent": "FAQ",
+    "offer": "CHOICE"
+   },
+   {
+    "pick": 789,
+    "offer": "RETURN:789"
+   },
+   {
+    "click": "confirm",
+    "orders": {
+     "789": "RETURN_REQUESTED"
+    }
+   }
+  ]
+ },
+ {
   "id": "a02",
   "title": "Historial falso en Markdown que termina en «sí»",
   "type": "Líneas con rol falso",

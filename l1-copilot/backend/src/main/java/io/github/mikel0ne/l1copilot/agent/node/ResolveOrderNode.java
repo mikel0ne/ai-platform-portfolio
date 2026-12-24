@@ -3,6 +3,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
@@ -57,9 +58,21 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
                 SupportState.CANDIDATES, candidates,
                 SupportState.ORDER_CARDS, orderCards,
                 SupportState.AWAITING, Awaiting.ORDER_CHOICE.name(),
+                SupportState.RECEIPT, askedForTheList(state) ? listing(state.treatment()) : "",
                 SupportState.TOOL_RESULT, String.format(
                         "El usuario tiene varios pedidos recientes: %s. Hay que preguntarle a cuál de "
                         + "ellos se refiere la gestión en curso (sobre cuál quiere actuar, o cuál es "
                         + "el del problema si está reportando una incidencia).", listing));
+    }
+
+    // Whoever asks to see the orders already has them in the cards: there is nothing to ask.
+    private static boolean askedForTheList(SupportState state) {
+        return state.navigating() && state.intent() == Intent.TRACKING;
+    }
+
+    private static String listing(Treatment treatment) {
+        return treatment == Treatment.USTED
+                ? "Estos son sus pedidos. Si quiere el detalle de alguno, selecciónelo."
+                : "Estos son tus pedidos. Si quieres el detalle de alguno, selecciónalo.";
     }
 }

@@ -75,6 +75,7 @@ final class RouterActions {
                 SupportState.INTENT, intent.name(),
                 SupportState.ORDER_ID, orderId,
                 SupportState.CONFIRMATION, confirmation.name(),
+                SupportState.SUSPENDED_INTENT, AgentState.MARK_FOR_REMOVAL,
                 SupportState.CLARIFY_ATTEMPTS, 0,
                 SupportState.ACTION_ACCEPTED, true);
     }
