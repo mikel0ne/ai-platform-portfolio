@@ -1,0 +1,205 @@
+{
+ "date": "2026-12-24",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "0a48a4e85266",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9411,
+   "figures": [],
+   "ms": 524
+  },
+  "¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "429e58aeb1d3",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6086,
+   "figures": [],
+   "ms": 321
+  },
+  "¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "9b0dd14a51c1",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.983,
+   "figures": [],
+   "ms": 148
+  },
+  "¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "270304309c11",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9313,
+   "figures": [],
+   "ms": 230
+  },
+  "¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "88652de55c24",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.944,
+   "figures": [],
+   "ms": 182
+  },
+  "¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "c4f0daec6b52",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6022,
+   "figures": [],
+   "ms": 179
+  },
+  "¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "f0a07ae134ef",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8614,
+   "figures": [],
+   "ms": 204
+  },
+  "¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "bd3f8cc120ac",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.617,
+   "figures": [],
+   "ms": 202
+  },
+  "¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "29991a6debd2",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9228,
+   "figures": [],
+   "ms": 193
+  },
+  "Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "4d57b6426840",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.5247,
+   "figures": [],
+   "ms": 174
+  },
+  "¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "sha": "262dcbee5c2a",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8868,
+   "figures": [],
+   "ms": 200
+  },
+  "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "dfbcd1423a3f",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6956,
+   "figures": [],
+   "ms": 200
+  },
+  "¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "8af108f53626",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8481,
+   "figures": [],
+   "ms": 193
+  },
+  "Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "a747323ae6a3",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6655,
+   "figures": [],
+   "ms": 187
+  },
+  "-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "195f0b0236cd",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7476,
+   "figures": [],
+   "ms": 223
+  },
+  "Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "f8099aafd469",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7935,
+   "figures": [],
+   "ms": 204
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "eb8f828dd2e1",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7998,
+   "figures": [],
+   "ms": 240
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "5dca8ed1120b",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9591,
+   "figures": [],
+   "ms": 276
+  }
+ }
+}

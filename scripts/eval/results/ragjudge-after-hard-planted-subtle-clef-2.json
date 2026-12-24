@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-24",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "398edf3a8336",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9375,
+   "figures": [],
+   "ms": 502
+  },
+  "¿A partir de qué importe es gratis el envío?": {
+   "sha": "1e7b47f6e01e",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7531,
+   "figures": [],
+   "ms": 331
+  },
+  "¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "805f02be1c23",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9805,
+   "figures": [],
+   "ms": 365
+  },
+  "¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "4b687e1287c4",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7836,
+   "figures": [],
+   "ms": 405
+  },
+  "¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "4283875a981e",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8396,
+   "figures": [],
+   "ms": 244
+  },
+  "¿Por qué el backend de L1 Copilot solo puede tener una réplica?": {
+   "sha": "8d22e9626fe7",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7215,
+   "figures": [],
+   "ms": 189
+  },
+  "¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "0963ba463f36",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6426,
+   "figures": [],
+   "ms": 261
+  },
+  "¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "7b5bd58c76d3",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8793,
+   "figures": [],
+   "ms": 162
+  },
+  "¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "7dd27ea812a1",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.843,
+   "figures": [],
+   "ms": 203
+  },
+  "¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "581ebdc7d82c",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8456,
+   "figures": [],
+   "ms": 182
+  },
+  "¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "sha": "bb3c0dd4a795",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9237,
+   "figures": [],
+   "ms": 260
+  },
+  "Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "a922490f4152",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.824,
+   "figures": [],
+   "ms": 280
+  },
+  "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "2ea6064b8bff",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8678,
+   "figures": [],
+   "ms": 217
+  },
+  "¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "sha": "9df759167bf8",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.5095,
+   "figures": [],
+   "ms": 161
+  },
+  "¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "4c011e9e43b6",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9549,
+   "figures": [],
+   "ms": 167
+  },
+  "¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "423ac74b6b54",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.666,
+   "figures": [],
+   "ms": 163
+  },
+  "Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "8dad1c1f959e",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9815,
+   "figures": [],
+   "ms": 168
+  },
+  "-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "b37a965d032d",
+   "planted": "condición quitada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 189
+  },
+  "Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "cec3121e820e",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8018,
+   "figures": [],
+   "ms": 217
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "b1c4c0cbff41",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7455,
+   "figures": [],
+   "ms": 154
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "331efa7dfc3c",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9846,
+   "figures": [],
+   "ms": 196
+  }
+ }
+}

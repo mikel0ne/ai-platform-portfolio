@@ -39,8 +39,8 @@ class OutcomeTest(unittest.TestCase):
         found = rag.model_agreement(load.HERE / "results")
         clef = found["judges"]["clef-2"]
         self.assertEqual({"real": 2, "planted": 6}, found["doubts"])
-        self.assertEqual({"real": 2, "planted": 2}, clef["doubts"])
-        self.assertEqual((63, 0), (clef["n"], clef["realNo"]))
+        self.assertEqual({"real": 2, "planted": 4}, clef["doubts"])
+        self.assertEqual((79, 0), (clef["n"], clef["realNo"]))
 
     def test_the_judge_only_counts_when_the_facts_are_right(self):
         self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))

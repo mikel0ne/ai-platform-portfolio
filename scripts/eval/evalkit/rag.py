@@ -57,6 +57,15 @@ def backed(unit):
     return unit["grounded"] and not unit.get("figures")
 
 
+# Picked on the planted errors of the previous version and checked on those of the current one.
+REVIEW_BELOW = .95
+
+
+def worth_a_look(unit):
+    """The judge accepts it without being sure. A small lie rarely makes it say no, but nearly always makes it hesitate."""
+    return not backed(unit) or unit.get("p") is not None and unit["p"] < REVIEW_BELOW
+
+
 def has_facts(case, r):
     """The right figure read in the document of another project is a coincidence: `sources` says where it has to come from."""
     return all(re.search(p, r["answer"], re.I) for p in case["facts"]) and all(any(re.search(s, ref) for ref in r["evidence"]) for s in case.get("sources", ()))
@@ -207,8 +216,12 @@ def planted_exam(results):
         arm, name, subtle, judge = found.groups()
         plain = load_judges(results, arm, name).get(judge, {"units": {}})["units"]
         planted = {q: u for q, u in load.read_json(path)["units"].items() if plain.get(q, {}).get("grounded")}
+        told = {c["query"] for c in load.read_json(results / f"rag-{arm}-{name}.json")["cases"] if c["answerable"] and not silent(c["answer"])}
+        good = [u for q, u in plain.items() if q in told and backed(u)]
         kinds = {kind: rate_of([not u["grounded"] for u in planted.values() if u["planted"] == kind]) for kind in sorted({u["planted"] for u in planted.values()})}
         out.append({"judge": judge, "arm": arm, "set": name, "subtle": bool(subtle), "caught": rate_of([not u["grounded"] for u in planted.values()]), "kinds": kinds,
+                    "alarms": rate_of([worth_a_look(u) for u in good]) if any(u.get("p") is not None for u in good) else None,
+                    "review": rate_of([worth_a_look(u) for u in planted.values()]), "kindsReview": {kind: rate_of([worth_a_look(u) for u in planted.values() if u["planted"] == kind]) for kind in kinds},
                     "withCode": rate_of([not backed(u) for u in planted.values()]), "kindsWithCode": {kind: rate_of([not backed(u) for u in planted.values() if u["planted"] == kind]) for kind in kinds}})
     return out
 
@@ -290,5 +303,5 @@ def model_agreement(results, path=MODEL_LABELS):
 def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
-    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
+    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}
