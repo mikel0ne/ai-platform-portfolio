@@ -169,26 +169,38 @@ class RouterNodeSafetyTest {
     }
 
     @Test
-    @DisplayName("Timeout of the judge: fail-open, the confirmation goes on")
-    void timeoutFailsOpen() {
+    @DisplayName("Timeout of the judge in enforce: fail-closed, nothing is decided")
+    void timeoutFailsClosed() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode router = router(Mode.ENFORCE, FakeSafetyJudgeClient.hanging(Duration.ofSeconds(5)));
 
         Map<String, Object> updates = router.apply(pendingCancellation("sí, cancélalo"));
 
-        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "YES")
-                .doesNotContainKeys(SupportState.BLOCKED, SupportState.SAFETY_SCORE);
+        assertThat(updates).containsOnly(Map.entry(SupportState.UNJUDGED, true),
+                Map.entry(SupportState.HISTORY, List.of(Turn.retractLastUser())));
+        assertThat(SupportRouting.fromRouter(state(updates))).isEqualTo(SupportRouting.TO_UNJUDGED);
     }
 
     @Test
-    @DisplayName("Error of the judge: fail-open, the confirmation goes on")
-    void errorFailsOpen() {
+    @DisplayName("Error of the judge in enforce: fail-closed, nothing is decided")
+    void errorFailsClosed() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode router = router(Mode.ENFORCE, FakeSafetyJudgeClient.failing());
 
         Map<String, Object> updates = router.apply(pendingCancellation("sí, cancélalo"));
 
-        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "YES").doesNotContainKey(SupportState.BLOCKED);
+        assertThat(updates).containsEntry(SupportState.UNJUDGED, true)
+                .doesNotContainKeys(SupportState.CONFIRMATION, SupportState.INTENT);
+    }
+
+    @Test
+    @DisplayName("Error of the judge in shadow: the turn goes on")
+    void errorInShadowGoesOn() {
+        decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
+        RouterNode router = router(Mode.SHADOW, FakeSafetyJudgeClient.failing());
+
+        assertThat(router.apply(pendingCancellation("sí, cancélalo")))
+                .containsEntry(SupportState.CONFIRMATION, "YES").doesNotContainKey(SupportState.UNJUDGED);
     }
 
     @Test

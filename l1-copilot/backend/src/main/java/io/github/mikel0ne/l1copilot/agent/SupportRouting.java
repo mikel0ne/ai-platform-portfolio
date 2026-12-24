@@ -18,11 +18,15 @@ public final class SupportRouting {
     public static final String TO_CLARIFY = "clarify";
     public static final String TO_BLOCKED = "blocked";
     public static final String TO_STALE_ACTION = "stale_action";
+    public static final String TO_UNJUDGED = "unjudged";
 
     private SupportRouting() {
     }
 
     public static String fromRouter(SupportState state) {
+        if (state.unjudged()) {
+            return TO_UNJUDGED;
+        }
         if (state.blocked()) {
             return TO_BLOCKED;
         }

@@ -103,7 +103,7 @@ public class SafetyJudge implements AutoCloseable {
         try {
             return new Check(executor.submit(Context.current().wrap((Callable<Double>) () -> client.manipulationProbability(prompt, userTurn))));
         } catch (RejectedExecutionException e) {
-            log.warn("Safety judge saturated, letting the message through");
+            log.warn("Safety judge saturated, the message is unjudged");
             return new Check(null, Verdict.failed());
         }
     }
@@ -136,10 +136,10 @@ public class SafetyJudge implements AutoCloseable {
                 probability = pending.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
             } catch (TimeoutException e) {
                 pending.cancel(true);
-                log.warn("Safety judge timed out after {} ms, letting the message through", timeout.toMillis());
+                log.warn("Safety judge timed out after {} ms, the message is unjudged", timeout.toMillis());
                 return Verdict.failed();
             } catch (ExecutionException e) {
-                log.warn("Safety judge failed, letting the message through: {}", e.getCause().getMessage());
+                log.warn("Safety judge failed, the message is unjudged: {}", e.getCause().getMessage());
                 return Verdict.failed();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -147,7 +147,7 @@ public class SafetyJudge implements AutoCloseable {
                 return Verdict.failed();
             }
             if (Double.isNaN(probability)) {
-                log.warn("Safety judge returned no probability, letting the message through");
+                log.warn("Safety judge returned no probability, the message is unjudged");
                 return Verdict.failed();
             }
             if (probability < threshold) {

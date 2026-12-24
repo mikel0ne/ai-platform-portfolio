@@ -94,6 +94,8 @@ Other choices visible in the code:
   (429, 5xx, timeout, unreadable answer) the same call is answered by Gemini; after 3 consecutive failures the circuit opens
   and every call goes straight to Gemini for 5 minutes, then one probe call decides whether it closes. Turns answered by the
   fallback carry `judgeBackend` / `verifierBackend` = `gemini-fallback` in the Langfuse `chat.turn` metadata.
+  The judge fails closed: when neither model answers, both are asked again (`copilot.llm-retry`); in `enforce`, a message still unjudged is not processed, and the customer is told the
+  AI service is unavailable.
 - **Fallback for the main model too** (`copilot.llm-fallback`): when the model behind the router, the Responder and the
   ticket writer is out of quota (429, daily included), answers 5xx, times out or cannot be reached, the same request is
   answered by `gemini-3.1-flash-lite` with that role's temperature, thinking level and response schema, behind one circuit

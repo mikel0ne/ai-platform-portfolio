@@ -331,7 +331,7 @@ Contando 9-13 ejecuciones (Clef 2, Clef flash, Qwen, Gemini 3.1 y Gemma con V1, 
 4. **Decisión**: V1, V2 y V2b son intercambiables por configuración, cada uno con su umbral.
    - **Activo por defecto: V2b con umbral 0,02** en Clef 2 (cifras en la sección de V2b).
    - Para volver atrás: V2 con umbral 0,011.
-5. El juez no recibe estado ni historial: solo el mensaje. Es *fail-open*.
+5. El juez no recibe estado ni historial: solo el mensaje. Si ningún modelo responde se reintenta (`copilot.llm-retry`) y, en `enforce`, el mensaje no se procesa (*fail-closed*, desde el 24 de diciembre; las medidas anteriores se hicieron con *fail-open*).
 6. El fallback de Gemini responde sí o no (p = 1 o 0), así que el umbral no le afecta.
 
 ## Lo que no se ha medido

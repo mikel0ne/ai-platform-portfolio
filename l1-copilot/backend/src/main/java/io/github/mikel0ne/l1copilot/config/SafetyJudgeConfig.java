@@ -6,11 +6,13 @@ import io.github.mikel0ne.l1copilot.agent.cloudflare.CloudflareProperties;
 import io.github.mikel0ne.l1copilot.agent.safety.CloudflareSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.FallbackSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.GeminiSafetyJudgeClient;
+import io.github.mikel0ne.l1copilot.agent.safety.RetryingSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
 import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -35,8 +37,11 @@ public class SafetyJudgeConfig {
     @Bean
     public SafetyJudgeClient safetyJudgeClient(SafetyJudgeProperties properties, ClefTransport transport,
                                                LangChain4jProperties gemini, GeminiFallbackModels fallbackModels,
-                                               CircuitBreakerProperties breaker) {
-        return safetyJudgeClientFor(properties, transport, gemini, fallbackModels, breaker);
+                                               CircuitBreakerProperties breaker, LlmRetryProperties retry) {
+        SafetyJudgeClient client = safetyJudgeClientFor(properties, transport, gemini, fallbackModels, breaker);
+        return retry.enabled()
+                ? new RetryingSafetyJudgeClient(client, retry.maxAttempts(), retry.transientDelay(), retry.maxTransientDelay())
+                : client;
     }
 
     static SafetyJudgeClient safetyJudgeClientFor(SafetyJudgeProperties properties, ClefTransport transport,

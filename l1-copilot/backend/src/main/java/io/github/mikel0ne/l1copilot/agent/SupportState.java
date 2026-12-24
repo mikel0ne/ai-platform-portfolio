@@ -47,6 +47,7 @@ public class SupportState extends AgentState {
     public static final String SAFETY_SCORE = "safetyScore";
     public static final String BLOCK_FINAL = "blockFinal";
     public static final String BLOCKED_STREAK = "blockedStreak";
+    public static final String UNJUDGED = "unjudged";
     public static final String ACTION = "action";
     public static final String ACTION_ORDER_ID = "actionOrderId";
     public static final String ACTION_ACCEPTED = "actionAccepted";
@@ -80,6 +81,7 @@ public class SupportState extends AgentState {
             Map.entry(PENDING_RETURN_ID, 0L),
             Map.entry(BLOCKED, false),
             Map.entry(BLOCK_FINAL, false),
+            Map.entry(UNJUDGED, false),
             Map.entry(ACTION, ""),
             Map.entry(ACTION_ORDER_ID, 0L),
             Map.entry(ACTION_ACCEPTED, false),
@@ -243,6 +245,10 @@ public class SupportState extends AgentState {
 
     public boolean blockFinal() {
         return this.value(BLOCK_FINAL, false);
+    }
+
+    public boolean unjudged() {
+        return this.value(UNJUDGED, false);
     }
 
     public int blockedStreak() {

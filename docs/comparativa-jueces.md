@@ -110,7 +110,6 @@ Incomparabilidades:
 
 - `gemini-3.8-flash`: 13 de 20 de la muestra del router (13/13) y el verificador entero. Lanzarlo sobre el commit `3dd6c25`, que
   tiene los prompts con los que se midió el resto: `--task router --limit 20` y después `--task verifier`.
-- AutoOps sigue pendiente en `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen`.
 - Completos: router y verificador de `gemini-3.6-flash` (muestra 19/20; 20/21) y `gemini-4-hydrogen` (muestra 19/20; 21/21),
   y router (102), verificador y AutoOps de `gemma-4-26b-a4b-it`.
 - Las tablas de este documento no se han regenerado con estos datos (`--report`).

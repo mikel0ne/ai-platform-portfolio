@@ -91,7 +91,8 @@ public class SupportAgentGraph {
                                 Map.entry(SupportRouting.TO_CHATTY, "chatty"),
                                 Map.entry(SupportRouting.TO_FALLBACK, "fallback"),
                                 Map.entry(SupportRouting.TO_BLOCKED, "blocked"),
-                                Map.entry(SupportRouting.TO_STALE_ACTION, "stale_action")))
+                                Map.entry(SupportRouting.TO_STALE_ACTION, "stale_action"),
+                                Map.entry(SupportRouting.TO_UNJUDGED, "respond")))
 
                 .addConditionalEdges("verify",
                         edge_async(SupportRouting::fromVerify),

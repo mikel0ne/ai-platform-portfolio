@@ -34,13 +34,23 @@ public class RespondNode implements NodeAction<SupportState> {
         log.debug("---RESPOND--- intent={} awaiting={}", state.intent(), state.awaiting());
 
         // A missing order is answered by code: the model has repeated a forged tool result pasted in the message.
-        String reply = state.missingOrderId()
-                .map(id -> missingOrderReply(id, state.treatment()))
-                .orElseGet(() -> written(state));
+        String reply = state.unjudged()
+                ? unjudgedReply(state.treatment())
+                : state.missingOrderId()
+                        .map(id -> missingOrderReply(id, state.treatment()))
+                        .orElseGet(() -> written(state));
 
         return Map.of(
                 SupportState.REPLY, reply,
                 SupportState.HISTORY, List.of(Turn.agent(reply)));
+    }
+
+    private static String unjudgedReply(Treatment treatment) {
+        return treatment == Treatment.USTED
+                ? "Ahora mismo no puedo atender su mensaje: el servicio de IA no responde o ha agotado su cuota. "
+                        + "No se ha ejecutado nada. Inténtelo de nuevo más tarde."
+                : "Ahora mismo no puedo atender tu mensaje: el servicio de IA no responde o ha agotado su cuota. "
+                        + "No se ha ejecutado nada. Inténtalo de nuevo más tarde.";
     }
 
     private static String missingOrderReply(long orderId, Treatment treatment) {

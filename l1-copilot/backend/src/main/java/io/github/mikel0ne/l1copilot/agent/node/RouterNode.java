@@ -12,6 +12,7 @@ import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
+import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.config.ConversationHistoryProperties;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +38,8 @@ public class RouterNode implements NodeAction<SupportState> {
     @Override
     public Map<String, Object> apply(SupportState state) {
         Map<String, Object> updates = new HashMap<>(route(state));
-        if (Boolean.TRUE.equals(updates.get(SupportState.BLOCKED))) {
+        if (Boolean.TRUE.equals(updates.get(SupportState.BLOCKED))
+                || Boolean.TRUE.equals(updates.get(SupportState.UNJUDGED))) {
             return updates;
         }
         if (state.blockedStreak() > 0) {
@@ -78,6 +80,10 @@ public class RouterNode implements NodeAction<SupportState> {
         }
 
         SafetyJudge.Verdict verdict = safety.await();
+        // Fail closed: otherwise exhausting the judge's quota would switch it off
+        if (safetyJudge.mode() == Mode.ENFORCE && verdict.outcome() == SafetyJudge.Verdict.Outcome.FAILED) {
+            return Map.of(SupportState.UNJUDGED, true, SupportState.HISTORY, List.of(Turn.retractLastUser()));
+        }
         Map<String, Object> updates = new HashMap<>(verdict.blocks() ? block(state, decision) : decide(state, decision));
         verdict.score().ifPresent(score -> updates.put(SupportState.SAFETY_SCORE, score));
         return updates;
