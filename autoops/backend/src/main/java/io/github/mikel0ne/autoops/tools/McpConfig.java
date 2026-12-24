@@ -32,7 +32,7 @@ public class McpConfig {
                 .destructiveHint(false)
                 .build();
         return Arrays.stream(autoopsTools.getToolCallbacks())
-                .map(McpToolUtils::toSyncToolSpecification)
+                .map(callback -> McpToolUtils.toSyncToolSpecification(new SafeToolCallback(callback)))
                 .map(spec -> {
                     McpSchema.Tool tool = spec.tool();
                     McpSchema.Tool annotated = McpSchema.Tool.builder(tool.name(), tool.inputSchema())

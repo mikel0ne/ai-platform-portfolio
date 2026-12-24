@@ -1,5 +1,7 @@
 package io.github.mikel0ne.autoops.tools;
 
+import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.autoops.error.NotFoundException;
 import io.github.mikel0ne.autoops.k8s.K8sInspectionService;
 import io.github.mikel0ne.autoops.security.AdminSecurityConfig;
 import io.modelcontextprotocol.client.McpClient;
@@ -68,5 +70,27 @@ class McpServerTest {
         assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
         assertThat(((McpSchema.TextContent) result.content().get(0)).text())
                 .contains("\"data\":\"started\"", "Untrusted data");
+    }
+
+    @Test
+    void a_failure_reaches_the_client_without_the_answer_of_the_provider() {
+        when(k8s.logs("autoops", "api-0", null, 200, false))
+                .thenThrow(new IllegalStateException("graph failed", new RateLimitException("{\"error\":{\"code\":429,\"quotaId\":\"PerMinute\"}}")));
+
+        assertThat(errorOf("api-0")).isEqualTo("The assistant is unavailable, try again in a few minutes");
+    }
+
+    @Test
+    void a_mistake_of_the_caller_is_explained() {
+        when(k8s.logs("autoops", "gone", null, 200, false)).thenThrow(new NotFoundException("Pod not found: autoops/gone"));
+
+        assertThat(errorOf("gone")).isEqualTo("Pod not found: autoops/gone");
+    }
+
+    private String errorOf(String pod) {
+        McpSchema.CallToolResult result = client.callTool(
+                new McpSchema.CallToolRequest("pod_logs", Map.of("namespace", "autoops", "name", pod)));
+        assertThat(result.isError()).isTrue();
+        return ((McpSchema.TextContent) result.content().get(0)).text();
     }
 }

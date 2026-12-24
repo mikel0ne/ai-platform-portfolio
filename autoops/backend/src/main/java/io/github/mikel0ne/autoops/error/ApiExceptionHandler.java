@@ -1,6 +1,5 @@
 package io.github.mikel0ne.autoops.error;
 
-import dev.langchain4j.exception.LangChain4jException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -32,38 +31,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 detail.isEmpty() ? "Invalid request" : detail));
     }
 
-    @ExceptionHandler(InvalidRequestException.class)
-    ProblemDetail invalidRequest(InvalidRequestException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(NotFoundException.class)
-    ProblemDetail notFound(NotFoundException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
-
-    @ExceptionHandler(TooManyRequestsException.class)
-    ProblemDetail tooManyRequests(TooManyRequestsException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
-    }
-
     @ExceptionHandler(Exception.class)
-    ProblemDetail unexpected(Exception ex) {
-        if (causedByLlm(ex)) {
-            log.error("Model failure processing the request", ex);
-            return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
-                    "The assistant is unavailable, try again in a few minutes");
+    ProblemDetail failed(Exception ex) {
+        PublicError error = PublicError.of(ex);
+        if (error.status().is5xxServerError()) {
+            log.error("Request failed: {}", error.message(), ex);
         }
-        log.error("Unhandled error processing the request", ex);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Error processing the request");
-    }
-
-    private static boolean causedByLlm(Throwable e) {
-        for (Throwable t = e; t != null; t = t.getCause()) {
-            if (t instanceof LangChain4jException) {
-                return true;
-            }
-        }
-        return false;
+        return ProblemDetail.forStatusAndDetail(error.status(), error.message());
     }
 }
