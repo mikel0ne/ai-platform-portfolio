@@ -1,8 +1,7 @@
 # 03 — Weaviate (base vectorial del RAG)
 
 AutoOps usa **Weaviate** como almacén de embeddings y motor de búsqueda del RAG. Se elige sobre pgvector porque
-ofrece **búsqueda híbrida (BM25 + vector)** y **reranking** de fábrica, que es justo lo que necesita el "RAG
-avanzado" (ver `docs/arquitectura/02` ADR-005). Los **embeddings los calcula AutoOps** (LangChain4j con Gemini),
+ofrece **búsqueda híbrida (BM25 + vector)** en una sola consulta, y **reranking** si hace falta (ver `docs/arquitectura/02` ADR-005). Los **embeddings los calcula AutoOps** (LangChain4j con Gemini),
 así que Weaviate corre **sin módulo vectorizador** (`vectorizer: none`).
 
 ## 1. Weaviate es COMPARTIDO (namespace `infra`)
@@ -56,12 +55,12 @@ La **dimensión del vector** la fija el primer embedding insertado (no está pre
 El modelo es **Gemini `gemini-embedding-2`** (el free tier real; `text-embedding-004` **no** está disponible
 en esta API/key). Si se cambia de modelo, recrear la clase y **re-ingestar** (`ingest-autoops.sh --reset`).
 
-## 3. Reranking (activo)
+## 3. Reranking (opcional, apagado)
 
-El **reranker no es opcional aquí**: el código (`WeaviateGateway`) usa `rerank` de forma nativa en la query
-(`_additional { rerank(...) }`), así que el módulo `reranker-transformers` **debe** estar habilitado (lo está
-en el manifiesto de §1). Reordena por relevancia el resultado de la búsqueda híbrida (vector + BM25); el nodo
-`grade` del bucle CRAG califica con el LLM, no con ese score. Es la mayor ganancia de precisión del RAG.
+El código puede reordenar la búsqueda híbrida con el módulo `reranker-transformers` (`autoops.crag.rerank-candidates`),
+pero está **apagado por defecto** desde que se midió: el modelo desplegado solo se entrenó en inglés y empeoraba el orden de una
+documentación en español (cifras en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md) y en el
+[informe](../../../docs/evals/index.html)). El módulo sigue en el manifiesto de §1 para poder volver a medirlo.
 
 ## 4. Conexión desde AutoOps
 

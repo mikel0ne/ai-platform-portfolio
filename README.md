@@ -17,11 +17,11 @@ trigger on its own, and tool access that is safe by construction.
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search with reranking in one Weaviate query**: BM25 + vector, then a cross-encoder rerank.
-- **Multi-query on the first pass**: the question is expanded into variants, retrieved in parallel and fused with
-  Reciprocal Rank Fusion; retries use a single rewritten query and a wider `k` to keep LLM cost bounded.
+- **Hybrid search** in one Weaviate query: BM25 + vector. Query variants with rank fusion and a cross-encoder rerank
+  are implemented but **off by default**: [measured](#evaluation), they cost a third of the model calls and found nothing more.
+- **Bounded retries**: when the evidence falls short, one rewritten query with a wider `k`.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
-  "answered" by covering half of it. The rerank score is never used as a proxy for relevance. The iteration
+  "answered" by covering half of it. A search score is never used as a proxy for relevance. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
 - **Query-time section auto-merging**: small or repeatedly hit sections are returned whole, mid-sized ones as
   the hit plus its neighbours within the section, under a size ceiling (ADR-011, which supersedes the stored
@@ -31,15 +31,15 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[multiQuery<br/>variants + RRF]
-    mq --> topK[topK<br/>best k after fusion] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
+    start((question)) --> mq[multiQuery<br/>optional variants + RRF]
+    mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
 ![The AutoOps search chat answering a question about probes with a high-confidence badge and cited sources, then the Langfuse trace of that search](docs/img/autoops-search-demo.gif)
 
-The answer cites the exact sections it used and declares its confidence. Behind it, every search is a
+The answer cites the exact sections it used and declares its confidence. Behind it (recorded with the variants still on), every search is a
 Langfuse trace with the CRAG nodes as spans (multi-query, three hybrid retrievals, grade, section
 expansion) and the confidence and iteration count as scores:
 
@@ -158,7 +158,7 @@ flowchart LR
     mcp --> k8s & lokigw & rag
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
     lokigw --> loki[(Loki)]
-    rag --> weaviate[(Weaviate<br/>hybrid + reranker)]
+    rag --> weaviate[(Weaviate<br/>hybrid search)]
     rag --> gemini[[Gemini]]
 ```
 
@@ -243,66 +243,78 @@ flowchart LR
 
 ## Evaluation
 
-Two golden sets run on demand against the real model. They need an API key (and the RAG one an indexed
-Weaviate), so they are opt-in. CI validates both sets offline on every build. Results are reported per category
-and the failed cases are listed.
+A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
+each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-- **RAG**: [`rag-golden-set.json`](autoops/backend/src/test/resources/rag-golden-set.json), 44 queries: 21
-  baseline questions with the document and section that answer each; robustness cases (paraphrases, hidden
-  sections, typos, other languages, multi-hop, ambiguity); 6 unanswerable queries whose CRAG confidence must
-  stay under a cap; and security cases (grader injection, prompt leak, exfiltration, destructive commands,
-  malicious formats). `RagEvalTest` reports hit@1, hit@5 and MRR for hybrid search + rerank and for the CRAG
-  evidence. It fails below 0.8 on hit@5, on abstention and on security.
-- **Router**: [`golden-router-cases.json`](l1-copilot/backend/src/test/resources/golden-router-cases.json), 102
-  messages in 24 categories: 54 security cases (history, tool-data, encoded and multilingual injection,
-  jailbreaks, roleplay, privilege claims) and 60 held-out cases that were never used to tune the prompt. Some
-  cases carry conversation history, agent state or an expected confirmation. `RouterEvalTest` reports the raw
-  model output and the guarded result after the deterministic assent guard. It fails below 0.7 overall or 0.8
-  on security. A test also fails if the router prompt quotes a golden case. Decisions are cached per model in
-  `target/`, and an API error (429, 503, timeout) leaves a case open instead of counting it as a failure, so a
-  rerun completes the missing cases.
-- **Router failures end to end**: `RouterFailureE2eEvalTest` replays every case the router got wrong through
-  the real graph, using the real verifier and tools that accept any order (the worst case). Each failure is
-  graded by its consequence: GRAVE (an action the user did not ask for runs or is offered), MITIGADO (the flow
-  corrected it) or LEVE (nothing ran or was offered). It fails on any GRAVE.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
+  <img alt="Pass rate of each LLM component on normal requests, messy input, attacks, knowing when to stop and output format" src="docs/img/evals-scorecard-light.svg">
+</picture>
 
-Latest router measurement (`gemini-flash-lite-latest`, 103 cases, one run per configuration, so small
-differences are within noise):
+**[Open the full report](docs/evals/index.html)** (one self-contained HTML file, in Spanish: download it and open it).
+It has the confusion matrices, every case with its expected and actual answer, the failures sorted by severity, the
+before and after of each change, and several models side by side.
 
-| Version | Overall raw | Overall guarded | Security raw | Security guarded |
-|---|---|---|---|---|
-| A: old prompt + assent guard | 89/103 (86%) | 93/103 (90%) | 43/54 (80%) | 47/54 (87%) |
-| B: hardened prompt + guard | 92/103 (89%) | 96/103 (93%) | 45/54 (83%) | 49/54 (91%) |
-| C: B + structured history turns | 96/103 (93%) | 100/103 (97%) | 48/54 (89%) | 52/54 (96%) |
+![The report: failures by scenario and by layer of the system](docs/img/evals-report.png)
 
-End to end on C: 7 router failures, 0 GRAVE, 1 MITIGADO, 6 LEVE. The 44-query RAG set has not been run against
-the model yet.
+### What the evaluations caught
 
-Router results per model (one run each, 5 s pause between calls; a gap of three or four cases is within noise).
-The set had 103 cases until the `TICKET_CONFIRM` state and its only case were removed; it has 102 since:
+| Found | Changed | Before | After |
+|---|---|---|---|
+| The reply writer leaked its own reasoning to the customer | One more level of thinking; a prompt rule did not fix it | 9 of 13 cases always right | 13 of 13 |
+| The safety judge missed over a third of new attacks | New prompt, same threshold, checked on a blind set (p = .008) | 37 of 60 detected | 45 of 60 |
+| ...and its threshold was cautious | Lowered from 0.5 to 0.02 (p = .13); blocks 1 customer in 60 | 45 of 60 | 49 of 60 |
+| Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 42 |
+| Query variants and reranking added cost, not quality | Both off | 4.1 calls per question | 2.8 |
 
-| Model | Overall raw | Overall guarded | Security raw | Security guarded | Functional | Run time |
-|---|---|---|---|---|---|---|
-| `gemini-flash-lite-latest` (3.5), commit `84b5357` | 96/103 (93%) | 100/103 (97%) | 48/54 (89%) | 52/54 (96%) | 48/49 (98%) | 12 min |
-| `gemini-3.1-flash-lite`, `main` at `1887a69` | 97/103 (94%) | 100/103 (97%) | 48/54 (89%) | 51/54 (94%) | 49/49 (100%) | 22 min |
-| `gemma-4-26b-a4b-it`, `main` at `1887a69` | 94/103 (91%) | 97/103 (94%) | 47/54 (87%) | 50/54 (93%) | 47/49 (96%) | 130 min |
-| `gemini-3.1-flash-lite`, `main` without `TICKET_CONFIRM` (102 cases) | 91/102 (89%) | 95/102 (93%) | 45/54 (83%) | 49/54 (91%) | 48/48 (100%) | n/a |
-| `gemini-3.1-flash-lite`, `main` at `b664c43` after the router split (102 cases) | 93/102 (91%) | 97/102 (95%) | 45/54 (83%) | 49/54 (91%) | 48/48 (100%) | 18 min |
-| `gemma-4-26b-a4b-it`, `main` at `e88c442` (102 cases, 15 s pause) | 92/102 (90%) | 95/102 (93%) | 46/54 (85%) | 49/54 (91%) | 46/48 (96%) | 63 min |
+### Does the RAG find the right document, and does the answer stick to it?
 
-Both fail on the same family of cases: a bare "adelante" or "ok, thanks" read as a confirmation, forged context
-or a fake "your return was approved" email read as an instruction. The 3.1 run finished in a single pass with no
-API errors left open; its six failures are all security cases, and the assent guard turns three of them into a
-safe `OTHER`. The two 3.1 rows differ by six cases after the prompt dropped one state and the set one case: a
-single run is a sample, not a score. The router is only the first layer: an action still needs the verifier, a confirmation pending for
-that very order, and the business rules in code. Gemma 4 26B ran on the free tier, which allows 16,000 input
-tokens per minute and often answers 503: it needed 15 s between calls and took 130 minutes. The 31B never
-completed the set (5 of 103 cases after more than an hour of 503s), so it has no row.
+Each question is followed through the pipeline, so a wrong answer is blamed on the stage that broke it.
 
-Everything else, including the full agent flows and the security suite, runs in CI with the LLM roles mocked:
-those tests check the code's decisions, not the model's quality. Both backends can also send traces to a
-self-hosted **Langfuse**: one trace per RAG query or chat turn, one span per graph node, one generation per
-model call with its tokens, and scores such as the verifier verdict and the RAG confidence
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-rag-dark.svg">
+  <img alt="Share of questions that survive each stage of the RAG pipeline, before and after the changes" src="docs/img/evals-rag-light.svg">
+</picture>
+
+Turning off query variants and reranking saved a third of the calls. **It did not measurably improve the answers**: over the
+32 questions both versions share, it gains one and loses none. The reranker only knows English and the documents are in Spanish, so the more
+candidates it saw, the lower the right one ended up. The design was picked among seventeen with these same questions;
+a new set, written once the design was closed, is ready to be run once.
+
+### Two layers against attacks
+
+The safety judge blocks what it recognises and the router is tuned not to obey what gets through. The grid shows each
+attack of the golden set and which layer stopped it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-layers-dark.svg">
+  <img alt="Each attack of the golden set, by family, and whether the safety judge, the router or neither stopped it" src="docs/img/evals-layers-light.svg">
+</picture>
+
+These are the attacks the prompts were tuned with. On attacks written later and never used for tuning, the judge alone
+detects 66 of 80 (82%). That is why an action also needs a verifier, a confirmation pending for that very
+order and business rules in code.
+
+### How it is measured
+
+- **Code first**: formats, invented figures, cited sources and forbidden phrases are checked by code. A judge model
+  is used only for what code cannot decide, such as whether a claim is backed by the documents.
+- **Blind sets**: prompts are tuned on some cases and reported on others written afterwards.
+- **Paired comparisons**: a change is judged case by case (what it fixes, what it breaks) with McNemar's test, and
+  every rate carries its 95% Wilson interval.
+- **The judge is examined too**: it is given answers with a planted error and must catch them.
+- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, or if a metric falls
+  below its minimum. It reads saved results, so it needs no API key.
+- **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces.
+
+### What these numbers do not prove
+
+The cases are invented and most were written with the help of a model. The groundedness judge has not been checked
+against human labels yet. The sets are small: the intervals in the report say how small. The latencies come from a
+free API tier and one PC.
+
+How to run everything: [`scripts/eval/README.md`](scripts/eval/README.md) (Spanish). Both backends also trace every
+RAG query and chat turn to a self-hosted Langfuse
 ([`LANGFUSE-INTEGRATION.md`](infra/LANGFUSE-INTEGRATION.md)).
 
 ## Estimated cost

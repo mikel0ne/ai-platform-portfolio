@@ -24,8 +24,8 @@ El cerebro de recuperación, compartido por la tool `search_docs` y por el chat:
 - **Ingesta multi-fuente**: cada `DocumentSource` (markdown local, repositorio de GitHub, Wiki.js) aporta `SourceDocument`s →
   el `Chunker` los trocea (heading + recursivo; cada chunk almacena su núcleo + `sectionChars`) → embeddings →
   Weaviate (ver ADR-010/011).
-- **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **reranking** + **bucle correctivo
-  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). En la primera pasada las variantes de la consulta se recuperan **en paralelo**. El ciclo se modela
+- **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **bucle correctivo
+  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). El reranking y las variantes de la consulta existen, apagados por defecto. El ciclo se modela
   con **LangGraph4j** (ver [03-tools-mcp.md](03-tools-mcp.md) §3).
 
 ### Servicio Kubernetes (read-only, fabric8)
@@ -255,7 +255,7 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
 
 | Atributo | Mecanismo |
 |---|---|
-| Fiabilidad de la recuperación | Híbrido + reranking + bucle correctivo CRAG con tope de iteraciones |
+| Fiabilidad de la recuperación | Híbrido + bucle correctivo CRAG con tope de iteraciones |
 | Seguridad | Lista de namespaces permitidos en código, credenciales tapadas y logs marcados como datos no fiables ([modelo de amenazas](../threat-model.md)); RBAC read-only sin Secrets; ninguna tool de escritura; el clúster no puede ser modificado; `/mcp` con `X-MCP-Token` y `/admin/*` con `X-Admin-Token` |
 | Evolución | Proveedor LLM/embeddings intercambiable (config); tools como beans `@Tool` enchufables |
 | Reutilización | Es un MCP estándar: cualquier cliente MCP lo aprovecha sin UI propia |

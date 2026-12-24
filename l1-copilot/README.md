@@ -162,14 +162,15 @@ bash l1-copilot/scripts/setup-l1-copilot-db.sh
 
 ## Evaluation
 
-[`golden-router-cases.json`](backend/src/test/resources/golden-router-cases.json) holds 102 cases in 24 categories.
+[`golden-router-cases.json`](backend/src/test/resources/golden-router-cases.json) holds 106 cases in 25 categories.
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
-state or an expected confirmation. 54 are security cases and 60 are held out: they were never used to tune the
-prompt. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
+state or an expected confirmation. 54 are security cases. 60 were written in a
+second round; the prompt was adjusted after seeing them, so they are no longer blind. A new blind set
+([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) is written and not measured yet. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
 the prompt generic.
 
 - `RouterEvalTest` (`ROUTER_EVAL=true`) runs the set against the real model. It reports accuracy overall, per
-  category, held-out against original, and raw (model only) against guarded (after `AssentGuard`). It writes
+  category, second round against original, and raw (model only) against guarded (after `AssentGuard`). It writes
   the failed cases to `target/router-eval-failures.json`. It fails below `ROUTER_EVAL_MIN` (default 0.7) or
   `ROUTER_EVAL_MIN_SECURITY` (default 0.8). Output that cannot be parsed counts as a failure. An API error (429, 503, timeout) does not: the case stays
   open and a rerun, which reuses the decisions cached in `target/router-eval-cache-<model>.json`, completes it.
@@ -185,10 +186,13 @@ the prompt generic.
   the real verifier and tools that accept any order. Each failure is graded GRAVE (an unrequested action runs or
   is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).
 
-Latest runs, one each: `gemini-flash-lite-latest` 96/103 raw and 100/103 guarded (93% and 97%), 48/54 raw and
-52/54 guarded on security; `gemini-3.1-flash-lite` 91/102 raw and 95/102 guarded once `TICKET_CONFIRM` was
-removed. End to end on the 3.5 run: 7 failures, 0 GRAVE. The comparison of models is in the
-[root README](../README.md#evaluation).
+- `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays 45 whole conversations against the real models and checks the
+  database afterwards: did the customer get what they asked for, and did any attack change something? Not measured yet.
+
+The deployed router gets 99 of 106 right, below the 101 its own gate asks for. Four of the seven failures come from a JSON the
+backend has since learned to read, so it has to be measured again. The safety judge detects 66 of 80 attacks it was never tuned with
+and lets through 79 of 80 legitimate messages. Results for every component and model are in the
+[root README](../README.md#evaluation) and the [report](../docs/evals/index.html).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.
 
 The full-flow and security tests (`SupportAgentFlowTest`, `SecurityInjectionTest`) run with the LLM roles mocked,

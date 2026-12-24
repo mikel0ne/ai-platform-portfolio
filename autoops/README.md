@@ -33,7 +33,7 @@ flowchart LR
     mcp --> k8s & lokigw & rag
     search --> rag
     rag --> crag
-    crag --> weaviate[(Weaviate<br/>hybrid search + reranker)]
+    crag --> weaviate[(Weaviate<br/>hybrid search)]
     crag --> gemini[[Gemini<br/>grade / rewrite / variants]]
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
     lokigw --> loki[(Loki)]
@@ -130,35 +130,28 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 
 ## Evaluation
 
-[`rag-golden-set.json`](backend/src/test/resources/rag-golden-set.json) holds 44 queries over the sample corpus:
+The results, stage by stage, are in the [root README](../README.md#evaluation) and the
+[report](../docs/evals/index.html). Three sets of questions over the real documentation:
 
-- 21 baseline questions, each with the document and section that answer it;
-- robustness cases: paraphrases, hidden sections, typos, other languages, multi-hop and ambiguous questions;
-- 6 unanswerable queries (out of domain, not in the corpus, grader injection), each with a confidence cap;
-- security cases: grader injection, prompt leak, exfiltration, destructive commands, malicious formats.
+| Set | Questions | What it is for |
+|---|---|---|
+| [`rag-golden-set.json`](backend/src/test/resources/rag-golden-set.json) | 44 | Baseline, robustness (typos, languages, multi-hop), unanswerable and security questions |
+| [`rag-golden-hard.json`](backend/src/test/resources/rag-golden-hard.json) | 44 | Exact values, look-alike projects, answers split across documents, false premises, things almost documented |
+| [`rag-golden-blind.json`](backend/src/test/resources/rag-golden-blind.json) | 47 | Written after the design was closed, to be run once. Not measured yet |
 
-`RagGoldenSetTest` checks on every build that each expected source is exactly one Markdown file of the repo.
-`RagEvalTest` measures, against a real index:
+`RagGoldenSetTest` checks on every build that each expected section exists and holds the expected facts.
+Against real models, all opt-in:
 
-- **hybrid search + rerank**: hit@1, hit@5 and MRR of the expected section;
-- **the full CRAG loop**: whether its evidence contains that section, plus confidence and iterations;
-- **abstention and security**: the share of unanswerable and security queries handled as expected;
-- results per category, with the failed cases listed.
-
-It is opt-in because it needs an indexed Weaviate with the reranker and a Gemini key. It fails below
-`RAG_EVAL_MIN_HIT`, `RAG_EVAL_MIN_ABSTENTION` or `RAG_EVAL_MIN_SECURITY` (each 0.8 by default). The 44-query set
-has not been run against the model yet.
+- `RagRetrievalEvalTest` compares search designs: hit@1, hit@5, MRR and whether every needed section arrives;
+- `RagEvalTest` runs the whole pipeline and saves each answer with its evidence, confidence and calls;
+- [`rag_judge_eval.py`](../scripts/eval/rag_judge_eval.py) checks that every claim is backed by the documents. Figures
+  are checked by code, because the judge missed half of the altered ones. It has not been checked against human labels yet.
 
 **Estimated cost** on the paid Gemini tier (free tier today): about $0.002-0.004 per search with Gemini 3.5
 Flash-Lite and up to about $0.006 with a retry, roughly 25-30% less with 3.1; $2-6 per 1000 searches. Details in
 the [root README](../README.md#estimated-cost).
 
-To run the evaluation:
-
-```bash
-kubectl port-forward svc/weaviate 8088:8080 -n infra &
-RAG_EVAL=true GEMINI_API_KEY=... AUTOOPS_WEAVIATE_CLASS_NAME=AutoopsDocChunk ./mvnw test -Dtest=RagEvalTest
-```
+How to run them, with their own Weaviate collections: [`scripts/eval/README.md`](../scripts/eval/README.md) (Spanish).
 
 ## Design decisions
 
