@@ -106,14 +106,14 @@ Incomparabilidades:
 - Muestras pequeñas: 20 casos del router en la primera fila (un caso son 5 puntos) y 21 del verificador. El router de 102 casos está medido ya en los cuatro modos (2026-12-18); la latencia mediana de esa pasada completa fue 14-21 s por caso.
 - Latencias de CPU local con Ollama (6 GiB); no comparables con las de las APIs.
 
-## Pendiente para la ronda 2 (2026-12-19)
+## Pendiente para la ronda 2 (actualizado el 2026-12-24)
 
-- `clef-2`: router completo (106 casos el 2026-12-23).
-- `gemini-3.8-flash` (10 de 20 de la muestra el 23; cuota diaria agotada, con muchos 503 y timeouts): `--model gemini-3.8-flash --task router --limit 20` y después `--task verifier`.
-- `gemini-3.6-flash` y `gemini-4-hydrogen`: muestra de 20 completa; del verificador llevan 5 de 21: `--model gemini-3.6-flash gemini-4-hydrogen --task verifier`. AutoOps sigue pendiente en los tres.
-- `gemma-4-26b-a4b-it`: router (102) en ejecución en segundo plano con `--task router` (~1 caso/min por los 503; reanudable con el mismo comando, cache propia en `scripts/eval/results/router-gemma-4-26b-a4b-it.json` y `l1-copilot/backend/target/decision-eval/`, sin tocar la de la app); verificador (21) y AutoOps (82) completos. Si aparece un 429 diario, el resto queda para mañana.
-- `gemini-3.5-flash-lite` y `gemini-3.1-flash-lite`: completos (router, verificador y AutoOps). `clef-flash` y `judge-zeroshot`: completos.
-- Regenerar este documento con `--report` (las tablas) y actualizar la fecha. Las cifras de `gemini-4-hydrogen` pueden haber avanzado en `scripts/eval/results/` desde esta redacción.
+- `gemini-3.8-flash`: 13 de 20 de la muestra del router (13/13) y el verificador entero. Lanzarlo sobre el commit `3dd6c25`, que
+  tiene los prompts con los que se midió el resto: `--task router --limit 20` y después `--task verifier`.
+- AutoOps sigue pendiente en `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen`.
+- Completos: router y verificador de `gemini-3.6-flash` (muestra 19/20; 20/21) y `gemini-4-hydrogen` (muestra 19/20; 21/21),
+  y router (102), verificador y AutoOps de `gemma-4-26b-a4b-it`.
+- Las tablas de este documento no se han regenerado con estos datos (`--report`).
 
 ## Historial falso dentro del mensaje (2026-12-18)
 

@@ -8,6 +8,7 @@ per case, then sweeps the sure-threshold. Results: results/verifier-context-<var
 import argparse
 import os
 import sys
+from pathlib import Path
 
 import decision_eval as de
 import verifier_context_eval as vc
@@ -60,6 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--variant", default="v1")
     parser.add_argument("--tag", default="-v1ctx")
+    parser.add_argument("--cases", default="all", help="new, old, all or a cases file (its stem tags the results file)")
     parser.add_argument("--max-neurons", type=float, default=1500)
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--model", default=MODEL, choices=[MODEL, *de.NVIDIA_MODELS])
@@ -69,7 +71,9 @@ def main():
     env = {**de.load_env_file(args.env_file), **de.load_env_file(args.nvidia_env_file),
            **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "NVIDIA_"))}}
     judge = de.Nvidia(args.model, env) if args.model in de.NVIDIA_MODELS else de.Cloudflare(args.model, env, args.max_neurons)
-    cases = vc.load_cases("all")
+    if args.cases not in ("new", "old", "all"):
+        args.tag = f"{args.tag}-{Path(args.cases).stem}"
+    cases = vc.load_cases(args.cases)
     units = de.load_units(f"verifier-context-{args.variant}{args.tag}", args.model) if args.report else run(judge, args.variant, cases, args.tag)
     rows = [units[c["label"]] for c in cases if c["label"] in units]
     print(f"\n~{judge.neurons():.0f} neuronas, {len(rows)} casos, tiempo medio {sum(r['ms'] for r in rows) / max(len(rows), 1):.0f} ms")
