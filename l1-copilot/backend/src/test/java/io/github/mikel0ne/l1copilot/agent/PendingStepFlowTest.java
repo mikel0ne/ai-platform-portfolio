@@ -366,7 +366,7 @@ class PendingStepFlowTest {
     }
 
     private void responderFails() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenThrow(new InternalServerException("503"));
     }
 
