@@ -6,10 +6,13 @@ import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import io.github.mikel0ne.autoops.config.CacheProperties;
 import io.github.mikel0ne.autoops.config.LlmProperties;
+import io.github.mikel0ne.autoops.config.LlmRetryProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
+import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
+import io.github.mikel0ne.platform.commons.resilience.RetryingChatModel;
 import io.opentelemetry.api.trace.Tracer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -51,15 +54,17 @@ public class GeminiModelConfig {
     @Bean
     @Lazy
     public ChatModel chatModel(LlmProperties props, CacheProperties cacheProps, FileCacheManager cache,
-                               Tracer langfuseTracer, LangfuseProperties langfuseProps) {
-        ChatModel model = GoogleAiGeminiChatModel.builder()
+                               LlmRetryProperties retryProps, Tracer langfuseTracer, LangfuseProperties langfuseProps) {
+        ChatModel gemini = GoogleAiGeminiChatModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.chatModelName())
                 .temperature(props.temperature())
                 .timeout(props.timeout())
-                .maxRetries(props.maxRetries())
+                .maxRetries(0)
                 .listeners(List.of(new LangfuseChatModelListener(langfuseTracer, "internal", langfuseProps.isCaptureContent())))
                 .build();
+        // One retry policy only: the client's own retries give up within seconds and would multiply these.
+        ChatModel model = new RetryingChatModel(gemini, new GoogleAiFailureClassifier(), retryProps.policy(), "internal");
         return cacheProps.isCacheEnabled() ? new CachingChatModel(model, cache) : model;
     }
 }

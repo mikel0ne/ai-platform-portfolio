@@ -345,7 +345,7 @@ Each deploy bumps the last number of the version in the component's own `pom.xml
 ```
 autoops/        AutoOps MCP and the corrective RAG: backend (Spring Boot), frontend (Angular), docs, sample corpus
 l1-copilot/     L1 Support Copilot: backend (Spring Boot), frontend (Angular), docs, DB scripts
-platform-commons/  Spring-free library shared by both backends: LLM response cache and Langfuse chat-model tracing
+platform-commons/  Spring-free library shared by both backends: LLM response cache, retries and Langfuse chat-model tracing
 infra/          Shared platform: generic Helm chart, values per app, Weaviate, Loki, RBAC, scripts
 docker/         Shared Dockerfiles (backend, frontend) and nginx config
 wiki/           Wiki.js content (an extra RAG source) and its seeding scripts

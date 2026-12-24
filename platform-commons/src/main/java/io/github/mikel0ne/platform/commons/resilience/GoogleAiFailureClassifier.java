@@ -1,10 +1,9 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import dev.langchain4j.exception.HttpException;
 import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.exception.RateLimitException;
 import dev.langchain4j.exception.TimeoutException;
-import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Set;
@@ -12,7 +11,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 // Google AI Studio (Gemini and Gemma): 429 bodies name the exceeded quota and carry "Please retry in 34.2s".
-@Component
 public class GoogleAiFailureClassifier implements LlmFailureClassifier {
 
     private static final Set<Integer> TRANSIENT_STATUS = Set.of(500, 502, 503, 504, 529);

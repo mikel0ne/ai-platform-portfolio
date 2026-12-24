@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import dev.langchain4j.model.ModelProvider;
 import dev.langchain4j.model.chat.Capability;
@@ -24,20 +24,20 @@ public class RetryingChatModel implements ChatModel {
 
     private final ChatModel delegate;
     private final LlmFailureClassifier classifier;
-    private final LlmRetryProperties properties;
+    private final RetryPolicy policy;
     private final Sleeper sleeper;
     private final String role;
 
     public RetryingChatModel(ChatModel delegate, LlmFailureClassifier classifier,
-                             LlmRetryProperties properties, String role) {
-        this(delegate, classifier, properties, role, RetryingChatModel::sleep);
+                             RetryPolicy policy, String role) {
+        this(delegate, classifier, policy, role, RetryingChatModel::sleep);
     }
 
     RetryingChatModel(ChatModel delegate, LlmFailureClassifier classifier,
-                      LlmRetryProperties properties, String role, Sleeper sleeper) {
+                      RetryPolicy policy, String role, Sleeper sleeper) {
         this.delegate = delegate;
         this.classifier = classifier;
-        this.properties = properties;
+        this.policy = policy;
         this.role = role;
         this.sleeper = sleeper;
     }
@@ -51,11 +51,11 @@ public class RetryingChatModel implements ChatModel {
             } catch (RuntimeException failure) {
                 LlmFailureClassifier.Verdict verdict = classifier.classify(failure);
                 Duration wait = verdict.retryable() ? waitFor(verdict, attempt) : null;
-                if (wait == null || attempt >= properties.maxAttempts()) {
+                if (wait == null || attempt >= policy.maxAttempts()) {
                     throw failure;
                 }
                 log.warn("LLM call [{}] failed ({}); retry {} of {} in {} s",
-                        role, verdict.reason(), attempt, properties.maxAttempts() - 1, wait.toSeconds());
+                        role, verdict.reason(), attempt, policy.maxAttempts() - 1, wait.toSeconds());
                 sleeper.sleep(wait);
                 attempt++;
             }
@@ -67,10 +67,10 @@ public class RetryingChatModel implements ChatModel {
         if (verdict.kind() == LlmFailureClassifier.Kind.RATE_LIMIT_MINUTE) {
             Duration hint = verdict.suggestedWait() != null ? verdict.suggestedWait() : DEFAULT_RATE_LIMIT_WAIT;
             Duration wait = hint.plus(RATE_LIMIT_MARGIN);
-            return wait.compareTo(properties.rateLimitMaxWait()) <= 0 ? wait : null;
+            return wait.compareTo(policy.rateLimitMaxWait()) <= 0 ? wait : null;
         }
-        Duration exponential = properties.transientDelay().multipliedBy(1L << Math.min(attempt - 1, 10));
-        return exponential.compareTo(properties.maxTransientDelay()) <= 0 ? exponential : properties.maxTransientDelay();
+        Duration exponential = policy.transientDelay().multipliedBy(1L << Math.min(attempt - 1, 10));
+        return exponential.compareTo(policy.maxTransientDelay()) <= 0 ? exponential : policy.maxTransientDelay();
     }
 
     @Override

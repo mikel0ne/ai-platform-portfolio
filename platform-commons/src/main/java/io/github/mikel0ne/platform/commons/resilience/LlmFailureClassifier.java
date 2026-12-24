@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import java.time.Duration;
 
