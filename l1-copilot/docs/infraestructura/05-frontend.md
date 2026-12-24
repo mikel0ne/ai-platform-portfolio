@@ -52,7 +52,7 @@ Puntos clave del values
 - Deployment de 1 réplica (estáticos puros; podría escalar sin problema, a diferencia
   del backend).
 - Probes HTTP a `/` (nginx responde el index).
-- Recursos mínimos: requests 16Mi/10m, limits 64Mi/100m.
+- **Recursos del frontend de L1 Copilot:** límite de memoria 64Mi y de CPU 100m; reserva (requests) 16Mi y 10m.
 - Service ClusterIP `l1-copilot-frontend-generic-app:80` (hacia el puerto 8080 del contenedor).
 - **`ingress.enabled: false`** — el Ingress lo aplica el script genérico
   `infra/scripts/setup-app-ingress.sh --project l1-copilot` con `kubectl`. Ver guía 06.

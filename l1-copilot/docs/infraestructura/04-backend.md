@@ -93,7 +93,7 @@ Puntos clave del values
 - **Probes Actuator**: liveness `/api/actuator/health/liveness`, readiness
   `/api/actuator/health/readiness` (grupos habilitados en el perfil `prod`), con
   `initialDelaySeconds` generoso (arranque Spring + primera conexión a BD).
-- **Recursos:** requests 512Mi/250m, limits 1Gi/1000m.
+- **Recursos del backend de L1 Copilot:** límite de memoria 1Gi y de CPU 1000m; reserva (requests) 512Mi y 250m.
 - **`pullPolicy: IfNotPresent`** — basta porque el tag es semver, no `latest`.
 - **Service ClusterIP `l1-copilot-backend-generic-app:8080`** (el chart Helm
   `generic-app` nombra los Services como `<release>-generic-app`).
