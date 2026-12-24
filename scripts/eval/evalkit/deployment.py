@@ -5,12 +5,13 @@ import decision_eval as de
 
 APPS = {"l1": (de.L1 / "src/main/resources/application.yml", de.ROOT / "infra/values-l1-copilot-backend.yaml"),
         "autoops": (de.AUTOOPS / "backend/src/main/resources/application.yml", de.ROOT / "infra/values-autoops-backend.yaml")}
-# The alias of the cluster configuration, as Google resolved it when these results were measured.
-ALIASES = {"gemini-flash-lite-latest": "gemini-3.5-flash-lite"}
 
 
-def resolved(model):
-    return ALIASES.get(model, model)
+def pinned(model):
+    """A model behind an alias can change without a commit, so no saved measurement speaks for it."""
+    if model.endswith("-latest"):
+        raise ValueError(f"{model} is an alias: deploy a fixed version, or its measurements prove nothing")
+    return model
 
 
 def scalars(text):
@@ -54,9 +55,9 @@ def config(l1=None, autoops=None):
     l1, autoops = l1 or read("l1"), autoops or read("autoops")
 
     def fallback(block):
-        return resolved(l1(f"{block}.model")) if l1(f"{block}.enabled") == "true" else None
-    return {"router_model": resolved(l1("langchain4j.gemini.model-name")), "llm_fallback": fallback("copilot.llm-fallback"),
-            "autoops_model": resolved(autoops("autoops.llm.chat-model-name")), "embedding_model": autoops("autoops.llm.embedding-model-name"),
-            "safety_model": l1("copilot.safety-judge.backend"), "safety_prompt": l1("copilot.safety-judge.prompt"), "safety_threshold": float(l1("copilot.safety-judge.threshold")),
+        return pinned(l1(f"{block}.model")) if l1(f"{block}.enabled") == "true" else None
+    return {"router_model": pinned(l1("langchain4j.gemini.model-name")), "llm_fallback": fallback("copilot.llm-fallback"),
+            "autoops_model": pinned(autoops("autoops.llm.chat-model-name")), "embedding_model": pinned(autoops("autoops.llm.embedding-model-name")),
+            "safety_model": pinned(l1("copilot.safety-judge.backend")), "safety_prompt": l1("copilot.safety-judge.prompt"), "safety_threshold": float(l1("copilot.safety-judge.threshold")),
             "safety_fallback": fallback("copilot.safety-judge.fallback"),
-            "verifier_model": l1("copilot.verifier.backend"), "verifier_threshold": float(l1("copilot.verifier.sure-threshold")), "verifier_fallback": fallback("copilot.verifier.fallback")}
+            "verifier_model": pinned(l1("copilot.verifier.backend")), "verifier_threshold": float(l1("copilot.verifier.sure-threshold")), "verifier_fallback": fallback("copilot.verifier.fallback")}

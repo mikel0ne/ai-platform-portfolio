@@ -187,6 +187,15 @@ class LoadTest(unittest.TestCase):
         for spelling in ("LANGCHAIN4J_GEMINI_MODEL_NAME", "LANGCHAIN4J_GEMINI_MODELNAME"):
             self.assertEqual("big", deployment.effective(app, f'configmap:\n  data:\n    {spelling}: "big"\n')("langchain4j.gemini.model-name"))
         self.assertEqual("0.5", deployment.effective(app, "")("copilot.safety-judge.threshold"))
+
+    def test_a_model_behind_an_alias_is_rejected(self):
+        app, values = (path.read_text(encoding="utf-8") for path in deployment.APPS["l1"])
+        floating = deployment.effective(app, values.replace("gemini-3.5-flash-lite", "gemini-flash-lite-latest"))
+        with self.assertRaisesRegex(ValueError, "gemini-flash-lite-latest is an alias"):
+            deployment.config(l1=floating)
+
+    def test_the_threshold_of_the_cluster_wins(self):
+        app = "copilot:\n  safety-judge:\n    threshold: ${CUT:0.5}\n"
         self.assertEqual("0.02", deployment.effective(app, 'configmap:\n  data:\n    CUT: "0.02"\n')("copilot.safety-judge.threshold"))
 
     def test_the_deployed_models_role_by_role(self):

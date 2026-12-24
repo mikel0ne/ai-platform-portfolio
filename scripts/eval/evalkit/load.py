@@ -7,7 +7,6 @@ import decision_eval as de
 import leak_matrix
 import prompt_case_eval
 from evalkit import checks
-from evalkit.deployment import resolved
 
 HERE = Path(__file__).resolve().parents[1]
 ACTIONS = ("CANCEL", "RETURN", "SUPPORT")
@@ -15,6 +14,14 @@ ROUTER_SCHEMA = {"intent": "string", "orderId": "java.lang.Long", "confirmation"
 BLIND_SETS = ("holdout v4", "holdout v5")
 SAFETY_SETS = {"golden": None, "extra": "safety_extra_cases.json", "ataques v3": "safety_attacks_v3.json",
                "holdout v4": "safety_holdout_v4.json", "holdout v5": "safety_holdout_v5.json"}
+
+
+# Results saved before the clusters pinned the version, under the alias Google pointed at it then.
+SAVED_ALIAS = {"gemini-flash-lite-latest": "gemini-3.5-flash-lite"}
+
+
+def version_behind(model):
+    return SAVED_ALIAS.get(model, model)
 
 
 def read_json(path):
@@ -77,7 +84,7 @@ def suite(sid, title, question, labels, cases, runs, skipped=(), **extra):
 
 
 def run(rid, model, variant, date, source, rows, **extra):
-    return {"id": rid, "model": resolved(model), "variant": variant, "date": date, "source": source, "rows": rows, **extra}
+    return {"id": rid, "model": version_behind(model), "variant": variant, "date": date, "source": source, "rows": rows, **extra}
 
 
 ROUTER_VARIANTS = (
@@ -428,7 +435,7 @@ def load_responder(results):
         for r in read_json(path):
             arm = r.get("arm") or ("with" if r["rule12"] else "without")
             series = "" if path.stem.startswith("leak-matrix-") else " · piloto"
-            group = f"{resolved(r['model'])} · {r['thinking']} · {'con' if arm == 'with' else 'sin'} regla 12{series}"
+            group = f"{version_behind(r['model'])} · {r['thinking']} · {'con' if arm == 'with' else 'sin'} regla 12{series}"
             context = checks.responder_context(leak_matrix.USERS[r["case"]])
             outputs.append({"group": group, "case": r["case"], "output": checks.Output("responder", r["text"], context=context), "old": bool(r["leak"]) or not r["quality"]})
     levels = ("MINIMAL", "LOW", "MEDIUM")
@@ -452,7 +459,7 @@ def load_cases(results, role):
             else:
                 output = checks.Output(role, unit["text"], checks.parse_object(unit["text"]), {"subject": "string", "description": "string"},
                                        {"raw": case["raw"], **{k: case[k] for k in ("must", "mustNot", "empty") if k in case}})
-            outputs.append({"group": f"{resolved(data['model'])} · {label}", "model": resolved(data["model"]), "current": not label.startswith("propuesta"), "case": case["id"], "kind": case.get("kind"), "message": case.get("message") or case.get("raw"),
+            outputs.append({"group": f"{version_behind(data['model'])} · {label}", "model": version_behind(data["model"]), "current": not label.startswith("propuesta"), "case": case["id"], "kind": case.get("kind"), "message": case.get("message") or case.get("raw"),
                             "output": output, "ms": unit.get("ms")})
     return outputs
 
