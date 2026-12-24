@@ -2,12 +2,14 @@ package io.github.mikel0ne.autoops.rag;
 
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.exception.RateLimitException;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.context.Scope;
 import io.weaviate.client.WeaviateClient;
 import io.weaviate.client.base.Result;
 import io.weaviate.client.v1.batch.model.ObjectGetResponse;
@@ -281,18 +283,26 @@ public class WeaviateGateway implements DocRetriever {
         return hybridSearch(query, k, searchFields(query));
     }
 
+    // The embedding quota is separate from the chat one: without it the keyword half of the search still answers.
+    HybridArgument hybridArgument(String query) {
+        try {
+            Embedding queryVector = queryEmbeddingModel.getObject().embed(query).content();
+            return HybridArgument.builder()
+                    .query(query)
+                    .vector(toFloatArray(queryVector))
+                    .alpha(crag.alpha().floatValue())
+                    .build();
+        } catch (LangChain4jException e) {
+            log.warn("Query embedding unavailable ({}): searching by keywords only", e.getClass().getSimpleName());
+            Span.current().setAttribute(LangfuseAttributes.OBSERVATION_METADATA_PREFIX + "keywordOnly", "true");
+            return HybridArgument.builder().query(query).alpha(0f).build();
+        }
+    }
+
     private List<DocChunk> hybridSearch(String query, int limit, Field[] fields) {
-        Embedding queryVector = queryEmbeddingModel.getObject().embed(query).content();
-
-        HybridArgument hybrid = HybridArgument.builder()
-                .query(query)
-                .vector(toFloatArray(queryVector))
-                .alpha(crag.alpha().floatValue())
-                .build();
-
         Result<GraphQLResponse> result = client.graphQL().get()
                 .withClassName(props.className())
-                .withHybrid(hybrid)
+                .withHybrid(hybridArgument(query))
                 .withLimit(limit)
                 .withFields(fields)
                 .run();
@@ -408,7 +418,7 @@ public class WeaviateGateway implements DocRetriever {
     private List<DocChunk> traced(String name, String input, Supplier<List<DocChunk>> retrieval) {
         Span span = tracing.child(name, LangfuseAttributes.TYPE_RETRIEVER);
         tracing.input(span, input);
-        try {
+        try (Scope ignored = span.makeCurrent()) {
             List<DocChunk> chunks = retrieval.get();
             span.setAttribute(LangfuseAttributes.OBSERVATION_METADATA_PREFIX + "chunks", String.valueOf(chunks.size()));
             tracing.output(span, compact(chunks));
