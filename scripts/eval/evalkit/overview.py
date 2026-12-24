@@ -111,7 +111,7 @@ def roles(config, suites, cases, rag):
     final = next((r for r in rag["runs"] if r["arm"] == rag["current"]), None)
     return [role("L1 Copilot", "Juez de seguridad", "safety", *(measured(by_id["safety"], config[k], "heldout") for k in ("safety_model", "safety_fallback"))),
             role("L1 Copilot", "Router de intención", "router", *(measured(by_id["router"], config[k]) for k in ("router_model", "llm_fallback"))),
-            role("L1 Copilot", "Verificador", "verifier", *(measured(by_id["verifier"], config[k]) for k in ("verifier_model", "verifier_fallback"))),
+            role("L1 Copilot", "Verificador", "verifier-blind", *(measured(by_id["verifier-blind"], config[k]) for k in ("verifier_model", "verifier_fallback"))),
             role("L1 Copilot", "Responder", "responder-cases", *(written("responder", config[k]) for k in ("router_model", "llm_fallback"))),
             role("L1 Copilot", "Redactor de incidencias", "ticket-cases", *(written("ticket", config[k]) for k in ("router_model", "llm_fallback"))),
             role("AutoOps", "Evaluador de fragmentos", "autoops", measured(by_id["autoops"], config["autoops_model"])),

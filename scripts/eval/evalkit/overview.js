@@ -68,7 +68,7 @@ const fill = text => { const F = facts(); return text.replace(/\{(\w+)\}/g, (_, 
 function rolesTable() {
   const model = x => x ? html`${x.model}${x.code && html` <span class="muted">${x.code}</span>`}<small>${x.score ? `${ofN(x.score)}, ${pct(x.score.rate)}${x.mainOnSame ? `; el principal, en esos mismos, ${x.mainOnSame.hits}` : ""}` : "sin medir en este papel"}</small>` : html`<span class="muted">No tiene</span>`;
   const apps = [...new Set(D.roles.map(r => r.app))];
-  return html`<section><h2>Qué modelo hace cada cosa</h2><p class="note">La configuración que corre en el clúster: la de la aplicación, con lo que cambia el despliegue. El de respaldo contesta cuando el principal se queda sin cuota o se cae. Debajo de cada uno, sus aciertos en ese mismo papel; los del juez, en casos ciegos.</p>
+  return html`<section><h2>Qué modelo hace cada cosa</h2><p class="note">La configuración que corre en el clúster: la de la aplicación, con lo que cambia el despliegue. El de respaldo contesta cuando el principal se queda sin cuota o se cae. Debajo de cada uno, sus aciertos en ese mismo papel. Los del juez y el verificador son en casos ciegos; los demás, en los de ajuste.</p>
     <div class="scroll"><table class="full"><thead><tr><th>Pieza</th><th>Principal</th><th>De respaldo</th></tr></thead><tbody>${apps.map(app => html`<tr><th colspan="3" style="padding-top:14px">${app}</th></tr>${D.roles.filter(r => r.app === app).map(r => html`<tr><td><a href="#${r.page}">${r.name}</a></td><td>${model(r.main)}</td><td>${model(r.spare)}</td></tr>`)}`)}</tbody></table></div></section>`;
 }
 function quotaTable() {

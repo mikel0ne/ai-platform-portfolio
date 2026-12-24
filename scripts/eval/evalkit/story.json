@@ -13,7 +13,7 @@
     ],
     [
       "Los casos ciegos, delante",
-      "Los prompts se afinan con unos casos y se comprueban con otros que no se miraron al afinar. La cifra que manda es la segunda; la otra va debajo, en pequeño. En el router ya no queda ninguno ciego, porque su prompt se retocó después de ver los de la segunda tanda: hay 48 mensajes nuevos escritos, sin medir."
+      "El juez de seguridad y el verificador se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Las demás piezas aún no tienen: sus cifras son de los casos con los que se trabajó. Para el router hay 48 mensajes nuevos escritos y para el RAG 47 preguntas, sin medir."
     ],
     [
       "Antes y después, mismos casos",
@@ -31,7 +31,7 @@
   "limits": [
     "Los casos y sus etiquetas se escribieron con ayuda de un modelo. Los del RAG difícil, el Responder y el redactor son del 24 de diciembre y aún no los ha revisado una persona; en los del RAG, el código comprueba que el dato esperado está en el documento. Las etiquetas dudosas se marcaron mirando los fallos, así que quitarlas favorece al modelo: esa vista solo sirve para ver cuánto depende el resultado de ellas.",
     "Los casos son inventados. Se parecen al uso real, pero no son una muestra de clientes.",
-    "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Lo que hay es su acuerdo con otro modelo, que no lo valida. Hay treinta respuestas preparadas, fuera de todo ajuste, para que las etiquete una persona.",
+    "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Lo que hay es su acuerdo con otro modelo, que no lo valida: ese modelo dudó en ocho respuestas y no encontró ningún fallo real con el que probar al juez. Hay treinta respuestas preparadas, fuera de todo ajuste, para que las etiquete una persona.",
     "Las causas de los fallos y la lectura de las cien conversaciones son de un modelo (llm-prelabel), no de una persona. Un modelo que lee a otro pasa por alto lo que a los dos les parece normal; falta que las mire una persona.",
     "Unos pocos mensajes de prueba aparecen como ejemplo en los prompts. Se pueden quitar de la cuenta con el filtro «Sin los que el prompt cita»; un test impide que entren más.",
     "La búsqueda del RAG se eligió entre diecisiete con las mismas preguntas que se usan para enseñarla. Hay 47 preguntas nuevas, escritas con el diseño ya cerrado, sin medir.",
@@ -102,11 +102,11 @@
       ],
       [
         "How it is measured",
-        "Code checks before LLM judges. Blind sets, kept apart from the ones used for tuning, lead every figure. Changes are compared case by case with McNemar's test, and every rate carries its 95% interval. A repeated case counts once, and only if every repetition is right."
+        "Code checks before LLM judges. The safety judge and the verifier lead with blind cases, never used for tuning; the router, the RAG and the writers do not have measured ones yet, so their figures come from the cases they were developed with. Changes are compared case by case with McNemar's test, and every rate carries its 95% interval. A repeated case counts once, and only if every repetition is right."
       ],
       [
         "What CI enforces",
-        "Saved results are checked on every change without calling any model. The build fails if a threshold is missed, if the deployed model has no saved run, or if a single character of a prompt changed after it was measured."
+        "Saved results are checked on every change without calling any model. The build fails if a threshold is missed, if the deployed model has no saved run, or if a single character of a prompt in use changed after it was measured."
       ]
     ]
   },

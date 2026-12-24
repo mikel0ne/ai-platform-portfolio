@@ -206,7 +206,15 @@ def prompt_hash(patterns):
     return load.de.text_hash(text)
 
 
-def check_gates(spec, suites, contract, config):
+def rag_prompts(gate, runs, config):
+    """Each prompt the deployed RAG uses against the one its saved run really called: a prompt nobody called is not measured."""
+    used = [role for role in rag.PROMPTS if role != "multiQuery" or config["multi_query"]]
+    changed = [rag.PROMPTS[role] for role in used if not runs or any(r["prompts"].get(role) != prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for r in runs)]
+    detail = f"sin medir como están: {', '.join(changed)}" if changed else f"los {len(used)} que se usan son los de la medición del {min(r['date'] for r in runs)}"
+    return {**gate, "metric": "prompt", "value": int(not changed), "min": 1, "ok": not changed, "run": None, "detail": detail + ("" if config["multi_query"] else "; el de reformular está apagado")}
+
+
+def check_gates(spec, suites, contract, config, rag_runs=()):
     """A deployed configuration without a saved run fails its gate: it has not been measured."""
     by_id, results = {s["id"]: s for s in suites}, []
     for gate in spec["gates"]:
@@ -215,6 +223,9 @@ def check_gates(spec, suites, contract, config):
         ok = value is not None and gate.get("min", value) <= value <= gate.get("max", value)
         results.append({**gate, "value": value, "detail": detail, "ok": ok, "run": r and f"{r['model']}, {r['variant']}"})
     for gate in spec["prompts"]:
+        if "folder" in gate:
+            results.append(rag_prompts(gate, rag_runs, config))
+            continue
         now = prompt_hash(gate["files"])
         results.append({**gate, "metric": "prompt", "value": 1 if now == gate["sha"] else 0, "min": 1, "ok": now == gate["sha"], "run": None,
                         "detail": f"el mismo que se midió el {gate['measured']}" if now == gate["sha"] else f"ha cambiado desde la medición del {gate['measured']}"})
@@ -297,5 +308,5 @@ def build(results, traces=None, config=None):
     return {"config": config, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config), live_latency(results)), "layers": overview.layers(router, safety),
             "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
             "story": load.read_json(HERE / "evalkit/story.json"), "tiers": naming.NAMES["tiers"], "roles": overview.roles(config, suites, cases, answers), "reading": load.read_json(HERE / "evalkit/trace_findings.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
-            "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config),
+            "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config, [r for r in answers["runs"] if r["arm"] == answers["current"]]),
             "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers, talks)}

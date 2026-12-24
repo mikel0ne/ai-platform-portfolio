@@ -1,4 +1,9 @@
 {
+ "¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+  "sources": [
+   "^l1-copilot/"
+  ]
+ },
  "¿Qué endpoint debe usar la readiness probe en un servicio Spring Boot?": {
   "facts": [
    "health/readiness"

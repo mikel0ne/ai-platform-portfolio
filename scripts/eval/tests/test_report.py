@@ -66,6 +66,18 @@ class ReportTest(unittest.TestCase):
         spec = {"gates": [], "contract": [], "prompts": [{"suite": "router", "title": "x", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"], "sha": "000000000000", "measured": "2026-12-23"}]}
         self.assertFalse(build.check_gates(spec, self.data["suites"], None, CONFIG)[0]["ok"])
 
+    def test_a_rag_prompt_counts_only_if_it_is_in_use_and_its_run_called_it(self):
+        gate = next(g for g in load.read_json(load.HERE / "gates.json")["prompts"] if "folder" in g)
+        run = next(r for r in self.data["rag"]["runs"] if r["arm"] == self.data["rag"]["current"])
+        self.assertTrue(build.rag_prompts(gate, [run], CONFIG)["ok"])
+        self.assertIn("crag_multiquery.txt", build.rag_prompts(gate, [run], {**CONFIG, "multi_query": True})["detail"])
+        for runs in ([], [{**run, "prompts": {**run["prompts"], "grade": "000000000000"}}]):
+            self.assertFalse(build.rag_prompts(gate, runs, CONFIG)["ok"])
+
+    def test_roles_with_blind_cases_quote_them(self):
+        role = next(r for r in self.data["roles"] if r["name"] == "Verificador")
+        self.assertEqual(("verifier-blind", app_run(self.suites["verifier-blind"])["stats"]["all"]["n"]), (role["page"], role["main"]["score"]["n"]))
+
     def test_no_new_case_repeats_an_example_of_a_prompt(self):
         """The model has read the prompt: a case it quotes proves nothing. These were there already."""
         known = {"0", "87", "88", "98", "99", "golden/0", "golden/98", "golden/99", "confirmo", "adelante",

@@ -30,6 +30,18 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual("dato erróneo", rag.outcome(CASE, answered(**wrong), None))
         self.assertEqual("abstención indebida", rag.outcome(CASE, answered(answer="La documentación interna no cubre esta consulta."), None))
 
+    def test_the_right_figure_from_the_document_of_another_project_does_not_count(self):
+        case = {**CASE, "sources": ["^l1-copilot/"]}
+        self.assertEqual("dato incompleto", rag.outcome(case, answered(complete=False), {"grounded": True}))
+        self.assertIsNone(rag.outcome(case, answered(evidence=["l1-copilot/docs/x.md · X"]), {"grounded": True}))
+
+    def test_the_answers_the_model_doubted_are_counted_apart(self):
+        found = rag.model_agreement(load.HERE / "results")
+        clef = found["judges"]["clef-2"]
+        self.assertEqual({"real": 2, "planted": 6}, found["doubts"])
+        self.assertEqual({"real": 2, "planted": 2}, clef["doubts"])
+        self.assertEqual((63, 0), (clef["n"], clef["realNo"]))
+
     def test_the_judge_only_counts_when_the_facts_are_right(self):
         self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))
         self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))

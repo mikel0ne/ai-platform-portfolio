@@ -19,17 +19,18 @@ STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), 
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
 CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
 UNJUDGED = "sin veredicto del juez"
+PROMPTS = {"multiQuery": "crag_multiquery.txt", "grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
 
 def golden_cases():
-    """query -> case of both sets, with the facts the answer must hold and the patterns it must not."""
+    """query -> case of every set, with the facts the answer must hold, the patterns it must not, and where the facts must come from."""
     extra = load.read_json(HERE / "rag_facts.json")
     cases = {}
     for name, file in SETS.items():
         for c in load.read_json(RESOURCES / file):
             cases[c["query"]] = {**c, "set": name, "facts": c.get("facts") or extra.get(c["query"], {}).get("facts", []),
-                                 "forbidden": extra.get(c["query"], {}).get("forbidden", [])}
+                                 **{k: extra.get(c["query"], {}).get(k, []) for k in ("forbidden", "sources")}}
     return cases
 
 
@@ -56,11 +57,16 @@ def backed(unit):
     return unit["grounded"] and not unit.get("figures")
 
 
+def has_facts(case, r):
+    """The right figure read in the document of another project is a coincidence: `sources` says where it has to come from."""
+    return all(re.search(p, r["answer"], re.I) for p in case["facts"]) and all(any(re.search(s, ref) for ref in r["evidence"]) for s in case.get("sources", ()))
+
+
 def stages(case, r, judged):
     """{stage: True, False or None when it does not apply}, in pipeline order."""
     if not r["answerable"]:
         return {}
-    facts = all(re.search(p, r["answer"], re.I) for p in case["facts"]) if case["facts"] else None
+    facts = has_facts(case, r) if case["facts"] else None
     return {"first": r["retrievalRank"] == 1, "found": r["retrievalRank"] > 0, "kept": r["evidenceRank"] > 0, "complete": bool(r["complete"]),
             "trusted": r["confidence"] in ("high", "medium"), "facts": facts, "grounded": backed(judged) if judged and not silent(r["answer"]) else None,
             "cited": cites_real_source(r["answer"], r["evidence"])}
@@ -167,7 +173,7 @@ def load_runs(results):
         for row in rows:
             categories[row["category"]].append(row)
         runs.append({"id": f"{data['arm']}-{data['set']}", "arm": data["arm"], "set": data["set"], "setLabel": SET_LABELS[data["set"]], "model": data["model"],
-                     "date": data["date"], "commit": data["corpusCommit"], "judge": judge and judge[0], "rows": rows, "stats": summarise(rows),
+                     "date": data["date"], "commit": data["corpusCommit"], "judge": judge and judge[0], "rows": rows, "stats": summarise(rows), "prompts": {role: data["prompts"][file] for role, file in PROMPTS.items() if any(k["role"] == role for x in rows for k in x["calls"])},
                      "categories": {k: summarise(v) for k, v in categories.items()}})
     return runs
 
@@ -251,6 +257,11 @@ def judged_labels(results, path, keep=lambda key: True):
     return rows
 
 
+def read_by(results, judge, key):
+    arm, name, query = key.split("|", 2)
+    return query in load_judges(results, arm, name, "-planted" in name).get(judge, {"units": {}})["units"]
+
+
 def human_agreement(results, path=HUMAN_LABELS):
     """The judge as a classifier against what a person labelled; None until somebody does."""
     rows, current = judged_labels(results, path, lambda key: split_of(key) == "test"), load.read_json(ARMS)["current"]
@@ -264,12 +275,16 @@ def human_agreement(results, path=HUMAN_LABELS):
 def model_agreement(results, path=MODEL_LABELS):
     """How often each judge says the same as another model that read the same answers. Two models agreeing proves neither right."""
     rows, out = judged_labels(results, path), {}
+    labels = load.read_json(path)["labels"] if path.is_file() else {}
     for judge in sorted({r[0] for r in rows}):
         pairs = [(label, says, "-planted" in key) for j, key, label, says in rows if j == judge]
         cell = {f"{'yes' if label else 'no'}{'Yes' if says else 'No'}": sum(p[:2] == (label, says) for p in pairs) for label in (True, False) for says in (True, False)}
         same = {name: stats.rate(sum(label == says for label, says, planted in pairs if planted == wanted), sum(p[2] == wanted for p in pairs)) for name, wanted in (("real", False), ("planted", True))}
-        out[judge] = {"n": len(pairs), "same": stats.rate(cell["yesYes"] + cell["noNo"], len(pairs)), **cell, "by": same}
-    return {"by": load.read_json(path)["by"], "judges": out} if out else None
+        unsure = [key for key, x in labels.items() if x["label"] == "unsure" and read_by(results, judge, key)]
+        doubts = {name: sum(("-planted" in key) == wanted for key in unsure) for name, wanted in (("real", False), ("planted", True))}
+        out[judge] = {"n": len(pairs), "doubts": doubts, "realNo": sum(not label and not planted for label, _, planted in pairs), "same": stats.rate(cell["yesYes"] + cell["noNo"], len(pairs)), **cell, "by": same}
+    doubted = Counter("planted" if "-planted" in key else "real" for key, x in labels.items() if x["label"] == "unsure")
+    return {"by": load.read_json(path)["by"], "read": len(labels), "doubts": doubted, "judges": out} if out else None
 
 
 def build(results):
