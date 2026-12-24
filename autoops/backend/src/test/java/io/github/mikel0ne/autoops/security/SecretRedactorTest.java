@@ -35,12 +35,26 @@ class SecretRedactorTest {
             sk-lf-\
             Zq7aaaa-bbbb-cccc-dddd-eeee
             Set-Cookie: session=Zq7cookie; Path=/
+            Cookie: theme=dark; JSESSIONID=Zq7session
+            {"headers":{"cookie":"theme=dark; SESSION=Zq7session"}}
+            cookie=[theme=dark; SESSION=Zq7session]
+            Authorization: Token Zq7token
+            Authorization: ApiKey Zq7key
+            Proxy-Authorization: Digest username="ana", realm="x", response="Zq7digest"
+            authorization=[Bearer Zq7bearer]
+            password=[Zq7hunter2]
+            password=[Zq7hunter2, Zq7other] ok
             password="Zq7 with \\"quotes\\" Zq7inside" ok
             password="Zq7 never closed because the line was cut
             session-eyJZq7hbGciOi.eyJZq7zdWIi
             """)
     void nothing_of_a_seeded_secret_survives(String line) {
         assertThat(SecretRedactor.redact(line)).contains(SecretRedactor.MASK).doesNotContain("Zq7");
+    }
+
+    @Test
+    void only_the_line_with_the_header_is_lost() {
+        assertThat(SecretRedactor.redact("GET /a\nCookie: a=1; b=2\nHost: x")).isEqualTo("GET /a\nCookie: " + SecretRedactor.MASK + "\nHost: x");
     }
 
     @Test
@@ -59,13 +73,15 @@ class SecretRedactorTest {
             "promptTokens=812 completion_tokens=44 token_count: 856",
             "GET http://weaviate:8080/v1/objects?limit=1 200 in 12 ms",
             "Caused by: java.lang.NullPointerException at io.github.mikel0ne.Foo.bar(Foo.java:12)",
+            "cookies accepted, authorization failed for user ana",
+            "passwords=[] tokens=[812, 44]",
             "image registry.local/autoops-backend:0.6.5 pulled"})
     void what_debugging_needs_is_left_alone(String line) {
         assertThat(SecretRedactor.redact(line)).isEqualTo(line);
     }
 
     static Stream<String> hostileUnits() {
-        return Stream.of("password-", "password", "password=", "password=\"", "\"password\":\\\"", "password ", "password\\", "token.",
+        return Stream.of("password-", "password", "password=", "password=\"", "\"password\":\\\"", "password ", "password\\", "token.", "password=[", "cookie=[", "cookie: a; ",
                 "authorization: bearer ", "a", "a://a:", "://", "eyJ-", "eyJa.", "sk-", "-----BEGIN PRIVATE KEY", "-----END ", "PRIVATE KEY ",
                 "\n", " ", "\u001B[0", "A+/");
     }

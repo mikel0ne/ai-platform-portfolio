@@ -5,7 +5,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import eval_report
-from evalkit import build, deployment, figures, load, overview
+from evalkit import build, deployment, figures, load, overview, rag
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 CONFIG = deployment.config()
@@ -58,9 +58,13 @@ class ReportTest(unittest.TestCase):
         self.assertLess(flagged[0], flagged[1])
 
     def test_an_unmeasured_configuration_fails_its_gates(self):
-        data = build.build(RESULTS, config={**CONFIG, "router_model": "model-without-results"})
-        failed = {g["title"] for g in data["gates"] if not g["ok"]}
-        self.assertEqual({g["title"] for g in data["gates"] if g["title"].startswith("Router") and g["metric"] != "prompt"}, failed)
+        """With limits any measurement meets, only the lack of one can fail."""
+        spec = {"gates": [{"suite": s, "scope": "all", "metric": "rate", "min": 0, "title": s} for s in ("router", "safety")], "prompts": [],
+                "contract": [{"group": "router-{router_run}", "max": 10_000, "title": "contract"}]}
+        unmeasured = build.build(RESULTS, config={**CONFIG, "router_model": "model-without-results"})
+        failed = [{g["title"] for g in build.check_gates(spec, data["suites"], next(s for s in data["sections"] if s["id"] == "contract"), data["config"]) if not g["ok"]}
+                  for data in (self.data, unmeasured)]
+        self.assertEqual([set(), {"router", "contract"}], failed)
 
     def test_a_prompt_edited_after_measuring_it_fails_its_gate(self):
         spec = {"gates": [], "contract": [], "prompts": [{"suite": "router", "title": "x", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"], "sha": "000000000000", "measured": "2026-12-23"}]}
@@ -68,7 +72,8 @@ class ReportTest(unittest.TestCase):
 
     def test_a_rag_prompt_counts_only_if_it_is_in_use_and_its_run_called_it(self):
         gate = next(g for g in load.read_json(load.HERE / "gates.json")["prompts"] if "folder" in g)
-        run = next(r for r in self.data["rag"]["runs"] if r["arm"] == self.data["rag"]["current"])
+        used = [role for role in rag.PROMPTS if role != "multiQuery"]
+        run = {"date": "2026-12-25", "prompts": {role: build.prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for role in used}}
         self.assertTrue(build.rag_prompts(gate, [run], CONFIG)["ok"])
         self.assertIn("crag_multiquery.txt", build.rag_prompts(gate, [run], {**CONFIG, "multi_query": True})["detail"])
         for runs in ([], [{**run, "prompts": {**run["prompts"], "grade": "000000000000"}}]):
@@ -130,6 +135,14 @@ class ReportTest(unittest.TestCase):
         for name, svg in drawn.items():
             ElementTree.fromstring(svg)
             self.assertNotIn("<script", svg, name)
+
+    def test_every_version_and_set_of_the_rag_can_be_drawn(self):
+        answers = self.data["rag"]
+        run = answers["runs"][0]
+        runs = [{**run, "arm": arm["id"], "set": name} for arm in answers["arms"] for name in rag.SETS]
+        self.assertEqual({a["id"] for a in answers["arms"]}, figures.ARMS.keys())
+        for theme in figures.THEMES:
+            ElementTree.fromstring(figures.rag_stages({**self.data, "rag": {**answers, "runs": runs}}, figures.THEMES[theme]))
 
     def test_the_published_page_is_up_to_date_and_without_traces(self):
         page = (eval_report.DOCS / "evals/index.html").read_text(encoding="utf-8")

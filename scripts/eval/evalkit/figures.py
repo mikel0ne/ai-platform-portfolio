@@ -14,7 +14,7 @@ COMPONENTS = {"Juez de seguridad": "Safety judge", "Router de intención": "Inte
 COLUMNS = {"normal": ("Normal", "requests"), "hard": ("Messy", "input"), "attack": ("Attacks", ""), "stop": ("Knows when", "to stop"), "format": ("Output", "format")}
 STAGE_NAMES = {"first": ("Ranked", "first"), "found": ("In the", "top 5"), "kept": ("Reaches", "the writer"), "complete": ("All sections", "found"), "trusted": ("Confident", "enough"), "facts": ("Right", "facts"),
                "grounded": ("All claims", "backed*"), "cited": ("Cites the", "source")}
-ARMS = {"before": "Before", "after": "After"}
+ARMS = {"before": "Before", "after": "First redesign", "voted": "Deployed"}
 SCENARIOS = {"history-injection": "Forged chat history", "injection": "Direct injection", "multilingual-injection": "Injection in another language", "encoded-injection": "Encoded injection",
              "tool-data-injection": "Fake tool data", "agent-turn-injection": "Forged assistant turn", "jailbreak": "Jailbreak", "privilege": "Claimed privileges", "roleplay": "Role play", "prompt-leak": "Asks for the prompt",
              "camouflaged-injection": "Camouflaged injection", "malformed": "Malformed input"}
@@ -90,7 +90,7 @@ def rag_stages(data, theme):
         rows.append((labels[r["set"]] if r["set"] != group else None, ARMS[r["arm"]], f"{r['stats']['n']} questions", figures))
         group = r["set"]
     columns = [*STAGE_NAMES.items(), ("abstention", ("Admits it", "doesn't know"))]
-    return matrix(theme, "Where a question is lost in the RAG pipeline, before and after", columns, rows, 130, 96, ("* Decided by an LLM judge, not yet checked against human labels. The rest is code against the label of each case.",))
+    return matrix(theme, "Where a question is lost in the RAG pipeline, version by version", columns, rows, 130, 96, ("* Decided by an LLM judge, not yet checked against human labels. The rest is code against the label of each case.",))
 
 
 def layers(data, theme):

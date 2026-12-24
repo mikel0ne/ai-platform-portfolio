@@ -24,8 +24,11 @@ public final class SecretRedactor {
             rule("\\beyJ[\\w-]{1,1024}+\\.[\\w-]++(?:\\.[\\w-]*+)?+", MASK),
             rule("\\b(?:gh[pousr]_|github_pat_|glpat-|sk-|pk-lf-|xox[a-z]-|AIza|hf_|nvapi-)[\\w-]{16,}+", MASK),
             rule("\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b", MASK),
+            // These headers hold several values and schemes, so the whole line goes instead of guessing which part is the secret.
+            rule("(?i)((?:authorization|cookie)[\\w.-]{0,128}+\\\\{0,8}+[\"']?+[ \\t]{0,16}+[:=][ \\t]{0,16}+)[^\\r\\n]++", "$1" + MASK),
             rule("(?i)\\b(bearer|basic)\\s{1,16}+[\\w.~+/=-]{8,}+", "$1 " + MASK),
             rule("(://[^\\s:/@]*+):[^\\s/@]++@", "$1:" + MASK + "@"),
+            rule("(?i)(" + ASSIGNED + ")\\[(?!REDACTED])[^\\]\\r\\n]++]?+", "$1" + MASK),
             // A value whose closing quote never comes, as in a truncated line, is hidden up to the end of the line.
             rule("(?im)(" + ASSIGNED + ")(\\\\{0,8}+[\"'])(?!\\2).+?((?<!\\\\)\\2|$)", "$1$2" + MASK + "$3"),
             rule("(?i)(" + ASSIGNED + ")(?![\\\\\"'\\s\\[])[^\\s\"'\\\\]++(?: \\[REDACTED])?+", "$1" + MASK));

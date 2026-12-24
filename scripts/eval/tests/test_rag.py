@@ -152,6 +152,18 @@ class JudgeTest(unittest.TestCase):
         self.assertEqual(10, sum("planted" in x["key"] for x in chosen))
         self.assertFalse(any("kind" in x for x in chosen))
 
+    def test_a_run_keeps_the_search_position_it_measured(self):
+        for run in rag.load_runs(rag.HERE / "results"):
+            saved = {c["query"]: c.get("retrievalRank") or 0 for c in load.read_json(rag.HERE / "results" / f"rag-{run['id']}.json")["cases"]}
+            self.assertEqual({x["query"]: saved[x["query"]] for x in run["rows"]}, {x["query"]: x["rank"] for x in run["rows"]}, run["id"])
+
+    def test_every_ranking_design_is_shown_or_listed_as_omitted(self):
+        labels = {"hybrid": "Híbrida"}
+        for ranking in rag.load_rankings(rag.HERE / "results", labels, "hybrid"):
+            data = load.read_json(rag.HERE / "results" / f"ranking-{ranking['set']}.json")
+            self.assertEqual(set(data["cases"][0]["arms"]), {a["id"] for a in ranking["arms"]} | set(ranking["omitted"]))
+            self.assertTrue(ranking["omitted"])
+
     def test_doubts_on_the_same_topic_are_asked_once(self):
         items = [{"key": k, "query": k, "answer": "x", "chunks": []} for k in "abc"]
         labels = {"a": {"label": "unsure", "note": "n", "topic": "citation"}, "b": {"label": "unsure", "note": "n", "topic": "citation"}, "c": {"label": "unsure", "note": "n"}}

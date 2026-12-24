@@ -65,4 +65,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 -m unittest discover -s tests -t .
-      - run: python3 eval_report.py --gate
+      # Both results are worth having: a failing test must not hide what the gate says.
+      - if: always()
+        run: python3 eval_report.py --gate

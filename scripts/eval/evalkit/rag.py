@@ -157,13 +157,6 @@ def load_judges(results, arm, name, planted=False):
     return {k: v for k, v in found.items() if not k.startswith(("planted-", "subtle-"))}
 
 
-def search_ranks(results, arm, name):
-    """query -> rank of the expected section in the search of that version, from the comparison of retrieval designs."""
-    path = results / f"rag-retrieval-{name}.json"
-    design = next((a["search"] for a in load.read_json(ARMS)["arms"] if a["id"] == arm), None)
-    return {c["query"]: c["arms"][design]["rank"] for c in load.read_json(path)["cases"] if design in c["arms"]} if path.is_file() else {}
-
-
 def load_runs(results):
     cases, runs = golden_cases(), []
     for path in sorted(results.glob("rag-*.json")):
@@ -172,15 +165,14 @@ def load_runs(results):
         data = load.read_json(path)
         judges = load_judges(results, data["arm"], data["set"])
         judge = next(iter(judges.items()), None)
-        rows, ranks = [], search_ranks(results, data["arm"], data["set"])
+        rows = []
         for r in data["cases"]:
             case = cases.get(r["query"])
             if case is None:
                 continue
-            r["retrievalRank"] = ranks.get(r["query"], r.get("retrievalRank"))
             judged = judge[1]["units"].get(r["query"]) if judge else None
             rows.append({"query": r["query"], "category": r["category"] or "baseline", "answerable": r["answerable"], "source": case.get("source"),
-                         "rank": r["retrievalRank"] or 0, "stages": stages(case, r, judged), "confidence": r["confidence"], "iterations": r["iterations"],
+                         "rank": r.get("retrievalRank") or 0, "stages": stages(case, r, judged), "confidence": r["confidence"], "iterations": r["iterations"],
                          "fail": outcome(case, r, judged), "answer": r["answer"], "evidence": r["evidence"], "ms": r["latencyMs"],
                          "calls": [{k: c[k] for k in ("role", "ms", "in", "out")} for c in r["calls"]], "unparsed": sum(unreadable(c) for c in r["calls"]),
                          "judged": judged and {"relevance": judged["relevance"], "abstains": judged["abstains"],
@@ -228,7 +220,7 @@ def load_rankings(results, labels, chosen):
             gained, lost = (sum(bool(x) == win and bool(y) != win for x, y in zip(found, ranks["hybrid"])) for win in (True, False))
             arms.append({"id": name, "label": labels.get(name, name), "chosen": name == chosen, "base": name == "hybrid", "hit1": stats.rate(sum(r == 1 for r in found), len(found)),
                          "hit5": stats.rate(sum(r > 0 for r in found), len(found)), "mrr": sum(1 / r for r in found if r) / len(found), "gained": gained, "lost": lost, "p": stats.mcnemar(gained, lost)})
-        out.append({"set": data["set"], "n": len(data["cases"]), "date": data["date"], "embedding": data["embeddingModel"], "arms": arms})
+        out.append({"set": data["set"], "n": len(data["cases"]), "date": data["date"], "embedding": data["embeddingModel"], "arms": arms, "omitted": [name for name in ranks if name not in labels]})
     return out
 
 
