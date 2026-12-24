@@ -193,6 +193,21 @@ describe('ChatStore', () => {
     } as ChatResponse);
   });
 
+  it('a failed turn keeps the previous card live, with nothing chosen, however many times it fails', () => {
+    store.greet('Ana');
+    store.send('cancela el 123');
+    httpMock.expectOne('/api/copilot/chat').flush(confirmResponse(123));
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
+      httpMock.expectOne('/api/copilot/chat')
+        .error(new ProgressEvent('error'), { status: 503, statusText: 'Unavailable' });
+
+      expect(store.activeIndex()).toBe(2);
+      expect(store.messages()[2].chosen).toBeUndefined();
+    }
+  });
+
   it('act() sends nothing when the last message is not an assistant message', () => {
     store.act('PICK_ORDER', 456, 'Pedido #456');
 

@@ -117,6 +117,8 @@ export interface ChatMessage {
   tickets?: TicketCard[];
   returns?: ReturnCard[];
   confirm?: ConfirmAction | null;
+  // The turn got no answer: the bubble is only a notice and the previous one keeps its buttons.
+  failed?: boolean;
   // The card or button pressed on this message; the rest of its group stays disabled.
   chosen?: { action: UiAction; targetId: number };
 }
