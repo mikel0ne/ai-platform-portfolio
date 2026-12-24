@@ -63,7 +63,7 @@ public class RespondNode implements NodeAction<SupportState> {
     private String written(SupportState state) {
         Responder writer = state.intent() == Intent.CHATTY && !state.blocked() ? chattyResponder : responder;
 
-        String written = writer.write(
+        String written = StatusNames.translate(writer.write(
                 state.intent().name(),
                 state.awaiting().name(),
                 state.toolResult().isBlank() ? "(sin datos)" : state.toolResult(),
@@ -72,7 +72,7 @@ public class RespondNode implements NodeAction<SupportState> {
                 describeFocusOrder(state),
                 state.treatment().name(),
                 state.tentative(),
-                history.responder().render(state.history()));
+                history.responder().render(state.history())));
         return state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
     }
 
