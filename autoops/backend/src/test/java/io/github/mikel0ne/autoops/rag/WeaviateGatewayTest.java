@@ -1,6 +1,8 @@
 package io.github.mikel0ne.autoops.rag;
 
+import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTestTracing;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.weaviate.client.v1.graphql.query.fields.Field;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -132,7 +135,22 @@ class WeaviateGatewayTest {
         ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(queryEmbedder);
         return new WeaviateGateway(null, provider, provider, new WeaviateProperties(null, null, null, null),
-                new CragProperties(null, null, null, null, null, null), null);
+                new CragProperties(null, null, null, null, null, null), LangfuseTestTracing.noop());
+    }
+
+    @Test
+    void an_exhausted_embedding_quota_is_not_retried_and_a_passing_failure_is() {
+        EmbeddingModel exhausted = mock(EmbeddingModel.class);
+        when(exhausted.embed(anyString())).thenThrow(new RateLimitException("429"));
+        EmbeddingModel flaky = mock(EmbeddingModel.class);
+        when(flaky.embed(anyString())).thenThrow(new InternalServerException("503"))
+                .thenReturn(Response.from(Embedding.from(new float[]{1f})));
+
+        assertThat(searchGateway(exhausted).hybridArgument("probes").getAlpha()).isZero();
+        assertThat(searchGateway(flaky).hybridArgument("probes").getAlpha()).isPositive();
+
+        verify(exhausted, times(1)).embed(anyString());
+        verify(flaky, times(2)).embed(anyString());
     }
 
     @Test

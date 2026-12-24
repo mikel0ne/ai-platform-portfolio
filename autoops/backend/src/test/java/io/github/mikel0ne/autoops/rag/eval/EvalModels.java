@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.model.chat.Capability;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
@@ -272,6 +273,9 @@ final class EvalModels implements BeanPostProcessor {
                 return Response.from(all);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
+            } catch (LangChain4jException e) {
+                // The product degrades to a keyword search here; measured as if it were the hybrid one it would be a lie.
+                throw new IllegalStateException("embedding unavailable: " + e.getMessage(), e);
             }
         }
 

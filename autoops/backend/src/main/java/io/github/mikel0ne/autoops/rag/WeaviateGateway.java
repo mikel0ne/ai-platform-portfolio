@@ -283,10 +283,26 @@ public class WeaviateGateway implements DocRetriever {
         return hybridSearch(query, k, searchFields(query));
     }
 
+    // Without quota the keyword search answers at once: retrying a 429 only makes the user wait for the same result.
+    private Embedding embedQuery(String query) {
+        Span span = tracing.child("embed.query", LangfuseAttributes.TYPE_SPAN);
+        EmbeddingModel model = queryEmbeddingModel.getObject();
+        try {
+            return model.embed(query).content();
+        } catch (RateLimitException e) {
+            tracing.fail(span, e);
+            throw e;
+        } catch (LangChain4jException e) {
+            return model.embed(query).content();
+        } finally {
+            span.end();
+        }
+    }
+
     // The embedding quota is separate from the chat one: without it the keyword half of the search still answers.
     HybridArgument hybridArgument(String query) {
         try {
-            Embedding queryVector = queryEmbeddingModel.getObject().embed(query).content();
+            Embedding queryVector = embedQuery(query);
             return HybridArgument.builder()
                     .query(query)
                     .vector(toFloatArray(queryVector))
@@ -413,8 +429,7 @@ public class WeaviateGateway implements DocRetriever {
                 .toList();
     }
 
-    // Retriever span whose output is references and scores, never the text. The query embedding stays
-    // inside it: the Gemini embedding model builder accepts no listeners.
+    // Retriever span whose output is references and scores, never the text.
     private List<DocChunk> traced(String name, String input, Supplier<List<DocChunk>> retrieval) {
         Span span = tracing.child(name, LangfuseAttributes.TYPE_RETRIEVER);
         tracing.input(span, input);

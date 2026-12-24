@@ -52,7 +52,7 @@ public class GeminiModelConfig {
                 .modelName(props.embeddingModelName())
                 .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
                 .timeout(props.timeout())
-                .maxRetries(props.maxRetries())
+                .maxRetries(0)
                 .build();
     }
 

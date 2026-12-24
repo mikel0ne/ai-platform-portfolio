@@ -36,7 +36,7 @@ autoops:
       base-url: ${OPENAI_COMPATIBLE_BASE_URL:}
       api-key: ${OPENAI_COMPATIBLE_API_KEY:}
     timeout: 30s
-    max-retries: 2         # embeddings only; chat calls follow llm-retry
+    max-retries: 2         # embeddings of the ingestion only; chat calls follow llm-retry
     temperature: 0.2
   # Retries of every chat call: 5xx and timeouts back off (2 s, 4 s, 8 s); a per-minute 429 waits the provider's hint
   # and fails at once when it exceeds rate-limit-max-wait; a daily 429 is never retried.
