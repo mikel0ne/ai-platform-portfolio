@@ -3,7 +3,6 @@ package io.github.mikel0ne.l1copilot.config;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig.GeminiThinkingLevel;
-import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
 
 import java.time.Duration;
@@ -13,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Gemini models that back the Clef components up, one client per model and role so each call is traced under its own
- * role; neither role uses the router/Responder model, so the quota is split.
+ * role. The main model falls back to the same one by default, so with both down they share its quota.
  */
 public class GeminiFallbackModels {
 
@@ -32,9 +31,7 @@ public class GeminiFallbackModels {
 
     // No retries of its own: the breaker already decides when to stop trusting a backend.
     private ChatModel build(String modelName, String role) {
-        return GoogleAiGeminiChatModel.builder()
-                .apiKey(apiKey)
-                .modelName(modelName)
+        return GeminiClient.builder(apiKey, modelName)
                 .temperature(0.0)
                 .timeout(Duration.ofSeconds(10))
                 .maxRetries(0)

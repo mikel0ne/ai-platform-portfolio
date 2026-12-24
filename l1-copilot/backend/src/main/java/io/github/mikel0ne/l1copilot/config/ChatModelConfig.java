@@ -1,7 +1,6 @@
 package io.github.mikel0ne.l1copilot.config;
 
 import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig.GeminiThinkingLevel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
@@ -157,9 +156,7 @@ public class ChatModelConfig {
                 role, modelName, temperature,
                 level != null ? level : "NONE",
                 properties.timeout().toSeconds(), maxRetries);
-        var builder = GoogleAiGeminiChatModel.builder()
-                .apiKey(properties.apiKey())
-                .modelName(modelName)
+        var builder = GeminiClient.builder(properties.apiKey(), modelName)
                 .temperature(temperature)
                 .timeout(properties.timeout())
                 .maxRetries(maxRetries)
