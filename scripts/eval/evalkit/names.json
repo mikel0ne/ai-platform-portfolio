@@ -18,7 +18,7 @@
     }
   },
   "suffixes": {
-    "threshold": ["· 0,02", "El número tras el punto es el umbral: la seguridad mínima que se le exige al modelo"],
+    "threshold": ["· número", "Lo que va tras el punto es el umbral: la seguridad mínima que se le exige al modelo"],
     "pass": ["· pasada 2", "La misma medición, repetida para ver si cambia"]
   },
   "suites": {

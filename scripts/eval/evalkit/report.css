@@ -63,8 +63,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .grid th.r { font-weight: 400; color: var(--ink); max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .grid .tot { color: var(--muted); padding-right: 8px; text-align: right; font-size: 13px; }
 .cell { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; width: 100%; border: 0; border-radius: 4px; background: transparent; font-size: 12.5px; padding: 0 4px; color: var(--ink); }
-.cm th { font-size: 12px; padding: 2px 4px; }
-.cm .cell { min-width: 52px; height: 42px; font-size: 15px; }
+.cm th { font-size: 11px; padding: 2px; }
+.cm .cell { min-width: 44px; height: 42px; font-size: 15px; }
 .cell.none { color: var(--muted); opacity: .55; }
 .cell.sev { background: rgb(var(--wrong)); color: #fff; font-weight: 700; }
 .cell.mild { background: rgb(var(--wrong) / .22); }
