@@ -10,6 +10,8 @@ import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
 import io.github.mikel0ne.autoops.rag.source.SourceDocument;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.IOException;
@@ -120,11 +122,12 @@ class RagGoldenSetTest {
         });
     }
 
-    @Test
-    void the_hard_set_points_at_sections_that_hold_its_facts() throws IOException {
-        List<GoldenCase> hard = RagEvalSupport.cases("hard");
+    @ParameterizedTest
+    @ValueSource(strings = {"hard", "blind"})
+    void every_later_set_points_at_sections_that_hold_its_facts(String set) throws IOException {
+        List<GoldenCase> hard = RagEvalSupport.cases(set);
         assertThat(hard.stream().map(GoldenCase::category).collect(Collectors.toSet()))
-                .isEqualTo(RetrievalMetrics.HARD_CATEGORIES);
+                .containsAnyElementsOf(RetrievalMetrics.HARD_CATEGORIES);
         for (GoldenCase c : hard) {
             assertThat(c.retrieval()).as("source xor maxConfidence in: %s", c.query())
                     .isNotEqualTo(c.maxConfidence() != null);

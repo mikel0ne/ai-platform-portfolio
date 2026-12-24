@@ -40,7 +40,7 @@ final class RagEvalSupport {
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
             .setSerializationInclusion(JsonInclude.Include.NON_NULL);
     private static final Pattern H1 = Pattern.compile("(?m)^#\\s+(.+)$");
-    private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json");
+    private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json", "blind", "rag-golden-blind.json");
 
     private RagEvalSupport() {
     }
