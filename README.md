@@ -18,8 +18,8 @@ trigger on its own, and tool access that is safe by construction.
   confirmations bound to one order and business rules in code, tested as if the LLM were already fooled.
 - [Evaluation that shows where it fails](#evaluation): confusion matrices, attacks square by square, paired
   comparisons, blind sets, and a CI gate over saved results.
-- [Retrieval decided by measurement](#how-the-search-was-chosen): eighteen search designs compared over 238 questions, and
-  the one that finds the right section first most often kept.
+- [Retrieval decided by measurement](#how-the-search-was-chosen): 26 search designs compared over 238 questions, and
+  one that ties for the most right sections in the top 5 kept.
 - [Citations the model cannot invent](#1-corrective-rag): it names a fragment number, code writes the source.
 
 ## 1. Corrective RAG
@@ -264,9 +264,10 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-> **The evaluation gate is currently red, on the router**: 99 of 106 cases right (the minimum is 101) and 8 answers with broken
-> JSON (the maximum is 3). The backend can now read that JSON, but the router has not been measured again, so the thresholds stay
-> and CI keeps failing.
+> **The evaluation gate is currently red, on the router and on the RAG.** Router: 99 of 106 cases right (the minimum is 101),
+> 8 answers with broken JSON (the maximum is 3) and a prompt changed since that measurement; the backend can now read that JSON.
+> RAG: the answer prompt changed and has not been measured. Neither has been measured again, so the thresholds stay and CI
+> keeps failing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
@@ -300,7 +301,7 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 | ...and its threshold was cautious | Lowered from 0.5 to 0.02 (p = .13); blocks 1 customer in 60 | 45 of 60 | 49 of 60 |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 42 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
-| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a multilingual reranker with one vote | Right section first: 99 of 238 | 112 of 238 |
+| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a multilingual reranker with one vote | Right section first: 72 of 238 (99 with no reranker) | 112 of 238 |
 
 ### Does the RAG find the right document, and does the answer stick to it?
 
@@ -343,11 +344,15 @@ needs Cloudflare credentials; without them the search order stands.
 | Hybrid, half and half | 99/238 | 177/238 | 0.55 |
 | Vectors only | 111/238 | 186/238 | 0.59 |
 | Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
+| Hybrid, 75 % vectors | 113/238 | 192/238 | 0.61 |
 | Multilingual reranker decides | 96/238 | 175/238 | 0.53 |
 | **65 % vectors, multilingual reranker votes** (the default) | **112/238** | **192/238** | **0.60** |
+| Half and half, multilingual reranker reads section titles and votes over 20 | 120/238 | 180/238 | 0.60 |
 
-Against half and half, the default design gains 17 questions and loses 2 (McNemar p < .001). Most of that is the
-weight; the vote on top of it adds three.
+These are 8 of the 26 designs measured. The default was chosen for the top 5, where it ties for the best; it is not
+the best in first place. Against half and half it gains 17 questions and loses 2 in the top 5 (McNemar p < .001), and
+gains 31 and loses 18 in first place (p = .085). Most of that is the weight: the vote on top of it is not demonstrated
+(+21 / -18 in first place and +6 / -4 in the top 5, p = .75 for both).
 
 ### Two layers against attacks
 
@@ -381,9 +386,10 @@ order and business rules in code.
 ### What these numbers do not prove
 
 The cases are invented and most were written with the help of a model. The groundedness judge has not been checked
-against human labels yet; it agrees with a second model on 63 of 63 answers, but that model was unsure about
-8 of the 92 it read (2 real, 6 with a planted error) and found no real answer to be wrong, so only planted errors have tested
-the judge. The sets are small: the intervals in the report say how small. The latencies come from a
+against human labels yet. It agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted
+error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in the two runs.
+That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
+to be wrong, so only planted errors have tested the judge. The sets are small: the intervals in the report say how small. The latencies come from a
 free API tier and one PC.
 
 How to run everything: [`scripts/eval/README.md`](scripts/eval/README.md) (Spanish). Both backends also trace every
@@ -453,7 +459,7 @@ platform-commons/  Spring-free library shared by both backends: LLM response cac
 infra/          Shared platform: generic Helm chart, values per app, Weaviate, Loki, RBAC, scripts
 docker/         Shared Dockerfiles (backend, frontend) and nginx config
 wiki/           Wiki.js content (an extra RAG source) and its seeding scripts
-docs/           Cross-project notes (open work, code-review findings) and the images and GIFs of this README
+docs/           The evaluation report, judge analyses and the images and GIFs of this README
 scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the scripts that regenerate the README media
 .github/        CI (backends, frontends, Helm chart and shell scripts) and Dependabot
 ```
@@ -462,8 +468,8 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 
 - **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
-- **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG answers in
-  Spanish, so LLM prompts, UI texts and demo data are in Spanish.
+- **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG's documents are in
+  Spanish (it answers in the language of the question), so LLM prompts, UI texts and demo data are in Spanish.
 - **Synthetic demo data.** The RAG corpus (`autoops/corpus`), the wiki pages (`wiki/content`), the
   e-commerce seed (orders, users, tickets) and the FAQ are invented for the demo. No real company data.
 - **AI-generated avatars.** The two demo user pictures in `l1-copilot/frontend/src/assets/avatars` were
