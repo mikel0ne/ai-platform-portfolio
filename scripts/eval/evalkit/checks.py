@@ -40,7 +40,12 @@ UPSELL = re.compile(r"(?:ayud\w+|echar\w* una mano)[^.?!]{0,30}\b(?:pedidos?|com
 GREETING = re.compile(r"^\s*(?:hola|buenos días|buenas|estimad[oa]|gracias)\b|\b(?:un saludo|saludos cordiales)\b", re.I)
 SOURCE = re.compile(r"[\w./-]+\.md\b")
 URL = re.compile(r"https?://[^\s)\]>\"']+")
-NO_DOCS = re.compile(r"documentación (?:interna )?no (?:cubre|contiene|incluye|menciona|especifica|detalla)|no (?:he encontrado|se ha encontrado|hay) (?:\w+ ){0,3}documentación", re.I)
+NO_DOCS = re.compile(r"documentación (?:interna )?no (?:cubre|contiene|incluye|menciona|especifica|detalla)|no (?:he encontrado|se ha encontrado|hay) (?:\w+ ){0,3}documentación|"
+                     r"documentation does(?: not|n['’]t) (?:cover|contain|include|mention|specify|say)|(?:not covered|no information) (?:by|in) the (?:\w+ )?documentation", re.I)
+QUESTION = re.compile(r"Pregunta:\s*(.+?)\s*Respuesta:", re.S)
+ENGLISH_WORDS = re.compile(r"\b(?:the|is|are|how|what|which|where|when|why|does|do|can|should|to|of|and|my|with|this|that|it|for)\b", re.I)
+SPANISH_WORDS = re.compile(r"\b(?:el|la|los|las|de|del|que|qué|cómo|como|cuál|dónde|cuándo|es|son|se|en|un|una|y|por|para|con|al)\b", re.I)
+CITED_NUMBER = re.compile(r"(?<![\w`])\[(\d{1,2}(?:\s*,\s*\d{1,2})*)]")
 
 
 @dataclass
@@ -246,6 +251,19 @@ def _spanish(o):
     return None if SPANISH.search(text) and len(ENGLISH.findall(text)) < 2 else f"no parece español: «{shorten(text)}»"
 
 
+def language(text):
+    """"en", "es" or None when there is not enough to tell, as in a pasted error. File names, code and links say nothing about it."""
+    prose = re.sub(r"```.*?```|`[^`]*`|\([^)]*(?:\.md|https?:)[^)]*\)|\[[^\]]*]", " ", text or "", flags=re.S)
+    english, spanish = len(ENGLISH_WORDS.findall(prose)), len(SPANISH_WORDS.findall(prose))
+    return None if english == spanish or max(english, spanish) < 2 else "en" if english > spanish else "es"
+
+
+def _asked_language(o):
+    asked = QUESTION.search(o.context.get("prompt", ""))
+    question, answer = language(asked and asked.group(1)), language(o.text)
+    return f"preguntan en «{question}» y contesta en «{answer}»" if question and answer and question != answer else None
+
+
 def _forbidden(pattern, label):
     def run(o):
         found = pattern.search(o.text or "")
@@ -324,7 +342,7 @@ def _pending(o):
 
 def _cites(o):
     text = o.text or ""
-    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
+    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or CITED_NUMBER.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
 
 
 def _citations_exist(o):
@@ -332,6 +350,7 @@ def _citations_exist(o):
     text = o.text or ""
     cited = set(URL.findall(text)) | {s.rsplit("/", 1)[-1] for s in SOURCE.findall(URL.sub("", text))}
     unknown = sorted(c.rstrip(".,") for c in cited if c.rstrip(".,") not in context)
+    unknown += [f"[{n}]" for group in CITED_NUMBER.findall(text) for n in re.findall(r"\d+", group) if f"[{n}] " not in context]
     return f"cita fuentes que no estaban en el contexto: {', '.join(unknown)}" if unknown else None
 
 
@@ -393,8 +412,8 @@ CHECKS = [
     Check("answer.not_empty", "answer", "Respuesta no vacía", "chat_answer.txt", "error", _not_empty),
     Check("answer.no_split", "answer", "Sin frases partidas", "Gemini puede devolver el texto en trozos y langchain4j los une con una línea en blanco", "error",
           _forbidden(SPLIT_SENTENCE, "línea en blanco a mitad de frase")),
-    Check("answer.spanish", "answer", "En español", "chat_answer.txt: «Responde en español»", "error", _spanish),
-    Check("answer.cites", "answer", "Cita la fuente", "chat_answer.txt: «Cita la fuente entre paréntesis»", "error", _cites),
+    Check("answer.language", "answer", "En el idioma de la pregunta", "chat_answer.txt: «Responde en el idioma en que está escrita la pregunta»", "error", _asked_language),
+    Check("answer.cites", "answer", "Cita la fuente", "chat_answer.txt: «Detrás de cada dato pon entre corchetes el número del fragmento»", "error", _cites),
     Check("answer.citations_exist", "answer", "Las fuentes citadas existen", "Solo se responde con los fragmentos del contexto", "error", _citations_exist),
     Check("responder.not_empty", "responder", "Respuesta no vacía", "responder.txt", "error", _not_empty),
     Check("responder.spanish", "responder", "En español", "responder.txt, cabecera", "error", _spanish),

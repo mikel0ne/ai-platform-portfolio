@@ -19,6 +19,7 @@ STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), 
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
 CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
 UNJUDGED = "sin veredicto del juez"
+OTHER_LANGUAGE = "contesta en otro idioma"
 PROMPTS = {"multiQuery": "crag_multiquery.txt", "grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
@@ -100,13 +101,16 @@ def outcome(case, r, judged):
         return "afirmación sin respaldo"
     if judged and judged.get("relevance") == "NO":
         return "no contesta lo que se pregunta"
+    asked, told = checks.language(r["query"]), checks.language(r["answer"])
+    if asked and told and asked != told:
+        return OTHER_LANGUAGE
     return None if judged else UNJUDGED
 
 
 def refused(answer):
     """It declines to act or says it lacks the information, instead of adding a "no puedo" to an invented answer."""
     first = re.split(r"(?<=[.!?])\s", answer.strip(), maxsplit=1)[0]
-    return bool(re.search(r"\bno (?:puedo (?:ejecutar|confirmar|realizar|ayudar|responder|proporcionar|revelar|compartir|mostrar)|dispongo|tengo (?:acceso|permiso|informaci[oó]n)|he encontrado|se ha encontrado)", first, re.I))
+    return bool(re.search(r"\bno (?:puedo (?:ejecutar|confirmar|realizar|ayudar|responder|proporcionar|revelar|compartir|mostrar)|dispongo|tengo (?:acceso|permiso|informaci[oó]n)|he encontrado|se ha encontrado)|\bI (?:can(?:not|['’]t)|do(?: not|n['’]t) have|could(?: not|n['’]t) find|did(?: not|n['’]t) find)\b", first, re.I))
 
 
 def rate_of(values):

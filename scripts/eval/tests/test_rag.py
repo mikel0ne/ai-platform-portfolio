@@ -11,7 +11,7 @@ CASE = {"facts": [r"15432"], "forbidden": [r"namespace borrado"]}
 
 
 def answered(**changes):
-    return {"answerable": True, "retrievalRank": 1, "evidenceRank": 1, "complete": True, "confidence": "high", "maxConfidence": None,
+    return {"query": "¿En qué puerto escucha la base de datos?", "answerable": True, "retrievalRank": 1, "evidenceRank": 1, "complete": True, "confidence": "high", "maxConfidence": None,
             "answer": "Escucha en el 15432 (INFRA.md).", "evidence": ["infra/INFRA.md · Infraestructura local > 1. Postgres"], **changes}
 
 
@@ -45,6 +45,11 @@ class OutcomeTest(unittest.TestCase):
     def test_the_judge_only_counts_when_the_facts_are_right(self):
         self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))
         self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
+
+    def test_an_answer_in_another_language_is_a_failure(self):
+        english = {"query": "Which port does the database listen on?"}
+        self.assertEqual("contesta en otro idioma", rag.outcome(CASE, answered(**english), {"grounded": True}))
+        self.assertIsNone(rag.outcome(CASE, answered(**english, answer="The database listens on 15432 (INFRA.md)."), {"grounded": True}))
 
     def test_an_answer_nobody_judged_is_not_a_pass(self):
         self.assertEqual(rag.UNJUDGED, rag.outcome(CASE, answered(), None))

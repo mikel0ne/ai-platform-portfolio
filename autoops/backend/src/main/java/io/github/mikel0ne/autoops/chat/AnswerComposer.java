@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Component
 @RequiredArgsConstructor
@@ -27,22 +28,24 @@ public class AnswerComposer {
     private final LangfuseTracing tracing;
 
     static final String NOT_COVERED = "La documentación interna no cubre esta consulta.";
+    static final String NOT_COVERED_ENGLISH = "The internal documentation does not cover this question.";
 
     public String compose(String query, RagResult rag) {
         // Abstaining is decided here, not by the writer: it never sees chunks the grader rejected.
         if (rag.confidence() == Confidence.NONE || rag.chunks().isEmpty()) {
-            return NOT_COVERED;
+            return QuestionLanguage.of(query) == QuestionLanguage.ENGLISH ? NOT_COVERED_ENGLISH : NOT_COVERED;
         }
         List<DocChunk> base = rag.chunks();
         Span span = tracing.child("compose", LangfuseAttributes.TYPE_CHAIN);
         tracing.input(span, query);
         try (Scope ignored = span.makeCurrent()) {
-            String context = base.stream().map(AnswerComposer::formatChunk).collect(Collectors.joining("\n\n"));
+            String context = IntStream.range(0, base.size()).mapToObj(i -> formatChunk(i + 1, base.get(i)))
+                    .collect(Collectors.joining("\n\n"));
             String prompt = PromptTemplates.render(prompts.load("chat_answer.txt"), Map.of(
                     "warning", warning(rag.confidence()),
                     "query", query,
                     "context", context));
-            String answer = chatModel.getObject().chat(prompt).trim();
+            String answer = Citations.resolve(chatModel.getObject().chat(prompt), base);
             tracing.output(span, answer);
             return answer;
         } catch (RuntimeException e) {
@@ -69,12 +72,8 @@ public class AnswerComposer {
         };
     }
 
-    private static String formatChunk(DocChunk c) {
-        String title = c.title() == null || c.title().isBlank() ? c.source() : c.title();
-        String header = "[" + title + " · " + c.section() + "]";
-        if (c.url() != null && !c.url().isBlank()) {
-            header += " (" + c.url() + ")";
-        }
-        return header + "\n" + c.text();
+    // The path tells the project: two documents of different projects can share title and section.
+    private static String formatChunk(int number, DocChunk c) {
+        return "[" + number + "] " + c.source() + " · " + c.section() + "\n" + c.text();
     }
 }

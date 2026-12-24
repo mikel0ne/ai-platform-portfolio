@@ -62,7 +62,7 @@ autoops:
   crag:
     k: 5
     max-iterations: 2
-    alpha: 0.5             # hybrid search weight: 1 = vector only, 0 = BM25 only
+    alpha: 0.65            # hybrid search weight: 1 = vector only, 0 = BM25 only
     k-step: 3
     k-max: 12
     multi-query-n: 1       # query variants on the first pass; <= 1 searches only with the question, which measured the same

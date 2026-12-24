@@ -155,7 +155,7 @@ class RagRetrievalEvalTest {
     private Map<String, Design> searchArms() {
         WeaviateGateway gateway = gateway(PLAIN, 0.5);
         Map<String, Design> arms = new LinkedHashMap<>();
-        for (double alpha : new double[]{0, 0.25, 0.5, 0.75, 1}) {
+        for (double alpha : new double[]{0, 0.25, 0.5, 0.65, 0.75, 1}) {
             CachedReranking weighted = retriever(PLAIN, alpha);
             arms.put(alpha == 0 ? "keyword" : alpha == 1 ? "vector" : alpha == 0.5 ? "hybrid" : "hybrid, alpha " + alpha,
                     new Design(weighted, (q, v) -> weighted.candidates(q, K)));
@@ -165,6 +165,7 @@ class RagRetrievalEvalTest {
                 RagEvalSupport.env("RAG_RERANKER_URL", "http://127.0.0.1:8089"), RagRetrievalEvalTest::titled));
         alternative().ifPresent(other -> {
             addRerankings(arms, other.name() + ": ", RagEvalSupport.reranking(gateway, models, "rerank-" + other.name(), other.url()));
+            addRerankings(arms, other.name() + ", alpha 0.65: ", RagEvalSupport.reranking(gateway(PLAIN, 0.65), models, "rerank-" + other.name(), other.url()));
             addRerankings(arms, other.name() + ": titled ", RagEvalSupport.reranking(gateway, models, "rerank-" + other.name(),
                     other.url(), RagRetrievalEvalTest::titled));
         });

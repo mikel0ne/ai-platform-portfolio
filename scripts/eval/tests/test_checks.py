@@ -143,6 +143,21 @@ class OtherSubjectsTest(unittest.TestCase):
         self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe (otra-guia.md).", context=context)))
         self.assertEqual({"answer.cites"}, failures(Output("answer", "Usa la readiness probe de tu servicio.", context=context)))
         self.assertEqual(set(), failures(Output("answer", "La documentación interna no cubre esto.", context=context)))
+        self.assertEqual(set(), failures(Output("answer", "The internal documentation does not cover this question.", context=context)))
+
+    def test_answer_only_cites_fragments_it_was_given(self):
+        context = {"prompt": "[1] guia-probes.md · Readiness\n..."}
+        self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe [1].", context=context)))
+        self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe [1][4].", context=context)))
+
+    def test_answer_follows_the_language_of_the_question(self):
+        def asked(question, answer):
+            return failures(Output("answer", answer, context={"prompt": f"[1] deploy.md · X\n\nPregunta: {question}\n\nRespuesta:\n"}))
+
+        self.assertEqual({"answer.language"}, asked("How is AutoOps deployed to the cluster?", "Se despliega con el script de la infraestructura en el clúster [1]."))
+        self.assertEqual(set(), asked('database "l1_copilot" does not exist', "Falta crear la base de datos en el Postgres de la infraestructura [1]."))
+        self.assertEqual(set(), asked("How is AutoOps deployed to the cluster?", "It is deployed with the script of the infrastructure [1]."))
+        self.assertEqual(set(), asked("¿Cómo se despliega AutoOps?", "Con el script `deploy.sh the to of and` de la infraestructura [1]."))
 
 
 class FromGenerationTest(unittest.TestCase):

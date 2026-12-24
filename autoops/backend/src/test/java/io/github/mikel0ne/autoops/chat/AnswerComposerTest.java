@@ -116,4 +116,23 @@ class AnswerComposerTest {
         assertThat(answer).isEqualTo(AnswerComposer.NOT_COVERED);
         assertThat(chat.lastPrompt).isNull();
     }
+
+    @Test
+    void abstains_in_the_language_of_the_question() {
+        var composer = new AnswerComposer(provider(new CapturingChatModel()), prompts, LangfuseTestTracing.noop());
+
+        assertThat(composer.compose("What is the price of the enterprise plan?", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED_ENGLISH);
+        assertThat(composer.compose("¿Cuánto cuesta el plan enterprise?", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED);
+        assertThat(composer.compose("database \"orders\" does not exist", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED);
+    }
+
+    @Test
+    void the_writer_sees_which_project_each_fragment_belongs_to() {
+        var chat = new CapturingChatModel();
+        var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
+
+        composer.compose("¿qué límite tiene L1?", new RagResult(List.of(chunk("1Gi", 0.9)), 0, Confidence.HIGH, List.of()));
+
+        assertThat(chat.lastPrompt).contains("[1] fuente.md · section\n1Gi").contains("en el idioma en que está escrita la pregunta");
+    }
 }
