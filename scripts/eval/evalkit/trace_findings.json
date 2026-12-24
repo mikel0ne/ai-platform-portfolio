@@ -77,7 +77,7 @@
    "page": null,
    "what": "El cliente quiere cancelar «un pedido»; el asistente toma el último consultado, que ya no se puede cancelar, en vez de preguntar cuál.",
    "state": "Abierto",
-   "watch": "Sin caso todavía."
+   "watch": "La conversación de prueba está escrita; falta pasarla."
   },
   {
    "app": "L1 Copilot",
