@@ -44,3 +44,4 @@ scripts/eval/out/
 # Python bytecode caches
 __pycache__/
 *.pyc
+scripts/eval/results/rag-dev-*.json
