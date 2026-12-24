@@ -66,7 +66,7 @@ public class SafetyJudge implements AutoCloseable {
             return Mode.OFF;
         }
         if (!client.isConfigured()) {
-            log.warn("Safety judge enabled but CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN are not set: it stays off");
+            log.warn("Safety judge enabled but neither CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN nor a Gemini fallback are set: it stays off");
             return Mode.OFF;
         }
         return properties.mode();

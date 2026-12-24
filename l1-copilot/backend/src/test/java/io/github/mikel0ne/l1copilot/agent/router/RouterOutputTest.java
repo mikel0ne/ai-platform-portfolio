@@ -61,6 +61,26 @@ class RouterOutputTest {
         assertThatThrownBy(() -> classify(output)).isInstanceOf(OutputParsingException.class);
     }
 
+    @Test
+    @DisplayName("An answer without text is a parsing failure too")
+    void noText() {
+        ChatModel silent = new ChatModel() {
+            @Override
+            public ChatResponse doChat(ChatRequest request) {
+                return ChatResponse.builder().aiMessage(AiMessage.builder().build()).build();
+            }
+        };
+
+        assertThatThrownBy(() -> classify(silent)).isInstanceOf(OutputParsingException.class);
+    }
+
+    @Test
+    @DisplayName("Order 0 means no order")
+    void orderZeroIsNoOrder() {
+        assertThat(classify("{\"intent\": \"OTHER\", \"orderId\": 0}").orderId()).isNull();
+        assertThat(classify("{\"intent\": \"CANCEL\", \"orderId\": 7}").orderId()).isEqualTo(7L);
+    }
+
     @ParameterizedTest
     @CsvSource({"CANCEL_CONFIRM,YES|NO|NONE", "RETURN_CONFIRM,YES|NO|NONE", "TICKET_INFO,NO|NONE", "ORDER_CHOICE,NONE", "NOTHING,NONE"})
     @DisplayName("Only a state that asked for a confirmation lets the model answer YES")

@@ -32,8 +32,8 @@ graph TB
     verify -->|SURE| return_check
     verify -->|SURE (falta foco)| resolve_order
     verify -->|SURE| support
-    verify -->|DOUBT| clarify
-    verify -->|REJECT| fallback
+    verify -->|DOUBT o REJECT| clarify
+    router -->|"juez sin veredicto"| respond
 
     clarify["clarify<br/>(pre-arma el gate / pide concretar)"] --> respond
 
@@ -73,7 +73,7 @@ Puntos clave:
 
 - **Cada turno HTTP recorre el grafo de `START` a `END`** (ADR-2). El "ciclo" conversacional se materializa entre turnos: el grafo termina con una pregunta, el checkpointer conserva el estado y el siguiente mensaje del usuario reentra por `router`, que ahora ve en el estado que hay una clarificación pendiente.
 - **17 nodos** en total: `router, verify, clarify, resolve_order, tracking, cancel_check, cancel_exec, return_check, return_exec, support, tickets, faq, chatty, fallback, respond, blocked, stale_action`.
-- **`verify` es la red de seguridad de las acciones frescas** (CANCEL/RETURN/SUPPORT sin gestión ya en curso): re-lee la decisión del router y devuelve `SURE` (ejecuta), `DOUBT` (→ `clarify`, suaviza el tono) o `REJECT` (→ `fallback`). Una navegación o una gestión ya en curso **no** se revalidan (ver `navigating`/`awaiting`).
+- **`verify` es la red de seguridad de las acciones frescas** (CANCEL/RETURN/SUPPORT sin gestión ya en curso): re-lee la decisión del router y devuelve `SURE` (ejecuta), `DOUBT` o `REJECT` (los dos → `clarify`; solo `DOUBT` deja la acción ofrecida). En TRACKING, `DOUBT` sigue adelante con tono tentativo. Una navegación o una gestión ya en curso **no** se revalidan (ver `navigating`/`awaiting`).
 - `resolve_order` es el **subflujo reutilizable de desambiguación**: lo comparten TRACKING, CANCEL, RETURN y las incidencias SUPPORT que son sobre un pedido (ver [Identificar el pedido como paso previo también en SUPPORT](#identificar-el-pedido-como-paso-previo-también-en-support)).
 - `respond` es el único nodo que redacta texto para el usuario: centraliza tono, idioma y formato.
 
@@ -205,7 +205,8 @@ public class SupportAgentGraph {
                     TO_RETURN_CHECK, "return_check", TO_SUPPORT, "support",
                     TO_TICKETS, "tickets",          TO_FAQ, "faq",
                     TO_CHATTY, "chatty",            TO_FALLBACK, "fallback",
-                    TO_BLOCKED, "blocked",          TO_STALE_ACTION, "stale_action"))
+                    TO_BLOCKED, "blocked",          TO_STALE_ACTION, "stale_action",
+                    TO_UNJUDGED, "respond"))
 
             .addConditionalEdges("verify", edge_async(SupportRouting::fromVerify), Map.of(
                     TO_TRACKING, "tracking",        TO_CANCEL_CHECK, "cancel_check",
@@ -259,7 +260,7 @@ public static String fromRouter(SupportState s) {
         default       -> TO_FALLBACK;
     };
 }
-// fromVerify: SURE → destino real; DOUBT → TO_CLARIFY; REJECT → TO_FALLBACK
+// fromVerify: SURE → destino real; REJECT, y DOUBT en una acción → TO_CLARIFY
 ```
 
 Imports estáticos relevantes: `org.bsc.langgraph4j.StateGraph.START`, `...END`, `node_async`, `edge_async`, y las constantes `SupportRouting.TO_*`.
@@ -519,7 +520,7 @@ razonamiento mínimo, temperatura 0) recibe el mismo prompt (V1, V2 o V2B, segú
 probabilidades intermedias, así que cualquier umbral lo marca igual. El del verificador (`copilot.verifier.fallback.model`,
 mismo valor por defecto, mismos prompts, razonamiento mínimo y temperatura 0; se apaga con `copilot.verifier.fallback.enabled`)
 tampoco usa el modelo del router y el Responder. Si fallan los dos, el juez no da veredicto y el turno no se procesa (fail-closed), y el verificador falla el turno como
-modelo no disponible. Sin credenciales Cloudflare el juez queda apagado y el verificador usa Gemini directo, ambos con aviso.
+modelo no disponible. Sin credenciales Cloudflare los dos usan Gemini directo, con aviso; el juez solo queda apagado si tampoco hay respaldo.
 Los turnos atendidos por el respaldo llevan `judgeBackend` / `verifierBackend` = `gemini-fallback` en los metadatos de la traza
 Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN cada apertura y cierre del circuito.
 
@@ -546,7 +547,7 @@ En Langfuse cada generación muestra el modelo que respondió de verdad, y `chat
 | Responder | `langchain4j.gemini.model-name` | 1 | Gemini del modelo principal |
 | Redactor de incidencias | `langchain4j.gemini.model-name` | 1 al redactar una incidencia | Gemini del modelo principal |
 | Respaldo del modelo principal | `copilot.llm-fallback.model` | la misma llamada, solo si el principal no está disponible o su circuito está abierto | Gemini del modelo del respaldo |
-| Respaldo del juez | `copilot.safety-judge.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
+| Respaldo del juez | `copilot.safety-judge.fallback.model` | 1 si Clef falla, no tiene credenciales o su circuito está abierto (más los reintentos) | Gemini del modelo del respaldo |
 | Respaldo del verificador | `copilot.verifier.fallback.model` | 1 solo si Clef falla o su circuito está abierto | Gemini del modelo del respaldo |
 
 Los dos respaldos comparten un único cliente por nombre de modelo (`GeminiFallbackModels`): con el mismo modelo en los dos no se

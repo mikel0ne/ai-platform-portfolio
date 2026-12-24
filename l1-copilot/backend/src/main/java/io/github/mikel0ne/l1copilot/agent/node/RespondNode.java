@@ -39,7 +39,7 @@ public class RespondNode implements NodeAction<SupportState> {
                 ? unjudgedReply(state.treatment())
                 : state.receipt()
                         .or(() -> state.missingOrderId().map(id -> missingOrderReply(id, state.treatment())))
-                        .orElseGet(() -> written(state));
+                        .orElseGet(() -> writtenOrPending(state));
 
         return Map.of(
                 SupportState.REPLY, reply,
@@ -59,6 +59,17 @@ public class RespondNode implements NodeAction<SupportState> {
                 ? "No consta ningún pedido #%d entre sus pedidos. Si lo desea, indíqueme otro número."
                 : "No consta ningún pedido #%d entre tus pedidos. Si quieres, indícame otro número.";
         return template.formatted(orderId);
+    }
+
+    // The pending step is already saved: failing here would hide the card while a later "vale" could still confirm it.
+    private String writtenOrPending(SupportState state) {
+        try {
+            return written(state);
+        } catch (RuntimeException e) {
+            String question = Receipts.pendingStep(state).orElseThrow(() -> e);
+            log.warn("Responder failed with a card to show: answering with the fixed text", e);
+            return question;
+        }
     }
 
     private String written(SupportState state) {

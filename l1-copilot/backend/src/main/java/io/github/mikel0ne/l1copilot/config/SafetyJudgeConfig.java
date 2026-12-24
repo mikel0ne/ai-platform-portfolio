@@ -54,6 +54,10 @@ public class SafetyJudgeConfig {
         if (!fallback.enabled() || !StringUtils.hasText(gemini.apiKey())) {
             return clef;
         }
+        if (!clef.isConfigured()) {
+            log.warn("Safety judge backend {} needs CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN: using {} instead",
+                    properties.backend().model(), fallback.model());
+        }
         log.info("Safety judge fallback: {} (circuit opens after {} failures for {} s)", fallback.model(),
                 breaker.failureThreshold(), breaker.openDuration().toSeconds());
         return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model(), LangfuseModelTracing.JUDGE)),

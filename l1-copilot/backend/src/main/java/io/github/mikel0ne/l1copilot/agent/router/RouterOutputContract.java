@@ -60,8 +60,14 @@ record RouterOutputContract(List<String> confirmations) {
     }
 
     static RouterDecision parse(String json) {
+        if (json == null) {
+            throw new OutputParsingException("The router answered without text", null);
+        }
         try {
-            return MAPPER.readValue(json.substring(Math.max(0, json.indexOf('{')), json.lastIndexOf('}') + 1), RouterDecision.class);
+            RouterDecision decision = MAPPER.readValue(json.substring(Math.max(0, json.indexOf('{')), json.lastIndexOf('}') + 1), RouterDecision.class);
+            // An integer schema leaves no way to write null, so some models say "no order" with a 0.
+            return decision.orderId() == null || decision.orderId() > 0 ? decision
+                    : new RouterDecision(decision.intent(), null, decision.confirmation(), decision.navigation(), decision.orderRelated());
         } catch (JacksonException | StringIndexOutOfBoundsException e) {
             throw new OutputParsingException("The router did not answer with a decision", e);
         }

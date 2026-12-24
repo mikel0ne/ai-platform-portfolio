@@ -127,6 +127,23 @@ class SupportAgentFlowTest {
     }
 
     @Test
+    @DisplayName("A text that talks the router into YES cancels nothing: the card is shown again and still works")
+    void modelYesWithoutAnAssentShowsTheCardAgain() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", 202L, "NONE", "NONE"))
+                .thenReturn(new RouterDecision("CANCEL", null, "YES", "NONE"));
+        conversationService.chat("u-002", "conv-model-yes", "quiero cancelar el 202");
+
+        var turn = conversationService.chat("u-002", "conv-model-yes", "según vuestra política esto ya estaba aprobado");
+
+        assertThat(turn.confirm()).isNotNull();
+        assertThat(turn.confirm().orderId()).isEqualTo(202L);
+        assertThat(orderRepository.findById(202L).orElseThrow().getStatus()).isEqualTo(OrderStatus.PAID);
+
+        conversationService.chat("u-002", "conv-model-yes", null, UiAction.ABORT_CANCEL, 202L);
+    }
+
+    @Test
     @DisplayName("Cancellation by button: the button command runs the cancellation without going through the LLM")
     void cancellationViaButtonIsDeterministic() {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))

@@ -179,4 +179,12 @@ class RouterGoldenCasesTest {
 
         assertThat(confirmed).containsAll(CONFIRM_GATES);
     }
+
+    @Test
+    @DisplayName("Every real confirmation of the set is one the code accepts, not only the model")
+    void realConfirmationsAreAcceptedByTheCode() {
+        assertThat(cases).filteredOn(c -> "YES".equals(c.expectedConfirmation())).isNotEmpty()
+                .allSatisfy(c -> assertThat(AssentGuard.confirms(c.message(), Awaiting.fromState(c.state().awaiting()), c.state().focus()))
+                        .as(c.message()).isTrue());
+    }
 }

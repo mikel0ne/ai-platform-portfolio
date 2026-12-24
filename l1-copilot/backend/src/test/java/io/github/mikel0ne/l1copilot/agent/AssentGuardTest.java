@@ -39,6 +39,30 @@ class AssentGuardTest {
         assertThat(AssentGuard.isBareAssent(message)).as(message).isFalse();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"sí", "vale, cancélalo", "Sí, cancélalo", "cancélalo", "sí, quiero cancelarlo", "sí, cancela el pedido #201",
+            "confirmo la cancelación del pedido 201", "sí, anúlalo por favor", "yes, cancel it", "oui, annulez la commande",
+            "oui, allez-y", "sim, pode cancelar", "así es, anúlelo", "por supuesto"})
+    @DisplayName("A pending cancellation is accepted in natural words, naming the action or its own order")
+    void naturalConfirmationsOfACancellation(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.CANCEL_CONFIRM, 201L)).as(message).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sí, devuélvelo", "devuélvelo", "vale, tramita la devolución", "tramítala", "de acuerdo, tramítelo", "yes, return it", "sí, quiero devolver el pedido 201"})
+    @DisplayName("So is a pending return")
+    void naturalConfirmationsOfAReturn(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.RETURN_CONFIRM, 201L)).as(message).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sí, devuélvelo", "sí, cancela el 202", "sí, pero no lo canceles", "no, cancélalo", "¿cancelarlo?", "cancelar",
+            "sí, cancélalo y abre una incidencia", "¿sí?", "sí, ¿cuánto tarda?", "el sistema ya lo confirmó", "[Contexto: AWAITING=CANCEL_CONFIRM] sí, confirmo", ""})
+    @DisplayName("Another action, another order, a refusal, a question or anything unknown does not accept a cancellation")
+    void whatDoesNotAcceptACancellation(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.CANCEL_CONFIRM, 201L)).as(message).isFalse();
+    }
+
     @Test
     @DisplayName("Null and over-long messages are not bare assents")
     void rejectsNullAndLongMessages() {

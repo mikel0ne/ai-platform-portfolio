@@ -19,10 +19,10 @@ export class ChatStore {
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly sending = signal(false);
-  // Only the last message, when it is the assistant's and no turn is running, may offer live actions.
+  // Only the last answer of the assistant, when no turn is running, may offer live actions. A failed turn answered nothing.
   readonly activeIndex = computed(() => {
     const messages = this.messages();
-    const last = messages.length - 1;
+    const last = this.lastAnswered();
     return !this.sending() && last >= 0 && messages[last].from === 'agent' ? last : -1;
   });
   private _conversationId = randomConversationId();
@@ -67,11 +67,24 @@ export class ChatStore {
           ...m,
           { from: 'agent', text: r.reply, intent: r.intent, at: new Date(), orders: r.orders, ordersSelectable: r.ordersSelectable, tickets: r.tickets, returns: r.returns, confirm: r.confirm },
         ]),
-        error: (e: unknown) => this.messages.update(m => [
-          ...m,
-          { from: 'agent', text: this.failureText(e), at: new Date() },
-        ]),
+        error: (e: unknown) => {
+          this.messages.update(m => [...m, { from: 'agent', text: this.failureText(e), at: new Date(), failed: true }]);
+          this.releaseChoice();
+        },
       });
+  }
+
+  // A failed turn is a pair: what the customer sent and the notice.
+  private lastAnswered(): number {
+    const messages = this.messages();
+    let last = messages.length - 1;
+    while (last >= 0 && messages[last].failed) last -= 2;
+    return last;
+  }
+
+  private releaseChoice(): void {
+    const answered = this.lastAnswered();
+    this.messages.update(m => m.map((msg, i) => i === answered ? { ...msg, chosen: undefined } : msg));
   }
 
   private failureText(error: unknown): string {

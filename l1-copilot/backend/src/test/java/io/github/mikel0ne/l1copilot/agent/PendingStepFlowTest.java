@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent;
 
+import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
@@ -26,6 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
@@ -336,7 +338,10 @@ class PendingStepFlowTest {
         draftCard("p-refuse");
         routerAnswers(new RouterDecision("OTHER", null, "NO", "NONE"));
 
-        assertThat(conversation.chat(USER, "p-refuse", "qué va, para nada").confirm()).isNull();
+        var refused = conversation.chat(USER, "p-refuse", "qué va, para nada");
+
+        assertThat(refused.confirm()).isNull();
+        assertThat(refused.reply()).contains("ha descartado el borrador de incidencia");
     }
 
     private void clarifyCancellationOf456(String conversationId) {
@@ -358,5 +363,62 @@ class PendingStepFlowTest {
         ArgumentCaptor<Verifier.Stage> stage = ArgumentCaptor.forClass(Verifier.Stage.class);
         verify(verifier, atLeastOnce()).verify(any(), any(), any(), stage.capture());
         return stage.getValue();
+    }
+
+    private void responderFails() {
+        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+                .thenThrow(new InternalServerException("503"));
+    }
+
+    @Test
+    @DisplayName("With the Responder down the card is still shown, so what a later yes confirms has been seen")
+    void theCardSurvivesTheResponder() {
+        routerAnswers(decision("CANCEL", 456L), decision("SUPPORT", 123L));
+        responderFails();
+
+        var cancel = conversation.chat(USER, "p-down-cancel", "cancela el pedido 456");
+        var ticket = conversation.chat(USER, "p-down-ticket", PROBLEM);
+
+        assertThat(cancel.confirm().orderId()).isEqualTo(456L);
+        assertThat(cancel.reply()).contains("Todavía no se ha ejecutado nada", "#456");
+        assertThat(ticket.confirm().ticket()).isNotNull();
+        assertThat(ticket.reply()).contains("todavía no se ha abierto");
+    }
+
+    @Test
+    @DisplayName("Without a card to show, a Responder failure is still an unavailable model")
+    void withoutACardTheFailureIsReported() {
+        routerAnswers(decision("OTHER", null));
+        responderFails();
+
+        assertThatThrownBy(() -> conversation.chat(USER, "p-down-none", "hola"))
+                .isInstanceOf(ConversationService.LlmUnavailableException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DOUBT", "REJECT"})
+    @DisplayName("Asking about a possible incident closes the cancellation that was pending: a later yes cancels nothing")
+    void anUnsureIncidentClosesThePendingCancellation(String verdict) {
+        String id = "p-unsure-" + verdict;
+        routerAnswers(decision("CANCEL", 456L), decision("SUPPORT", null), new RouterDecision("CANCEL", null, "YES", "NONE"));
+        when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision(verdict, ""));
+
+        assertThat(conversation.chat(USER, id, "cancela el pedido 456").confirm()).isNotNull();
+        conversation.chat(USER, id, "es que llegó roto");
+        conversation.chat(USER, id, "sí");
+
+        assertThat(orders.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    @DisplayName("Asking for the list instead of accepting an offer shows the list, not the card of the offer")
+    void navigatingAwayDeclinesTheOffer() {
+        clarifyCancellationOf456("p-navigate");
+        routerAnswers(new RouterDecision("CANCEL", null, "NONE", "BACK_TO_LIST"));
+
+        var listed = conversation.chat(USER, "p-navigate", "no, enséñame la lista");
+
+        assertThat(listed.confirm()).isNull();
+        assertThat(listed.ordersSelectable()).isTrue();
     }
 }
