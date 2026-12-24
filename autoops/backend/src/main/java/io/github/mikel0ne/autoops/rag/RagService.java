@@ -42,7 +42,7 @@ public class RagService {
 
         List<DocChunk> chunks = state.candidates();
         int iterations = state.iterations();
-        List<Coverage> coverage = state.questionCoverage();
+        List<Coverage> coverage = state.coverage();
 
         Confidence confidence = confidenceOf(coverage);
         List<DocChunk> discarded = confidence != Confidence.NONE ? List.of() : state.rawCandidates().stream()

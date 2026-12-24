@@ -82,6 +82,11 @@ autoops:
   ingestion:
     max-chars: 2000
     overlap-chars: 200
+    # Evaluation documents quote the test questions with their answers: indexed, the search would find the exam itself.
+    exclude:
+      - scripts/eval/**
+      - docs/analisis-fallos-jueces.md
+      - docs/comparativa-jueces.md
   # Without a url (local runs) the Wiki.js source disables itself; Kubernetes sets AUTOOPS_WIKIJS_URL.
   wikijs:
     locale: es

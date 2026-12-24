@@ -103,10 +103,10 @@ class CragLoopTest {
         var n2 = new DocChunk("No responde a nada en concreto.", "Guía", "probes.md", "B", "", "test",
                 0.5, "", 0, 0);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(n1, n2)));
-        var props = new CragProperties(5, 0, 0.5, 3, 12, 2);
+        var props = new CragProperties(5, 0, 0.5, 3, 12, 1);
         var chat = new TestSupport.ScriptedChatModel(
-                List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "COVERED", "NOT_COVERED"))),
-                List.of(), List.of("{\"variants\":[\"variante\"],\"subquestions\":[\"parte uno\",\"parte dos\"]}"));
+                List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "NOT_COVERED"))),
+                List.of());
         var graph = new CragGraph(retriever, TestSupport.provider(chat), props, prompts, LangfuseTestTracing.noop());
 
         RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("pregunta compuesta", 0);

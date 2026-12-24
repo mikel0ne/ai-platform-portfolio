@@ -6,5 +6,5 @@ import dev.langchain4j.service.V;
 public interface Grader {
 
     @UserMessage(fromResource = "/prompts/crag_grade.txt")
-    GradeResult grade(@V("questions") String questions, @V("context") String context);
+    GradeResult grade(@V("question") String question, @V("context") String context);
 }

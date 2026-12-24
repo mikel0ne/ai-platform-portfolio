@@ -3,10 +3,13 @@ package io.github.mikel0ne.autoops.rag.source;
 import io.github.mikel0ne.autoops.error.InvalidRequestException;
 import io.github.mikel0ne.autoops.github.GitHubGateway;
 import io.github.mikel0ne.autoops.rag.source.GitHubMarkdownSource.GitRepo;
+import io.github.mikel0ne.autoops.rag.IngestionProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -60,7 +63,7 @@ class GitHubMarkdownSourceTest {
     void resolveRepo_keeps_given_branch_without_calling_github() {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://api.github.com");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        GitHubMarkdownSource source = new GitHubMarkdownSource(new GitHubGateway(builder.build()));
+        GitHubMarkdownSource source = new GitHubMarkdownSource(new GitHubGateway(builder.build()), new IngestionProperties(null, null, null, List.of("scripts/eval/**")));
 
         GitRepo repo = new GitRepo("https://github.com/org/repo.git", "develop", null, null);
         assertThat(source.resolveRepo(repo)).isEqualTo(repo);
@@ -73,10 +76,24 @@ class GitHubMarkdownSourceTest {
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
         server.expect(requestTo("https://api.github.com/repos/org/repo"))
                 .andRespond(withSuccess("{\"default_branch\":\"develop\"}", MediaType.APPLICATION_JSON));
-        GitHubMarkdownSource source = new GitHubMarkdownSource(new GitHubGateway(builder.build()));
+        GitHubMarkdownSource source = new GitHubMarkdownSource(new GitHubGateway(builder.build()), new IngestionProperties(null, null, null, List.of("scripts/eval/**")));
 
         GitRepo repo = new GitRepo("https://github.com/org/repo.git", null, null, null);
         assertThat(source.resolveRepo(repo).branch()).isEqualTo("develop");
+        server.verify();
+    }
+
+    @Test
+    void evaluation_documents_are_not_read() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("https://api.github.com");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("https://api.github.com/repos/org/repo/git/trees/main?recursive=1")).andRespond(withSuccess("""
+                {"tree":[{"path":"docs/guia.md","type":"blob"},{"path":"scripts/eval/README.md","type":"blob"}]}""", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://api.github.com/repos/org/repo/contents/docs/guia.md?ref=main"))
+                .andRespond(withSuccess("{\"content\":\"IyBHdcOtYQ==\"}", MediaType.APPLICATION_JSON));
+        GitHubMarkdownSource source = new GitHubMarkdownSource(new GitHubGateway(builder.build()), new IngestionProperties(null, null, null, List.of("scripts/eval/**")));
+
+        assertThat(source.read(new GitRepo("https://github.com/org/repo", "main", null, null))).extracting(SourceDocument::source).containsExactly("docs/guia.md");
         server.verify();
     }
 }

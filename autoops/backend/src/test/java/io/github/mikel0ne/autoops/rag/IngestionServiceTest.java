@@ -41,7 +41,7 @@ class IngestionServiceTest {
     }
 
     private IngestionService service(DocumentSource... sources) {
-        return new IngestionService(gateway, new IngestionProperties(null, null, null), List.of(sources),
+        return new IngestionService(gateway, new IngestionProperties(null, null, null, null), List.of(sources),
                 mock(GitHubMarkdownSource.class));
     }
 

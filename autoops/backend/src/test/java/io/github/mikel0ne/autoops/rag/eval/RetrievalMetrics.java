@@ -32,9 +32,10 @@ final class RetrievalMetrics {
 
     // A case either expects evidence from a document section (source + sections) or, when the corpus cannot
     // answer it, caps the CRAG confidence (maxConfidence). `alternatives` hold the same answer elsewhere in the corpus;
-    // `also` is a second section the answer needs; `facts` are patterns the answer must contain.
+    // `also` is a second section the answer needs; `facts` are patterns the answer must contain;
+    // `confidence` is the exact one expected, for questions of several parts that the corpus answers whole or by half.
     record GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence,
-                      List<Reference> alternatives, List<Reference> also, List<String> facts) {
+                      List<Reference> alternatives, List<Reference> also, List<String> facts, String confidence) {
 
         GoldenCase {
             alternatives = alternatives == null ? List.of() : alternatives;
@@ -43,7 +44,7 @@ final class RetrievalMetrics {
         }
 
         GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence) {
-            this(query, source, sections, category, maxConfidence, null, null, null);
+            this(query, source, sections, category, maxConfidence, null, null, null, null);
         }
 
         GoldenCase(String query, String source, List<String> sections) {

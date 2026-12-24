@@ -194,9 +194,9 @@ def run_autoops(judge, limit):
         chunks = [("relevant", pair["relevant"]), ("distractor", pair["distractor"])]
         chunks = [(k, c) for k, c in (chunks if pair["idx"] % 2 == 0 else chunks[::-1]) if c is not None]
         context = "\n\n".join(f"[{i}] [{c['source']} · {c['section']}]\n{c['text']}" for i, (_, c) in enumerate(chunks, 1))
-        filled = prompt.replace("{{questions}}", f"1. {pair['query']}").replace("{{context}}", context)
+        filled = prompt.replace("{{question}}", pair["query"]).replace("{{context}}", context)
         decisions = {f"chunk{i}": (de.GRADE_VERDICTS, f"Veredicto del fragmento [{i}] (paso 1).") for i in range(1, len(chunks) + 1)}
-        decisions["coverage"] = (de.GRADE_COVERAGE, "Cobertura de la pregunta 1 (paso 2).")
+        decisions["coverage"] = (de.GRADE_COVERAGE, "Cobertura de la pregunta entera (paso 2).")
         (answers, chain), ms = de.timed(judge.ask, AUTOOPS_USER, filled, decisions)
         rows = []
         for i, (kind, chunk) in enumerate(chunks, 1):

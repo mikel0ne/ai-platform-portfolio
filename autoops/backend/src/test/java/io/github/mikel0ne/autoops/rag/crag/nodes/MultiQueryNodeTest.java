@@ -74,7 +74,7 @@ class MultiQueryNodeTest {
     void searches_the_original_query_and_its_variants() {
         List<String> searched = new ArrayList<>();
         var node = new MultiQueryNode(recording(searched, new ArrayList<>()),
-                (q, n) -> new QueryVariants(List.of("variant"), List.of()), 2, 20);
+                (q, n) -> new QueryVariants(List.of("variant")), 2, 20);
 
         node.apply(state("original"));
 
@@ -85,7 +85,7 @@ class MultiQueryNodeTest {
     void reranks_the_fused_results_once_and_against_the_original_question() {
         List<String> reranked = new ArrayList<>();
         var node = new MultiQueryNode(recording(new ArrayList<>(), reranked),
-                (q, n) -> new QueryVariants(List.of("variant 1", "variant 2"), List.of()), 3, 20);
+                (q, n) -> new QueryVariants(List.of("variant 1", "variant 2")), 3, 20);
 
         node.apply(state("original"));
 
@@ -95,34 +95,11 @@ class MultiQueryNodeTest {
     @Test
     void without_rerank_candidates_the_search_order_stands() {
         List<String> reranked = new ArrayList<>();
-        var node = new MultiQueryNode(recording(new ArrayList<>(), reranked), (q, n) -> new QueryVariants(List.of("variant"), null), 2, 0);
+        var node = new MultiQueryNode(recording(new ArrayList<>(), reranked), (q, n) -> new QueryVariants(List.of("variant")), 2, 0);
 
         node.apply(state("original"));
 
         assertThat(reranked).isEmpty();
-    }
-
-    @Test
-    void search_variants_are_not_questions_to_cover() {
-        var node = new MultiQueryNode(retriever(), (q, n) -> new QueryVariants(List.of("variant"), null), 2, 20);
-
-        assertThat(node.apply(state("original")).get("questions")).isEqualTo(List.of("original"));
-    }
-
-    @Test
-    void the_parts_of_a_compound_question_are_covered_one_by_one() {
-        var node = new MultiQueryNode(retriever(),
-                (q, n) -> new QueryVariants(List.of("variant"), List.of("part 1", "part 2")), 2, 20);
-
-        assertThat(node.apply(state("original")).get("questions")).isEqualTo(List.of("original", "part 1", "part 2"));
-    }
-
-    @Test
-    void a_single_part_is_the_question_itself() {
-        var node = new MultiQueryNode(retriever(),
-                (q, n) -> new QueryVariants(List.of("variant"), List.of("the same thing")), 2, 20);
-
-        assertThat(node.apply(state("original")).get("questions")).isEqualTo(List.of("original"));
     }
 
     @Test
@@ -133,7 +110,6 @@ class MultiQueryNodeTest {
 
         Map<String, Object> out = node.apply(state("original"));
 
-        assertThat(out.get("questions")).isEqualTo(List.of("original"));
         assertThat(out.get("candidates")).isEqualTo(List.of(CHUNK));
     }
 }

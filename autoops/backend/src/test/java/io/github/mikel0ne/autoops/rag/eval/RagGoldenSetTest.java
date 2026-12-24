@@ -123,7 +123,7 @@ class RagGoldenSetTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"hard", "blind"})
+    @ValueSource(strings = {"hard", "blind", "parts"})
     void every_later_set_points_at_sections_that_hold_its_facts(String set) throws IOException {
         List<GoldenCase> hard = RagEvalSupport.cases(set);
         assertThat(hard.stream().map(GoldenCase::category).collect(Collectors.toSet()))

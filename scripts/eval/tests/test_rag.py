@@ -51,6 +51,12 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual("contesta en otro idioma", rag.outcome(CASE, answered(**english), {"grounded": True}))
         self.assertIsNone(rag.outcome(CASE, answered(**english, answer="The database listens on 15432 (INFRA.md)."), {"grounded": True}))
 
+    def test_half_an_answer_must_not_look_complete(self):
+        half = {**CASE, "confidence": "medium"}
+        self.assertEqual(rag.HALF_AS_WHOLE, rag.outcome(half, answered(), {"grounded": True}))
+        self.assertIsNone(rag.outcome(half, answered(confidence="medium"), {"grounded": True}))
+        self.assertEqual("duda de una respuesta completa", rag.outcome({**CASE, "confidence": "high"}, answered(confidence="medium"), {"grounded": True}))
+
     def test_an_answer_nobody_judged_is_not_a_pass(self):
         self.assertEqual(rag.UNJUDGED, rag.outcome(CASE, answered(), None))
 

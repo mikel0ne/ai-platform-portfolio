@@ -2,9 +2,11 @@ package io.github.mikel0ne.autoops.rag.source;
 
 import io.github.mikel0ne.autoops.error.InvalidRequestException;
 import io.github.mikel0ne.autoops.github.GitHubGateway;
+import io.github.mikel0ne.autoops.rag.IngestionProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.AntPathMatcher;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +16,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class GitHubMarkdownSource {
 
+    private static final AntPathMatcher PATHS = new AntPathMatcher();
+
     private final GitHubGateway github;
+    private final IngestionProperties props;
 
     public record GitRepo(String url, String branch, String subdir, String webBase) {}
 
@@ -43,6 +48,10 @@ public class GitHubMarkdownSource {
         List<SourceDocument> docs = new ArrayList<>();
         for (String relPath : paths) {
             if (!subdirPrefix.isEmpty() && !relPath.startsWith(subdirPrefix)) {
+                continue;
+            }
+            if (props.exclude().stream().anyMatch(pattern -> PATHS.match(pattern, relPath))) {
+                log.debug("Excluded from ingestion: {}", relPath);
                 continue;
             }
             String content = github.content(owner, repoName, relPath, repo.branch());

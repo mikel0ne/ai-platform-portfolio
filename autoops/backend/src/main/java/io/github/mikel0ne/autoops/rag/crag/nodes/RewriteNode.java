@@ -20,7 +20,8 @@ public class RewriteNode implements NodeAction<CragState> {
     public Map<String, Object> apply(CragState state) {
         String prompt = PromptTemplates.render(promptTemplate, Map.of(
                 "original_query", state.query(),
-                "current_query", state.currentQuery()));
+                "current_query", state.currentQuery(),
+                "missing", state.missingParts().isEmpty() ? state.query() : String.join("; ", state.missingParts())));
         String rewritten = chatModel.chat(prompt).trim();
         if (rewritten.isBlank()) {
             rewritten = state.currentQuery();

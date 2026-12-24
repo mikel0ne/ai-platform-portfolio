@@ -21,8 +21,6 @@ import java.util.concurrent.Executor;
 @Slf4j
 public class MultiQueryNode implements NodeAction<CragState> {
 
-    private static final int MAX_SUBQUESTIONS = 4;
-
     private final DocRetriever retriever;
     private final QueryVariantGenerator generator;
     private final int n;
@@ -58,24 +56,11 @@ public class MultiQueryNode implements NodeAction<CragState> {
         searches.addAll(distinct(generated.variants(), original, n - 1));
 
         List<DocChunk> fused = RrfFusion.merge(searchAll(searches, pool)).stream().limit(pool).toList();
-        return Map.of("candidates", ranked(original, fused, k), "questions", questions(original, generated));
+        return Map.of("candidates", ranked(original, fused, k));
     }
 
     private List<DocChunk> ranked(String question, List<DocChunk> found, int k) {
         return rerankCandidates > 0 ? retriever.rerank(question, found, k) : found;
-    }
-
-    // Coverage is judged on what the user asked. Grading the search variants too let a reformulation that drifted
-    // from the question decide the confidence of the answer.
-    private static List<String> questions(String original, QueryVariants generated) {
-        List<String> parts = distinct(generated.subquestions(), original, MAX_SUBQUESTIONS);
-        if (parts.size() < 2) {
-            return List.of(original);
-        }
-        List<String> questions = new ArrayList<>();
-        questions.add(original);
-        questions.addAll(parts);
-        return questions;
     }
 
     // Futures are joined in variant order, so fusion sees the same input as a sequential loop and the first
@@ -100,7 +85,7 @@ public class MultiQueryNode implements NodeAction<CragState> {
             return generator.generate(query, count);
         } catch (OutputParsingException e) {
             log.warn("Unparseable query variants, searching with the original query only: {}", e.getMessage());
-            return new QueryVariants(List.of(), List.of());
+            return new QueryVariants(List.of());
         }
     }
 

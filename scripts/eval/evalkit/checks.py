@@ -141,7 +141,8 @@ def _reason(o):
 
 
 def _grade_complete(o):
-    expected = {"chunks": o.context["chunks"], "questions": o.context["questions"]}
+    """Up to 2026-12-24 the backend listed the questions; since then the grader names the parts itself."""
+    expected = {"chunks": o.context["chunks"], **({} if o.fields.get("parts") else {"questions": o.context["questions"]})}
     problems = []
     for name, n in expected.items():
         indexes = [item.get("index") for item in o.fields.get(name) or [] if isinstance(item, dict)]
@@ -150,12 +151,16 @@ def _grade_complete(o):
     return "; ".join(problems) or None
 
 
+def _coverages(o):
+    return [item.get("coverage") for item in o.fields.get("parts") or o.fields.get("questions") or [] if isinstance(item, dict)]
+
+
 def _values(items):
     return [v for item in items or [] if isinstance(item, dict) for k, v in item.items() if k != "index"]
 
 
 def _grade_enum(o):
-    bad = [v for v in _values(o.fields.get("chunks")) if v not in GRADES] + [v for v in _values(o.fields.get("questions")) if v not in COVERAGES]
+    bad = [v for v in _values(o.fields.get("chunks")) if v not in GRADES] + [v for v in _coverages(o) if v not in COVERAGES]
     return f"veredictos no permitidos: {bad}" if bad else None
 
 
@@ -167,7 +172,7 @@ def expected_coverage(grades):
 
 
 def _coverage_consistent(o):
-    grades, coverages = _values(o.fields.get("chunks")), _values(o.fields.get("questions"))
+    grades, coverages = _values(o.fields.get("chunks")), _coverages(o)
     wanted = expected_coverage(grades)
     if len(coverages) == 1:
         return None if coverages[0] == wanted else f"cobertura {coverages[0]} con fragmentos {grades}: debía ser {wanted}"
@@ -489,7 +494,7 @@ def from_generation(prompt, text):
         return Output("ticket", text, fields, schema, {"raw": user.split("You must answer", 1)[0]})
     if "Eres el evaluador de un sistema" in prompt:
         questions, _, chunks = prompt.partition("FRAGMENTOS:\n")
-        listed = questions.rsplit("PREGUNTAS:", 1)[-1]
+        listed = questions.rsplit("PREGUNTAS:", 1)[-1] if "PREGUNTAS:" in questions else "1. "
         return Output("grade", text, fields, {}, {"chunks": len(re.findall(r"^\[\d+\] ", chunks, re.M)),
                                                   "questions": len(re.findall(r"^\d+\. ", listed, re.M)),
                                                   "asks_json": MARKER in prompt})

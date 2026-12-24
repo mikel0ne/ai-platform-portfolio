@@ -12,7 +12,7 @@ El servidor solo usa modelos en dos puntos **internos**:
 |---|---|---|
 | **Embeddings al indexar** (ingesta) | `EmbeddingModel` (`@Primary`) | Calcular el vector del núcleo de cada chunk antes de insertarlo en Weaviate. |
 | **Embeddings al consultar** (retrieve) | `EmbeddingModel` (`@Qualifier("queryEmbeddingModel")`) | Calcular el vector de la consulta del usuario. |
-| **LLM interno** del bucle CRAG (`multiQuery`, `grade`, `rewrite`) | `ChatModel` | Generar variantes de la consulta, calificar fragmentos y cobertura de subpreguntas, y reformular la consulta cuando la recuperación es floja. |
+| **LLM interno** del bucle CRAG (`multiQuery`, `grade`, `rewrite`) | `ChatModel` | Generar variantes de la consulta, calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
 
 Indexar y consultar usan **dos beans distintos del mismo modelo**, no uno solo: Google AI Studio asimetriza el

@@ -7,7 +7,7 @@ import io.github.mikel0ne.autoops.rag.crag.Coverage;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.ChunkGrade;
-import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.QuestionGrade;
+import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.PartGrade;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -25,10 +25,9 @@ class GradeNodeTest {
         return new DocChunk(text, "Title", "doc.md", "Section " + text, "", "test", 0.5, "", 0, 0);
     }
 
-    private static CragState state(int iterations, List<String> questions) {
+    private static CragState state(int iterations) {
         Map<String, Object> data = new HashMap<>();
-        data.put("query", questions.get(0));
-        data.put("questions", questions);
+        data.put("query", "q");
         data.put("candidates", List.of(A, B));
         data.put("iterations", iterations);
         return new CragState(data);
@@ -40,35 +39,48 @@ class GradeNodeTest {
                 List.of(new ChunkGrade(1, ChunkVerdict.SUFFICIENT), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
                 List.of()), 0);
 
-        Map<String, Object> out = node.apply(state(0, List.of("q")));
+        Map<String, Object> out = node.apply(state(0));
 
         assertThat(out).containsEntry("sufficient", true);
         assertThat(out.get("candidates")).isEqualTo(List.of(A));
-        assertThat(out.get("questionCoverage")).isEqualTo(List.of(Coverage.COVERED));
+        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.COVERED));
     }
 
     @Test
-    void explicit_question_coverage_wins_over_the_chunk_based_fallback() {
+    void a_question_with_an_unanswered_part_is_not_sufficient_and_says_what_is_missing() {
         var node = new GradeNode((q, c) -> new GradeResult(
                 List.of(new ChunkGrade(1, ChunkVerdict.SUFFICIENT)),
-                List.of(new QuestionGrade(1, Coverage.COVERED), new QuestionGrade(2, Coverage.NOT_COVERED))), 2);
+                List.of(new PartGrade("memory", Coverage.COVERED), new PartGrade("holidays", Coverage.NOT_COVERED))), 2);
 
-        Map<String, Object> out = node.apply(state(0, List.of("q", "variant")));
+        Map<String, Object> out = node.apply(state(0));
 
         assertThat(out).containsEntry("sufficient", false);
-        assertThat(out.get("questionCoverage")).isEqualTo(List.of(Coverage.COVERED, Coverage.NOT_COVERED));
+        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.COVERED, Coverage.NOT_COVERED));
+        assertThat(out.get("missingParts")).isEqualTo(List.of("holidays"));
         assertThat(out.get("candidates")).isEqualTo(List.of(A, B));
+    }
+
+    @Test
+    void a_part_is_never_better_covered_than_the_best_chunk() {
+        var node = new GradeNode((q, c) -> new GradeResult(
+                List.of(new ChunkGrade(1, ChunkVerdict.AMBIGUOUS), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
+                List.of(new PartGrade("q", Coverage.COVERED))), 0);
+
+        Map<String, Object> out = node.apply(state(0));
+
+        assertThat(out).containsEntry("sufficient", false);
+        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.PARTIAL));
     }
 
     @Test
     void chunks_missing_from_the_grading_count_as_insufficient() {
         var node = new GradeNode((q, c) -> new GradeResult(null, null), 0);
 
-        Map<String, Object> out = node.apply(state(0, List.of("q")));
+        Map<String, Object> out = node.apply(state(0));
 
         assertThat(out).containsEntry("sufficient", false);
         assertThat(out.get("candidates")).isEqualTo(List.of());
-        assertThat(out.get("questionCoverage")).isEqualTo(List.of(Coverage.NOT_COVERED));
+        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.NOT_COVERED));
     }
 
     @Test
@@ -77,9 +89,9 @@ class GradeNodeTest {
             throw new OutputParsingException("not json", new IllegalArgumentException("unexpected token"));
         }, 0);
 
-        Map<String, Object> out = node.apply(state(0, List.of("q")));
+        Map<String, Object> out = node.apply(state(0));
 
         assertThat(out).containsEntry("sufficient", false);
-        assertThat(out.get("questionCoverage")).isEqualTo(List.of(Coverage.NOT_COVERED));
+        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.NOT_COVERED));
     }
 }

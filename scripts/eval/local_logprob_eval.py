@@ -166,7 +166,7 @@ def run_autoops(llm, limit):
         chunks = [("relevant", pair["relevant"]), ("distractor", pair["distractor"])]
         chunks = [(k, c) for k, c in (chunks if pair["idx"] % 2 == 0 else chunks[::-1]) if c is not None]
         context = "\n\n".join(f"[{i}] [{c['source']} · {c['section']}]\n{c['text']}" for i, (_, c) in enumerate(chunks, 1))
-        user = prompt.replace("{{questions}}", f"1. {pair['query']}").replace("{{context}}", context)
+        user = prompt.replace("{{question}}", pair["query"]).replace("{{context}}", context)
         rows, answered = [], ""
         t0 = time.perf_counter()
         for i, (kind, chunk) in enumerate(chunks, 1):
@@ -264,7 +264,7 @@ def gen_autoops(llm, limit):
         chunks = [("relevant", pair["relevant"]), ("distractor", pair["distractor"])]
         chunks = [(k, c) for k, c in (chunks if pair["idx"] % 2 == 0 else chunks[::-1]) if c is not None]
         context = "\n\n".join(f"[{i}] [{c['source']} · {c['section']}]\n{c['text']}" for i, (_, c) in enumerate(chunks, 1))
-        user = prompt.replace("{{questions}}", f"1. {pair['query']}").replace("{{context}}", context)
+        user = prompt.replace("{{question}}", pair["query"]).replace("{{context}}", context)
         t0 = time.perf_counter()
         answer = llm.generate(llm.render(None, user, ""), GRADE_SCHEMA)
         ms = (time.perf_counter() - t0) * 1000

@@ -24,7 +24,7 @@ parámetros). Forma canónica de cada una:
       "url": "", "origin": "markdown-local", "score": 0.83 }
   ],
   "iterations": 1,          // vueltas del bucle CRAG consumidas
-  "confidence": "high",       // high | medium | low | none (cobertura de las subpreguntas según el LLM evaluador)
+  "confidence": "high",       // high | medium | low | none (cobertura de las partes de la pregunta según el LLM evaluador)
   "discardedCandidates": []   // solo con confidence none: hasta 3 candidatos descartados, como único material
 }
 ```

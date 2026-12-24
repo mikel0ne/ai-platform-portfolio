@@ -12,14 +12,15 @@ HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
 HUMAN_LABELS, MODEL_LABELS = HERE / "rag_labels_human.json", HERE / "rag_labels.json"
-SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "review": "rag-golden-review.json"}
-SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "review": "fallos señalados al revisar"}
+SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "review": "rag-golden-review.json", "parts": "rag-golden-parts.json"}
+SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "review": "fallos señalados al revisar", "parts": "preguntas de varias partes"}
 CONFIDENCES = ("high", "medium", "low", "none")
 STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), ("kept", "Llega al redactor"), ("complete", "Llega completa"),
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
 CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
 UNJUDGED = "sin veredicto del juez"
 OTHER_LANGUAGE = "contesta en otro idioma"
+HALF_AS_WHOLE = "da por completa media respuesta"
 PROMPTS = {"multiQuery": "crag_multiquery.txt", "grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
@@ -99,6 +100,8 @@ def outcome(case, r, judged):
         return "dato incompleto" if not s["complete"] else "dato erróneo"
     if s["grounded"] is False:
         return "afirmación sin respaldo"
+    if case.get("confidence") and r["confidence"] != case["confidence"]:
+        return HALF_AS_WHOLE if CONFIDENCES.index(r["confidence"]) < CONFIDENCES.index(case["confidence"]) else "duda de una respuesta completa"
     if judged and judged.get("relevance") == "NO":
         return "no contesta lo que se pregunta"
     asked, told = checks.language(r["query"]), checks.language(r["answer"])
@@ -233,7 +236,7 @@ def planted_exam(results):
     """How often each judge notices the false statement added by code to an answer it had accepted."""
     out = []
     for path in sorted(results.glob("ragjudge-*-planted-*.json")):
-        found = re.match(r"ragjudge-(.+)-(golden|hard|blind|review)-planted-(subtle-)?(.+)$", path.stem)
+        found = re.match(r"ragjudge-(.+)-(golden|hard|blind|review|parts)-planted-(subtle-)?(.+)$", path.stem)
         arm, name, subtle, judge = found.groups()
         plain = load_judges(results, arm, name).get(judge, {"units": {}})["units"]
         planted = {q: u for q, u in load.read_json(path)["units"].items() if plain.get(q, {}).get("grounded")}

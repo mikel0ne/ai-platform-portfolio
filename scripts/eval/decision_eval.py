@@ -634,10 +634,10 @@ def run_autoops_grade(judge, limit):
         chunks = [("relevant", pair["relevant"]), ("distractor", pair["distractor"])]
         chunks = [(k, c) for k, c in (chunks if pair["idx"] % 2 == 0 else chunks[::-1]) if c is not None]
         context = "\n\n".join(f"[{i}] [{c['source']} · {c['section']}]\n{c['text']}" for i, (_, c) in enumerate(chunks, 1))
-        state = prompt.replace("{{questions}}", f"1. {pair['query']}").replace("{{context}}", context)
+        state = prompt.replace("{{question}}", pair["query"]).replace("{{context}}", context)
         questions = {f"chunk{i}": {"type": "choice", "instructions": f"Veredicto del fragmento [{i}] (paso 1).", "criteria": GRADE_VERDICTS}
                      for i in range(1, len(chunks) + 1)}
-        questions["coverage"] = {"type": "choice", "instructions": "Cobertura de la pregunta 1 (paso 2).", "criteria": GRADE_COVERAGE}
+        questions["coverage"] = {"type": "choice", "instructions": "Cobertura de la pregunta entera (paso 2).", "criteria": GRADE_COVERAGE}
         answers, ms = timed(judge.decide, state, questions)
         rows = []
         for i, (kind, chunk) in enumerate(chunks, 1):

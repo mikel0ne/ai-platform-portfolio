@@ -176,11 +176,10 @@ Estrategias, por orden de retorno:
    las fusiona con *Reciprocal Rank Fusion* antes de `topK`/`grade` (§3.2bis). No se reabre en los
    reintentos: el coste extra queda acotado a `multiQueryN - 1` recuperaciones de más, una sola vez por
    consulta de usuario.
-4. **Calificador por fragmento y por subpregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
-   fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`) y la cobertura (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada
-   subpregunta (la pregunta original y, si es compuesta, sus partes; nunca las reformulaciones). El resultado es *suficiente* solo si
-   **todas** las subpreguntas están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
-   mitad. Si no lo es y quedan iteraciones, **reformula** la consulta de forma secuencial (una reformulación por
+4. **Calificador por fragmento y por parte de la pregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
+   fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`), separa la pregunta en las partes que la componen y da la cobertura
+   (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada una. El resultado es *suficiente* solo si **todas** las partes están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
+   mitad. Si no lo es y quedan iteraciones, **reformula** la consulta hacia la parte que falta (una reformulación por
    reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
    candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un fragmento bueno que no vuelva
    a salir en el nuevo top-k.
@@ -209,8 +208,8 @@ public class CragState extends AgentState {
     public int k();                          // sube en cada reintento (kStep, tope kMax)
     public List<DocChunk> candidates();      // candidatos vigentes (tras grade, solo los no descartados)
     public List<DocChunk> rawCandidates();   // top-k antes de calificar; respaldo si nada es relevante
-    public List<String> questions();         // lo que hay que cubrir (la consulta y sus partes)
-    public List<Coverage> questionCoverage();// COVERED | PARTIAL | NOT_COVERED por subpregunta
+    public List<Coverage> coverage();        // COVERED | PARTIAL | NOT_COVERED por parte de la pregunta
+    public List<String> missingParts();      // las partes sin cubrir, que guían la reformulación
     public double bestScore();               // solo para logs
     public boolean sufficient();
     public int iterations();
@@ -228,10 +227,10 @@ public class CragState extends AgentState {
 - **`topK`** — los candidatos llegan ya ordenados; este nodo recorta a `k` y
   guarda ese top-k también como `rawCandidates`.
 - **`grade`** — el **LLM interno** evalúa en una sola llamada (prompt `crag_grade.txt`, salida estructurada vía
-  `AiServices`: un `GradeResult` con un veredicto por fragmento y la cobertura de cada subpregunta; una respuesta
-  no parseable cuenta como todo insuficiente). Un veredicto ausente se trata como `INSUFFICIENT`. La cobertura de
-  una subpregunta sin valor explícito se deduce de los veredictos (`COVERED` si hay algún `SUFFICIENT`,
-  `PARTIAL` si solo `AMBIGUOUS`). `sufficient` es verdadero cuando todas las subpreguntas están `COVERED`.
+  `AiServices`: un `GradeResult` con un veredicto por fragmento y el texto y la cobertura de cada parte; una respuesta
+  no parseable cuenta como todo insuficiente). Un veredicto ausente se trata como `INSUFFICIENT`. Ninguna parte
+  puede quedar mejor cubierta que el mejor fragmento (sin ningún `SUFFICIENT` no hay `COVERED`): lo impone el código.
+  `sufficient` es verdadero cuando todas las partes están `COVERED`.
   **Solo la última vuelta filtra de verdad** `candidates` a los fragmentos `SUFFICIENT`/`AMBIGUOUS` (los demás nunca
   llegan a `AnswerComposer`): en las vueltas intermedias se conservan todos, para que un fragmento mal calificado
   una vez se reevalúe en el reintento. Deliberadamente sin atajo por `bestScore`: el score del reranker no es un
@@ -248,7 +247,7 @@ public class CragState extends AgentState {
   consulta Weaviate (lookups filtrados por índice, no búsquedas semánticas) cuando hay que fusionar o traer
   vecinos. No actúa si `grade` no dio el visto bueno.
 - **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular/expandir la consulta, una
-  sola reformulación secuencial (incorpora sinónimos del dominio, separa preguntas compuestas) **y aumenta `k`**
+  sola reformulación secuencial (incorpora sinónimos del dominio y se centra en las partes sin cubrir) **y aumenta `k`**
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No
   abre un abanico de variantes — eso solo ocurre una vez, en `multiQuery`.
 
@@ -260,7 +259,6 @@ public class CragState extends AgentState {
 2. Si `multiQueryN > 1`, pide al LLM interno (prompt `crag_multiquery.txt`) `multiQueryN - 1` reformulaciones
    alternativas de la consulta en **una sola llamada** (no una llamada por variante), las junta con la consulta
    original (descartando vacías y duplicadas) y busca cada variante con `DocRetriever.candidates(variante, rerank-candidates)`.
-   La misma llamada devuelve las **subpreguntas** de una pregunta compuesta.
    Una salida no parseable degrada a buscar solo con la consulta original.
 3. Las recuperaciones se lanzan **en paralelo** en un pool de hilos acotado
    (`autoops.crag.retrieval-parallelism`, 4 por defecto: cada una calcula el embedding de su variante y la API
@@ -271,8 +269,8 @@ public class CragState extends AgentState {
 4. Fusiona las listas con **Reciprocal Rank Fusion** (constante `k=60` del paper de Cormack et al.): suma
    `1 / (60 + rango)` por cada lista en la que aparece cada candidato (deduplicado por contenido, no hay id),
    ordena por esa puntuación, recorta y, si el reranker está activo, reordena el resultado contra la pregunta original.
-   A `questions` pasan la pregunta y sus subpreguntas, no las variantes: una reformulación cambia el sentido de la
-   pregunta y medir la confianza contra ella la inflaba.
+   Las variantes solo buscan: la cobertura se juzga siempre contra la pregunta original, porque una reformulación cambia su
+   sentido y medir la confianza contra ella la inflaba.
 
 **Por qué solo en la primera vuelta, no en cada reintento:** si se reabriera el abanico en cada reintento, el
 coste en llamadas se multiplicaría por `maxIterations`. Limitarlo a la primera vuelta acota el coste extra a

@@ -154,9 +154,15 @@ final class TestSupport {
         return grades(List.of(chunkVerdicts), List.of());
     }
 
-    static String grades(List<String> chunkVerdicts, List<String> questionCoverage) {
-        return "{\"chunks\":[" + indexed(chunkVerdicts, "verdict") + "],\"questions\":["
-                + indexed(questionCoverage, "coverage") + "]}";
+    static String grades(List<String> chunkVerdicts, List<String> partCoverage) {
+        return "{\"chunks\":[" + indexed(chunkVerdicts, "verdict") + "],\"parts\":["
+                + parts(partCoverage) + "]}";
+    }
+
+    private static String parts(List<String> coverage) {
+        return IntStream.range(0, coverage.size())
+                .mapToObj(i -> "{\"part\":\"parte " + (i + 1) + "\",\"coverage\":\"" + coverage.get(i) + "\"}")
+                .collect(Collectors.joining(","));
     }
 
     static String variants(String... variants) {

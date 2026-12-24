@@ -83,7 +83,7 @@ def scorecard(data, theme):
 
 
 def rag_stages(data, theme):
-    labels = {"blind": "Blind set", "hard": "Hard set", "golden": "Original set", "review": "Reported failures"}
+    labels = {"blind": "Blind set", "hard": "Hard set", "golden": "Original set", "review": "Reported failures", "parts": "Several questions in one"}
     rows, group = [], None
     for r in sorted(data["rag"]["runs"], key=lambda r: (list(labels).index(r["set"]), [a["id"] for a in data["rag"]["arms"]].index(r["arm"]))):
         figures = {**r["stats"]["stages"], "abstention": r["stats"]["abstention"]}

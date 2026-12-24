@@ -32,12 +32,13 @@ public class CragState extends AgentState {
         return this.<List<DocChunk>>value("rawCandidates").orElseGet(List::of);
     }
 
-    public List<String> questions() {
-        return this.<List<String>>value("questions").orElseGet(() -> List.of(query()));
+    public List<Coverage> coverage() {
+        return this.<List<Coverage>>value("coverage").orElseGet(List::of);
     }
 
-    public List<Coverage> questionCoverage() {
-        return this.<List<Coverage>>value("questionCoverage").orElseGet(List::of);
+    // What the user asked and the documents found so far do not answer.
+    public List<String> missingParts() {
+        return this.<List<String>>value("missingParts").orElseGet(List::of);
     }
 
     public double bestScore() {

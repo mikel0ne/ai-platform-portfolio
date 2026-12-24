@@ -6,6 +6,7 @@ import io.github.mikel0ne.autoops.rag.crag.ChunkVerdict;
 import io.github.mikel0ne.autoops.rag.crag.Coverage;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult;
+import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.PartGrade;
 import io.github.mikel0ne.autoops.rag.crag.llm.Grader;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,21 +28,18 @@ public class GradeNode implements NodeAction<CragState> {
     @Override
     public Map<String, Object> apply(CragState state) {
         List<DocChunk> candidates = state.candidates();
-        List<String> questions = state.questions();
         double best = candidates.stream().mapToDouble(DocChunk::score).max().orElse(0.0);
 
         if (candidates.isEmpty()) {
             return Map.of("bestScore", best, "sufficient", false,
                     "candidates", List.of(),
-                    "questionCoverage", questions.stream().map(q -> Coverage.NOT_COVERED).toList());
+                    "coverage", List.of(Coverage.NOT_COVERED), "missingParts", List.of(state.query()));
         }
 
         // Relevance is always judged by the LLM: a high hybrid/rerank score is not a reliable proxy for it.
-        GradeResult result = grade(questions, candidates);
+        GradeResult result = grade(state.query(), candidates);
         Map<Integer, ChunkVerdict> verdicts = new HashMap<>();
         nonNull(result.chunks()).forEach(c -> verdicts.putIfAbsent(c.index(), c.verdict()));
-        Map<Integer, Coverage> explicitCoverage = new HashMap<>();
-        nonNull(result.questions()).forEach(q -> explicitCoverage.putIfAbsent(q.index(), q.coverage()));
 
         List<DocChunk> kept = new ArrayList<>();
         boolean hasSufficient = false;
@@ -56,12 +54,15 @@ public class GradeNode implements NodeAction<CragState> {
                 hasAmbiguous = true;
             }
         }
-        Coverage fallback = hasSufficient ? Coverage.COVERED : hasAmbiguous ? Coverage.PARTIAL : Coverage.NOT_COVERED;
+        Coverage ceiling = hasSufficient ? Coverage.COVERED : hasAmbiguous ? Coverage.PARTIAL : Coverage.NOT_COVERED;
 
-        List<Coverage> coverage = new ArrayList<>(questions.size());
-        for (int q = 1; q <= questions.size(); q++) {
-            coverage.add(Objects.requireNonNullElse(explicitCoverage.get(q), fallback));
+        List<PartGrade> parts = nonNull(result.parts());
+        if (parts.isEmpty()) {
+            parts = List.of(new PartGrade(state.query(), ceiling));
         }
+        List<Coverage> coverage = parts.stream().map(part -> supported(part.coverage(), ceiling)).toList();
+        List<String> missing = parts.stream().filter(part -> supported(part.coverage(), ceiling) != Coverage.COVERED)
+                .map(PartGrade::part).filter(Objects::nonNull).toList();
         boolean sufficient = coverage.stream().allMatch(Coverage.COVERED::equals);
 
         // Only the last round filters for good: a chunk misgraded once gets re-evaluated on the next retry.
@@ -69,12 +70,17 @@ public class GradeNode implements NodeAction<CragState> {
         List<DocChunk> outputCandidates = terminal ? kept : candidates;
 
         return Map.of("bestScore", best, "sufficient", sufficient,
-                "candidates", outputCandidates, "questionCoverage", coverage);
+                "candidates", outputCandidates, "coverage", coverage, "missingParts", missing);
     }
 
-    private GradeResult grade(List<String> questions, List<DocChunk> candidates) {
+    // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.
+    private static Coverage supported(Coverage graded, Coverage ceiling) {
+        return graded == null || graded.ordinal() < ceiling.ordinal() ? ceiling : graded;
+    }
+
+    private GradeResult grade(String question, List<DocChunk> candidates) {
         try {
-            return grader.grade(buildQuestions(questions), buildContext(candidates));
+            return grader.grade(question, buildContext(candidates));
         } catch (OutputParsingException e) {
             log.warn("Unparseable grading, treating every chunk as insufficient: {}", e.getMessage());
             return GradeResult.UNGRADED;
@@ -83,17 +89,6 @@ public class GradeNode implements NodeAction<CragState> {
 
     private static <T> List<T> nonNull(List<T> list) {
         return list == null ? List.of() : list.stream().filter(Objects::nonNull).toList();
-    }
-
-    private static String buildQuestions(List<String> questions) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < questions.size(); i++) {
-            if (i > 0) {
-                sb.append('\n');
-            }
-            sb.append(i + 1).append(". ").append(questions.get(i));
-        }
-        return sb.toString();
     }
 
     private static String buildContext(List<DocChunk> candidates) {

@@ -73,7 +73,7 @@ class MultiQueryNodeParallelTest {
     }
 
     private static final io.github.mikel0ne.autoops.rag.crag.llm.QueryVariantGenerator VARIANTS =
-            (q, n) -> new QueryVariants(List.of("q1", "q2", "q3"), List.of());
+            (q, n) -> new QueryVariants(List.of("q1", "q2", "q3"));
 
     @Test
     void parallel_result_equals_the_sequential_one_and_is_faster() {
@@ -86,7 +86,6 @@ class MultiQueryNodeParallelTest {
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
         assertThat(actual).isEqualTo(expected);
-        assertThat(actual.get("questions")).isEqualTo(List.of("q0"));
         assertThat(elapsedMs).isLessThan(300);
     }
 
