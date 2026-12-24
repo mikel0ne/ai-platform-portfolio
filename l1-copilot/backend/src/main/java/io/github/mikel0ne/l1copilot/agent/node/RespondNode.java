@@ -76,8 +76,9 @@ public class RespondNode implements NodeAction<SupportState> {
         return state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
     }
 
+    // A clarification asks about the order it offers, which a "sí" would act on, not about the previous one.
     private String describeFocusOrder(SupportState state) {
-        return state.orderId()
+        return state.offeredOrderId().or(state::orderId)
                 .flatMap(id -> orderService.findOrder(id, state.userId()))
                 .map(o -> "#" + o.id() + " '" + o.description() + "' (" + o.status() + ")")
                 .orElse("(ninguno)");
