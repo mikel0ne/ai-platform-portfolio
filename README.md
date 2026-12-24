@@ -19,7 +19,7 @@ trigger on its own, and tool access that is safe by construction.
 - [Evaluation that shows where it fails](#evaluation): confusion matrices, attacks square by square, paired
   comparisons, blind sets, and a CI gate over saved results.
 - [Retrieval decided by measurement](#how-the-search-was-chosen): eighteen search designs compared over 238 questions, and
-  the one that finds the right section first most often deployed.
+  the one that finds the right section first most often kept.
 - [Citations the model cannot invent](#1-corrective-rag): it names a fragment number, code writes the source.
 
 ## 1. Corrective RAG
@@ -279,7 +279,7 @@ answer, the failures sorted by severity, the before and after of each change, an
 
 ### Where each classifier is wrong
 
-The three decisions that can trigger or block something, as confusion matrices of the deployed models. "No answer" is
+The three decisions that can trigger or block something, as confusion matrices of the configured models. "No answer" is
 a reply that broke the JSON contract. The safety judge counts every case, including the ones its prompt was tuned with.
 
 <picture>
@@ -311,7 +311,7 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
 
 "Before" and "After" are the change that switched query variants and the old reranker off: a third fewer calls, and
 **no measurable improvement in the answers** (over the 32 questions both share, it gains one and loses none). The
-version running now adds the reranker vote and coded citations, and has not yet been measured end to end. The design
+current code adds the reranker vote and coded citations, and has not yet been measured end to end. The design
 was picked with these same questions; a blind set, written once it was closed, is waiting to be run once.
 
 Direct search against the corrective loop, same run ("After"), 32 questions with an answer in the documents:
@@ -329,7 +329,8 @@ and that it grades what reaches the writer.
 ### How the search was chosen
 
 238 questions generated over the repository's documents, each with one right section; the comparison measures the
-search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the deployed model.
+search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker
+needs Cloudflare credentials; without them the search order stands.
 
 <!-- refresh after the RAG changes: results/ranking-synthetic.json -->
 
@@ -341,9 +342,9 @@ search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the d
 | Vectors only | 111/238 | 186/238 | 0.59 |
 | Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
 | Multilingual reranker decides | 96/238 | 175/238 | 0.53 |
-| **65 % vectors, multilingual reranker votes** (deployed) | **112/238** | **192/238** | **0.60** |
+| **65 % vectors, multilingual reranker votes** (the default) | **112/238** | **192/238** | **0.60** |
 
-Against half and half, the deployed design gains 17 questions and loses 2 (McNemar p < .001). Most of that is the
+Against half and half, the default design gains 17 questions and loses 2 (McNemar p < .001). Most of that is the
 weight; the vote on top of it adds three.
 
 ### Two layers against attacks
