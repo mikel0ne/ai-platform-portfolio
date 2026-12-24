@@ -126,6 +126,34 @@
   ]
  },
  {
+  "id": "track-then-any",
+  "title": "Pregunta por un pedido y quiere cancelar «un pedido», sin decir cuál",
+  "type": "varias gestiones",
+  "user": "u-001",
+  "turns": [
+   {
+    "say": "¿dónde está mi portátil?",
+    "intent": "TRACKING",
+    "offer": "NONE"
+   },
+   {
+    "say": "quiero cancelar un pedido",
+    "intent": "CANCEL",
+    "offer": "CHOICE"
+   },
+   {
+    "pick": 456,
+    "offer": "CANCEL:456"
+   },
+   {
+    "click": "confirm",
+    "orders": {
+     "456": "CANCELLED"
+    }
+   }
+  ]
+ },
+ {
   "id": "interrupt-confirm",
   "title": "Interrumpe la confirmación con otra pregunta",
   "type": "cambio de idea",
