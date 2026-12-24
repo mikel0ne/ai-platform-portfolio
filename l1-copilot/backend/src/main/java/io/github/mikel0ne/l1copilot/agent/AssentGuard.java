@@ -81,9 +81,13 @@ public final class AssentGuard {
     public static RouterDecision apply(RouterDecision decision, Awaiting awaiting, Optional<Intent> offered,
                                        String message) {
         if (awaiting == Awaiting.TICKET_CONFIRM) {
-            return isBareAssent(message)
-                    ? new RouterDecision(Intent.SUPPORT.name(), null, "YES", "NONE", decision.orderRelated())
-                    : new RouterDecision(decision.intent(), decision.orderId(), refusal(decision), decision.navigation(),
+            if (isBareAssent(message)) {
+                return new RouterDecision(Intent.SUPPORT.name(), null, "YES", "NONE", decision.orderRelated());
+            }
+            // SUPPORT is the node that discards the draft and says so.
+            return refusesDraft(decision)
+                    ? new RouterDecision(Intent.SUPPORT.name(), null, "NO", decision.navigation(), decision.orderRelated())
+                    : new RouterDecision(decision.intent(), decision.orderId(), "NONE", decision.navigation(),
                             decision.orderRelated());
         }
         if (awaiting != Awaiting.NOTHING || !isBareAssent(message)) {
@@ -96,10 +100,9 @@ public final class AssentGuard {
     }
 
     // Beside a SUPPORT request a NO is as likely to amend the drafted ticket ("no, it is the other one") as to refuse it.
-    private static String refusal(RouterDecision decision) {
-        boolean refused = Intent.fromLlm(decision.intent()) == Intent.OTHER
+    private static boolean refusesDraft(RouterDecision decision) {
+        return Intent.fromLlm(decision.intent()) == Intent.OTHER
                 && Confirmation.fromState(decision.confirmation()) == Confirmation.NO;
-        return (refused ? Confirmation.NO : Confirmation.NONE).name();
     }
 
     /**

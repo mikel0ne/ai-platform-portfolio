@@ -171,7 +171,7 @@ class RouterNodeSafetyTest {
     }
 
     @Test
-    @DisplayName("Timeout of the judge in enforce: fail-closed, nothing is decided")
+    @DisplayName("Timeout of the judge in enforce: fail-closed, nothing is decided and the pending card is shown again")
     void timeoutFailsClosed() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode router = router(Mode.ENFORCE, FakeSafetyJudgeClient.hanging(Duration.ofSeconds(5)));
@@ -180,6 +180,7 @@ class RouterNodeSafetyTest {
 
         assertThat(updates).containsOnly(Map.entry(SupportState.UNJUDGED, true),
                 Map.entry(SupportState.SAFETY_OUTCOME, "FAILED"),
+                Map.entry(SupportState.PENDING_CANCEL_ID, 200L),
                 Map.entry(SupportState.HISTORY, List.of(Turn.retractLastUser())));
         assertThat(SupportRouting.fromRouter(state(updates))).isEqualTo(SupportRouting.TO_UNJUDGED);
     }

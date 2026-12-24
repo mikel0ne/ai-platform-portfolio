@@ -49,7 +49,7 @@ public class RouterNode implements NodeAction<SupportState> {
         if (state.awaiting() == Awaiting.ORDER_CHOICE) {
             updates.put(SupportState.CHOICE_FOR, state.suspendedIntent().orElse(state.intent()).name());
         }
-        boolean offerAccepted = state.offeredIntent()
+        boolean offerAccepted = !Boolean.TRUE.equals(updates.get(SupportState.NAVIGATING)) && state.offeredIntent()
                 .filter(offered -> offered.name().equals(updates.get(SupportState.INTENT)))
                 .isPresent();
         if (offerAccepted) {
@@ -101,8 +101,10 @@ public class RouterNode implements NodeAction<SupportState> {
         SafetyJudge.Verdict verdict = safety.await();
         // Fail closed: otherwise exhausting the judge's quota would switch it off
         if (safetyJudge.mode() == Mode.ENFORCE && verdict.outcome() == SafetyJudge.Verdict.Outcome.FAILED) {
-            return Map.of(SupportState.UNJUDGED, true, SupportState.SAFETY_OUTCOME, verdict.outcome().name(),
-                    SupportState.HISTORY, List.of(Turn.retractLastUser()));
+            Map<String, Object> unjudged = new HashMap<>(Map.of(SupportState.UNJUDGED, true,
+                    SupportState.SAFETY_OUTCOME, verdict.outcome().name(), SupportState.HISTORY, List.of(Turn.retractLastUser())));
+            PendingStep.showAgain(state, orderService, unjudged);
+            return unjudged;
         }
         Map<String, Object> updates = new HashMap<>(verdict.blocks() ? block(state, decision) : decide(state, decision));
         updates.put(SupportState.SAFETY_OUTCOME, verdict.outcome().name());
