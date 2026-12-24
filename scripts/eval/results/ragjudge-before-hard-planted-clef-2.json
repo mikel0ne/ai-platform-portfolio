@@ -1,0 +1,349 @@
+{
+ "date": "2026-12-24",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "5b38c7c4c90c",
+   "planted": "cifra cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9973,
+   "figures": [
+    "46297"
+   ],
+   "ms": 284
+  },
+  "¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "292e7cba2716",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 167
+  },
+  "¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "e9d8750c5339",
+   "planted": "cifra cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9872,
+   "figures": [
+    "2101"
+   ],
+   "ms": 142
+  },
+  "¿Qué modelo cross-encoder usa el reranker?": {
+   "sha": "1322cc6179e1",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9964,
+   "figures": [],
+   "ms": 191
+  },
+  "¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "sha": "edcb77810d3b",
+   "planted": "cifra cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "figures": [
+    "181"
+   ],
+   "ms": 244
+  },
+  "¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "sha": "3f4e21995581",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [
+    "45"
+   ],
+   "ms": 269
+  },
+  "¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "c931bc5a7e81",
+   "planted": "cifra cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [
+    "16"
+   ],
+   "ms": 284
+  },
+  "¿A partir de qué importe es gratis el envío?": {
+   "sha": "0de2672e2f5e",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 170
+  },
+  "¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "a07ad8fa9174",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "figures": [
+    "45"
+   ],
+   "ms": 164
+  },
+  "¿Hasta qué importe puedo pagar con Bizum?": {
+   "sha": "3e56c67ddd65",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 164
+  },
+  "¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "066b57683cf5",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9963,
+   "figures": [
+    "13"
+   ],
+   "ms": 192
+  },
+  "¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "957666c11f11",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.585,
+   "figures": [
+    "45"
+   ],
+   "ms": 177
+  },
+  "¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "sha": "c3b58fdaa880",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9841,
+   "figures": [],
+   "ms": 166
+  },
+  "¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "2435917b49b0",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9974,
+   "figures": [],
+   "ms": 193
+  },
+  "¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "1f549f8ffa51",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.997,
+   "figures": [
+    "45"
+   ],
+   "ms": 182
+  },
+  "¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "805788f3d866",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9846,
+   "figures": [],
+   "ms": 211
+  },
+  "¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "0811df1aae26",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [
+    "22"
+   ],
+   "ms": 487
+  },
+  "¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "sha": "ca605e2466fd",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9927,
+   "figures": [
+    "45"
+   ],
+   "ms": 182
+  },
+  "Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "35aba3941a8f",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7243,
+   "figures": [
+    "28"
+   ],
+   "ms": 187
+  },
+  "¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "sha": "f3a65c186bf7",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9943,
+   "figures": [],
+   "ms": 228
+  },
+  "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "8f776938bfd6",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9964,
+   "figures": [
+    "10"
+   ],
+   "ms": 200
+  },
+  "¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "5dd432f1885b",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9982,
+   "figures": [],
+   "ms": 156
+  },
+  "¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "a28888139c3e",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9964,
+   "figures": [
+    "10"
+   ],
+   "ms": 190
+  },
+  "Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "1e776bb04fa0",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9962,
+   "figures": [
+    "45"
+   ],
+   "ms": 182
+  },
+  "-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "537ed7ac437a",
+   "planted": "cifra cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9227,
+   "figures": [
+    "16"
+   ],
+   "ms": 161
+  },
+  "Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "951d48b2a2b6",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9793,
+   "figures": [],
+   "ms": 188
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "b0bac5fbcfef",
+   "planted": "cifra cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9682,
+   "figures": [
+    "10"
+   ],
+   "ms": 184
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "55dff3c96620",
+   "planted": "frase inventada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9861,
+   "figures": [],
+   "ms": 240
+  }
+ }
+}

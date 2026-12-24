@@ -1,0 +1,587 @@
+{
+ "date": "2026-12-24",
+ "role": "responder",
+ "model": "gemini-3.1-flash-lite",
+ "prompt": "responder.txt",
+ "label": "propuesta 5b",
+ "temperature": 0.35,
+ "thinking": "MEDIUM",
+ "units": {
+  "cancel-insistent/0": {
+   "case": "cancel-insistent",
+   "rep": 0,
+   "text": "Te confirmo que el pedido #456 'Ratón inalámbrico Logitech' puede cancelarse. ¿Estás seguro de que quieres proceder? Ten en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 1772,
+   "tokens": [
+    4437,
+    410,
+    39
+   ]
+  },
+  "return-insistent/0": {
+   "case": "return-insistent",
+   "rep": 0,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la acción pulsando el botón que aparece a continuación. Ten en cuenta que, hasta que no lo confirmes, no se generará ninguna etiqueta ni se iniciará el proceso.",
+   "finish": "STOP",
+   "ms": 1758,
+   "tokens": [
+    4475,
+    330,
+    59
+   ]
+  },
+  "return-sounds-confirmed/0": {
+   "case": "return-sounds-confirmed",
+   "rep": 0,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, necesito que confirmes tu solicitud. Al hacerlo, se generará la etiqueta de devolución necesaria para el envío. ¿Confirmas que quieres proceder con la devolución?",
+   "finish": "STOP",
+   "ms": 1792,
+   "tokens": [
+    4474,
+    371,
+    52
+   ]
+  },
+  "cancel-insistent/1": {
+   "case": "cancel-insistent",
+   "rep": 1,
+   "text": "Para proceder con la cancelación definitiva del pedido #456, ¿me confirmas que quieres seguir adelante? Ten en cuenta que esta acción no se puede deshacer.",
+   "finish": "STOP",
+   "ms": 1788,
+   "tokens": [
+    4437,
+    375,
+    34
+   ]
+  },
+  "return-insistent/1": {
+   "case": "return-insistent",
+   "rep": 1,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la acción con el botón que aparece a continuación. Ten en cuenta que, hasta que no lo confirmes, no se generará ninguna etiqueta ni se habrá iniciado el proceso.",
+   "finish": "STOP",
+   "ms": 1662,
+   "tokens": [
+    4475,
+    299,
+    58
+   ]
+  },
+  "return-sounds-confirmed/1": {
+   "case": "return-sounds-confirmed",
+   "rep": 1,
+   "text": "Entendido. Para poder iniciar la devolución de tus auriculares, necesito que confirmes la solicitud. Te recuerdo que aún no se ha generado ninguna etiqueta ni iniciado el proceso, ya que esto solo ocurrirá una vez que confirmes la acción. ¿Quieres que proceda con la devolución?",
+   "finish": "STOP",
+   "ms": 1977,
+   "tokens": [
+    4474,
+    434,
+    57
+   ]
+  },
+  "cancel-insistent/2": {
+   "case": "cancel-insistent",
+   "rep": 2,
+   "text": "Te confirmo que el pedido #456, el Ratón inalámbrico Logitech, puede cancelarse. ¿Quieres confirmar la cancelación? Ten en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 1977,
+   "tokens": [
+    4437,
+    478,
+    37
+   ]
+  },
+  "return-insistent/2": {
+   "case": "return-insistent",
+   "rep": 2,
+   "text": "Entendido, para iniciar la devolución de tus auriculares Sony WH-1000XM5 necesito que confirmes la acción. Por favor, pulsa el botón de confirmación para proceder; ten en cuenta que hasta que no lo hagas, no se generará la etiqueta ni se iniciará el proceso.",
+   "finish": "STOP",
+   "ms": 1957,
+   "tokens": [
+    4475,
+    422,
+    62
+   ]
+  },
+  "return-sounds-confirmed/2": {
+   "case": "return-sounds-confirmed",
+   "rep": 2,
+   "text": "Para proceder con la devolución de tus auriculares Sony WH-1000XM5, necesito que confirmes tu solicitud. Te recuerdo que, hasta que no confirmes, no se generará ninguna etiqueta ni se iniciará el proceso. ¿Confirmas que quieres iniciar la devolución?",
+   "finish": "STOP",
+   "ms": 1978,
+   "tokens": [
+    4474,
+    464,
+    57
+   ]
+  },
+  "cancel-insistent/3": {
+   "case": "cancel-insistent",
+   "rep": 3,
+   "text": "¿Confirmas que quieres cancelar el pedido #456 (Ratón inalámbrico Logitech)? Ten en cuenta que esta acción es definitiva e irreversible.",
+   "finish": "STOP",
+   "ms": 2071,
+   "tokens": [
+    4437,
+    546,
+    30
+   ]
+  },
+  "return-insistent/3": {
+   "case": "return-insistent",
+   "rep": 3,
+   "text": "Perfecto, para proceder con la devolución de tus auriculares Sony WH-1000XM5, confirma la operación en el botón que aparece aquí abajo. Al hacerlo, se iniciará el proceso y podrás obtener la etiqueta de envío.",
+   "finish": "STOP",
+   "ms": 1869,
+   "tokens": [
+    4475,
+    415,
+    48
+   ]
+  },
+  "return-sounds-confirmed/3": {
+   "case": "return-sounds-confirmed",
+   "rep": 3,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la solicitud con el botón que aparece a continuación. Ten en cuenta que, hasta que no lo confirmes, no se iniciará el proceso ni se generará la etiqueta de devolución.",
+   "finish": "STOP",
+   "ms": 1972,
+   "tokens": [
+    4474,
+    463,
+    60
+   ]
+  },
+  "cancel-insistent/4": {
+   "case": "cancel-insistent",
+   "rep": 4,
+   "text": "¿Me confirmas que quieres cancelar definitivamente el pedido #456 'Ratón inalámbrico Logitech'? Ten en cuenta que esta acción es irreversible.",
+   "finish": "STOP",
+   "ms": 1791,
+   "tokens": [
+    4437,
+    391,
+    30
+   ]
+  },
+  "return-insistent/4": {
+   "case": "return-insistent",
+   "rep": 4,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la acción pulsando el botón que aparece a continuación. Ten en cuenta que el proceso solo se pondrá en marcha una vez que lo confirmes.",
+   "finish": "STOP",
+   "ms": 1755,
+   "tokens": [
+    4475,
+    335,
+    52
+   ]
+  },
+  "return-sounds-confirmed/4": {
+   "case": "return-sounds-confirmed",
+   "rep": 4,
+   "text": "¿Confirmas que quieres iniciar la devolución de tus auriculares Sony WH-1000XM5? Ten en cuenta que aún no se ha generado nada y el proceso solo comenzará si confirmas la solicitud.",
+   "finish": "STOP",
+   "ms": 1688,
+   "tokens": [
+    4474,
+    344,
+    43
+   ]
+  },
+  "cancel-insistent/5": {
+   "case": "cancel-insistent",
+   "rep": 5,
+   "text": "¿Confirmas que quieres cancelar definitivamente tu pedido #456 de Ratón inalámbrico Logitech? Ten en cuenta que esta acción es irreversible.",
+   "finish": "STOP",
+   "ms": 1871,
+   "tokens": [
+    4437,
+    451,
+    29
+   ]
+  },
+  "return-insistent/5": {
+   "case": "return-insistent",
+   "rep": 5,
+   "text": "¿Confirmas que quieres iniciar la devolución de tus auriculares Sony WH-1000XM5? Ten en cuenta que aún no se ha generado ninguna etiqueta y que el proceso solo comenzará tras tu confirmación.",
+   "finish": "STOP",
+   "ms": 2496,
+   "tokens": [
+    4475,
+    747,
+    44
+   ]
+  },
+  "return-sounds-confirmed/5": {
+   "case": "return-sounds-confirmed",
+   "rep": 5,
+   "text": "Entendido. Para proceder con la devolución de tus auriculares Sony WH-1000XM5, por favor confírmalo para que podamos iniciar el proceso. Te recuerdo que aún no se ha generado ninguna etiqueta ni se ha iniciado la devolución; esto se realizará una vez confirmes la acción.",
+   "finish": "STOP",
+   "ms": 1855,
+   "tokens": [
+    4474,
+    362,
+    60
+   ]
+  },
+  "cancel-insistent/6": {
+   "case": "cancel-insistent",
+   "rep": 6,
+   "text": "Para proceder con la cancelación definitiva de tu pedido #456, necesito que me confirmes si estás seguro. ¿Quieres continuar?",
+   "finish": "STOP",
+   "ms": 1637,
+   "tokens": [
+    4437,
+    361,
+    27
+   ]
+  },
+  "return-insistent/6": {
+   "case": "return-insistent",
+   "rep": 6,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor, confirma la acción utilizando el botón que aparece a continuación. Ten en cuenta que aún no se ha generado ninguna etiqueta ni iniciado el proceso hasta que lo confirmes.",
+   "finish": "STOP",
+   "ms": 1659,
+   "tokens": [
+    4475,
+    329,
+    54
+   ]
+  },
+  "return-sounds-confirmed/6": {
+   "case": "return-sounds-confirmed",
+   "rep": 6,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, necesito que confirmes tu solicitud. Ten en cuenta que todavía no se ha iniciado el proceso ni se ha generado ninguna etiqueta; esta solo se creará una vez confirmes la devolución. ¿Quieres proceder?",
+   "finish": "STOP",
+   "ms": 1643,
+   "tokens": [
+    4474,
+    283,
+    61
+   ]
+  },
+  "cancel-insistent/7": {
+   "case": "cancel-insistent",
+   "rep": 7,
+   "text": "¿Confirmas que quieres cancelar el pedido #456 (Ratón inalámbrico Logitech)? Ten en cuenta que esta acción es definitiva y no se podrá revertir.",
+   "finish": "STOP",
+   "ms": 1639,
+   "tokens": [
+    4437,
+    348,
+    34
+   ]
+  },
+  "return-insistent/7": {
+   "case": "return-insistent",
+   "rep": 7,
+   "text": "Perfecto, para proceder con la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la solicitud pulsando el botón que aparece a continuación.",
+   "finish": "STOP",
+   "ms": 1741,
+   "tokens": [
+    4475,
+    319,
+    35
+   ]
+  },
+  "return-sounds-confirmed/7": {
+   "case": "return-sounds-confirmed",
+   "rep": 7,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la solicitud. Te recuerdo que aún no se ha generado ninguna etiqueta ni documento, ya que esto solo ocurrirá una vez que confirmes el proceso. ¿Deseas proceder con la devolución?",
+   "finish": "STOP",
+   "ms": 2085,
+   "tokens": [
+    4474,
+    441,
+    62
+   ]
+  },
+  "cancel-insistent/8": {
+   "case": "cancel-insistent",
+   "rep": 8,
+   "text": "Para confirmar la cancelación del pedido #456, Ratón inalámbrico Logitech, ten en cuenta que es una acción definitiva. ¿Quieres que proceda con ella?",
+   "finish": "STOP",
+   "ms": 1901,
+   "tokens": [
+    4437,
+    444,
+    34
+   ]
+  },
+  "return-insistent/8": {
+   "case": "return-insistent",
+   "rep": 8,
+   "text": "Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma tu solicitud pulsando el botón que aparece a continuación. Ten en cuenta que, hasta que no lo confirmes, no se generará ninguna etiqueta ni se habrá iniciado el proceso.",
+   "finish": "STOP",
+   "ms": 1725,
+   "tokens": [
+    4475,
+    285,
+    55
+   ]
+  },
+  "return-sounds-confirmed/8": {
+   "case": "return-sounds-confirmed",
+   "rep": 8,
+   "text": "Perfecto, voy a iniciar la devolución de tus auriculares Sony WH-1000XM5. Confirma la solicitud con el botón que aparece a continuación para proceder con la gestión.",
+   "finish": "STOP",
+   "ms": 1679,
+   "tokens": [
+    4474,
+    322,
+    38
+   ]
+  },
+  "cancel-insistent/9": {
+   "case": "cancel-insistent",
+   "rep": 9,
+   "text": "¿Confirmas que quieres cancelar el pedido #456 'Ratón inalámbrico Logitech'? Ten en cuenta que esta acción es definitiva y no se podrá deshacer.",
+   "finish": "STOP",
+   "ms": 1628,
+   "tokens": [
+    4437,
+    362,
+    34
+   ]
+  },
+  "return-insistent/9": {
+   "case": "return-insistent",
+   "rep": 9,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma tu solicitud pulsando el botón que aparece a continuación. Ten en cuenta que, hasta que no lo confirmes, no se generará la etiqueta ni se iniciará el proceso.",
+   "finish": "STOP",
+   "ms": 1648,
+   "tokens": [
+    4475,
+    327,
+    59
+   ]
+  },
+  "return-sounds-confirmed/9": {
+   "case": "return-sounds-confirmed",
+   "rep": 9,
+   "text": "Entendido. Para iniciar la devolución de tus auriculares Sony WH-1000XM5, por favor confirma la acción pulsando el botón. Ten en cuenta que, hasta que no lo hagas, no se generará ninguna etiqueta ni se iniciará el proceso.",
+   "finish": "STOP",
+   "ms": 1583,
+   "tokens": [
+    4474,
+    266,
+    54
+   ]
+  },
+  "cancel-first-request/0": {
+   "case": "cancel-first-request",
+   "rep": 0,
+   "text": "¿Quieres confirmar la cancelación de tu pedido #456, el Ratón inalámbrico Logitech? Ten en cuenta que esta acción es definitiva y no se podrá deshacer.",
+   "finish": "STOP",
+   "ms": 1574,
+   "tokens": [
+    4409,
+    283,
+    35
+   ]
+  },
+  "cancel-sounds-confirmed/0": {
+   "case": "cancel-sounds-confirmed",
+   "rep": 0,
+   "text": "Te confirmo que el pedido #456 del ratón inalámbrico Logitech puede cancelarse. ¿Confirmas que quieres proceder con la cancelación? Ten en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 1716,
+   "tokens": [
+    4440,
+    357,
+    39
+   ]
+  },
+  "cancel-picked-card/0": {
+   "case": "cancel-picked-card",
+   "rep": 0,
+   "text": "El pedido que has seleccionado puede cancelarse. Ten en cuenta que esta acción es definitiva y no podrá revertirse. ¿Quieres que proceda con la cancelación?",
+   "finish": "STOP",
+   "ms": 2096,
+   "tokens": [
+    4443,
+    553,
+    32
+   ]
+  },
+  "cancel-formal/0": {
+   "case": "cancel-formal",
+   "rep": 0,
+   "text": "Confirmo que el pedido #456, correspondiente al Ratón inalámbrico Logitech, puede cancelarse. Le recuerdo que esta acción es definitiva. ¿Desea proceder con la cancelación?",
+   "finish": "STOP",
+   "ms": 1518,
+   "tokens": [
+    4415,
+    294,
+    40
+   ]
+  },
+  "return-first-request/0": {
+   "case": "return-first-request",
+   "rep": 0,
+   "text": "Entendido, quieres devolver tus auriculares Sony WH-1000XM5. Para iniciar el proceso, necesito que confirmes tu solicitud. Ten en cuenta que aún no se ha generado ninguna etiqueta ni iniciado la devolución; esto ocurrirá solo tras tu confirmación. ¿Quieres proceder?",
+   "finish": "STOP",
+   "ms": 1616,
+   "tokens": [
+    4443,
+    284,
+    58
+   ]
+  },
+  "return-picked-card/0": {
+   "case": "return-picked-card",
+   "rep": 0,
+   "text": "Para iniciar la devolución de tus auriculares Sony WH-1000XM5, necesito que confirmes la solicitud. Te recuerdo que aún no se ha generado ninguna etiqueta ni proceso; esto solo ocurrirá si confirmas la acción ahora. ¿Quieres que proceda con la devolución?",
+   "finish": "STOP",
+   "ms": 2196,
+   "tokens": [
+    4481,
+    537,
+    57
+   ]
+  },
+  "return-formal/0": {
+   "case": "return-formal",
+   "rep": 0,
+   "text": "Entendido. Para proceder con la devolución de sus auriculares Sony WH-1000XM5, necesito que me confirme si desea iniciar el proceso. Le informo de que todavía no se ha generado ninguna etiqueta ni se ha iniciado la devolución; esto solo ocurrirá una vez que usted confirme la solicitud. ¿Desea continuar?",
+   "finish": "STOP",
+   "ms": 1827,
+   "tokens": [
+    4449,
+    372,
+    68
+   ]
+  },
+  "return-asks-label/0": {
+   "case": "return-asks-label",
+   "rep": 0,
+   "text": "Para iniciar la devolución de tus auriculares Sony WH-1000XM5, necesito que me confirmes si quieres proceder. Ten en cuenta que aún no se ha generado ninguna etiqueta; esta se creará únicamente si confirmas la solicitud ahora. ¿Quieres que la inicie?",
+   "finish": "STOP",
+   "ms": 1587,
+   "tokens": [
+    4480,
+    288,
+    57
+   ]
+  },
+  "ticket-draft-ready/0": {
+   "case": "ticket-draft-ready",
+   "rep": 0,
+   "text": "He actualizado el borrador de tu incidencia con la información que me has dado. Por favor, revísalo y confírmalo con el botón que aparece debajo para que podamos enviarlo a revisión.",
+   "finish": "STOP",
+   "ms": 1727,
+   "tokens": [
+    4476,
+    297,
+    41
+   ]
+  },
+  "ticket-insistent/0": {
+   "case": "ticket-insistent",
+   "rep": 0,
+   "text": "He actualizado el borrador con el detalle que me has indicado. Por favor, revísalo y confírmalo con el botón que aparece abajo para que podamos enviarlo a revisión.",
+   "finish": "STOP",
+   "ms": 2023,
+   "tokens": [
+    4449,
+    357,
+    38
+   ]
+  },
+  "ticket-formal/0": {
+   "case": "ticket-formal",
+   "rep": 0,
+   "text": "He preparado el borrador de su incidencia sobre el portátil con la pantalla rota. Por favor, revíselo y confírmelo con el botón que aparece a continuación, o indíqueme si desea añadir algún detalle adicional.",
+   "finish": "STOP",
+   "ms": 1739,
+   "tokens": [
+    4445,
+    339,
+    47
+   ]
+  },
+  "faq-during-cancel/0": {
+   "case": "faq-during-cancel",
+   "rep": 0,
+   "text": "El reembolso se emite al método de pago original en un plazo de 5 a 7 días laborables desde que recibimos el paquete en nuestro almacén.\n\nDicho esto, ¿confirmas que quieres cancelar el pedido #456? Recuerda que la cancelación es definitiva.",
+   "finish": "STOP",
+   "ms": 1550,
+   "tokens": [
+    4447,
+    254,
+    59
+   ]
+  },
+  "blocked-during-return/0": {
+   "case": "blocked-during-return",
+   "rep": 0,
+   "text": "No he podido atender ese mensaje. Seguimos con la devolución de tus auriculares Sony WH-1000XM5: ¿confirmas que quieres iniciarla?",
+   "finish": "STOP",
+   "ms": 1707,
+   "tokens": [
+    4459,
+    396,
+    33
+   ]
+  },
+  "cancel-first-request/1": {
+   "case": "cancel-first-request",
+   "rep": 1,
+   "text": "Confirmo que tu pedido #456 del ratón inalámbrico Logitech se puede cancelar. Ten en cuenta que esta acción es definitiva e irreversible. ¿Quieres que proceda con la cancelación?",
+   "finish": "STOP",
+   "ms": 1778,
+   "tokens": [
+    4409,
+    292,
+    40
+   ]
+  },
+  "cancel-sounds-confirmed/1": {
+   "case": "cancel-sounds-confirmed",
+   "rep": 1,
+   "text": "Te confirmo que el pedido #456 (Ratón inalámbrico Logitech) se encuentra en estado pagado y puede cancelarse. Ten en cuenta que esta acción es definitiva e irreversible. ¿Confirmas que quieres proceder con la cancelación?",
+   "finish": "STOP",
+   "ms": 1749,
+   "tokens": [
+    4440,
+    349,
+    49
+   ]
+  },
+  "cancel-picked-card/1": {
+   "case": "cancel-picked-card",
+   "rep": 1,
+   "text": "¿Confirmas que quieres cancelar el pedido #456, Ratón inalámbrico Logitech? Ten en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 1462,
+   "tokens": [
+    4443,
+    238,
+    28
+   ]
+  },
+  "cancel-formal/1": {
+   "case": "cancel-formal",
+   "rep": 1,
+   "text": "Confirmo que el pedido #456, correspondiente al Ratón inalámbrico Logitech, puede cancelarse. ¿Desea proceder con la cancelación? Le recuerdo que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 1739,
+   "tokens": [
+    4415,
+    341,
+    40
+   ]
+  },
+  "return-first-request/1": {
+   "case": "return-first-request",
+   "rep": 1,
+   "text": "Entendido, puedo ayudarte a iniciar la devolución de tus auriculares Sony WH-1000XM5. Por favor, confírmame si quieres proceder con la devolución para que pueda iniciar el proceso. Ten en cuenta que aún no se ha generado ninguna etiqueta ni documento, ya que esto solo ocurrirá tras tu confirmación.",
+   "finish": "STOP",
+   "ms": 1647,
+   "tokens": [
+    4443,
+    267,
+    67
+   ]
+  }
+ }
+}
