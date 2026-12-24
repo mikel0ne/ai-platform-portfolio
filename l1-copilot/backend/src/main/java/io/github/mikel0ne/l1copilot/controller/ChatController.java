@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Copilot", description = "Autonomous L1 support agent (LangGraph4j)")
+@Tag(name = "Copilot", description = "L1 support agent: the LLM classifies, a code-controlled LangGraph4j workflow decides and executes")
 @RestController
 @RequestMapping("/copilot")
 @RequiredArgsConstructor

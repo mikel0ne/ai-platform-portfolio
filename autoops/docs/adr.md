@@ -1,0 +1,99 @@
+# Architecture decisions
+
+English version of the decision records in
+[`arquitectura/02-arquitectura-sistema.md`](arquitectura/02-arquitectura-sistema.md) (Spanish), which holds the full
+detail. The numbers match.
+
+## ADR-001: the product is an MCP server, not a copilot
+
+- **Context.** An earlier design was a closed copilot: Angular frontend, a gateway with JWT and history, and an agent
+  with its own router and a loop to generate and validate YAML. The real goal is to debug the runtime **from Claude Code or
+  GitHub Copilot**.
+- **Decision.** Build an MCP server that exposes tools. The client brings the reasoning and the UI.
+- **Consequences.** The copilot frontend, the gateway, the conversational graph and the YAML loop disappear. Any MCP
+  client can use the result, and there is much less to operate.
+
+## ADR-002: one application, two fronts over a shared RAG core
+
+- **Decision.** One Spring Boot application exposes MCP (main front) and a search chat (secondary front) over the same
+  `RagService`. The Kubernetes and log tools are MCP only.
+- **Why.** The RAG logic exists once, and the chat makes it usable without an MCP client at almost no cost.
+- **Consequences.** The chat needs a server-side LLM to write the answer; the MCP tool does not write one.
+
+## ADR-003: LLM and embeddings behind an interface, Gemini by default
+
+- **Decision.** The code depends on LangChain4j's `EmbeddingModel` and `ChatModel`; the provider is configuration
+  (`autoops.llm.provider`).
+- **Why.** Google AI Studio has a free tier, and the abstraction avoids tying the code to one vendor.
+
+## ADR-004: Spring AI for the MCP protocol, LangChain4j for the RAG
+
+- **Context.** LangChain4j's MCP module is a client; it does not build servers.
+- **Decision.** Spring AI's MCP Server, which wraps the official Java SDK, publishes the `@Tool` methods. LangChain4j works
+  inside the tools as the RAG engine.
+- **Consequences.** Two libraries with separate roles in one Spring project.
+
+## ADR-005: Weaviate as the vector store, through its raw client
+
+- **Decision.** Embeddings and search live in Weaviate, not in PostgreSQL with pgvector. `WeaviateGateway` uses the official
+  `io.weaviate:client`, not LangChain4j's `WeaviateEmbeddingStore`.
+- **Why.** Weaviate has hybrid search (BM25 + vector) and reranking built in, but `WeaviateEmbeddingStore` exposes neither: only
+  plain vector search. Asking for both in one GraphQL query needs the raw client.
+- **Consequences.** One more piece of infrastructure and a hand-built query, in exchange for the features the design
+  depends on.
+
+## ADR-006: read-only access to the cluster
+
+- **Decision.** Strictly read-only RBAC, without Secrets, and no tool that writes.
+- **Why.** AutoOps can be wrong when it *describes* something, but it cannot break anything. What it may still leak or relay is in
+  the [threat model](threat-model.md).
+
+## ADR-007: corrective RAG (CRAG) as a LangGraph4j subgraph
+
+- **Decision.** `search_docs` is not one search: it runs a bounded **loop** of retrieve, grade, and, when the evidence is
+  weak, rewrite and retry. The flow is cyclic, so it is a LangGraph4j graph.
+- **Why.** The RAG has to check whether its results are good and react. An internal LLM does the grading, because the raw
+  reranker score is not a reliable proxy for relevance; each retry also **widens `k`** instead of only changing the
+  words.
+- **Consequences.** The server uses a small internal LLM, separate from the client's reasoning.
+
+## ADR-008: Streamable HTTP as the MCP transport
+
+- **Decision.** MCP over Streamable HTTP, in the cluster (where the read-only ServiceAccount is) and locally.
+- **Context.** The first deployment used the legacy SSE transport. Without keep-alive, Node-based clients (Claude Code, Copilot)
+  dropped the connection after about 5 idle minutes and had to be restarted by hand. Streamable HTTP with a 20 s keep-alive
+  removed the cause.
+- **Consequences.** The Ingress routes `/mcp`, and the client sends the `X-MCP-Token` header. `/search` has no authentication:
+  it is a local demo.
+
+## ADR-009: aggregated logs through Loki, next to `pod_logs`
+
+- **Context.** `pod_logs` sees only the live log of one pod. There was no way to correlate several pods over a time window,
+  although Loki already received every log of the cluster.
+- **Decision.** A `query_logs` tool that builds a LogQL query from structured filters. The window is relative
+  (`windowMinutes`) or exact (`from`/`to`, ISO-8601 with milliseconds).
+- **Consequences.** Loki does not know Kubernetes permissions, so the namespaces it may be asked about are limited in code.
+
+## ADR-010: multi-source ingestion and hybrid chunking
+
+- **Context.** Ingestion read only local Markdown, with little metadata: no Git repositories, no citations with title and URL.
+- **Decision.**
+  1. A `DocumentSource` abstraction with three implementations: local Markdown, GitHub (through its API, without cloning) and
+     Wiki.js (GraphQL).
+  2. Hybrid chunking: split by heading, keep the full breadcrumb as metadata, and pack paragraphs up to a target size; only an
+     oversized paragraph goes through the recursive splitter.
+  3. ~~A neighbour window stored in each chunk.~~ Superseded by ADR-011.
+  4. Richer metadata: title, URL with anchor, origin, parent document and hash.
+  5. Different embedding task types for indexing and for querying.
+- **Out of scope on purpose.** A service's source code. A diagnosis needs the code **as deployed now**, not a pre-embedded copy
+  that ages; if needed it would be a live tool.
+- **Consequences.** A schema change in Weaviate, so a full reindex.
+
+## ADR-011: section auto-merging at query time, instead of a stored neighbour window
+
+- **Context.** The window of ADR-010 stored each text about three times, crossed section boundaries, and made the grader judge
+  text that belonged to a neighbour. Expansion then jumped to the whole document past an arbitrary character count.
+- **Decision.** Embed and store only the chunk itself. Record the size of its section at ingestion, and let the `expand` node
+  merge relevant chunks into their **section**, never the document, according to that size and to how many hits fell in it.
+- **Consequences.** A full reindex. In exchange: no duplicated text, no bleed between sections, a grader that judges clean text,
+  and an expansion that is deterministic and bounded.

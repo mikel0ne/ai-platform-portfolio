@@ -54,19 +54,22 @@ expansion) and the confidence and iteration count as scores:
 - [`ExpandNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/ExpandNode.java):
   section auto-merging.
 - [`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and
-  the ADRs 005, 007, 010 and 011 in
-  [`02-arquitectura-sistema.md`](autoops/docs/arquitectura/02-arquitectura-sistema.md) (Spanish).
+  the ADRs 005, 007, 010 and 011 in [`adr.md`](autoops/docs/adr.md).
 
 ## 2. L1 Support Copilot
 
 [A level-1 support agent](l1-copilot/README.md) for an e-commerce site: it tracks, cancels and returns orders
 and opens tickets, with real effects on the database. Letting the LLM decide whether an order can be
-cancelled is the failure mode it is designed against: **the LLM classifies, the code decides**.
+cancelled is the failure mode it is designed against: **the LLM classifies, the code decides**. It is an agentic
+workflow rather than an autonomous agent: the model never picks a tool nor the next step, so what a fooled model can
+cause is a short list that tests can cover.
 
 - **LangGraph4j state graph** with a checkpointer, so clarifications, digressions and pending confirmations
   survive between HTTP turns.
 - The LLM only returns an intent and slots; routing is pure Java functions over the state, and business rules
   live in domain services, not prompts.
+- **A safety judge before the router**: a small decision model (Clef 2 on Cloudflare Workers AI) scores each typed
+  message for impersonation of the system or orders to the assistant. A blocked message changes nothing and leaves the conversation where it was.
 - **A verifier with an asymmetric threshold**: on doubt, a read such as tracking goes ahead, while cancel,
   return or ticket creation stops and asks.
 - **Confirmations are only valid while pending for that very order**: a forged or stale confirm restarts the
@@ -76,12 +79,19 @@ cancelled is the failure mode it is designed against: **the LLM classifies, the 
   jailbreaks, IDOR attempts and injected confirmations, and the tests check the code still refuses.
 - **Retries around every model call** (`copilot.llm-retry`): overloads (503) and timeouts back off, a per-minute
   rate limit waits for the window the provider reports, and a daily quota is never retried.
+- **Fallback across providers**: the judge and the verifier run on Clef and fall back to Gemini; the main model falls back to
+  a second Gemini model with its own quota. Circuit breakers skip a provider that keeps failing. If no judge answers, the
+  message is not processed.
+- **Confirmations are idempotent and survive a model failure**: 12 parallel clicks on "open ticket" create one ticket, and the
+  receipt of an executed action is written by code, not by a model call that can fail after the commit.
 - **A global cap on AutoOps `/search`** (`SearchRateLimiter`): it is an in-memory counter, so it only holds with
   a single replica.
 
 ```mermaid
 flowchart LR
-    start((turn)) --> router{router<br/>LLM intent + slots}
+    start((turn)) --> judge{safety judge<br/>Clef, then Gemini}
+    judge -- blocked --> respond
+    judge -- ok --> router{router<br/>LLM intent + slots}
     router -- fresh action --> verify{verify<br/>SURE / DOUBT / REJECT}
     verify -- doubt on an action, or reject --> clarify
     verify -- proceed --> resolve[resolve_order]
@@ -91,7 +101,7 @@ flowchart LR
     resolve --> return_check --> return_exec
     resolve --> support[support<br/>ticket gate]
     router --> tickets & faq & chatty & fallback
-    tracking & cancel_exec & return_exec & support & tickets & faq & chatty & fallback & clarify --> respond[respond<br/>LLM wording] --> stop((reply))
+    tracking & cancel_exec & return_exec & support & tickets & faq & chatty & fallback & clarify --> respond[respond<br/>LLM wording, or a coded<br/>receipt after an action] --> stop((reply))
 ```
 
 ![L1 Support Copilot: listing orders, asking for a cancellation that needs a confirmation card, and refusing a jailbreak that targets another user's order](docs/img/l1-copilot-demo.gif)
@@ -116,7 +126,9 @@ spans and the cost of each LLM call:
   `RouterNavigation` and the ordered steps of `RouterPolicies`.
 - [`SecurityInjectionTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/SecurityInjectionTest.java):
   jailbreak, IDOR, confirmation injection, forged confirm and conversation hijack.
-- ADRs 3 and 4 in [`02-arquitectura-sistema.md`](l1-copilot/docs/arquitectura/02-arquitectura-sistema.md) (Spanish).
+- [`ParallelConfirmationTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/ParallelConfirmationTest.java):
+  parallel confirmations of the same ticket, cancellation and return.
+- ADRs 3 and 4 in [`adr.md`](l1-copilot/docs/adr.md).
 
 ## 3. AutoOps MCP server
 
@@ -131,6 +143,8 @@ ships a [`.mcp.json`](.mcp.json) for Claude Code.
 - **Docs search**: `search_docs`, the corrective RAG above.
 - **Read-only by RBAC, not by convention**: the ServiceAccount can get and list pods, logs, events and
   workloads, and nothing else; Secrets and ConfigMaps are deliberately left out.
+- **Log lines are untrusted input**: a namespace allowlist enforced in code, credentials redacted, and logs returned
+  marked as data. The [threat model](autoops/docs/threat-model.md) says what that mitigates and what it does not solve.
 
 ```mermaid
 flowchart LR
@@ -143,8 +157,6 @@ flowchart LR
     end
     mcp --> k8s & lokigw & rag
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
-- **Log lines are untrusted input**: a namespace allowlist enforced in code, credentials redacted, and logs returned
-  marked as data. The [threat model](autoops/docs/threat-model.md) says what that mitigates and what it does not solve.
     lokigw --> loki[(Loki)]
     rag --> weaviate[(Weaviate<br/>hybrid + reranker)]
     rag --> gemini[[Gemini]]
@@ -176,7 +188,9 @@ no
 - [`KubernetesTools.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/tools/KubernetesTools.java)
   and [`ObservabilityTools.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/tools/ObservabilityTools.java):
   the MCP tool definitions.
-- ADRs 001, 006 and 008 in [`02-arquitectura-sistema.md`](autoops/docs/arquitectura/02-arquitectura-sistema.md) (Spanish).
+- [`ToolSafetyTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/tools/ToolSafetyTest.java): denied
+  namespaces, seeded secrets and malicious log lines, against every tool.
+- ADRs 001, 006 and 008 in [`adr.md`](autoops/docs/adr.md).
 
 ## Platform
 
@@ -213,6 +227,7 @@ flowchart LR
         wiki[Wiki.js<br/>ns wiki]
     end
     gemini[[Gemini API]]
+    clef[[Cloudflare Workers AI<br/>Clef 2]]
     cc -- MCP Streamable HTTP --> traefik
     browser --> traefik
     traefik --> amcp & afe & lbe & lfe
@@ -223,6 +238,7 @@ flowchart LR
     lbe --> pg
     wiki --> pg
     amcp & lbe --> gemini
+    lbe -- judge and verifier --> clef
 ```
 
 ## Evaluation
@@ -358,7 +374,7 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 
 ## Notes
 
-- **Internal docs are in Spanish.** Architecture docs, ADRs and infrastructure guides live in each project's
+- **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
 - **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG answers in
   Spanish, so LLM prompts, UI texts and demo data are in Spanish.

@@ -93,6 +93,8 @@ Reglas de dependencia: `MCP/Chat → {RAG, K8s, Observabilidad} → {Weaviate, L
 
 ## 3. Decisiones de arquitectura (ADRs)
 
+Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actualizar las dos.
+
 ### ADR-001 — El producto es un servidor MCP, no un copiloto
 
 - **Contexto:** un diseño previo proponía un copiloto cerrado (frontend Angular + gateway con JWT/historial +

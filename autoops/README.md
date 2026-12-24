@@ -160,7 +160,7 @@ RAG_EVAL=true GEMINI_API_KEY=... AUTOOPS_WEAVIATE_CLASS_NAME=AutoopsDocChunk ./m
 
 ## Design decisions
 
-The ADRs are in [`docs/arquitectura/02-arquitectura-sistema.md`](docs/arquitectura/02-arquitectura-sistema.md) (Spanish):
+The full text is in [`docs/adr.md`](docs/adr.md):
 
 | ADR | Decision |
 |---|---|
