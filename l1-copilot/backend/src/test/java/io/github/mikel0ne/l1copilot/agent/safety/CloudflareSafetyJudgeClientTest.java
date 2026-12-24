@@ -79,7 +79,7 @@ class CloudflareSafetyJudgeClientTest {
     }
 
     @Test
-    @DisplayName("An answer without the question is an error, so the judge fails open")
+    @DisplayName("An answer without the question is an error, so the judge gives no verdict")
     void missingAnswerIsAnError() {
         JsonNode empty = JSON.valueToTree(Map.of("answers", Map.of()));
 
@@ -88,7 +88,7 @@ class CloudflareSafetyJudgeClientTest {
     }
 
     @Test
-    @DisplayName("A transport failure is a SafetyJudgeException, so the judge fails open")
+    @DisplayName("A transport failure is a SafetyJudgeException, so the judge gives no verdict")
     void transportFailureBecomesAJudgeFailure() {
         CloudflareSafetyJudgeClient client = new CloudflareSafetyJudgeClient(PROPERTIES, new FakeTransport(null));
 
