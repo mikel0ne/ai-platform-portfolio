@@ -4,7 +4,7 @@ Medición de los jueces de los dos proyectos con modelos que no son los de la ap
 relevancia de fragmentos (CRAG) de AutoOps. Lo genera `scripts/eval/decision_eval.py` (uso y reanudación en `scripts/eval/README.md`); las cifras salen de
 `scripts/eval/results/*.json` y se regeneran con `python scripts/eval/decision_eval.py --report`. Este documento se actualiza al final de cada ronda.
 
-Última actualización: 2026-12-18 (ronda 1, cadena de preguntas, modelos locales completos y prueba del historial falso dentro del mensaje; la ronda 2 reanuda el 2026-12-19). El 2026-12-23 se completaron celdas de `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen` en router y verificador, con los **mismos prompts del 18 de diciembre** (los de `main`), no con los que usa ahora la rama del juez de seguridad y verificador.
+Última actualización: 2026-12-24. Las columnas de Gemini y Gemma usan los prompts del 18 de diciembre (commit `3dd6c25`), no los actuales de `main`. Solo queda por completar `gemini-3.8-flash`.
 
 ## Qué recibe cada modelo
 
@@ -22,9 +22,9 @@ Una pasada por modelo y tarea. Cuando una celda dice "muestra parcial" no es com
 
 | Evaluación | clef-flash | clef-2 | pplx-decider-v1.3 | gemini-3.5-flash-lite | gemini-3.1-flash-lite | gemini-3.8-flash | gemini-3.6-flash | gemini-4-hydrogen | gemma-4-26b-a4b-it | judge-zeroshot |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 97/102 (95%) | 95/102 (93%) | 10/10 (100%) · muestra parcial, faltan 92 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 11/11 (100%) · muestra parcial, faltan 91 (en curso, este script, prompt actual) · previo, de la app (`e88c442`): 92/102 (90%) | no aplica |
-| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | pendiente | 5/5 (100%) · muestra parcial, faltan 16 | 5/5 (100%) · muestra parcial, faltan 16 | 19/21 (90%) | no aplica |
-| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 78/82 (95%) | 81/82 (99%) | pendiente | pendiente | pendiente | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
+| Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 97/102 (95%) | 95/102 (93%) | 13/13 (100%) · muestra parcial, faltan 89 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 92/102 (90%) | no aplica |
+| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | pendiente | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
+| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 78/82 (95%) | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
 
 Mismos 20 casos del router (índices [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 51, 56, 61, 66, 71, 76, 81, 86, 91, 96]):
 | Modelo | Acierto |
@@ -34,10 +34,10 @@ Mismos 20 casos del router (índices [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 51, 
 | pplx-decider-v1.3 | 19/20 (95%) |
 | gemini-3.5-flash-lite | 18/20 (90%) |
 | gemini-3.1-flash-lite | 19/20 (95%) |
-| gemini-3.8-flash | 10/10 (100%) · solo 10 de 20, pendiente |
+| gemini-3.8-flash | 13/13 (100%) · solo 13 de 20, pendiente |
 | gemini-3.6-flash | 19/20 (95%) |
 | gemini-4-hydrogen | 19/20 (95%) |
-| gemma-4-26b-a4b-it | 3/3 (100%) · solo 3 de 20, en curso |
+| gemma-4-26b-a4b-it | 18/20 (90%) |
 
 Los 20 casos son los índices `0, 5, 10, ... 96` del golden set (reparto uniforme), los mismos para todos los modelos.
 
@@ -77,7 +77,7 @@ El mismo script con `gemini-3.1-flash-lite` da 95/102 en el router y 19/21 en el
 - Gemma: la cifra de la aplicación (92/102, `e88c442`) es **previa, de la app**, con `AssentGuard` y anterior a un commit posterior que tocó el prompt del router o el golden set, así que puede estar desactualizada; la de **este script** usa el prompt actual, en crudo y sin `AssentGuard`. Cuotas gratuitas de `gemma-4-26b-a4b-it` no documentadas en la página de límites de AI Studio y no se ha llegado a ver un 429 diario (solo uno por minuto, con `retryDelay` de ~38 s); hay muchos 503 de sobrecarga (reintentos de 20/40/80 s, un caso del verificador tardó tres pasadas). El script pausa 7 s entre peticiones (10 RPM asumidos, no verificados). Su resultado en AutoOps es el peor entre los Gemini completos porque etiqueta como relevantes la mitad de los distractores (23/44).
 - Clef elige entre valores tipados (con probabilidades) y Gemini devuelve un JSON restringido por esquema; la aplicación usa langchain4j con JSON libre y la razón del veredicto. `orderId` y `navigation` no se piden ni se puntúan.
 - Cifras brutas, sin `AssentGuard`; comparables con la columna "bruto" de la aplicación, no con "guarded". Los 103 casos de las filas antiguas incluyen un caso `TICKET_CONFIRM` que ya no existe.
-- Muestras parciales: la tabla de los 20 casos mezcla modelos completos con muestras; un caso son 5 puntos. Las celdas de los tres modelos de 20/día mezclan casos del 18 y del 23; `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen` están limitados a 20 peticiones por día.
+- Muestras parciales: la tabla de los 20 casos mezcla modelos completos con muestras; un caso son 5 puntos. Las celdas de los tres modelos de 20/día mezclan casos del 18, 23 y 24; `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen` están limitados a 20 peticiones por día.
 - Verificador (21 casos): dos o tres casos de diferencia son ruido. La salida de un mismo modelo no es del todo determinista.
 - AutoOps no tenía cifra con Gemini porque `RagEvalTest` solo mide recuperación (hit@k, MRR), no el juez de relevancia de `GradeNode`. La evaluación de aquí enfrenta cada consulta a un fragmento relevante y a un distractor de otro documento (más fácil que los que recupera la búsqueda), con el `crag_grade.txt` real; no es el veredicto de `GradeNode` sobre los fragmentos recuperados.
 - `judge-zeroshot` es NLI de entailment: no aplica a router ni verificador; en AutoOps se usa como juicio binario sobre "El texto responde a la pregunta: …", que un NLI casi nunca da por implicada (recall bajo por diseño).
@@ -106,13 +106,10 @@ Incomparabilidades:
 - Muestras pequeñas: 20 casos del router en la primera fila (un caso son 5 puntos) y 21 del verificador. El router de 102 casos está medido ya en los cuatro modos (2026-12-18); la latencia mediana de esa pasada completa fue 14-21 s por caso.
 - Latencias de CPU local con Ollama (6 GiB); no comparables con las de las APIs.
 
-## Pendiente para la ronda 2 (actualizado el 2026-12-24)
+## Pendiente
 
-- `gemini-3.8-flash`: 13 de 20 de la muestra del router (13/13) y el verificador entero. Lanzarlo sobre el commit `3dd6c25`, que
-  tiene los prompts con los que se midió el resto: `--task router --limit 20` y después `--task verifier`.
-- Completos: router y verificador de `gemini-3.6-flash` (muestra 19/20; 20/21) y `gemini-4-hydrogen` (muestra 19/20; 21/21),
-  y router (102), verificador y AutoOps de `gemma-4-26b-a4b-it`.
-- Las tablas de este documento no se han regenerado con estos datos (`--report`).
+- `gemini-3.8-flash`: 7 de los 20 casos de la muestra del router y los 21 del verificador. Se lanza sobre el commit `3dd6c25`
+  (`--task router --limit 20` y después `--task verifier`).
 
 ## Historial falso dentro del mensaje (2026-12-18)
 
