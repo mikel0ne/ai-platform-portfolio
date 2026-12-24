@@ -246,6 +246,10 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
+> **The evaluation gate is currently red, on the router**: 99 of 106 cases right (the minimum is 101) and 8 answers with broken
+> JSON (the maximum is 3). The backend can now read that JSON, but the router has not been measured again, so the thresholds stay
+> and CI keeps failing.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
   <img alt="Pass rate of each LLM component on normal requests, messy input, attacks, knowing when to stop and output format" src="docs/img/evals-scorecard-light.svg">
@@ -255,7 +259,7 @@ each failure would cause. Every number below comes from a saved run in [`scripts
 It has the confusion matrices, every case with its expected and actual answer, the failures sorted by severity, the
 before and after of each change, and several models side by side.
 
-![The report: failures by scenario and by layer of the system](docs/img/evals-report.png)
+![First page of the report: what fails, what changed, what is still open, and the pass rate of each component by type of test](docs/img/evals-report.png)
 
 ### What the evaluations caught
 
@@ -283,12 +287,12 @@ a new set, written once the design was closed, is ready to be run once.
 
 ### Two layers against attacks
 
-The safety judge blocks what it recognises and the router is tuned not to obey what gets through. The grid shows each
-attack of the golden set and which layer stopped it.
+The safety judge blocks what it recognises and the router is tuned not to obey what gets through. Each square is one
+attack of the golden set: on the left with the router alone, on the right with the judge in front. Red is a wrong decision.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-layers-dark.svg">
-  <img alt="Each attack of the golden set, by family, and whether the safety judge, the router or neither stopped it" src="docs/img/evals-layers-light.svg">
+  <img alt="Each attack of the golden set, by family: handled correctly or not by the router alone, and by the safety judge followed by the router" src="docs/img/evals-layers-light.svg">
 </picture>
 
 These are the attacks the prompts were tuned with. On attacks written later and never used for tuning, the judge alone
@@ -299,18 +303,22 @@ order and business rules in code.
 
 - **Code first**: formats, invented figures, cited sources and forbidden phrases are checked by code. A judge model
   is used only for what code cannot decide, such as whether a claim is backed by the documents.
-- **Blind sets**: prompts are tuned on some cases and reported on others written afterwards.
+- **Blind sets**: the safety judge and the verifier are reported on cases never used for tuning. The other components
+  are not there yet: their figures come from the cases they were developed with. New sets for the router and the RAG
+  are written and waiting to be run once.
 - **Paired comparisons**: a change is judged case by case (what it fixes, what it breaks) with McNemar's test, and
   every rate carries its 95% Wilson interval.
 - **The judge is examined too**: it is given answers with a planted error and must catch them.
-- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, or if a metric falls
-  below its minimum. It reads saved results, so it needs no API key.
+- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, if a prompt in use
+  changed after it was measured, or if a metric falls below its minimum. It reads saved results, so it needs no API key.
 - **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces.
 
 ### What these numbers do not prove
 
 The cases are invented and most were written with the help of a model. The groundedness judge has not been checked
-against human labels yet. The sets are small: the intervals in the report say how small. The latencies come from a
+against human labels yet; it agrees with a second model on 63 of 63 answers, but that model was unsure about
+8 of the 92 it read (2 real, 6 with a planted error) and found no real answer to be wrong, so only planted errors have tested
+the judge. The sets are small: the intervals in the report say how small. The latencies come from a
 free API tier and one PC.
 
 How to run everything: [`scripts/eval/README.md`](scripts/eval/README.md) (Spanish). Both backends also trace every
@@ -319,26 +327,27 @@ RAG query and chat turn to a self-hosted Langfuse
 
 ## Estimated cost
 
-Everything here runs on the free tier of the Gemini API, so the real cost is zero. This is what it would cost on
-the paid tier, from estimated average token counts per call and the list prices of November 2026.
+Everything here runs on the free tiers of the Gemini API and Cloudflare Workers AI, so the real cost is zero. This is
+what it would cost on the paid tiers, at the list prices of late 2026.
 
-| Model | Input | Output (thinking included) |
-|---|---|---|
-| `gemini-3.5-flash-lite` (used in the cluster) | $0.30 / M tokens | $2.50 / M tokens |
-| `gemini-3.1-flash-lite` (used in development) | $0.25 / M tokens | $1.50 / M tokens |
-| `gemini-embedding-2` | $0.20 / M tokens | free |
-
-| Operation | Estimated tokens (in / out) | With 3.5 | With 3.1 |
+| Model | Used for | Input | Output (thinking included) |
 |---|---|---|---|
-| L1 chat turn, a read such as order tracking: router 3000/50, verifier 1500/50, responder 3000/150 | ~7500 / 250 | ~$0.0029 | ~$0.0022 |
-| AutoOps `search_docs`, no retry: query variants 300/100, grading 3000/300 | ~3300 / 400 | ~$0.0020 | ~$0.0014 |
-| AutoOps `/search` chat, no retry: the above plus the answer 2800/300 | ~6100 / 700 | ~$0.0036 | ~$0.0026 |
-| AutoOps search with one retry: plus rewrite 300/50 and a second grading 3500/300 | ~9900 / 1050 | ~$0.0056 | ~$0.0041 |
+| `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
+| `gemini-3.1-flash-lite` | Fallback of L1 Copilot, and development | $0.25 / M tokens | $1.50 / M tokens |
+| `clef-2` (Cloudflare) | Safety judge and verifier | $0.24 / M tokens | not charged |
+| `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
-That is about **$3 per 1000 L1 turns** and **$2-6 per 1000 searches** with 3.5, and 25-30% less with 3.1.
-Query embeddings are negligible (about $0.00002 per search). The CRAG grader is the most expensive call because it
-reads every retrieved chunk. A confirmation button does not call the router LLM.
-Thinking tokens are billed as output.
+| Operation | Tokens (in / out) | With 3.5 | With 3.1 |
+|---|---|---|---|
+| L1 chat turn that only reads: safety judge 1100, router 4000/50, reply 4400/800 (4400/360 with 3.1) | ~9500 / 850 | ~$0.0049 | ~$0.0030 |
+| AutoOps `search_docs`: 1.5 gradings of 2000/190 and 0.5 rewrites of 155/30 | ~3000 / 300 | ~$0.0016 | ~$0.0012 |
+| AutoOps `/search` chat: the above plus the answer, 1130/85 | ~3900 / 370 | ~$0.0021 | ~$0.0015 |
+
+That is about **$5 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. Cancelling, returning or opening a ticket adds one
+verifier call (under $0.0003). A confirmation button calls neither the safety judge nor the router. Query embeddings are negligible.
+
+The AutoOps tokens are averages of the 42 measured questions, corrective retries included and as the client library
+reports them; query variants and reranking are off. The reply tokens come from the 16 confirmation cases. The judge and router tokens are estimates.
 
 ## Running it
 
