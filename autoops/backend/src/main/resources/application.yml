@@ -61,7 +61,15 @@ autoops:
     k-max: 12
     multi-query-n: 1       # query variants on the first pass; <= 1 searches only with the question, which measured the same
     retrieval-parallelism: 4  # concurrent variant retrievals; keep small, each one calls the embedding API (per-minute quota)
-    rerank-candidates: 0      # results the cross-encoder reorders; 0 skips it: the English model in the cluster ranks Spanish docs worse than the search
+    rerank-candidates: 10     # results the cross-encoder reads; its order gets one vote next to the search's own. 0 skips it
+  # Cross-encoder for rerank-candidates. cloudflare: multilingual, hosted, about 0.4 s for 10 chunks; without credentials the search
+  # order stands. weaviate: the English model in the cluster, which ranks these Spanish docs worse than the search does.
+  reranker:
+    provider: cloudflare
+    model: "@cf/baai/bge-reranker-base"
+    account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+    api-token: ${CLOUDFLARE_API_TOKEN:}
+    timeout: 3s
   # /search runs several LLM calls per query and has no authentication.
   search:
     max-requests-per-minute: 30

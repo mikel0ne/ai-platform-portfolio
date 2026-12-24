@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 // The same cross-encoder Weaviate calls, asked directly: it scores each (question, chunk) pair on its own, so a pair
 // that several designs share is scored once. On CPU each one takes about a second.
@@ -35,6 +36,8 @@ final class CachedReranking implements DocRetriever {
     private final EvalModels models;
     private final Path cache;
     private final String url;
+    // Whether the cross-encoder reads "section + text", as a person would, or the bare text.
+    private final Function<DocChunk, String> reading;
     private int scored;
 
     int takeScored() {
@@ -68,7 +71,7 @@ final class CachedReranking implements DocRetriever {
         scored += chunks.size();
         List<Score> scores = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i += BATCH) {
-            scores.addAll(scores(question, chunks.subList(i, Math.min(i + BATCH, chunks.size())).stream().map(DocChunk::text).toList()));
+            scores.addAll(scores(question, chunks.subList(i, Math.min(i + BATCH, chunks.size())).stream().map(reading).toList()));
         }
         List<Map.Entry<DocChunk, Score>> pairs = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {

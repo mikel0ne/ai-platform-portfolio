@@ -208,6 +208,21 @@ def load_retrieval(results, labels, chosen):
     return out
 
 
+def load_rankings(results, labels, chosen):
+    """What a cross-encoder adds to the search, question by question against the search alone."""
+    out = []
+    for path in sorted(results.glob("ranking-*.json"), key=lambda p: -len(load.read_json(p)["cases"])):
+        data = load.read_json(path)
+        ranks = {name: [c["arms"][name]["rank"] for c in data["cases"]] for name in data["cases"][0]["arms"]}
+        arms = []
+        for name, found in ranks.items():
+            gained, lost = (sum(bool(x) == win and bool(y) != win for x, y in zip(found, ranks["hybrid"])) for win in (True, False))
+            arms.append({"id": name, "label": labels.get(name, name), "chosen": name == chosen, "base": name == "hybrid", "hit1": stats.rate(sum(r == 1 for r in found), len(found)),
+                         "hit5": stats.rate(sum(r > 0 for r in found), len(found)), "mrr": sum(1 / r for r in found if r) / len(found), "gained": gained, "lost": lost, "p": stats.mcnemar(gained, lost)})
+        out.append({"set": data["set"], "n": len(data["cases"]), "date": data["date"], "embedding": data["embeddingModel"], "arms": arms})
+    return out
+
+
 def planted_exam(results):
     """How often each judge notices the false statement added by code to an answer it had accepted."""
     out = []
@@ -303,5 +318,6 @@ def model_agreement(results, path=MODEL_LABELS):
 def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
-    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
+    current = arms["deployed"] if any(r["arm"] == arms["deployed"] for r in runs) else arms["current"]
+    return {"runs": runs, "arms": arms["arms"], "current": current, "deployed": arms["deployed"], "rankings": load_rankings(results, arms["rankings"]["labels"], arms["rankings"]["chosen"]), "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}

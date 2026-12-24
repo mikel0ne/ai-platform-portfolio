@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,13 +63,18 @@ class RagRetrievalEvalTest {
     @Autowired
     private EvalModels models;
 
+    // Another embedding model needs indexes of its own: RAG_CLASS_SUFFIX keeps them apart.
+    private static String indexName(String className) {
+        return className + RagEvalSupport.env("RAG_CLASS_SUFFIX", "");
+    }
+
     private CachedReranking retriever(String className, double alpha) {
         return RagEvalSupport.reranking(gateway(className, alpha), models);
     }
 
     private WeaviateGateway gateway(String className, double alpha) {
         return new WeaviateGateway(client, embeddings, queryEmbeddings,
-                new WeaviateProperties(weaviate.scheme(), weaviate.host(), weaviate.port(), className, CONTEXT_VECTOR.equals(className)),
+                new WeaviateProperties(weaviate.scheme(), weaviate.host(), weaviate.port(), indexName(className), CONTEXT_VECTOR.equals(className)),
                 new CragProperties(K, 2, alpha, 3, 12, 3), tracing);
     }
 
@@ -98,7 +104,8 @@ class RagRetrievalEvalTest {
     @EnabledIfEnvironmentVariable(named = "RAG_RETRIEVAL_EVAL", matches = "true")
     void compares_the_retrieval_designs() throws Exception {
         QueryVariantGenerator generator = AiServices.create(QueryVariantGenerator.class, chatModel.getObject());
-        Map<String, Design> arms = arms();
+        boolean searchOnly = "search".equals(System.getenv("RAG_ARMS"));
+        Map<String, Design> arms = searchOnly ? searchArms() : arms();
         Map<String, EvalModels.Reformulations> pinned = RagEvalSupport.reformulations(RagEvalSupport.env("RAG_EVAL_PINNED", "none"));
         List<Map<String, Object>> rows = new ArrayList<>();
         for (GoldenCase golden : RagEvalSupport.cases(RagEvalSupport.setName())) {
@@ -106,7 +113,7 @@ class RagRetrievalEvalTest {
                 continue;
             }
             List<String> variants = new ArrayList<>(List.of(golden.query()));
-            List<String> generated = pinned.containsKey(golden.query()) ? pinned.get(golden.query()).variants()
+            List<String> generated = searchOnly ? List.of() : pinned.containsKey(golden.query()) ? pinned.get(golden.query()).variants()
                     : generator.generate(golden.query(), 2).variants();
             generated.stream().map(String::trim)
                     .filter(v -> !v.isBlank() && !v.equalsIgnoreCase(golden.query())).distinct().limit(2).forEach(variants::add);
@@ -130,9 +137,10 @@ class RagRetrievalEvalTest {
         result.put("date", LocalDate.now().toString());
         result.put("set", RagEvalSupport.setName());
         result.put("k", K);
+        result.put("embeddingModel", System.getenv().getOrDefault("AUTOOPS_LLM_EMBEDDING_MODEL_NAME", "gemini-embedding-2"));
         result.put("corpusCommit", RagEvalSupport.corpusCommit());
         result.put("cases", rows);
-        RagEvalSupport.write(RagEvalSupport.scripts().resolve("results").resolve("rag-retrieval-" + RagEvalSupport.setName() + ".json"), result);
+        RagEvalSupport.write(RagEvalSupport.scripts().resolve("results").resolve((searchOnly ? "ranking-" : "rag-retrieval-") + RagEvalSupport.setName() + RagEvalSupport.env("RAG_RESULT_SUFFIX", "") + ".json"), result);
         arms.keySet().forEach(name -> {
             List<Integer> ranks = rows.stream().map(r -> (int) ((Map<?, ?>) ((Map<?, ?>) r.get("arms")).get(name)).get("rank")).toList();
             System.out.printf("%-34s hit@1=%.2f hit@%d=%.2f MRR=%.2f%n", name, RetrievalMetrics.hitRate(ranks, 1), K,
@@ -141,6 +149,49 @@ class RagRetrievalEvalTest {
     }
 
     private record Design(CachedReranking retriever, BiFunction<String, List<String>, List<DocChunk>> search) {
+    }
+
+    // How much say the cross-encoder gets over the order of the search: none, all of it, or one vote next to the search's own.
+    private Map<String, Design> searchArms() {
+        WeaviateGateway gateway = gateway(PLAIN, 0.5);
+        Map<String, Design> arms = new LinkedHashMap<>();
+        for (double alpha : new double[]{0, 0.25, 0.5, 0.75, 1}) {
+            CachedReranking weighted = retriever(PLAIN, alpha);
+            arms.put(alpha == 0 ? "keyword" : alpha == 1 ? "vector" : alpha == 0.5 ? "hybrid" : "hybrid, alpha " + alpha,
+                    new Design(weighted, (q, v) -> weighted.candidates(q, K)));
+        }
+        addRerankings(arms, "", RagEvalSupport.reranking(gateway, models));
+        addRerankings(arms, "titled ", RagEvalSupport.reranking(gateway, models, "rerank",
+                RagEvalSupport.env("RAG_RERANKER_URL", "http://127.0.0.1:8089"), RagRetrievalEvalTest::titled));
+        alternative().ifPresent(other -> {
+            addRerankings(arms, other.name() + ": ", RagEvalSupport.reranking(gateway, models, "rerank-" + other.name(), other.url()));
+            addRerankings(arms, other.name() + ": titled ", RagEvalSupport.reranking(gateway, models, "rerank-" + other.name(),
+                    other.url(), RagRetrievalEvalTest::titled));
+        });
+        return arms;
+    }
+
+    private static String titled(DocChunk chunk) {
+        return chunk.section() + "\n" + chunk.text();
+    }
+
+    private static void addRerankings(Map<String, Design> arms, String prefix, CachedReranking retriever) {
+        for (int pool : new int[]{10, 20}) {
+            arms.put(prefix + "rerank@" + pool, new Design(retriever, (q, v) -> retriever.rerank(q, retriever.candidates(q, pool), K)));
+            arms.put(prefix + "vote@" + pool, new Design(retriever, (q, v) -> {
+                List<DocChunk> found = retriever.candidates(q, pool);
+                return first(RrfFusion.merge(List.of(found, retriever.rerank(q, found, pool))), K);
+            }));
+        }
+    }
+
+    private record Alternative(String name, String url) {
+    }
+
+    // Another model behind the same API, as name=url: see scripts/eval/rerank_proxy.py.
+    private static Optional<Alternative> alternative() {
+        return Optional.ofNullable(System.getenv("RAG_ALT_RERANKER")).map(spec -> spec.split("=", 2))
+                .map(spec -> new Alternative(spec[0], spec[1]));
     }
 
     private Map<String, Design> arms() {
@@ -169,15 +220,11 @@ class RagRetrievalEvalTest {
         }
         CachedReranking extended = retriever(EXTRA, 0.5);
         arms.put("extra documents: variants@20+rerank once", new Design(extended, (q, v) -> extended.rerank(q, fused(extended, v, 20), K)));
-        // Another model behind the same API, as name=url: see scripts/eval/rerank_proxy.py.
-        String alternative = System.getenv("RAG_ALT_RERANKER");
-        if (alternative != null) {
-            String name = alternative.substring(0, alternative.indexOf('='));
-            CachedReranking other = RagEvalSupport.reranking(gateway(PLAIN, 0.5), models, "rerank-" + name,
-                    alternative.substring(name.length() + 1));
-            arms.put(name + ": hybrid+rerank@20", new Design(other, (q, v) -> other.rerank(q, other.candidates(q, 20), K)));
-            arms.put(name + ": variants@20+rerank once", new Design(other, (q, v) -> other.rerank(q, fused(other, v, 20), K)));
-        }
+        alternative().ifPresent(other -> {
+            CachedReranking reranker = RagEvalSupport.reranking(gateway(PLAIN, 0.5), models, "rerank-" + other.name(), other.url());
+            arms.put(other.name() + ": hybrid+rerank@20", new Design(reranker, (q, v) -> reranker.rerank(q, reranker.candidates(q, 20), K)));
+            arms.put(other.name() + ": variants@20+rerank once", new Design(reranker, (q, v) -> reranker.rerank(q, fused(reranker, v, 20), K)));
+        });
         return arms;
     }
 

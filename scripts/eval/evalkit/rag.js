@@ -13,7 +13,7 @@ function ragPage() {
   const chosen = runs.find(r => r.arm === ragView.arm), sets = [...new Set(D.rag.runs.map(r => r.set))];
   return html`<h1 class="title">${D.story.rag.title}</h1><p class="lead">${D.story.rag.lead}</p>
     <div class="bar"><div class="seg" role="group" aria-label="Conjunto de preguntas">${sets.map(s => html`<button data-set="${s}" ${s === ragView.set ? new Html('aria-pressed="true"') : ""}>${D.rag.runs.find(r => r.set === s).setLabel}</button>`)}</div></div>
-    ${stageTable(runs)}${ragMatrix(chosen, runs)}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
+    ${stageTable(runs)}${ragMatrix(chosen, runs)}${rankingTable()}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
 }
 
 function stageTable(runs) {
@@ -36,6 +36,13 @@ function ragGrid(runs) {
   return html`<section><h2>Pregunta a pregunta</h2><p class="note">El recorrido completo de cada caso. Pulsa una fila para leer las respuestas y los fragmentos que tuvieron delante.</p>
     <div class="scroll" style="max-height:900px;overflow-y:auto"><table class="grid stick rgrid" style="--q:215px"><thead><tr><th></th>${runs.map(r => html`<th colspan="${STAGES.length + 1}" class="arm">${armOf(r.arm).label}</th>`)}</tr><tr><th></th>${runs.map(() => html`${STAGES.map(([, t]) => html`<th class="v"><span>${t}</span></th>`)}<th class="v end"><span><b>Resultado</b></span></th>`)}</tr></thead><tbody>${rows.map(row => { const head = row.category !== category && html`<tr><th class="group" colspan="${1 + runs.length * (STAGES.length + 1)}">${RAG_LABEL(row.category)}</th></tr>`; category = row.category;
       return html`${head}<tr class="pick" data-query="${row.query}" tabindex="0"><th class="r">${row.query}</th>${runs.map(r => { const x = of(r, row.query); return !x ? html`<td colspan="${STAGES.length + 1}" class="muted">sin medir</td>` : html`${STAGES.map(([k, t]) => html`<td data-tip="${t}">${mark(row.answerable ? x.stages[k] : null)}</td>`)}<td class="end"><span class="verdict ${x.fail ? D.rag.critical.includes(x.fail) ? "sev" : "mild" : "good"}">${x.fail || (row.answerable ? "correcta" : "se abstiene")}</span></td>`; })}</tr>`; })}</tbody></table></div></section>`;
+}
+
+function rankingTable() {
+  if (!D.rag.rankings.length) return "";
+  const titles = { synthetic: "Preguntas generadas a partir de los documentos", hard: "Preguntas difíciles, escritas a mano" };
+  return html`<section><h2>¿Ayuda un segundo modelo a ordenar lo que encuentra la búsqueda?</h2><p class="note">${D.story.rag.ranking}</p>${D.rag.rankings.map(r => html`<h3 style="margin-top:18px">${titles[r.set]}: ${r.n}</h3>
+    <div class="scroll"><table class="full"><thead><tr><th>Orden final</th><th class="num">1.º</th><th class="num">Entre 5</th><th></th><th class="num">MRR</th><th class="num">Encuentra de más</th><th class="num">Pierde</th><th class="num">p</th></tr></thead><tbody>${r.arms.map(a => html`<tr class="${a.base || a.chosen ? "on" : ""}"><td style="min-width:230px">${a.label}${a.base && html`<span class="tag">referencia</span>`}${a.chosen && html`<span class="tag app">elegido</span>`}</td><td class="num">${pct(a.hit1.rate)}</td><td class="num">${pct(a.hit5.rate)}</td><td>${interval(a.hit5, Math.min(...r.arms.map(x => Math.floor(10 * x.hit5.ci[0]) / 10)))}</td><td class="num">${dec(a.mrr)}</td><td class="num">${a.gained || "–"}</td><td class="num">${a.lost || "–"}</td><td class="num">${a.base ? "" : a.p < .001 ? "< 0,001" : dec(a.p, 3)}</td></tr>`)}</tbody></table></div>`)}<p class="note" style="margin-top:12px">${D.story.rag.rankingLimits}</p></section>`;
 }
 
 function retrievalTable() {

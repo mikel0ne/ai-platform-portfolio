@@ -226,6 +226,9 @@ def figure(source, suites, sections, rag):
     if "rag" in source:
         run = next((r for r in rag["runs"] if r["id"] == source["rag"]), None)
         return run and (run["stats"]["stages"].get(source["metric"]) or run["stats"][source["metric"]])
+    if "ranking" in source:
+        arms = next((r["arms"] for r in rag["rankings"] if r["set"] == source["ranking"]), ())
+        return next((a[source["metric"]] for a in arms if a["id"] == source["arm"]), None)
     if "section" in source:
         group = next((g for g in sections[source["section"]]["groups"] if g["id"] == source["group"]), None)
         return group and stats.rate(*group["always"])

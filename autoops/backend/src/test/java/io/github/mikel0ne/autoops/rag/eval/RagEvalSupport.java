@@ -5,13 +5,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.openai.OpenAiChatModel;
 import io.github.mikel0ne.autoops.rag.Chunk;
 import io.github.mikel0ne.autoops.rag.Chunker;
 import io.github.mikel0ne.autoops.rag.DocChunk;
-import io.github.mikel0ne.autoops.rag.DocRetriever;
 import io.github.mikel0ne.autoops.rag.WeaviateGateway;
 import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
+import io.github.mikel0ne.autoops.rag.rerank.Reranker;
 import io.github.mikel0ne.autoops.rag.source.SourceDocument;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -23,10 +26,12 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -40,7 +45,8 @@ final class RagEvalSupport {
     static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
             .setSerializationInclusion(JsonInclude.Include.NON_NULL);
     private static final Pattern H1 = Pattern.compile("(?m)^#\\s+(.+)$");
-    private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json", "blind", "rag-golden-blind.json");
+    private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json", "blind", "rag-golden-blind.json",
+            "synthetic", "rag-synthetic.json");
 
     private RagEvalSupport() {
     }
@@ -54,10 +60,21 @@ final class RagEvalSupport {
                     environment.getRequiredProperty("autoops.llm.embedding-model-name"));
         }
 
+        // Any OpenAI-compatible endpoint, to compare two designs when the daily quota of the deployed model is gone.
         @Bean
         @Primary
-        DocRetriever cachedReranking(WeaviateGateway gateway, EvalModels models) {
-            return reranking(gateway, models);
+        @ConditionalOnProperty("RAG_EVAL_ENDPOINT")
+        ChatModel evalChatModel(Environment environment) {
+            return OpenAiChatModel.builder().baseUrl(environment.getRequiredProperty("RAG_EVAL_ENDPOINT")).apiKey(environment.getRequiredProperty("RAG_EVAL_API_KEY"))
+                    .modelName(environment.getRequiredProperty("autoops.llm.chat-model-name")).temperature(0.0).maxTokens(4000).timeout(Duration.ofSeconds(120)).maxRetries(0).build();
+        }
+
+        // The deployed model behind scripts/eval/rerank_proxy.py, so its scores are saved and a run can be repeated.
+        @Bean
+        @Primary
+        Reranker cachedReranker(WeaviateGateway gateway, EvalModels models) {
+            CachedReranking cached = reranking(gateway, models, "rerank-bge-reranker-base", env("RAG_BGE_URL", "http://127.0.0.1:8090"));
+            return (question, chunks) -> cached.rerank(question, chunks, chunks.size());
         }
     }
 
@@ -66,7 +83,11 @@ final class RagEvalSupport {
     }
 
     static CachedReranking reranking(WeaviateGateway gateway, EvalModels models, String folder, String url) {
-        return new CachedReranking(gateway, models, work().resolve("cache").resolve(folder), url);
+        return reranking(gateway, models, folder, url, DocChunk::text);
+    }
+
+    static CachedReranking reranking(WeaviateGateway gateway, EvalModels models, String folder, String url, Function<DocChunk, String> reading) {
+        return new CachedReranking(gateway, models, work().resolve("cache").resolve(folder), url, reading);
     }
 
     static Path scripts() {
