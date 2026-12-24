@@ -27,6 +27,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
 import java.util.List;
@@ -107,11 +108,11 @@ public class ChatModelConfig {
             delegate = new FallbackChatModel(
                     providerModel(role, modelName, temperature, thinkingLevel, properties, 0),
                     withRetries(role, providerModel(role, fallbackProperties.model(), temperature, thinkingLevel,
-                            properties, properties.maxRetries())),
+                            properties, clientRetries(properties))),
                     breaker, usageKey);
         } else {
             delegate = withRetries(role,
-                    providerModel(role, modelName, temperature, thinkingLevel, properties, properties.maxRetries()));
+                    providerModel(role, modelName, temperature, thinkingLevel, properties, clientRetries(properties)));
         }
 
         if (cacheProperties.isCacheEnabled()) {
@@ -125,6 +126,11 @@ public class ChatModelConfig {
         }
     }
 
+    // The client's own retries would multiply those of RetryingChatModel and burn the free-tier quota.
+    int clientRetries(LangChain4jProperties properties) {
+        return retryProperties.enabled() ? 0 : properties.maxRetries();
+    }
+
     private ChatModel withRetries(String role, ChatModel model) {
         return retryProperties.enabled()
                 ? new RetryingChatModel(model, failureClassifier, retryProperties.policy(), role)
@@ -134,18 +140,15 @@ public class ChatModelConfig {
     private ChatModel providerModel(String role, String modelName, double temperature, String thinkingLevel,
                                     LangChain4jProperties properties, int maxRetries) {
         if (modelName.startsWith("gemma")) {
-            log.info("Initialising Gemma [{}] via the OpenAI-compatible Google AI Studio endpoint "
-                    + "(model: {}, temperature: {}, timeout: {}s, retries: {})",
-                    role, modelName, temperature, properties.timeout().toSeconds(), maxRetries);
-            return OpenAiChatModel.builder()
-                    .apiKey(properties.apiKey())
-                    .baseUrl(GOOGLE_OPENAI_BASE_URL)
-                    .modelName(modelName)
-                    .temperature(temperature)
-                    .timeout(properties.timeout())
-                    .maxRetries(maxRetries)
-                    .listeners(List.of(langfuseListener(role)))
-                    .build();
+            return openAiModel(role, modelName, temperature, properties, maxRetries,
+                    GOOGLE_OPENAI_BASE_URL, properties.apiKey());
+        }
+        if (!properties.servedByGoogle(modelName)) {
+            LangChain4jProperties.OpenAiCompatible endpoint = properties.openaiCompatible();
+            Assert.hasText(endpoint.baseUrl(), () -> "Model " + modelName
+                    + " is not served by Google: set langchain4j.gemini.openai-compatible.base-url and api-key");
+            return openAiModel(role, modelName, temperature, properties, maxRetries,
+                    endpoint.baseUrl(), endpoint.apiKey());
         }
 
         GeminiThinkingLevel level = parseThinkingLevel(thinkingLevel);
@@ -165,6 +168,21 @@ public class ChatModelConfig {
             builder.thinkingConfig(GeminiThinkingConfig.builder().thinkingLevel(level).build());
         }
         return builder.build();
+    }
+
+    private ChatModel openAiModel(String role, String modelName, double temperature, LangChain4jProperties properties,
+                                  int maxRetries, String baseUrl, String apiKey) {
+        log.info("Initialising [{}] via the OpenAI-compatible endpoint {} (model: {}, temperature: {}, timeout: {}s, "
+                + "retries: {})", role, baseUrl, modelName, temperature, properties.timeout().toSeconds(), maxRetries);
+        return OpenAiChatModel.builder()
+                .apiKey(apiKey)
+                .baseUrl(baseUrl)
+                .modelName(modelName)
+                .temperature(temperature)
+                .timeout(properties.timeout())
+                .maxRetries(maxRetries)
+                .listeners(List.of(langfuseListener(role)))
+                .build();
     }
 
     // One listener per role tells the four temperatures apart in Langfuse; with Langfuse off the tracer is a no-op.

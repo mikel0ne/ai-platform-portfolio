@@ -11,7 +11,12 @@ public record LangChain4jProperties(
         Duration timeout,
         Integer maxRetries,
         Temperatures temperatures,
-        ThinkingLevels thinkingLevels) {
+        ThinkingLevels thinkingLevels,
+        OpenAiCompatible openaiCompatible) {
+
+    public record OpenAiCompatible(String baseUrl, String apiKey) {
+    }
+
     public record Temperatures(Double deterministic, Double ticket, Double response, Double chat) {
         public Temperatures {
             if (deterministic == null) {
@@ -54,5 +59,13 @@ public record LangChain4jProperties(
         if (thinkingLevels == null) {
             thinkingLevels = new ThinkingLevels(null, null, null, null);
         }
+        if (openaiCompatible == null) {
+            openaiCompatible = new OpenAiCompatible(null, null);
+        }
+    }
+
+    // Google serves gemini-* and gemma-*; any other model needs its own OpenAI-compatible endpoint.
+    public boolean servedByGoogle(String model) {
+        return model.startsWith("gemini") || model.startsWith("gemma");
     }
 }
