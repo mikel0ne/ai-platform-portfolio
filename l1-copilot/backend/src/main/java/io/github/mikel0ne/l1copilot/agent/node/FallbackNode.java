@@ -30,8 +30,16 @@ public class FallbackNode implements NodeAction<SupportState> {
             + "consultar el envío, cancelarlo, devolverlo o abrir una incidencia, o resolver una "
             + "duda general. Si prefiere empezar de cero, puede volver al menú principal.";
 
+    private static final String DRAFT_PENDING = "Hecho: el mensaje del usuario no confirma ni descarta con "
+            + "claridad el borrador de incidencia, que sigue pendiente y la interfaz vuelve a mostrar justo debajo. "
+            + "Todavía no se ha creado nada: para crearla hay que pulsar el botón de confirmar; para cambiarla, "
+            + "escribir qué falta.";
+
     @Override
     public Map<String, Object> apply(SupportState state) {
+        if (state.awaiting() == Awaiting.TICKET_CONFIRM) {
+            return Map.of(SupportState.TOOL_RESULT, DRAFT_PENDING, SupportState.PENDING_TICKET, true);
+        }
         int attempts = state.clarifyAttempts();
         log.debug("---FALLBACK--- clarifyAttempts={}", attempts);
 

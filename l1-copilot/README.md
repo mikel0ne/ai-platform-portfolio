@@ -89,6 +89,11 @@ Other choices visible in the code:
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back
   off 2 s, 4 s, 8 s; a per-minute 429 waits the window the provider reports (70 s at most); a daily 429 or an
   invalid request fails at once. Gemma's free tier (16,000 input tokens per minute) needs it.
+- **A receipt the model cannot lose**: once a cancellation, return or ticket is committed, code writes the reply. A model
+  that fails at that point used to turn a finished action into a 503, and the customer would try again.
+- **Confirmations are idempotent**: each ticket draft has a unique key in the database, orders are locked while they
+  change, and the turns of a conversation run one at a time. Twelve parallel clicks used to open nine tickets; now one
+  (`ParallelConfirmationTest`).
 - **Clef judges with a Gemini fallback** (`copilot.safety-judge`, `copilot.verifier`, `copilot.resilience.circuit-breaker`):
   the safety judge (prompt v2b, threshold 0.02) and the verifier run on Cloudflare Workers AI `clef-2`. When Clef fails
   (429, 5xx, timeout, unreadable answer) the same call is answered by Gemini; after 3 consecutive failures the circuit opens

@@ -14,10 +14,24 @@ export type Intent = 'TRACKING' | 'CANCEL' | 'RETURN' | 'SUPPORT' | 'TICKETS' | 
   | 'JAILBREAK' | 'JAILBREAK_FINAL';
 
 // Explicit user actions (card and button clicks) travel as structured fields, never as chat text.
-export type UiAction = 'PICK_ORDER' | 'CONFIRM_CANCEL' | 'ABORT_CANCEL' | 'CONFIRM_RETURN' | 'ABORT_RETURN';
+export type UiAction = 'PICK_ORDER' | 'CONFIRM_CANCEL' | 'ABORT_CANCEL' | 'CONFIRM_RETURN' | 'ABORT_RETURN'
+  | 'CONFIRM_TICKET' | 'ABORT_TICKET';
+
+// Ticket actions point at the draft the card showed; every other one points at an order.
+export function targetsDraft(action: UiAction): boolean {
+  return action === 'CONFIRM_TICKET' || action === 'ABORT_TICKET';
+}
+
+export interface TicketPreview {
+  subject: string;
+  description: string;
+  orderId?: number | null;
+}
 
 export interface ConfirmAction {
-  orderId: number;
+  orderId?: number | null;
+  draftId?: number | null;
+  ticket?: TicketPreview | null;
   title: string;
   warning: string;
   confirmLabel: string;
@@ -56,7 +70,7 @@ export interface ReturnCard {
   code: string;
   description: string;
   status: string;
-  createdAt: string;
+  createdAt?: string | null;
 }
 
 export interface ReturnLabel {
@@ -68,15 +82,16 @@ export interface ReturnLabel {
   destinationName: string;
   destinationAddress: string;
   barcode: string;
-  createdAt: string;
+  createdAt?: string | null;
 }
 
 export interface ChatRequest {
   conversationId: string;
-  // Either message, or action together with orderId; the backend rejects both at once.
+  // Either message, or action together with the orderId or draftId it targets; the backend rejects both at once.
   message?: string;
   action?: UiAction;
   orderId?: number;
+  draftId?: number;
 }
 
 export interface ChatResponse {
@@ -103,5 +118,5 @@ export interface ChatMessage {
   returns?: ReturnCard[];
   confirm?: ConfirmAction | null;
   // The card or button pressed on this message; the rest of its group stays disabled.
-  chosen?: { action: UiAction; orderId: number };
+  chosen?: { action: UiAction; targetId: number };
 }

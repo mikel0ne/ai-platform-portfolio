@@ -29,6 +29,7 @@ public class CancelExecNode implements NodeAction<SupportState> {
         CancellationResult result = orderService.cancelOrder(orderId, state.userId());
         return Map.of(
                 SupportState.TOOL_RESULT, result.reason(),
+                SupportState.RECEIPT, result.cancelled() ? Receipts.cancelled(orderId, state.treatment()) : "",
                 SupportState.RESOLVED, result.cancelled(),
                 SupportState.ORDER_ID, AgentState.MARK_FOR_REMOVAL,
                 SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL,

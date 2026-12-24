@@ -132,7 +132,7 @@ class RouterFailureE2eEvalTest {
         Set<Intent> offered = EnumSet.noneOf(Intent.class);
         end.pendingCancelId().ifPresent(id -> offered.add(Intent.CANCEL));
         end.pendingReturnId().ifPresent(id -> offered.add(Intent.RETURN));
-        if (end.awaiting() == Awaiting.TICKET_INFO) {
+        if (end.awaiting().preparingTicket()) {
             offered.add(Intent.SUPPORT);
         }
         boolean judged = end.toolResult().startsWith("CLARIFY:");
@@ -169,7 +169,7 @@ class RouterFailureE2eEvalTest {
         when(orderService.requestReturn(any(), any())).thenAnswer(inv -> new ReturnResult(
                 inv.getArgument(0), true, "RET-1", "Devolución iniciada"));
         when(ticketService.listTickets(any())).thenReturn(List.of());
-        when(ticketService.createTicket(any(), any(), any(), any()))
+        when(ticketService.createTicket(any(), any(), any(), any(), any()))
                 .thenReturn(new TicketCreated(1L, "Incidencia", "OPEN", Instant.now()));
     }
 

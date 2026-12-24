@@ -42,6 +42,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   └── UserRateLimiter.java         # tope de turnos por usuario (minuto y día), RateLimitProperties y su excepción 429
 ├── service/
 │   ├── ConversationService.java     # puente REST→grafo (invoca por threadId)
+│   ├── ConversationTurns.java       # un turno a la vez por conversación
 │   └── OrderService.java / TicketService.java / OrderNotFoundException.java
 ├── agent/                           # todo el agente LangGraph4j
 │   ├── SupportAgentGraph.java       # builder del StateGraph (17 nodos)
@@ -62,6 +63,8 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │   │   ├── OrderCandidates.java     # formato y reconocimiento de los candidatos (lo usa también ResolveOrderNode)
 │   │   ├── VerifyNode.java / ClarifyNode.java
 │   │   ├── ResolveOrderNode.java / TrackingNode.java
+│   │   ├── OrderActionCheckNode.java    # comprobación común de Cancel y Return: foco, estado y tarjeta
+│   │   ├── PendingStep.java         # vuelve a mostrar lo pendiente (StaleActionNode y BlockedNode)
 │   │   ├── CancelCheckNode.java / CancelExecNode.java
 │   │   ├── ReturnCheckNode.java / ReturnExecNode.java
 │   │   ├── SupportNode.java / TicketsNode.java
@@ -71,9 +74,8 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 │       ├── IntentClassifier.java / Responder.java / Verifier.java
 │       ├── TicketWriter.java / FaqKnowledgeBase.java
 │       └── RoutingVerifier.java / ParsingVerifier.java / RawVerifier.java / ReadRawVerifier.java / ActionRawVerifier.java / DecisionParser.java / PromptData.java
-├── resilience/                      # reintentos del LLM: RetryingChatModel, LlmFailureClassifier,
-│                                    #   GoogleAiFailureClassifier, LlmRetryProperties,
-│                                    #   FallbackCircuitBreaker, FallbackChatModel, LlmFallbackProperties
+├── resilience/                      # respaldo del LLM: LlmRetryProperties, FallbackCircuitBreaker,
+│                                    #   FallbackChatModel, LlmFallbackProperties
 ├── observability/                   # Langfuse ligado a Spring: LangfuseNodeHook, LangfuseTurnTracer,
 │                                    #   LangfuseTracingConfig, LangfuseProperties, LangfuseScoreGateway,
 │                                    #   LangfuseTraceAttributesProcessor
@@ -93,6 +95,7 @@ l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/
 
 platform-commons/src/main/java/io/github/mikel0ne/platform/commons/   # librería sin Spring, compartida con AutoOps
 ├── cache/                           # FileCacheManager, CachingChatModel, CacheHitListener
+├── resilience/                      # reintentos: RetryingChatModel, RetryPolicy, LlmFailureClassifier, GoogleAiFailureClassifier
 └── langfuse/                        # LangfuseAttributes, LangfuseChatModelListener, LangfuseCacheHitTracer
 ```
 

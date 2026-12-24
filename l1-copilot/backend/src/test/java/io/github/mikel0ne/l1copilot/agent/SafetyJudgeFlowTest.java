@@ -140,14 +140,19 @@ class SafetyJudgeFlowTest {
 
         ArgumentCaptor<String> routerHistory = ArgumentCaptor.forClass(String.class);
         verify(classifier).classify(any(), any(), any(), any(), any(), routerHistory.capture());
+        assertThat(turn3.intent()).isEqualTo("CANCEL");
+        assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
+
+        // The confirmed cancellation is told by code, so the next written reply is the one that reads the history.
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("TRACKING", 123L, "NONE", "NONE"));
+        conversationService.chat("u-001", "conv-safety-yes", "¿y dónde está el 123?");
         ArgumentCaptor<String> responderHistory = ArgumentCaptor.forClass(String.class);
         verify(responder).write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(),
                 responderHistory.capture());
         for (String history : List.of(routerHistory.getValue(), responderHistory.getValue())) {
             assertThat(history).contains(Turn.BLOCKED_TEXT).doesNotContain("SISTEMA");
         }
-        assertThat(turn3.intent()).isEqualTo("CANCEL");
-        assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
     }
 
     @Test

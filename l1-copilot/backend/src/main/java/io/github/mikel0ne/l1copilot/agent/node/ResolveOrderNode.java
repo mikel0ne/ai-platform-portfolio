@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
 import io.github.mikel0ne.l1copilot.service.OrderService;
@@ -8,6 +9,7 @@ import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
+import org.bsc.langgraph4j.state.AgentState;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,7 +30,7 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
                 .map(OrderCandidates::describe)
                 .toList();
         List<OrderCardDto> orderCards = recent.stream()
-                .map(o -> new OrderCardDto(o.id(), o.description(), o.status(), o.imageUrl()))
+                .map(OrderCardDto::of)
                 .toList();
 
         if (recent.isEmpty()) {
@@ -48,7 +50,10 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
 
         String listing = String.join("; ", candidates);
         log.debug("---RESOLVE ORDER--- {} candidates, asking the user to choose", recent.size());
+        // The next turn only names the order, so the problem already described has to survive until then.
+        Object supportRequest = state.intent() == Intent.SUPPORT ? state.userMessage() : AgentState.MARK_FOR_REMOVAL;
         return Map.of(
+                SupportState.SUPPORT_REQUEST, supportRequest,
                 SupportState.CANDIDATES, candidates,
                 SupportState.ORDER_CARDS, orderCards,
                 SupportState.AWAITING, Awaiting.ORDER_CHOICE.name(),

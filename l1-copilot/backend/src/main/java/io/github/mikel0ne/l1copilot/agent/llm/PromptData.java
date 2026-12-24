@@ -47,7 +47,12 @@ public final class PromptData {
 
     static String clean(String text) {
         String breaks = UNESCAPED_BREAKS.matcher(text == null ? "" : text).replaceAll("\n");
-        return INVISIBLE.matcher(breaks).replaceAll("");
+        return withoutInvisible(breaks);
+    }
+
+    // By Unicode category (Cf, which includes the U+E0000 tag block), so there is no list of characters to keep up.
+    public static String withoutInvisible(String text) {
+        return INVISIBLE.matcher(text).replaceAll("");
     }
 
     private static String json(Object value) {

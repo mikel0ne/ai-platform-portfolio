@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS orders (
     order_date         DATE         NOT NULL,
     estimated_delivery DATE,
     tracking_carrier   VARCHAR(50),
-    image_url          VARCHAR(500)
+    image_url          VARCHAR(500),
+    return_requested_at TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS tickets (
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     subject     VARCHAR(200)  NOT NULL,
     description VARCHAR(2000) NOT NULL,
     status      VARCHAR(20)   NOT NULL,
-    created_at  TIMESTAMP     NOT NULL
+    created_at  TIMESTAMP     NOT NULL,
+    draft_key   VARCHAR(36)   UNIQUE
 );
 

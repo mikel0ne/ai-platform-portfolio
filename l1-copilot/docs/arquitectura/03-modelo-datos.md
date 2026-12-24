@@ -24,6 +24,7 @@ erDiagram
         date estimated_delivery
         varchar tracking_carrier "nullable"
         varchar image_url "nullable; foto del producto para las tarjetas"
+        timestamp return_requested_at "nullable; cuándo se inició la devolución"
     }
     TICKETS {
         bigint id PK
@@ -230,7 +231,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     subject     VARCHAR(200)  NOT NULL,
     description VARCHAR(2000) NOT NULL,
     status      VARCHAR(20)   NOT NULL,
-    created_at  TIMESTAMP     NOT NULL
+    created_at  TIMESTAMP     NOT NULL,
+    draft_key   VARCHAR(36)   UNIQUE      -- borrador confirmado: confirmarlo dos veces no abre dos incidencias
 );
 ```
 

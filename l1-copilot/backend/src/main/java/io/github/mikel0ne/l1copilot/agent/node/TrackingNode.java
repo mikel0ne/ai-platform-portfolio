@@ -3,7 +3,6 @@ package io.github.mikel0ne.l1copilot.agent.node;
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
-import io.github.mikel0ne.l1copilot.dto.ReturnCardDto;
 import io.github.mikel0ne.l1copilot.dto.result.ShipmentStatus;
 import io.github.mikel0ne.l1copilot.service.OrderNotFoundException;
 import io.github.mikel0ne.l1copilot.service.OrderService;
@@ -41,7 +40,8 @@ public class TrackingNode implements NodeAction<SupportState> {
             updates.put(SupportState.AWAITING, Awaiting.NOTHING.name());
 
             if (OrderStatus.RETURN_REQUESTED.name().equals(s.status())) {
-                updates.put(SupportState.RETURN_CARDS, List.of(returnCard(orderId, s.description())));
+                updates.put(SupportState.RETURN_CARDS,
+                        orderService.findReturnCard(orderId, state.userId()).stream().toList());
                 updates.put(SupportState.TOOL_RESULT, String.format(
                         "El pedido #%d '%s' tiene una DEVOLUCIÓN ya iniciada. El envío original ya se "
                         + "entregó, así que NO menciones su fecha de entrega: lo relevante ahora es la "
@@ -67,9 +67,5 @@ public class TrackingNode implements NodeAction<SupportState> {
                     SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL,
                     SupportState.AWAITING, Awaiting.NOTHING.name());
         }
-    }
-
-    private ReturnCardDto returnCard(Long orderId, String description) {
-        return ReturnCardDto.requested(orderId, description);
     }
 }

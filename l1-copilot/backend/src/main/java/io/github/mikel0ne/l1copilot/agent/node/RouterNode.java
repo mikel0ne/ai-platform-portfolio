@@ -18,6 +18,7 @@ import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
+import org.bsc.langgraph4j.state.AgentState;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -45,13 +46,31 @@ public class RouterNode implements NodeAction<SupportState> {
         if (state.blockedStreak() > 0) {
             updates.put(SupportState.BLOCKED_STREAK, 0);
         }
+        if (state.awaiting() == Awaiting.ORDER_CHOICE) {
+            updates.put(SupportState.CHOICE_FOR, state.suspendedIntent().orElse(state.intent()).name());
+        }
         boolean offerAccepted = state.offeredIntent()
                 .filter(offered -> offered.name().equals(updates.get(SupportState.INTENT)))
                 .isPresent();
-        if (state.offeredIntent().isPresent() && !offerAccepted) {
+        if (offerAccepted) {
+            focusAcceptedOrder(state, updates);
+        } else if (state.offeredIntent().isPresent()) {
             updates.put(SupportState.OFFERED_INTENT, Intent.NONE.name());
         }
+        if (state.offeredOrderId().isPresent()) {
+            updates.put(SupportState.OFFERED_ORDER_ID, 0L);
+        }
         return updates;
+    }
+
+    // An accepted offer skips the verifier, the node that would otherwise turn the proposed order into the focus.
+    private static void focusAcceptedOrder(SupportState state, Map<String, Object> updates) {
+        Object named = updates.get(SupportState.PROPOSED_ORDER_ID);
+        Object order = named != null ? named : state.offeredOrderId().orElse(null);
+        if (order != null) {
+            updates.put(SupportState.ORDER_ID, order);
+            updates.put(SupportState.CANDIDATES, AgentState.MARK_FOR_REMOVAL);
+        }
     }
 
     private Map<String, Object> route(SupportState state) {
@@ -132,7 +151,7 @@ public class RouterNode implements NodeAction<SupportState> {
             return classifier.classify(
                     state.userMessage(),
                     effectiveCurrent.name(),
-                    state.awaiting().name(),
+                    state.awaiting().asSeenByRouter().name(),
                     describeCandidates(state),
                     describeFocus(state),
                     IntentClassifier.fenceSafe(history.classifier().render(state.history())));

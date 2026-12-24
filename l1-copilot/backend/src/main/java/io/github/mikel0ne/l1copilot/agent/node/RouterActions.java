@@ -9,30 +9,28 @@ import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.state.AgentState;
 
 import java.util.Map;
-import java.util.Set;
 
 // Explicit actions are decided here from the structured fields and the stored state alone: no router model, no judge, no verifier.
 @Slf4j
 final class RouterActions {
-
-    private static final Set<Intent> ORDER_INTENTS =
-            Set.of(Intent.TRACKING, Intent.CANCEL, Intent.RETURN, Intent.SUPPORT);
 
     private RouterActions() {
     }
 
     // An action that does not match the pending step comes back as an empty update, which the graph routes to stale_action.
     static Map<String, Object> resolve(UiAction action, SupportState state) {
-        long orderId = state.actionOrderId();
+        long targetId = state.actionTargetId();
         Map<String, Object> accepted = switch (action) {
-            case PICK_ORDER -> pick(state, orderId);
-            case CONFIRM_CANCEL -> answer(state, Intent.CANCEL, Awaiting.CANCEL_CONFIRM, orderId, Confirmation.YES);
-            case ABORT_CANCEL -> answer(state, Intent.CANCEL, Awaiting.CANCEL_CONFIRM, orderId, Confirmation.NO);
-            case CONFIRM_RETURN -> answer(state, Intent.RETURN, Awaiting.RETURN_CONFIRM, orderId, Confirmation.YES);
-            case ABORT_RETURN -> answer(state, Intent.RETURN, Awaiting.RETURN_CONFIRM, orderId, Confirmation.NO);
+            case PICK_ORDER -> pick(state, targetId);
+            case CONFIRM_CANCEL -> answer(state, Intent.CANCEL, Awaiting.CANCEL_CONFIRM, targetId, Confirmation.YES);
+            case ABORT_CANCEL -> answer(state, Intent.CANCEL, Awaiting.CANCEL_CONFIRM, targetId, Confirmation.NO);
+            case CONFIRM_RETURN -> answer(state, Intent.RETURN, Awaiting.RETURN_CONFIRM, targetId, Confirmation.YES);
+            case ABORT_RETURN -> answer(state, Intent.RETURN, Awaiting.RETURN_CONFIRM, targetId, Confirmation.NO);
+            case CONFIRM_TICKET -> answerTicket(state, targetId, Confirmation.YES);
+            case ABORT_TICKET -> answerTicket(state, targetId, Confirmation.NO);
         };
         log.debug("---ROUTER--- explicit action {} #{} awaiting={} -> {}",
-                action, orderId, state.awaiting(), accepted.isEmpty() ? "rejected" : "accepted");
+                action, targetId, state.awaiting(), accepted.isEmpty() ? "rejected" : "accepted");
         return accepted;
     }
 
@@ -40,7 +38,7 @@ final class RouterActions {
     private static Map<String, Object> pick(SupportState state, long orderId) {
         Intent request = state.suspendedIntent().orElse(state.intent());
         if (state.awaiting() != Awaiting.ORDER_CHOICE
-                || !ORDER_INTENTS.contains(request)
+                || !request.targetsOrder()
                 || !OrderCandidates.lists(state.candidates(), orderId)) {
             return Map.of();
         }
@@ -48,6 +46,20 @@ final class RouterActions {
                 SupportState.INTENT, request.name(),
                 SupportState.ORDER_ID, orderId,
                 SupportState.AWAITING, Awaiting.NOTHING.name(),
+                SupportState.SUSPENDED_INTENT, AgentState.MARK_FOR_REMOVAL,
+                SupportState.CLARIFY_ATTEMPTS, 0,
+                SupportState.ACTION_ACCEPTED, true);
+    }
+
+    // Each draft has its own id, so a button over an older version of the text never creates the current one.
+    private static Map<String, Object> answerTicket(SupportState state, long draftId, Confirmation confirmation) {
+        if (state.awaiting() != Awaiting.TICKET_CONFIRM || state.ticketPreview().isEmpty()
+                || state.ticketPreviewId() != draftId) {
+            return Map.of();
+        }
+        return Map.of(
+                SupportState.INTENT, Intent.SUPPORT.name(),
+                SupportState.CONFIRMATION, confirmation.name(),
                 SupportState.SUSPENDED_INTENT, AgentState.MARK_FOR_REMOVAL,
                 SupportState.CLARIFY_ATTEMPTS, 0,
                 SupportState.ACTION_ACCEPTED, true);

@@ -42,17 +42,22 @@ final class RouterTurn {
     }
 
     boolean isDigression() {
-        return intent == Intent.FAQ || intent == Intent.CHATTY;
+        return intent.isDigression();
     }
 
-    // These intents never act on an order, so an orderId they carry must not become the focus the next turn inherits.
     boolean isInformational() {
-        return intent == Intent.OTHER || intent == Intent.TICKETS || intent == Intent.FAQ
-                || intent == Intent.CHATTY;
+        return intent.isInformational();
     }
 
     boolean abandonsTicketGate() {
-        return state.awaiting() == Awaiting.TICKET_INFO && intent != Intent.SUPPORT && intent != Intent.NONE;
+        return state.awaiting().preparingTicket() && intent != Intent.SUPPORT && intent != Intent.NONE
+                && !leavesDraftedTicketPending();
+    }
+
+    // Text that asks for nothing recognisable is no reason to throw away an incident ready to be confirmed.
+    private boolean leavesDraftedTicketPending() {
+        return state.awaiting() == Awaiting.TICKET_CONFIRM && intent == Intent.OTHER
+                && Confirmation.fromState(decision.confirmation()) != Confirmation.NO;
     }
 
     boolean leavesStaleTicketDraft() {
@@ -95,6 +100,7 @@ final class RouterTurn {
 
     void dropTicketDraft() {
         updates.put(SupportState.TICKET_DRAFT, AgentState.MARK_FOR_REMOVAL);
+        updates.put(SupportState.TICKET_PREVIEW, AgentState.MARK_FOR_REMOVAL);
     }
 
     void setAwaiting(Awaiting value) {

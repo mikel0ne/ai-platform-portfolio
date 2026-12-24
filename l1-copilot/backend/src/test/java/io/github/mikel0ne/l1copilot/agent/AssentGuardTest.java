@@ -82,10 +82,24 @@ class AssentGuardTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Awaiting.class, names = "NOTHING", mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(value = Awaiting.class, names = {"NOTHING", "TICKET_CONFIRM"}, mode = EnumSource.Mode.EXCLUDE)
     @DisplayName("While something is really awaited the decision is untouched: confirmations keep working")
     void realPendingStateIsUntouched(Awaiting awaiting) {
         assertThat(AssentGuard.apply(FORCED_CANCEL, awaiting, Optional.empty(), "sí")).isSameAs(FORCED_CANCEL);
+    }
+
+    @Test
+    @DisplayName("Over a drafted incident only a bare assent confirms it, never the router model")
+    void onlyABareAssentConfirmsADraftedIncident() {
+        RouterDecision llm = new RouterDecision("SUPPORT", null, "YES", "NONE", true);
+
+        RouterDecision assent = AssentGuard.apply(FORCED_CANCEL, Awaiting.TICKET_CONFIRM, Optional.empty(), "sí");
+        RouterDecision text = AssentGuard.apply(llm, Awaiting.TICKET_CONFIRM, Optional.empty(), "sí, y además no carga");
+
+        assertThat(assent.intent()).isEqualTo("SUPPORT");
+        assertThat(assent.confirmation()).isEqualTo("YES");
+        assertThat(text.intent()).isEqualTo("SUPPORT");
+        assertThat(text.confirmation()).isEqualTo("NONE");
     }
 
     @Test

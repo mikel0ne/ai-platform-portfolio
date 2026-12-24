@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -12,7 +13,7 @@ type State =
 
 @Component({
   selector: 'app-return-label',
-  imports: [],
+  imports: [DatePipe],
   template: `
     <main class="return-page">
       @if (label(); as l) {
@@ -46,6 +47,9 @@ type State =
             <span class="addr-label">Artículo a devolver</span>
             <p class="product-name">{{ l.orderDescription }}</p>
             <p class="order-ref">Pedido original #{{ l.id }}</p>
+            @if (l.createdAt) {
+              <p class="order-ref">Devolución solicitada el {{ l.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+            }
           </section>
 
           <section class="barcode">

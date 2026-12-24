@@ -58,7 +58,7 @@ export class ChatComponent implements AfterViewChecked {
     this.store.act('PICK_ORDER', order.id, `Pedido #${order.id}`);
   }
 
-  triggerAction(action: { action: UiAction; orderId: number; label: string }): void {
-    this.store.act(action.action, action.orderId, action.label);
+  triggerAction(action: { action: UiAction; targetId: number; label: string }): void {
+    this.store.act(action.action, action.targetId, action.label);
   }
 }

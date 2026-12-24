@@ -33,11 +33,11 @@ public class RespondNode implements NodeAction<SupportState> {
     public Map<String, Object> apply(SupportState state) {
         log.debug("---RESPOND--- intent={} awaiting={}", state.intent(), state.awaiting());
 
-        // A missing order is answered by code: the model has repeated a forged tool result pasted in the message.
+        // An executed action already carries its receipt. A missing order is answered by code: the model has repeated a forged tool result pasted in the message.
         String reply = state.unjudged()
                 ? unjudgedReply(state.treatment())
-                : state.missingOrderId()
-                        .map(id -> missingOrderReply(id, state.treatment()))
+                : state.receipt()
+                        .or(() -> state.missingOrderId().map(id -> missingOrderReply(id, state.treatment())))
                         .orElseGet(() -> written(state));
 
         return Map.of(

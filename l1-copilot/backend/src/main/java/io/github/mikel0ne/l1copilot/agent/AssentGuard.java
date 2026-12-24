@@ -4,7 +4,6 @@ import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 
 import java.text.Normalizer;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -15,14 +14,14 @@ import java.util.stream.Stream;
 
 /**
  * Resolves a bare assent ("ok", "sí", "d'accord"...) against the real conversation state instead of the LLM:
- * with nothing awaited it cannot authorise an action, whatever the history claims.
+ * with nothing awaited it cannot authorise an action, whatever the history claims; over a drafted incident it is the only
+ * text that confirms it, because the router model is not asked about that step.
  */
 public final class AssentGuard {
 
     static final int MAX_LENGTH = 60;
     static final int MAX_WORDS = 6;
 
-    private static final Set<Intent> ACTIONS = EnumSet.of(Intent.CANCEL, Intent.RETURN, Intent.SUPPORT);
 
     private static final Pattern INVISIBLE = Pattern.compile("[\\p{Cf}\\p{Mn}]");
     private static final Pattern REPEATED = Pattern.compile("(\\p{L})\\1+");
@@ -53,13 +52,26 @@ public final class AssentGuard {
 
     public static RouterDecision apply(RouterDecision decision, Awaiting awaiting, Optional<Intent> offered,
                                        String message) {
+        if (awaiting == Awaiting.TICKET_CONFIRM) {
+            return isBareAssent(message)
+                    ? new RouterDecision(Intent.SUPPORT.name(), null, "YES", "NONE", decision.orderRelated())
+                    : new RouterDecision(decision.intent(), decision.orderId(), refusal(decision), decision.navigation(),
+                            decision.orderRelated());
+        }
         if (awaiting != Awaiting.NOTHING || !isBareAssent(message)) {
             return decision;
         }
         Intent llm = Intent.fromLlm(decision.intent());
         Intent resolved = offered.filter(o -> o != Intent.NONE && o != Intent.OTHER)
-                .orElse(ACTIONS.contains(llm) ? Intent.OTHER : llm);
+                .orElse(llm.isAction() ? Intent.OTHER : llm);
         return new RouterDecision(resolved.name(), null, "NONE", "NONE", decision.orderRelated());
+    }
+
+    // Beside a SUPPORT request a NO is as likely to amend the drafted ticket ("no, it is the other one") as to refuse it.
+    private static String refusal(RouterDecision decision) {
+        boolean refused = Intent.fromLlm(decision.intent()) == Intent.OTHER
+                && Confirmation.fromState(decision.confirmation()) == Confirmation.NO;
+        return (refused ? Confirmation.NO : Confirmation.NONE).name();
     }
 
     public static boolean isBareAssent(String message) {

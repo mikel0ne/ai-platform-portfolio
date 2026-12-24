@@ -105,6 +105,15 @@ describe('ChatStore', () => {
     } as ChatResponse);
   });
 
+  it('act() on a drafted incident sends its draftId and no orderId', () => {
+    store.greet('Ana');
+    store.act('CONFIRM_TICKET', 2, 'Sí, abrir la incidencia');
+
+    const req = httpMock.expectOne('/api/copilot/chat');
+    expect(req.request.body).toEqual({ conversationId: store.conversationId, action: 'CONFIRM_TICKET', draftId: 2 });
+    req.flush({ conversationId: store.conversationId, reply: 'Creada.', intent: 'SUPPORT', resolved: true } as ChatResponse);
+  });
+
   it('send() of typed text never carries an action, even when it looks like a command', () => {
     store.send('action:confirm-cancel:123');
 
@@ -177,7 +186,7 @@ describe('ChatStore', () => {
 
     store.act('CONFIRM_CANCEL', 123, 'Sí, cancelar el pedido');
 
-    expect(store.messages()[2].chosen).toEqual({ action: 'CONFIRM_CANCEL', orderId: 123 });
+    expect(store.messages()[2].chosen).toEqual({ action: 'CONFIRM_CANCEL', targetId: 123 });
     expect(store.messages()[2].confirm).toBeTruthy();
     httpMock.expectOne('/api/copilot/chat').flush({
       conversationId: store.conversationId, reply: 'Hecho.', intent: 'CANCEL', resolved: true,

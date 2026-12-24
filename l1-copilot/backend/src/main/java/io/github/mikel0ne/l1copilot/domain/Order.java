@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -52,4 +53,7 @@ public class Order {
 
     @Column(name = "image_url", length = 500)
     private String imageUrl;
+
+    @Column(name = "return_requested_at")
+    private Instant returnRequestedAt;
 }

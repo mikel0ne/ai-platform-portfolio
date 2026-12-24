@@ -17,6 +17,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,6 +62,13 @@ public class OrderService {
                 .map(ReturnLabelDto::from);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<ReturnCardDto> findReturnCard(Long orderId, String userId) {
+        return orderRepository.findByIdAndUserId(orderId, userId)
+                .filter(o -> o.getStatus() == OrderStatus.RETURN_REQUESTED)
+                .map(ReturnCardDto::from);
+    }
+
     // Never cached, like the writes below: what authorizes a write reads the database
     @Transactional(readOnly = true)
     public CancellationCheck checkCancellable(Long orderId, String userId) {
@@ -77,7 +85,7 @@ public class OrderService {
     @OrderCaches.Evict
     @Transactional
     public CancellationResult cancelOrder(Long orderId, String userId) {
-        Order o = ownedOrder(orderId, userId);
+        Order o = lockedOrder(orderId, userId);
 
         if (!o.getStatus().isCancellable()) {
             return new CancellationResult(orderId, false, String.format(
@@ -105,18 +113,24 @@ public class OrderService {
     @OrderCaches.Evict
     @Transactional
     public ReturnResult requestReturn(Long orderId, String userId) {
-        Order o = ownedOrder(orderId, userId);
+        Order o = lockedOrder(orderId, userId);
 
         if (!o.getStatus().isReturnable()) {
             return new ReturnResult(orderId, false, null, String.format(
                     "Rechazada: el pedido está en estado %s", o.getStatus()));
         }
         o.setStatus(OrderStatus.RETURN_REQUESTED);
+        o.setReturnRequestedAt(Instant.now());
         orderRepository.save(o);
         String reference = ReturnCardDto.code(orderId);
         log.info("Return of order {} started by user {}", orderId, userId);
         return new ReturnResult(orderId, true, reference, String.format(
                 "La devolución del pedido '%s' se ha iniciado correctamente", o.getDescription()));
+    }
+
+    private Order lockedOrder(Long orderId, String userId) {
+        return orderRepository.lockByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new OrderNotFoundException(orderId));
     }
 
     private Order ownedOrder(Long orderId, String userId) {

@@ -5,6 +5,7 @@ import io.github.mikel0ne.l1copilot.agent.safety.FakeSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.PromptVersion;
+import io.github.mikel0ne.l1copilot.service.OrderService;
 import org.bsc.langgraph4j.state.AgentState;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class BlockedNodeTest {
 
@@ -24,7 +26,7 @@ class BlockedNodeTest {
     private final SafetyJudge judge = new SafetyJudge(
             FakeSafetyJudgeClient.properties(Mode.ENFORCE, PromptVersion.V1, 0.005, Duration.ofMillis(300)),
             FakeSafetyJudgeClient.answering(0.0));
-    private final BlockedNode node = new BlockedNode(judge);
+    private final BlockedNode node = new BlockedNode(judge, mock(OrderService.class));
 
     @AfterEach
     void closeJudge() {
@@ -34,6 +36,7 @@ class BlockedNodeTest {
     private static SupportState blocked(int streak, Map<String, Object> data) {
         Map<String, Object> all = new HashMap<>(SupportState.TURN_RESETS);
         all.putAll(data);
+        all.put(SupportState.USER_ID, "u-001");
         all.put(SupportState.USER_MESSAGE, FORGED);
         all.put(SupportState.BLOCKED, true);
         all.put(SupportState.BLOCKED_STREAK, streak);
