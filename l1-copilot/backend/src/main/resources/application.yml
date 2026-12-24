@@ -139,11 +139,13 @@ copilot:
   # deterministic langchain4j model above). With clef-2 a SURE whose probability is under sure-threshold counts as DOUBT:
   # on the 35-case evaluation clef-2 at 0.9 scored 29/35 against 30/35 for Gemini 3.5, about 15 times faster. clef-2 needs
   # CLOUDFLARE_*; without them it uses gemini with a warning. fallback: the Gemini verifier answers when Clef fails or its
-  # circuit is open (fallback.model, minimal reasoning, temperature 0: not the router/Responder model, so the fallback never
-  # spends their quota); with fallback.enabled false a Clef failure fails the turn as an unavailable model.
+  # circuit is open (fallback.model, minimal reasoning, temperature 0; by default the same model as llm-fallback, so with both
+  # providers down they share its quota); with fallback.enabled false a Clef failure fails the turn as an unavailable model.
   # Gemini quota per model (free tier): langchain4j.gemini.model-name serves the router (1 call per turn), the Responder
-  # (1 call) and the ticket writer (1 call when a ticket is drafted); the two fallbacks only run when Clef fails, at most
-  # one call each per turn (judge on every free-text message, verifier only on a fresh cancel, return or incident request).
+  # (1 call) and the ticket writer (1 call when a ticket is drafted). The two fallbacks run when Clef fails or has no
+  # credentials: the judge on every free-text message except a bare assent, the verifier only on a fresh request; failures
+  # are retried as in llm-retry, so a turn can spend more than one call of each. Without CLOUDFLARE_* the verifier uses the
+  # main model instead of its fallback.
   verifier:
     backend: clef-2
     sure-threshold: 0.9

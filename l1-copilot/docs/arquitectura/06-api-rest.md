@@ -187,7 +187,7 @@ public class ApiExceptionHandler {
 
 ## Concurrencia y timeouts
 
-- **Un turno por conversación a la vez:** si el usuario envía dos mensajes seguidos, el frontend deshabilita el input hasta recibir respuesta (suficiente para el prototipo; el backend no necesita locking porque el checkpointer serializa por invocación).
+- **Un turno por conversación a la vez:** si el usuario envía dos mensajes seguidos, el frontend deshabilita el input hasta recibir respuesta y, en el backend, `ConversationTurns` ejecuta los turnos de una misma conversación de uno en uno (en memoria, como el checkpointer).
 - **Timeout del modelo:** el `ChatModel` de Gemini se configura con `langchain4j.gemini.timeout` (30 s) y, por encima, `RetryingChatModel` reintenta según `copilot.llm-retry` (hasta 4 intentos); el turno completo (router + tools + respond ≈ 2-3 llamadas LLM) debe quedar por debajo del timeout del frontend (60 s).
 
 ## CORS
