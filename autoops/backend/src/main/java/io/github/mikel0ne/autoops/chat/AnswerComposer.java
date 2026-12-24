@@ -1,5 +1,6 @@
 package io.github.mikel0ne.autoops.chat;
 
+import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.autoops.config.PromptLoader;
 import io.github.mikel0ne.autoops.config.PromptTemplates;
@@ -11,6 +12,7 @@ import io.github.mikel0ne.autoops.rag.RagResult;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Scope;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +21,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class AnswerComposer {
@@ -29,6 +32,9 @@ public class AnswerComposer {
 
     static final String NOT_COVERED = "La documentación interna no cubre esta consulta.";
     static final String NOT_COVERED_ENGLISH = "The internal documentation does not cover this question.";
+
+    static final String NO_WRITER = "Ahora mismo no puedo redactar la respuesta. Estos son los documentos que ha encontrado la búsqueda, sin comprobar.";
+    static final String NO_WRITER_ENGLISH = "I cannot write the answer right now. These are the documents the search found, unchecked.";
 
     public String compose(String query, RagResult rag) {
         // Abstaining is decided here, not by the writer: it never sees chunks the grader rejected.
@@ -48,6 +54,10 @@ public class AnswerComposer {
             String answer = Citations.resolve(chatModel.getObject().chat(prompt), base);
             tracing.output(span, answer);
             return answer;
+        } catch (LangChain4jException e) {
+            log.warn("Writing model unavailable, pointing at the documents found: {}", e.getClass().getSimpleName());
+            tracing.fail(span, e);
+            return QuestionLanguage.of(query) == QuestionLanguage.ENGLISH ? NO_WRITER_ENGLISH : NO_WRITER;
         } catch (RuntimeException e) {
             tracing.fail(span, e);
             throw e;

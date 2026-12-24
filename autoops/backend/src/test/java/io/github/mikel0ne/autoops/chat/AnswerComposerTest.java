@@ -1,5 +1,6 @@
 package io.github.mikel0ne.autoops.chat;
 
+import dev.langchain4j.exception.RateLimitException;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
@@ -57,6 +58,20 @@ class AnswerComposerTest {
                 return value;
             }
         };
+    }
+
+    @Test
+    void without_a_model_to_write_it_points_at_the_documents_found() {
+        ChatModel down = new ChatModel() {
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                throw new RateLimitException("quota exceeded");
+            }
+        };
+        var composer = new AnswerComposer(provider(down), prompts, LangfuseTestTracing.noop());
+        var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.LOW, List.of());
+
+        assertThat(composer.compose("¿qué probes hay?", rag)).isEqualTo(AnswerComposer.NO_WRITER);
     }
 
     @Test

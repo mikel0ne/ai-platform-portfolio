@@ -1,5 +1,9 @@
 package io.github.mikel0ne.autoops.rag.crag;
 
+import dev.langchain4j.exception.RateLimitException;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import io.github.mikel0ne.autoops.config.PromptLoader;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTestTracing;
 import io.github.mikel0ne.autoops.rag.Confidence;
@@ -50,6 +54,38 @@ class CragLoopTest {
                 .search("probes", 5);
 
         assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).isNotEmpty();
+    }
+
+    @Test
+    void without_a_model_to_judge_them_the_documents_found_come_back_with_low_confidence() {
+        ChatModel down = new ChatModel() {
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                throw new RateLimitException("quota exceeded");
+            }
+        };
+        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(down), props, prompts, LangfuseTestTracing.noop());
+
+        RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 5);
+
+        assertThat(result.chunks()).isNotEmpty();
+        assertThat(result.confidence()).isEqualTo(Confidence.LOW);
+        assertThat(result.iterations()).isZero();
+    }
+
+    @Test
+    void a_grading_cut_short_does_not_undo_the_one_before() {
+        String half = """
+                {"chunks":[{"index":1,"verdict":"SUFFICIENT"}],
+                 "parts":[{"part":"a","coverage":"COVERED"},{"part":"b","coverage":"NOT_COVERED"}]}""";
+
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 1, 0.5, 3, 12, 1),
+                List.of(half, half.substring(0, 40)), List.of("reescrita")).search("a y b", 5);
+
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
         assertThat(result.chunks()).isNotEmpty();
     }
 

@@ -1,13 +1,16 @@
 package io.github.mikel0ne.autoops.rag.crag.nodes;
 
+import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.autoops.config.PromptTemplates;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
 
 import java.util.Map;
 
+@Slf4j
 @RequiredArgsConstructor
 public class RewriteNode implements NodeAction<CragState> {
 
@@ -22,14 +25,21 @@ public class RewriteNode implements NodeAction<CragState> {
                 "original_query", state.query(),
                 "current_query", state.currentQuery(),
                 "missing", state.missingParts().isEmpty() ? state.query() : String.join("; ", state.missingParts())));
-        String rewritten = chatModel.chat(prompt).trim();
-        if (rewritten.isBlank()) {
-            rewritten = state.currentQuery();
-        }
+        String rewritten = rewrite(prompt, state.currentQuery());
         int widenedK = Math.min(state.k() + kStep, kMax);
         return Map.of(
                 "currentQuery", rewritten,
                 "k", widenedK,
                 "iterations", state.iterations() + 1);
+    }
+
+    private String rewrite(String prompt, String current) {
+        try {
+            String rewritten = chatModel.chat(prompt).trim();
+            return rewritten.isBlank() ? current : rewritten;
+        } catch (LangChain4jException e) {
+            log.warn("Rewriting model unavailable, widening the same search: {}", e.getClass().getSimpleName());
+            return current;
+        }
     }
 }

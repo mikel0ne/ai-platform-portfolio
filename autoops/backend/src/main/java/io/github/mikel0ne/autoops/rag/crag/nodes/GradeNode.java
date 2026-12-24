@@ -1,5 +1,6 @@
 package io.github.mikel0ne.autoops.rag.crag.nodes;
 
+import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.crag.ChunkVerdict;
@@ -37,7 +38,21 @@ public class GradeNode implements NodeAction<CragState> {
         }
 
         // Relevance is always judged by the LLM: a high hybrid/rerank score is not a reliable proxy for it.
-        GradeResult result = grade(state.query(), candidates);
+        GradeResult result;
+        try {
+            result = grade(state.query(), candidates);
+        } catch (LangChain4jException e) {
+            log.warn("Grading model unavailable, returning the search results unjudged: {}", e.getClass().getSimpleName());
+            List<DocChunk> found = state.judged() ? state.judgedCandidates() : candidates;
+            return Map.of("bestScore", best, "sufficient", false, "ungraded", true, "candidates", found,
+                    "coverage", state.judged() ? state.judgedCoverage() : List.of(Coverage.PARTIAL));
+        }
+        // An answer that cannot be read says nothing about the documents, so it must not undo what an earlier round judged.
+        if (result == GradeResult.UNGRADED && state.judged()) {
+            boolean last = state.iterations() >= maxIterations;
+            return Map.of("bestScore", best, "sufficient", false,
+                    "candidates", last ? state.judgedCandidates() : candidates, "coverage", state.judgedCoverage());
+        }
         Map<Integer, ChunkVerdict> verdicts = new HashMap<>();
         nonNull(result.chunks()).forEach(c -> verdicts.putIfAbsent(c.index(), c.verdict()));
 
@@ -69,8 +84,13 @@ public class GradeNode implements NodeAction<CragState> {
         boolean terminal = sufficient || state.iterations() >= maxIterations;
         List<DocChunk> outputCandidates = terminal ? kept : candidates;
 
-        return Map.of("bestScore", best, "sufficient", sufficient,
-                "candidates", outputCandidates, "coverage", coverage, "missingParts", missing);
+        Map<String, Object> update = new HashMap<>(Map.of("bestScore", best, "sufficient", sufficient,
+                "candidates", outputCandidates, "coverage", coverage, "missingParts", missing));
+        if (result != GradeResult.UNGRADED) {
+            update.put("judgedCandidates", kept);
+            update.put("judgedCoverage", coverage);
+        }
+        return update;
     }
 
     // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.

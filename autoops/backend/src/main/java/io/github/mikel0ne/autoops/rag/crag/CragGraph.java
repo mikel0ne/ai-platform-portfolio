@@ -103,7 +103,7 @@ public class CragGraph implements DisposableBean {
                     // The iteration cap lives on the edge, which guarantees termination whatever the grader says.
                     .addConditionalEdges("grade",
                             edge_async(s -> {
-                                if (s.sufficient()) return "ok";
+                                if (s.sufficient() || s.ungraded()) return "ok";
                                 if (s.iterations() >= props.maxIterations()) return "ok";
                                 return "retry";
                             }),

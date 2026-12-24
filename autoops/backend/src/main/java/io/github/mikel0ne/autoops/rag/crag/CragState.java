@@ -41,12 +41,30 @@ public class CragState extends AgentState {
         return this.<List<String>>value("missingParts").orElseGet(List::of);
     }
 
+    // What the last readable grading kept, for a later round that ends without one.
+    public List<DocChunk> judgedCandidates() {
+        return this.<List<DocChunk>>value("judgedCandidates").orElseGet(List::of);
+    }
+
+    public List<Coverage> judgedCoverage() {
+        return this.<List<Coverage>>value("judgedCoverage").orElseGet(List::of);
+    }
+
+    public boolean judged() {
+        return !judgedCoverage().isEmpty();
+    }
+
     public double bestScore() {
         return this.<Double>value("bestScore").orElse(0.0);
     }
 
     public boolean sufficient() {
         return this.<Boolean>value("sufficient").orElse(false);
+    }
+
+    // The model that judges the documents did not answer: they are returned as found, with low confidence.
+    public boolean ungraded() {
+        return this.<Boolean>value("ungraded").orElse(false);
     }
 
     public int iterations() {

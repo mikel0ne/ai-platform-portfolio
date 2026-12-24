@@ -205,7 +205,8 @@ final class EvalModels implements BeanPostProcessor {
                         waitedMs += System.currentTimeMillis() - start;
                     }
                     if (attempt == MAX_ATTEMPTS || String.valueOf(e.getMessage()).contains("PerDay")) {
-                        throw e;
+                        // Not a LangChain4jException: the product answers something without its model, and that is not what is measured.
+                        throw new IllegalStateException("model unavailable: " + e.getMessage(), e);
                     }
                     sleep(20_000L * attempt);
                 }
