@@ -41,6 +41,7 @@ Con `k9s` instalado, `k9s -n autoops` da todo lo anterior de forma interactiva.
 | `diagnose_pod` responde `403 Forbidden` | RBAC no aplicado o SA no asignado | `kubectl auth can-i list pods --as=system:serviceaccount:autoops:autoops-mcp -A` debe ser `yes`; ¿`serviceAccountName` en el Deployment? |
 | `/search` responde `429` | Superado el límite global de `SearchRateLimiter` (`autoops.search.max-requests-per-minute`, 30) | Esperar un minuto; el contador es global, no por cliente |
 | `/search` responde `503` | El modelo falla o su cuota se agotó (el backend lo traduce a 503, no a 500) | Revisar los logs (`Model failure`) y la cuota de Gemini |
+| Log `Query embedding unavailable` | Cuota diaria de embeddings agotada | La búsqueda sigue solo por palabras (BM25) hasta que se renueva la cuota |
 | Respuestas del LLM interno con `429` | Límite de la capa gratuita de Gemini | Esperar la ventana de cuota; el ConfigMap fija `gemini-3.5-flash-lite`, con cuota diaria propia; reducir tamaño de lote en la ingesta |
 | Despliego imagen nueva y no cambia nada | Etiqueta reutilizada con `IfNotPresent` | `deploy.sh` sin flags sube la versión y saca un tag nuevo (guía 04 §3); nunca reutilizar tag |
 

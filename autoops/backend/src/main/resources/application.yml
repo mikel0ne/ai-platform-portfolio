@@ -21,6 +21,8 @@ logging:
     root: INFO
     io.github.mikel0ne.autoops: DEBUG
     dev.langchain4j: INFO
+    # The SDK never drops the session of a client that left without closing it and warns on each ping, every 20 s.
+    io.modelcontextprotocol.util.KeepAliveScheduler: ERROR
 
 # The LLM is internal (grade/rewrite in CRAG, compose the chat answer); MCP clients do their own reasoning.
 autoops:
