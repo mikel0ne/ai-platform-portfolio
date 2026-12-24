@@ -176,11 +176,13 @@ flowchart LR
     rag --> gemini[[Gemini]]
 ```
 
-![A deployment whose image does not exist: list_pods and diagnose_pod return ImagePullBackOff and "not found", and the assistant concludes the image must be published](docs/img/autoops-diagnose-demo.gif)
+![Claude Code with Opus asks why payments-api keeps failing, calls five AutoOps tools, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](docs/img/autoops-diagnose-session.png)
 
-A deliberately broken Deployment ([`demo-broken.yaml`](scripts/readme-media/demo-broken.yaml), image tag that
-does not exist). The two tool calls and their results are real, taken from the running server and
-abridged with `…`; the window and the closing paragraph are a re-creation, not a recording of Claude Code.
+A rendered transcript of a real Claude Code session, not a screen capture: the question, the tool calls and the
+answer are as recorded, and the tool results are collapsed
+([`render-transcript.py`](scripts/readme-media/render-transcript.py)). The failing app is a stub that exits
+because a variable is missing ([`demo-broken.yaml`](scripts/readme-media/demo-broken.yaml)). The session had
+the cluster and log tools only; `search_docs` was left out.
 
 And the read-only guarantee, checked against the cluster (the last two must answer `no`):
 

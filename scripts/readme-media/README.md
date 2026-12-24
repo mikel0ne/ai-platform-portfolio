@@ -12,6 +12,10 @@ node l1-shots.mjs <carpeta-capturas> cancel
 # espera a la respuesta (como mucho N ms, 120000 por defecto); sale con código 2 si la búsqueda falla
 node autoops-shots.mjs <carpeta-capturas>
 uv run build-gifs.py <carpeta-capturas> docs/img
+
+# diagnóstico de un pod: sesión real de Claude Code (--output-format stream-json) sobre demo-broken.yaml
+claude -p "<pregunta>" --model claude-opus-5-6 --mcp-config ../../.mcp.json --strict-mcp-config --setting-sources= --tools= --allowedTools mcp__autoops --disallowedTools mcp__autoops__search_docs --output-format stream-json --verbose > session.jsonl
+python render-transcript.py session.jsonl "<pregunta>" ../../docs/img/autoops-diagnose-session.png
 ```
 
 Notas:
