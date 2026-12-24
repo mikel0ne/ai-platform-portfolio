@@ -18,9 +18,33 @@ final class RetrievalMetrics {
     private RetrievalMetrics() {
     }
 
+    static final Set<String> HARD_CATEGORIES = Set.of("exact-value", "cross-project", "multi-document",
+            "false-premise", "symptom", "near-miss");
+
+    record Reference(String source, List<String> sections) {
+
+        boolean matches(DocChunk chunk) {
+            String section = chunk.section() == null ? "" : chunk.section().toLowerCase(Locale.ROOT);
+            return chunk.source() != null && chunk.source().endsWith(source)
+                    && sections.stream().anyMatch(s -> section.contains(s.toLowerCase(Locale.ROOT)));
+        }
+    }
+
     // A case either expects evidence from a document section (source + sections) or, when the corpus cannot
-    // answer it, caps the CRAG confidence (maxConfidence).
-    record GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence) {
+    // answer it, caps the CRAG confidence (maxConfidence). `alternatives` hold the same answer elsewhere in the corpus;
+    // `also` is a second section the answer needs; `facts` are patterns the answer must contain.
+    record GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence,
+                      List<Reference> alternatives, List<Reference> also, List<String> facts) {
+
+        GoldenCase {
+            alternatives = alternatives == null ? List.of() : alternatives;
+            also = also == null ? List.of() : also;
+            facts = facts == null ? List.of() : facts;
+        }
+
+        GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence) {
+            this(query, source, sections, category, maxConfidence, null, null, null);
+        }
 
         GoldenCase(String query, String source, List<String> sections) {
             this(query, source, sections, null, null);
@@ -35,9 +59,15 @@ final class RetrievalMetrics {
         }
 
         boolean matches(DocChunk chunk) {
-            String section = chunk.section() == null ? "" : chunk.section().toLowerCase(Locale.ROOT);
-            return chunk.source() != null && chunk.source().endsWith(source)
-                    && sections.stream().anyMatch(s -> section.contains(s.toLowerCase(Locale.ROOT)));
+            return new Reference(source, sections).matches(chunk)
+                    || alternatives.stream().anyMatch(reference -> reference.matches(chunk));
+        }
+
+        // Every section the answer needs is among the first k chunks.
+        boolean complete(List<DocChunk> chunks, int k) {
+            List<DocChunk> top = chunks.stream().limit(k).toList();
+            return top.stream().anyMatch(this::matches)
+                    && also.stream().allMatch(reference -> top.stream().anyMatch(reference::matches));
         }
 
         Confidence confidenceCap() {

@@ -121,6 +121,26 @@ class RagGoldenSetTest {
     }
 
     @Test
+    void the_hard_set_points_at_sections_that_hold_its_facts() throws IOException {
+        List<GoldenCase> hard = RagEvalSupport.cases("hard");
+        assertThat(hard.stream().map(GoldenCase::category).collect(Collectors.toSet()))
+                .isEqualTo(RetrievalMetrics.HARD_CATEGORIES);
+        for (GoldenCase c : hard) {
+            assertThat(c.retrieval()).as("source xor maxConfidence in: %s", c.query())
+                    .isNotEqualTo(c.maxConfidence() != null);
+            if (!c.retrieval()) {
+                continue;
+            }
+            List<DocChunk> expected = corpus.values().stream().flatMap(List::stream).map(RagGoldenSetTest::toDocChunk)
+                    .filter(chunk -> c.matches(chunk) || c.also().stream().anyMatch(also -> also.matches(chunk))).toList();
+            assertThat(c.complete(expected, expected.size())).as("sections of: %s", c.query()).isTrue();
+            String text = expected.stream().map(DocChunk::text).collect(Collectors.joining("\n"));
+            assertThat(c.facts()).as("facts of: %s", c.query()).isNotEmpty().allMatch(
+                    fact -> Pattern.compile(fact, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(text).find());
+        }
+    }
+
+    @Test
     void new_cases_expect_sections_that_actually_narrow_the_document() {
         cases.stream().filter(c -> c.retrieval() && !"baseline".equals(c.category())).forEach(c -> {
             List<Chunk> chunks = chunksOf(c);
@@ -177,10 +197,10 @@ class RagGoldenSetTest {
     }
 
     // Build output, dependencies and dot-folders never reach the Git ingestion; deploy.sh leaves a
-    // git-ignored copy of the corpus in backend/corpus as the image build context.
+    // git-ignored copy of the corpus in backend/corpus as the image build context, and rag_corpus.py another in out/.
     private static boolean excluded(Path rel) {
         String normalized = rel.toString().replace('\\', '/');
-        if (normalized.contains("backend/corpus/")) {
+        if (normalized.contains("backend/corpus/") || normalized.startsWith("scripts/eval/out/")) {
             return true;
         }
         for (Path segment : rel) {

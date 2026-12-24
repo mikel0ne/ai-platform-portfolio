@@ -1,0 +1,291 @@
+package io.github.mikel0ne.autoops.rag.eval;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.langchain4j.data.embedding.Embedding;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.chat.Capability;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.request.ChatRequestParameters;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.output.Response;
+import dev.langchain4j.model.output.TokenUsage;
+import org.springframework.beans.factory.config.BeanPostProcessor;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+// Every model answer is kept on disk, so a run cut short by the daily quota resumes where it stopped and two arms
+// that ask the same thing get the same answer: their difference is the change under test, not sampling noise.
+final class EvalModels implements BeanPostProcessor {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final long MIN_INTERVAL_MS = 4_300;
+    private static final int MAX_ATTEMPTS = 5;
+
+    record Exchange(String role, long ms, int inputTokens, int outputTokens, String output) {
+    }
+
+    record Reformulations(List<String> variants, List<Exchange> rewrites) {
+    }
+
+    private final Path cache;
+    private final String chatModelName;
+    private final String embeddingModelName;
+    private final List<Exchange> exchanges = new ArrayList<>();
+    private Map<String, Reformulations> pinned = Map.of();
+    private Reformulations current;
+    private int rewrites;
+    private long waitedMs;
+    private long replayedMs;
+    private long lastCall;
+
+    EvalModels(Path cache, String chatModelName, String embeddingModelName) {
+        this.cache = cache;
+        this.chatModelName = chatModelName;
+        this.embeddingModelName = embeddingModelName;
+    }
+
+    @Override
+    public Object postProcessAfterInitialization(Object bean, String beanName) {
+        if (bean instanceof ChatModel chat) {
+            return new RecordingChatModel(chat);
+        }
+        if (bean instanceof EmbeddingModel embedding) {
+            return new CachedEmbeddingModel(embedding, beanName.startsWith("query") ? "query" : "doc");
+        }
+        return bean;
+    }
+
+    // Searching with the reformulations another run already used leaves the code as the only difference between both.
+    void pin(Map<String, Reformulations> reformulations) {
+        pinned = reformulations;
+    }
+
+    synchronized void startCase(String query) {
+        current = pinned.get(query);
+        rewrites = 0;
+        exchanges.clear();
+        waitedMs = 0;
+        replayedMs = 0;
+    }
+
+    synchronized List<Exchange> exchanges() {
+        return List.copyOf(exchanges);
+    }
+
+    synchronized void replayed(long ms) {
+        replayedMs += ms;
+    }
+
+    // What the user would have waited: quota pauses out, the recorded time of replayed answers in.
+    synchronized long adjusted(long elapsedMs) {
+        return elapsedMs - waitedMs + replayedMs;
+    }
+
+    // As langchain4j reads it: whatever the model wrote around the object is ignored, and a broken one is no answer.
+    static ObjectNode json(String text) {
+        try {
+            return (ObjectNode) JSON.readTree(text.substring(Math.max(0, text.indexOf('{')), text.lastIndexOf('}') + 1));
+        } catch (IOException | RuntimeException e) {
+            return JSON.createObjectNode();
+        }
+    }
+
+    static String sha(String text) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String roleOf(String prompt) {
+        if (prompt.contains("Eres el evaluador")) return "grade";
+        if (prompt.contains("reformulaciones ALTERNATIVAS")) return "multiQuery";
+        if (prompt.contains("Consulta reformulada:")) return "rewrite";
+        return prompt.contains("asistente de documentación interna") ? "answer" : "other";
+    }
+
+    private synchronized void pace() {
+        long pause = lastCall + MIN_INTERVAL_MS - System.currentTimeMillis();
+        if (pause > 0) {
+            sleep(pause);
+        }
+        lastCall = System.currentTimeMillis();
+    }
+
+    private void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+        synchronized (this) {
+            waitedMs += ms;
+        }
+    }
+
+    private final class RecordingChatModel implements ChatModel {
+
+        private final ChatModel delegate;
+
+        private RecordingChatModel(ChatModel delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public ChatRequestParameters defaultRequestParameters() {
+            return delegate.defaultRequestParameters();
+        }
+
+        @Override
+        public Set<Capability> supportedCapabilities() {
+            return delegate.supportedCapabilities();
+        }
+
+        @Override
+        public ChatResponse chat(ChatRequest request) {
+            String prompt = request.messages().toString();
+            Exchange rewrite = "rewrite".equals(roleOf(prompt)) ? pinnedRewrite() : null;
+            if (rewrite != null) {
+                return ChatResponse.builder().aiMessage(AiMessage.from(rewrite.output())).build();
+            }
+            Path file = cache.resolve("chat-whole").resolve(sha(chatModelName + "|" + prompt + "|" + request.responseFormat()) + ".json");
+            try {
+                if (Files.exists(file)) {
+                    JsonNode saved = JSON.readTree(file.toFile());
+                    synchronized (EvalModels.this) {
+                        replayedMs += saved.path("ms").asLong();
+                    }
+                    return record(prompt, saved);
+                }
+                ObjectNode saved = ask(request);
+                Files.createDirectories(file.getParent());
+                JSON.writeValue(file.toFile(), saved);
+                return record(prompt, saved);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private ObjectNode ask(ChatRequest request) {
+            for (int attempt = 1; ; attempt++) {
+                pace();
+                long start = System.currentTimeMillis();
+                try {
+                    ChatResponse response = delegate.chat(request);
+                    TokenUsage usage = response.tokenUsage();
+                    return JSON.createObjectNode()
+                            .put("ms", System.currentTimeMillis() - start)
+                            .put("in", usage == null || usage.inputTokenCount() == null ? 0 : usage.inputTokenCount())
+                            .put("out", usage == null || usage.outputTokenCount() == null ? 0 : usage.outputTokenCount())
+                            .put("text", response.aiMessage().text());
+                } catch (RuntimeException e) {
+                    synchronized (EvalModels.this) {
+                        waitedMs += System.currentTimeMillis() - start;
+                    }
+                    if (attempt == MAX_ATTEMPTS || String.valueOf(e.getMessage()).contains("PerDay")) {
+                        throw e;
+                    }
+                    sleep(20_000L * attempt);
+                }
+            }
+        }
+
+        private Exchange pinnedRewrite() {
+            synchronized (EvalModels.this) {
+                if (current == null || rewrites == current.rewrites().size()) {
+                    return null;
+                }
+                Exchange rewrite = current.rewrites().get(rewrites++);
+                exchanges.add(rewrite);
+                replayedMs += rewrite.ms();
+                return rewrite;
+            }
+        }
+
+        private ChatResponse record(String prompt, JsonNode saved) throws IOException {
+            String text = saved.path("text").asText();
+            if (current != null && "multiQuery".equals(roleOf(prompt))) {
+                ObjectNode answer = json(text);
+                answer.set("variants", JSON.valueToTree(current.variants()));
+                text = answer.toString();
+            }
+            synchronized (EvalModels.this) {
+                exchanges.add(new Exchange(roleOf(prompt), saved.path("ms").asLong(), saved.path("in").asInt(),
+                        saved.path("out").asInt(), text));
+            }
+            return ChatResponse.builder().aiMessage(AiMessage.from(text)).build();
+        }
+    }
+
+    private final class CachedEmbeddingModel implements EmbeddingModel {
+
+        private static final int BATCH = 50;
+        private final EmbeddingModel delegate;
+        private final String task;
+
+        private CachedEmbeddingModel(EmbeddingModel delegate, String task) {
+            this.delegate = delegate;
+            this.task = task;
+        }
+
+        private Path file(TextSegment segment) {
+            return cache.resolve("embeddings").resolve(sha(embeddingModelName + "|" + task + "|" + segment.text()) + ".f32");
+        }
+
+        @Override
+        public Response<List<Embedding>> embedAll(List<TextSegment> segments) {
+            try {
+                List<TextSegment> missing = segments.stream().filter(s -> !Files.exists(file(s))).distinct().toList();
+                Files.createDirectories(cache.resolve("embeddings"));
+                for (int from = 0; from < missing.size(); from += BATCH) {
+                    List<TextSegment> batch = missing.subList(from, Math.min(from + BATCH, missing.size()));
+                    List<Embedding> vectors = delegate.embedAll(batch).content();
+                    for (int i = 0; i < batch.size(); i++) {
+                        write(file(batch.get(i)), vectors.get(i).vector());
+                    }
+                }
+                List<Embedding> all = new ArrayList<>(segments.size());
+                for (TextSegment segment : segments) {
+                    all.add(Embedding.from(read(file(segment))));
+                }
+                return Response.from(all);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private static void write(Path file, float[] vector) throws IOException {
+            ByteBuffer buffer = ByteBuffer.allocate(vector.length * Float.BYTES).order(ByteOrder.LITTLE_ENDIAN);
+            buffer.asFloatBuffer().put(vector);
+            Files.write(file, buffer.array());
+        }
+
+        private static float[] read(Path file) throws IOException {
+            ByteBuffer buffer = ByteBuffer.wrap(Files.readAllBytes(file)).order(ByteOrder.LITTLE_ENDIAN);
+            float[] vector = new float[buffer.remaining() / Float.BYTES];
+            buffer.asFloatBuffer().get(vector);
+            return vector;
+        }
+    }
+}
