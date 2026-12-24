@@ -483,7 +483,7 @@ infra/
 ```
 
 > Scripts propios de cada proyecto (monorepo):
-> - `l1-copilot/scripts/setup-l1-copilot-db.sh` crea la BD `l1_copilot` en el Postgres compartido (schema + seed).
+> - `l1-copilot/scripts/setup-l1-copilot-db.sh` crea la BD `l1_copilot` vacía en el Postgres compartido; el backend migra el esquema al arrancar (Flyway).
 > - `l1-copilot/scripts/seed-l1-copilot-db.sh` recarga sólo el seed (idempotente). Vía psql nativo de Windows.
 > - `wiki/scripts/setup-wiki-db.sh` crea la BD `wiki` vacía (sin schema: lo migra Wiki.js al arrancar).
 > - `wiki/scripts/seed-wiki-content.sh` publica/actualiza en Wiki.js las páginas versionadas en `wiki/content/*.txt`, vía la API GraphQL.

@@ -203,7 +203,7 @@ spring:
     password: ""
   jpa:
     hibernate:
-      ddl-auto: none        # el esquema lo crean schema-h2.sql/data-h2.sql (platform=h2)
+      ddl-auto: none        # el esquema lo crea Flyway (db/migration); data-h2.sql carga el seed
   sql:
     init:
       mode: always
@@ -224,7 +224,7 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot}
 ```
 
-El esquema y el seed los aplica una vez `l1-copilot/scripts/setup-l1-copilot-db.sh`.
+El esquema lo migra Flyway al arrancar; el seed se carga con `l1-copilot/scripts/seed-l1-copilot-db.sh`.
 
 Secretos: `GEMINI_API_KEY` ya se lee de entorno (patrón existente `${GEMINI_API_KEY:}`); en Kubernetes llega vía `Secret` (ver rama de infraestructura). **Nunca** valores reales en el repo.
 

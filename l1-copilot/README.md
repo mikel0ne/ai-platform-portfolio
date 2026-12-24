@@ -150,13 +150,14 @@ export GEMINI_API_KEY=...         # free key at https://aistudio.google.com/app/
 ```
 
 Swagger UI: http://localhost:8079/api/swagger-ui/index.html. The `local` profile uses the shared PostgreSQL
-of the cluster instead (`l1-copilot/scripts/setup-l1-copilot-db.sh` creates and seeds the database).
+of the cluster instead (`l1-copilot/scripts/setup-l1-copilot-db.sh` creates the database, the backend its tables).
 
 **On k3s**, after the shared platform is in place (see [`infra/INFRA.md`](../infra/INFRA.md)):
 
 ```bash
-bash l1-copilot/scripts/setup-l1-copilot-db.sh
+bash l1-copilot/scripts/setup-l1-copilot-db.sh                # empty database; Flyway creates the tables on startup
 ./infra/scripts/deploy.sh --project l1-copilot --component all
+bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 ./infra/scripts/setup-app-ingress.sh --project l1-copilot     # http://l1-copilot.local
 ```
 

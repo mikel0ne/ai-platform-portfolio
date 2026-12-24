@@ -1,6 +1,6 @@
 # 04 — Backend (Spring Boot + LangGraph4j)
 
-**Prerrequisitos:** guía 03 (infra sana, BD `l1_copilot` con esquema y seed cargados),
+**Prerrequisitos:** guía 03 (infra sana, BD `l1_copilot` creada; las tablas las crea el backend),
 backend con perfil `prod` (Fases 0-4 ✅).
 **Resultado:** backend desplegado en `l1-copilot` con el chart `generic-app`, conectado
 al Postgres compartido y a Gemini, expuesto internamente como
@@ -36,7 +36,7 @@ El contenedor es el mismo para cualquier entorno; todo lo variable entra por ent
 | `SPRING_DATASOURCE_URL` | ConfigMap | `jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot` |
 | `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Secret `postgres-credentials` (ns `l1-copilot`) | `appuser` / `<POSTGRES_PASSWORD>` |
 | `GEMINI_API_KEY` | Secret `gemini-api-key` | — |
-| `LANGCHAIN4J_GEMINI_MODEL_NAME` | ConfigMap (sobrescribe `langchain4j.gemini.model-name` de `application.yml`) | `gemini-flash-lite-latest` (hoy `gemini-3.5-flash-lite`) |
+| `LANGCHAIN4J_GEMINI_MODEL_NAME` | ConfigMap (sobrescribe `langchain4j.gemini.model-name` de `application.yml`) | `gemini-3.5-flash-lite` |
 | `JAVA_TOOL_OPTIONS` | ConfigMap | `-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8` (el backend no arranca si el charset por defecto no es UTF-8: `CharsetGuard`) |
 | `COPILOT_LANGFUSE_ENABLED` / `_ENDPOINT` / `_ENVIRONMENT` | ConfigMap | `true` / Service `langfuse-web` del namespace `langfuse` / `k8s` (trazas LLM, ver [`infra/LANGFUSE-INTEGRATION.md`](../../../infra/LANGFUSE-INTEGRATION.md)) |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | Secret `langfuse-api-keys` | claves del proyecto Langfuse de L1 |
@@ -102,7 +102,8 @@ Puntos clave del values
 - **`secretEnv`**: declara las referencias a los Secrets `gemini-api-key`,
   `postgres-credentials`, `langfuse-api-keys` y `copilot-auth-token`; **el chart NO crea esos Secrets** (los sincroniza `deploy.sh`).
 - **Modelo Gemini**: `application.yml` fija `gemini-3.1-flash-lite` (dev/local); en el clúster el ConfigMap
-  lo sobrescribe con el alias `gemini-flash-lite-latest` (Flash-Lite vigente, hoy `gemini-3.5-flash-lite`).
+  lo sobrescribe con `gemini-3.5-flash-lite`. La versión va fijada: el alias `gemini-flash-lite-latest` cambiaría el modelo
+  medido sin que cambie el repositorio.
 
 ## 4. Verificación
 

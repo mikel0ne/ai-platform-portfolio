@@ -43,14 +43,17 @@ fi
 PGCLIENTENCODING=UTF8
 export PGHOST PGPORT PGUSER PGDATABASE PGPASSWORD PGCLIENTENCODING
 
-SEED_FILE="backend/src/main/resources/data-postgresql.sql"
+SEED_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/backend/src/main/resources/data-postgresql.sql"
 
 step()  { echo -e "\n==> $*"; }
 ok()    { echo "    [ok] $*"; }
 fail()  { echo "    [x]  $*"; exit 1; }
 
 command -v psql >/dev/null 2>&1 || fail "psql not found on PATH."
-[ -f "$SEED_FILE" ] || fail "$SEED_FILE not found (are you at the repo root?)."
+[ -f "$SEED_FILE" ] || fail "$SEED_FILE not found."
+
+[ "$(psql -tAc "SELECT to_regclass('public.tickets') IS NOT NULL;")" = "t" ] \
+  || fail "$PGDATABASE has no tables yet: start the backend once, it creates them."
 
 step "Reloading the seed into $PGDATABASE@$PGHOST:$PGPORT"
 psql -v ON_ERROR_STOP=1 -f "$SEED_FILE"

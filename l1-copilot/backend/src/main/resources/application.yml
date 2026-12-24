@@ -27,6 +27,10 @@ spring:
       mode: never
       platform: postgresql
       encoding: UTF-8
+  flyway:
+    # Databases older than Flyway already hold the tables of V1: they start at V2 and keep their data.
+    baseline-on-migrate: true
+    baseline-version: 1
 
 server:
   port: 8079

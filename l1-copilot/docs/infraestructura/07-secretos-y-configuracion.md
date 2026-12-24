@@ -12,7 +12,7 @@ el repo jamás.**
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | 🔴 sí | Secret `langfuse-api-keys` en `l1-copilot` (← `LANGFUSE_L1COPILOT_*` de `infra/.env.local`) | backend (trazas Langfuse) |
 | Password de Postgres compartido | 🔴 sí | Secret `postgres-credentials` en `infra` (lo crea [`03-setup-postgres.sh`](../../../infra/scripts/03-setup-postgres.sh)) + Secret `postgres-credentials` en `l1-copilot` (lo sincroniza `deploy.sh`) | postgres / backend |
 | Perfil Spring, URL JDBC, opciones JVM (incluye `-Dfile.encoding=UTF-8`), flags de Langfuse | no | ConfigMap (lo crea el chart a partir de `configmap.data` en `values-l1-copilot-backend.yaml`) | backend |
-| Esquema + seed SQL del proyecto | no | `l1-copilot/backend/src/main/resources/schema-postgresql.sql` y `data-postgresql.sql` (en repo) | [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) |
+| Migraciones y seed SQL del proyecto | no | `l1-copilot/backend/src/main/resources/db/migration/` y `data-postgresql.sql` (en repo) | [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) |
 | Values del chart (recursos, host, probes…) | no | `infra/values-l1-copilot-*.yaml` (en repo) | helm install/upgrade |
 | Modelo Gemini, reintentos del LLM, umbral tú/usted… | no | `application*.yml` dentro de la imagen | backend |
 
