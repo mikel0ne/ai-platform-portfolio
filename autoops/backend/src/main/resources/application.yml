@@ -7,6 +7,7 @@ spring:
         name: autoops-mcp
         version: "@project.version@"
         type: SYNC
+        tool-callback-converter: false
         protocol: STREAMABLE
         streamable-http:
           mcp-endpoint: /mcp
