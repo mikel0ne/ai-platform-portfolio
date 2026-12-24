@@ -12,9 +12,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -30,7 +29,7 @@ class RespondNodeOfferedOrderTest {
     void aDoubtfulRequestIsClarifiedOnTheOrderTheUserNamedNotOnThePreviousOne() throws Exception {
         when(orderService.findOrder(123L, "u-001")).thenReturn(Optional.of(order(123L)));
         when(orderService.findOrder(456L, "u-001")).thenReturn(Optional.of(order(456L)));
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("¿Quieres que cancele el pedido #456?");
         Map<String, Object> data = new HashMap<>(SupportState.TURN_RESETS);
         data.putAll(Map.of(SupportState.USER_ID, "u-001", SupportState.USER_MESSAGE, "el 456",
@@ -40,7 +39,7 @@ class RespondNodeOfferedOrderTest {
 
         respond.apply(new SupportState(data));
 
-        verify(responder).write(any(), any(), any(), any(), anyBoolean(), contains("#456"), any(), anyBoolean(), any());
+        verify(responder).write(argThat(input -> input.orderContext().contains("#456")));
     }
 
     private static OrderSummary order(long id) {

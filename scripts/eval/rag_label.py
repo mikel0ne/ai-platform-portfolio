@@ -70,7 +70,11 @@ def held_out(items, real, planted):
 
 
 def settled():
-    return {key for r in load.read_json(RULINGS)["rulings"] for key in (*r.get("labels", ()), *r.get("traces", ()))}
+    return {key for r in load.read_json(RULINGS)["rulings"] for key in (*r.get("labels", ()), *r.get("trace_hashes", ()))}
+
+
+def digest(trace_id):
+    return hashlib.sha256(trace_id.encode()).hexdigest()[:12]
 
 
 def doubts(items, labels, trace_labels, traces, known=frozenset()):
@@ -83,7 +87,7 @@ def doubts(items, labels, trace_labels, traces, known=frozenset()):
                for key, x in unsure if first.get(x.get("topic"), key) == key]
     talks = [{"key": key, "query": trace_review.question_of(by_id[key]), "answer": by_id[key]["steps"][-1]["output"], "note": x["note"], "question": "¿Está bien esta respuesta?", "yes": "Está bien", "no": "Es un fallo",
               "chunks": [{"source": s["role"], "section": s["model"], "text": f"{s['asked']}\n\n→ {s['output']}"} for s in by_id[key]["steps"]]}
-             for key, x in trace_labels.items() if x["label"] == "unsure" and key in by_id and key not in known]
+             for key, x in trace_labels.items() if x["label"] == "unsure" and key in by_id and digest(key) not in known]
     return talks + answers
 
 

@@ -31,7 +31,6 @@ import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 // Commits for real, so the in-memory database is thrown away with its context.
@@ -82,7 +81,7 @@ class ParallelConfirmationTest {
     @Test
     @DisplayName("Many clicks at once on the same ticket card create exactly one ticket")
     void oneTicketPerDraft() throws Exception {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("ok");
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));

@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PromptResourcesTest {
 
     private static final Map<Class<?>, List<String>> VARIABLES = Map.of(
-            Responder.class, List.of(),
+            ResponderTemplate.class, List.of(),
             ReadRawVerifier.class, List.of(),
             ActionRawVerifier.class, List.of(),
             TicketWriter.class, List.of());

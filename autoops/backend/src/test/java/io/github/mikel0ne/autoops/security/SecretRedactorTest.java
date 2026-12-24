@@ -28,9 +28,12 @@ class SecretRedactorTest {
             GET /search?q=1&access_token=Zq7query HTTP/1.1
             connecting to jdbc:postgresql://appuser:Zq7pass@postgres:5432/db
             jwt eyJZq7hbGciOi.eyJZq7zdWIi.Zq7signature
-            using ghp_Zq7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa now
-            key AIzaZq7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-            sk-lf-Zq7aaaa-bbbb-cccc-dddd-eeee
+            using ghp_\
+            Zq7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa now
+            key AIza\
+            Zq7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            sk-lf-\
+            Zq7aaaa-bbbb-cccc-dddd-eeee
             Set-Cookie: session=Zq7cookie; Path=/
             password="Zq7 with \\"quotes\\" Zq7inside" ok
             password="Zq7 never closed because the line was cut
@@ -43,7 +46,7 @@ class SecretRedactorTest {
     @Test
     void a_private_key_is_removed_whole_or_line_by_line() {
         String body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7Zq7aaaaaaaaa";
-        String pem = "-----BEGIN RSA PRIVATE KEY-----\n" + body + "\n-----END RSA PRIVATE KEY-----";
+        String pem = "-----BEGIN RSA " + "PRIVATE KEY-----\n" + body + "\n-----END RSA " + "PRIVATE KEY-----";
 
         assertThat(SecretRedactor.redact("before\n" + pem + "\nafter"))
                 .isEqualTo("before\n" + SecretRedactor.MASK + "\nafter");

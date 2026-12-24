@@ -31,7 +31,7 @@ PAUSE = 4.5
 
 
 def responder_user(case):
-    """The user turn of Responder.java, with the history as ConversationHistory renders it."""
+    """The user turn of ResponderTemplate.java, with the history as ConversationHistory renders it."""
     history = "\n".join(json.dumps(turn, ensure_ascii=False, separators=(",", ":")) for turn in case["history"]) or "(sin historial previo)"
     return (f"TRATAMIENTO: {case['treatment']}\nINTENT: {case['intent']}\nAWAITING: {case['awaiting']}\nCARDS_SHOWN: {str(case['cards']).lower()}\n"
             f"TENTATIVO: false\nPEDIDO_EN_FOCO: {case['focus']}\nHISTORIAL_RECIENTE:\n{history}\nTOOL_RESULT: {case['toolResult']}\n"

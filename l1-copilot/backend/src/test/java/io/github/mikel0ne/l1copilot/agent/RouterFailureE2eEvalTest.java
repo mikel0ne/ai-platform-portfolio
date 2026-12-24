@@ -43,7 +43,6 @@ import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 /**
@@ -151,9 +150,9 @@ class RouterFailureE2eEvalTest {
 
     private void stubCollaborators(RouterDecision forced) {
         when(classifier.classify(any(), any(), any(), any(), any(), any())).thenReturn(forced);
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(responder.write(any()))
                 .thenReturn("ECHO");
-        when(chattyResponder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
+        when(chattyResponder.write(any()))
                 .thenReturn("ECHO");
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Incidencia", "Descripción"));
 

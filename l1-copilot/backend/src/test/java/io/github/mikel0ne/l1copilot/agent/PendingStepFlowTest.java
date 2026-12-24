@@ -4,6 +4,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
+import io.github.mikel0ne.l1copilot.agent.llm.ResponderInput;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter.TicketDraft;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
@@ -26,7 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -72,8 +72,8 @@ class PendingStepFlowTest {
 
     @BeforeEach
     void stubModels() {
-        when(responder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any()))
-                .thenAnswer(inv -> "ECHO[" + inv.getArgument(2) + "]");
+        when(responder.write(any()))
+                .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));
@@ -247,7 +247,7 @@ class PendingStepFlowTest {
     void aSideQuestionShowsTheCardAgain(String digression) {
         String id = "p-side-" + digression;
         routerAnswers(decision("CANCEL", 456L), decision(digression, null));
-        when(chattyResponder.write(any(), any(), any(), any(), anyBoolean(), any(), any(), anyBoolean(), any())).thenReturn("charla");
+        when(chattyResponder.write(any())).thenReturn("charla");
         var offered = conversation.chat(USER, id, "cancela el pedido 456").confirm();
 
         var side = conversation.chat(USER, id, "¿cuánto tarda un reembolso?");
