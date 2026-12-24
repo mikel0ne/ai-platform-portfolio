@@ -36,6 +36,7 @@ jobs:
           cache: maven
       # Only the golden set: the blind sets are run once, by hand.
       - name: Measure the router
+        id: measure
         continue-on-error: true
         env:
           ROUTER_EVAL: 'true'
@@ -55,3 +56,7 @@ jobs:
           path: |
             scripts/eval/out/report.html
             scripts/eval/results/router-java-*.json
+      # The report is still uploaded, but it shows the saved results: the run must not pass as a new measurement.
+      - name: Fail if the router was not measured
+        if: steps.measure.outcome != 'success'
+        run: exit 1
