@@ -62,6 +62,19 @@ class RouterOutputTest {
     }
 
     @Test
+    @DisplayName("An answer without text is a parsing failure too")
+    void noText() {
+        ChatModel silent = new ChatModel() {
+            @Override
+            public ChatResponse doChat(ChatRequest request) {
+                return ChatResponse.builder().aiMessage(AiMessage.builder().build()).build();
+            }
+        };
+
+        assertThatThrownBy(() -> classify(silent)).isInstanceOf(OutputParsingException.class);
+    }
+
+    @Test
     @DisplayName("Order 0 means no order")
     void orderZeroIsNoOrder() {
         assertThat(classify("{\"intent\": \"OTHER\", \"orderId\": 0}").orderId()).isNull();

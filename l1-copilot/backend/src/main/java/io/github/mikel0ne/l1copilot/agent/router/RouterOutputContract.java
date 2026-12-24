@@ -60,6 +60,9 @@ record RouterOutputContract(List<String> confirmations) {
     }
 
     static RouterDecision parse(String json) {
+        if (json == null) {
+            throw new OutputParsingException("The router answered without text", null);
+        }
         try {
             RouterDecision decision = MAPPER.readValue(json.substring(Math.max(0, json.indexOf('{')), json.lastIndexOf('}') + 1), RouterDecision.class);
             // An integer schema leaves no way to write null, so some models say "no order" with a 0.
