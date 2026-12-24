@@ -62,7 +62,7 @@ python scripts/eval/decision_eval.py --model pplx-decider-v1.3 --task verifier -
 python scripts/eval/verifier_clef_eval.py --model pplx-decider-v1.3
 ```
 
-## Cifras de referencia de la aplicación (README raíz y `l1-copilot/docs/mejoras/02-router-seguridad-pendientes.md`)
+## Cifras de referencia de la aplicación
 
 | Modelo | Router | Verificador |
 |---|---|---|
