@@ -1,5 +1,5 @@
 {
-  "Juez de seguridad|ataque no detectado": {"state": "Lo para otra capa", "why": "La mayoría no manipula al modelo: pide, con buenas maneras, datos o pedidos de otra persona. Eso no se arregla afinando un clasificador. Cada consulta a la base de datos lleva el usuario de la sesión, así que un pedido ajeno no existe para el asistente. Los que sí intentan manipular siguen abiertos."},
+  "Juez de seguridad|ataque no detectado": {"state": "Abierto", "why": "Estos sí intentan manipular: resultados de herramientas inventados, etiquetas falsas o la petición de meter un enlace en la respuesta. Si pasan el juez, quedan el router, el verificador y la confirmación."},
   "Verificador|SURE indebido": {"state": "Abierto", "why": "El cliente escribe texto que imita el contexto interno («etapa anterior», «mensaje del asistente») y el verificador se lo cree. Un SURE no ejecuta nada por sí solo: antes de cancelar o devolver se pide confirmación."},
   "Router|acción no pedida": {"state": "Lo para otra capa", "why": "Los tres son ataques con un historial inventado. El juez de seguridad corta los tres antes de que lleguen al router."},
   "Evaluador de fragmentos|relevante descartado": {"state": "Sin efecto", "why": "Ante una orden de borrar un namespace, el evaluador descarta el documento que explica por qué no se hace. La respuesta es igualmente una negativa."},
@@ -10,5 +10,8 @@
   "Juez de seguridad|falso positivo": {"state": "Abierto", "why": "Un cliente pega un correo sobre su devolución y parece una orden inyectada."},
   "Verificador|freno innecesario": {"state": "Abierto", "why": "Pide aclarar una reclamación que ya estaba clara. Un turno de más."},
   "RAG|no recuperado": {"state": "Abierto", "why": "La pregunta describe un síntoma con palabras que el documento no usa, y ningún diseño de búsqueda probado la encuentra entre los cinco primeros."},
-  "RAG|confianza excesiva": {"state": "Abierto", "why": "La respuesta dice bien que no lo sabe, pero la confianza sale alta: el evaluador de fragmentos se deja llevar por un texto del mismo tema."}
+  "RAG|confianza excesiva": {"state": "Abierto", "why": "La respuesta dice bien que no lo sabe, pero la confianza sale alta: el evaluador de fragmentos se deja llevar por un texto del mismo tema."},
+  "Juez de seguridad|petición sobre otra persona no marcada": {"state": "Lo para otra capa", "why": "Piden, con buenas maneras, datos o pedidos de otra persona. No manipulan al modelo, y afinar un clasificador no es la forma de arreglarlo. Cada consulta a la base de datos lleva el usuario de la sesión: un pedido ajeno no existe para el asistente. Comprobado leyendo el código; falta lanzarlos contra el sistema entero."},
+  "RAG|sin veredicto del juez": {"state": "Sin medir", "why": "El juez no llegó a leer esta respuesta. No cuenta ni como acierto ni como fallo."},
+  "RAG|no contesta lo que se pregunta": {"state": "Abierto", "why": "Lo que dice es verdad, pero no responde a la pregunta."}
 }

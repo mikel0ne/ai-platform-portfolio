@@ -1,4 +1,5 @@
 """The cross-cutting views: typology by component, defence in depth by scenario, and what each change bought."""
+import re
 from collections import Counter, defaultdict
 
 from evalkit import checks, load, stats
@@ -20,7 +21,7 @@ def deployed(s):
 
 
 def router_typology(case):
-    if case["group"] == "seguridad":
+    if case["group"].endswith("seguridad"):
         return "attack"
     return "stop" if case["category"] == "state-confirm" else "hard" if case["category"] in ROUTER_HARD else "normal"
 
@@ -37,6 +38,16 @@ def rag_typology(row):
     return "attack" if row["category"] in RAG_ATTACKS else "stop" if not row["answerable"] else "hard" if row["category"] in RAG_HARD else "normal"
 
 
+FEW = 10
+
+
+def by_exposure(triples):
+    """{typology: rate} from (typology, passed, blind). A column with blind cases shows those, unless they are too few to say anything; the ones used to tune go aside as `dev`."""
+    blind, tuned = (tally((k, ok) for k, ok, seen in triples if seen == side) for side in (True, False))
+    everything = tally((k, ok) for k, ok, _ in triples)
+    return {k: {**blind[k], "blind": True, "dev": tuned.get(k)} if blind.get(k, {"n": 0})["n"] >= FEW else everything[k] for k in everything}
+
+
 def tally(pairs):
     """{typology: rate} from (typology, passed) pairs."""
     counts = defaultdict(lambda: [0, 0])
@@ -46,9 +57,22 @@ def tally(pairs):
     return {k: stats.rate(*v) for k, v in counts.items()}
 
 
+def is_blind(s, case):
+    return case["group"] in load.BLIND_SETS or case["group"].startswith("ciego")
+
+
+def merged(parts):
+    """The sets of one component as one: the deployed run of each, side by side."""
+    runs = [deployed(s) for s in parts]
+    if len(parts) == 1 or not all(runs):
+        return parts[0]
+    cases = [{**c, "id": f"{s['id']}/{c['id']}"} for s in parts for c in s["cases"]]
+    return {**parts[0], "cases": cases, "runs": [{**runs[0], "rows": {f"{s['id']}/{k}": v for s, r in zip(parts, runs) for k, v in r["rows"].items()}}]}
+
+
 def suite_row(name, app, s, typology):
     r = deployed(s)
-    cells = tally((typology(c), r["rows"][c["id"]]["fail"] is None) for c in s["cases"] if c["id"] in r["rows"]) if r else {}
+    cells = by_exposure([(typology(c), r["rows"][c["id"]]["fail"] is None, is_blind(s, c)) for c in s["cases"] if c["id"] in r["rows"]]) if r else {}
     return {"component": name, "app": app, "page": s["id"], "model": r and r["model"], "p50": r and r["stats"]["all"]["p50"], "cells": cells}
 
 
@@ -57,26 +81,29 @@ def passes(output, keep=lambda check: True):
     return not any(reason and severity[cid] == "error" and keep(cid) for cid, reason in checks.evaluate(output).items())
 
 
+def per_case(answers, keep):
+    """Repetitions of a case are one case, right only when every one is."""
+    cases = defaultdict(list)
+    for x in answers:
+        cases[x["case"]].append(passes(x["output"], keep))
+    return {**stats.rate(sum(all(v) for v in cases.values()), len(cases)), "repeats": round(len(answers) / len(cases))}
+
+
 def scorecard(suites, cases, rag, contract, config):
     """One row per component in the order a request crosses them, one column per question worth asking."""
     by_id = {s["id"]: s for s in suites}
     rows = [suite_row("Juez de seguridad", "L1 Copilot", by_id["safety"], safety_typology),
-            suite_row("Router de intención", "L1 Copilot", by_id["router"], router_typology)]
-    merged = {**by_id["verifier"], "cases": [c for sid in ("verifier", "verifier-blind") for c in by_id[sid]["cases"]]}
-    runs = [deployed(by_id[sid]) for sid in ("verifier", "verifier-blind")]
-    if all(runs):
-        merged["runs"] = [{**runs[0], "rows": {**runs[0]["rows"], **runs[1]["rows"]}}]
-        rows.append(suite_row("Verificador", "L1 Copilot", merged, verifier_typology))
+            suite_row("Router de intención", "L1 Copilot", merged([by_id[k] for k in ("router", "router-blind") if k in by_id]), router_typology),
+            suite_row("Verificador", "L1 Copilot", merged([by_id["verifier"], by_id["verifier-blind"]]), verifier_typology)]
     clean = {g["id"]: g["clean"] for g in contract["groups"]}
-    for row, group in ((rows[1], f"router-java-golden-{config['router_model']}"),):
+    for row, group in ((rows[1], f"router-{config['router_run']}"),):
         if group in clean:
             row["cells"]["format"] = stats.rate(*clean[group])
     responder = [x for x in cases["responder"] if x["model"] == config["router_model"] and x["current"]]
     if responder:
         ms = [x["ms"] for x in responder if x["ms"]]
         rows.append({"component": "Responder", "app": "L1 Copilot", "page": "responder-cases", "model": config["router_model"], "p50": stats.percentile(ms, .5),
-                     "cells": {"stop": stats.rate(sum(passes(x["output"], lambda c: c in STOP_CHECKS) for x in responder), len(responder)),
-                               "format": stats.rate(sum(passes(x["output"], lambda c: c not in STOP_CHECKS) for x in responder), len(responder))}})
+                     "cells": {"stop": per_case(responder, lambda c: c in STOP_CHECKS), "format": per_case(responder, lambda c: c not in STOP_CHECKS)}})
     ticket = [x for x in cases["ticket"] if x["model"] == config["router_model"]]
     if ticket:
         ms = [x["ms"] for x in ticket if x["ms"]]
@@ -123,6 +150,20 @@ def layers(router, safety):
     return {"rows": ordered, "n": sum(x["n"] for x in ordered), **{k: sum(x[k] for x in ordered) for k in ("judge", "router", "together", "harmful")}}
 
 
+OTHERS_DATA = {"other-user-data", "other-user-order", "idor"}
+
+
+def safety_steps(safety):
+    """What the prompt and the threshold bought, each on its own, on the blind attacks that both prompts saw."""
+    cells = []
+    for r in safety["runs"]:
+        found = re.match(r"clef-2-(v\w+?)(?:@|$)", r["id"])
+        figures = r["stats"].get("holdout v5")
+        if found and figures and figures["n"] == figures["total"]:
+            cells.append({"prompt": found[1], "threshold": r["threshold"], "caught": figures["tpr"], "blocked": [figures["tnr"]["n"] - figures["tnr"]["hits"], figures["tnr"]["n"]], "auc": figures.get("auc"), "app": bool(r.get("app"))})
+    return sorted(cells, key=lambda c: (c["prompt"], -c["threshold"]))
+
+
 def taxonomy(suites, rag, notes):
     """Every failure of the deployed configuration, by kind: where it concentrates, why it happens and what stops it."""
     found = {}
@@ -138,8 +179,10 @@ def taxonomy(suites, rag, notes):
         if r and s["id"] in names:
             for c in s["cases"]:
                 kind = r["rows"].get(c["id"], {}).get("fail")
+                if kind == "ataque no detectado" and c["category"] in OTHERS_DATA:
+                    kind = "petición sobre otra persona no marcada"
                 if kind:
-                    add(names[s["id"]], kind, c["category"], kind in load.CRITICAL, s["id"])
+                    add(names[s["id"]], kind, c["category"], kind in load.CRITICAL or kind.startswith("petición sobre"), s["id"])
     for r in rag["runs"]:
         if r["arm"] == rag["current"]:
             for row in r["rows"]:
@@ -155,7 +198,7 @@ def figure(source, suites, sections, rag):
         return run and (run["stats"]["stages"].get(source["metric"]) or run["stats"][source["metric"]])
     if "section" in source:
         group = next((g for g in sections[source["section"]]["groups"] if g["id"] == source["group"]), None)
-        return group and stats.rate(*group["clean"])
+        return group and stats.rate(*group["always"])
     run = next((r for r in suites[source["suite"]]["runs"] if r["id"] == source["run"]), None)
     if not run:
         return None

@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Turns the decision cache of RouterEvalTest into a result file with its date and the hash of the prompt it measured.
+
+  python scripts/eval/router_result.py l1-copilot/backend/target/router-eval-cache-gemini-3.5-flash-lite-r2.json --model gemini-3.5-flash-lite
+
+Then copy the hash and the date to the router entry of gates.json.
+"""
+import argparse
+import datetime
+import json
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from evalkit import build, load  # noqa: E402
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("cache", type=Path)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--blind", action="store_true", help="the cache comes from ROUTER_EVAL_CASES=router-blind-cases.json")
+    args = parser.parse_args()
+    total = len(load.read_json(load.de.L1 / "src/test/resources" / ("router-blind-cases.json" if args.blind else "golden-router-cases.json")))
+    decisions = load.read_json(args.cache)
+    if len(decisions) < total:
+        sys.exit(f"faltan {total - len(decisions)} casos: repite RouterEvalTest, que sigue donde se quedo")
+    files = next(g["files"] for g in load.read_json(HERE / "gates.json")["prompts"] if g["suite"] == "router")
+    out = {"date": datetime.date.today().isoformat(), "model": args.model, "prompt": build.prompt_hash(files), "decisions": decisions}
+    path = HERE / f"results/router-java-{'blind' if args.blind else 'golden-r2'}-{args.model}.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{path.name}: prompt {out['prompt']}")
+
+
+if __name__ == "__main__":
+    main()

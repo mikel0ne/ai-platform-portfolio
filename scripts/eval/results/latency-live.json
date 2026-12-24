@@ -1,0 +1,73 @@
+{
+ "period": [
+  "2026-11-25",
+  "2026-12-24"
+ ],
+ "calls": {
+  "AutoOps|answer|gemini-3.1-flash-lite": {
+   "n": 5,
+   "p50": 1509.0,
+   "p95": 20202.599999999995
+  },
+  "AutoOps|answer|gemini-3.5-flash-lite": {
+   "n": 6,
+   "p50": 1581.0,
+   "p95": 6859.75
+  },
+  "AutoOps|grade|gemini-3.1-flash-lite": {
+   "n": 5,
+   "p50": 1087.0,
+   "p95": 1187.2
+  },
+  "AutoOps|grade|gemini-3.5-flash-lite": {
+   "n": 7,
+   "p50": 2105.0,
+   "p95": 5559.499999999999
+  },
+  "AutoOps|multiquery|gemini-3.1-flash-lite": {
+   "n": 6,
+   "p50": 1710.0,
+   "p95": 6108.0
+  },
+  "AutoOps|multiquery|gemini-3.5-flash-lite": {
+   "n": 9,
+   "p50": 1965.0,
+   "p95": 13377.999999999995
+  },
+  "L1 Copilot|responder|gemini-3.1-flash-lite": {
+   "n": 57,
+   "p50": 1489.0,
+   "p95": 5435.999999999985
+  },
+  "L1 Copilot|responder|gemini-3.5-flash-lite": {
+   "n": 175,
+   "p50": 2456.0,
+   "p95": 5769.0999999999985
+  },
+  "L1 Copilot|router|gemini-3.1-flash-lite": {
+   "n": 30,
+   "p50": 1108.5,
+   "p95": 12859.949999999948
+  },
+  "L1 Copilot|router|gemini-3.5-flash-lite": {
+   "n": 155,
+   "p50": 941.0,
+   "p95": 4471.299999999997
+  },
+  "L1 Copilot|ticket|gemini-3.5-flash-lite": {
+   "n": 8,
+   "p50": 731.0,
+   "p95": 3437.5499999999984
+  },
+  "L1 Copilot|verifier|gemini-3.1-flash-lite": {
+   "n": 18,
+   "p50": 762.0,
+   "p95": 1160.5499999999997
+  },
+  "L1 Copilot|verifier|gemini-3.5-flash-lite": {
+   "n": 12,
+   "p50": 476.0,
+   "p95": 1049.8999999999999
+  }
+ }
+}

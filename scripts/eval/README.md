@@ -35,6 +35,7 @@ cd scripts/eval; python -m unittest discover -s tests -t .                      
 
 - **Resumen**: acierto de cada pieza por tipología (lo normal, lo raro, los ataques, saber frenarse y el formato), lo que arregló cada cambio, los fallos por gravedad y los umbrales.
 - **Escenarios y capas**: cada escenario de L1 con el juez solo, el router solo y los dos en serie.
+- **Conversaciones**: turnos enteros contra la base de datos, cuando estén medidos (`results/conversations-<modelo>.json`).
 - **RAG**: cada pregunta, fase a fase, antes y después; diseños de búsqueda comparados; confianza declarada frente a acierto; coste, y examen del juez.
 - **Una página por tarea**: modelos con su intervalo del 95 %, matriz de confusión, fallos por categoría, cuadrícula caso × modelo y comparación entre dos mediciones.
 
@@ -43,15 +44,16 @@ Qué toca cada fichero de `evalkit/`:
 - **Comprobaciones de código** (`checks.py`): cada una aplica una regla escrita en un prompt o en el backend, como que el JSON cumpla el esquema, que el pedido no sea inventado o que no se
   dé por hecha una devolución pendiente de confirmar. Se aplican igual a los resultados guardados y a las trazas. Una comprobación nueva es una entrada en `CHECKS` con su test.
 - **Umbrales** (`../gates.json`): se evalúan sobre la configuración desplegada, que se lee de `infra/values-*-backend.yaml` y `application.yml`. Si se cambia un modelo o un umbral sin una medición
-  guardada, o si la cifra empeora, falla el job `evals` de la integración continua.
+  guardada, o si la cifra empeora, falla el job `evals` de la integración continua. La sección `prompts` guarda la huella de cada prompt medido: editarlo obliga a repetir la medición y a
+  actualizar `sha` y `measured`. `origin` dice de dónde sale cada mínimo.
 - **Diagnósticos** (`../diagnoses.json`): las etiquetas dudosas y las causas revisadas a mano en `docs/analisis-fallos-jueces.md`; permiten ver cada cifra sin las etiquetas dudosas.
 - **Textos** (`story.json`, `improvements.json`, `rag_arms.json`): el relato. Las cifras de `improvements.json` son referencias a mediciones guardadas, nunca números escritos a mano.
 - **Un resultado nuevo** entra solo si su fichero sigue los nombres que ya usan los scripts. El informe lista los que deja fuera y por qué.
 
 ## RAG de AutoOps, de la búsqueda a la respuesta
 
-Dos conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
-premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
+Tres conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
+premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
 
 ```bash
 kubectl port-forward svc/weaviate 8088:8080 -n infra
@@ -61,14 +63,15 @@ RAG_RETRIEVAL_EVAL=true RAG_EVAL_SET=hard ./mvnw ... -Dtest=RagRetrievalEvalTest
 RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=hard AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain ./mvnw ... -Dtest=RagEvalTest   # respuesta completa
 python scripts/eval/rag_judge_eval.py --arm after --set hard                                  # juez: ¿cada afirmación sale de los fragmentos?
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
+python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
 python scripts/eval/rag_label.py                                                              # página para etiquetar a mano (S, N, D)
 ```
 
 Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
-El reranker corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`.
+El reranker corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`. Solo lo necesita la versión `before` (`kubectl port-forward` al 8089, o `RAG_RERANKER_URL`).
 
-**Etiquetar.** `rag_label.py` abre las respuestas que el juez rechazó y una muestra de las que aceptó, sin decir cuáles son. Con «Exportar» se descarga `rag_labels.json`; en `scripts/eval/`, el informe
-calcula el acuerdo del juez con la persona y kappa. Mientras no exista, el informe dice que el juez no está validado.
+**Etiquetar.** `rag_label.py` mezcla respuestas aceptadas y otras con una falsedad puesta, sin decir cuáles son. Con «Exportar» se descarga `rag_labels.json`; en `scripts/eval/`, el informe
+calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Solo cuenta la mitad reservada (`test`): el resto es para ajustar el juez. Mientras no exista, el informe dice que el juez no está validado.
 
 ## Responder y redactor de incidencias (`prompt_case_eval.py`)
 
@@ -79,6 +82,20 @@ python scripts/eval/prompt_case_eval.py responder --prompt otro.txt --label "pro
 ```
 
 Los califica el código de `checks.py`. El nombre del resultado lleva la huella del prompt, así que dos versiones no se mezclan.
+
+## Router, conversaciones enteras y lectura de trazas
+
+```powershell
+# en l1-copilot/backend, con las claves en el entorno
+$env:ROUTER_EVAL='true'; $env:ROUTER_EVAL_VARIANT='r2'; ./mvnw test -Dtest=RouterEvalTest       # deja una caché en target/
+$env:ROUTER_EVAL_CASES='router-blind-cases.json'                                                # los 48 mensajes ciegos: una sola vez, con otra variante
+$env:CONVERSATION_EVAL='true'; $env:CONVERSATION_EVAL_OUT='<ruta>/conversations-<modelo>.json'; ./mvnw test -Dtest=ConversationEvalTest
+# en la raíz
+python scripts/eval/router_result.py --help                                                     # pasa la caché del router a results/ (--blind para los ciegos)
+python scripts/eval/trace_review.py                                                             # 100 trazas reales para leerlas sin categorías previas
+```
+
+`trace_review.py` y `rag_label.py` dejan sus páginas en `out/`, que no se sube: contienen conversaciones reales. `generations_export.py` guarda en `results/latency-live.json` solo latencias agregadas.
 
 ## Resultados en Langfuse (`langfuse_push.py`)
 

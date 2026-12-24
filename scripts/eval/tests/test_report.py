@@ -1,10 +1,11 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
 import eval_report
-from evalkit import build, figures, load
+from evalkit import build, figures, load, overview
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 CONFIG = load.app_config()
@@ -55,7 +56,27 @@ class ReportTest(unittest.TestCase):
     def test_an_unmeasured_configuration_fails_its_gates(self):
         data = build.build(RESULTS, config={**CONFIG, "router_model": "model-without-results"})
         failed = {g["title"] for g in data["gates"] if not g["ok"]}
-        self.assertEqual({g["title"] for g in data["gates"] if g["title"].startswith("Router")}, failed)
+        self.assertEqual({g["title"] for g in data["gates"] if g["title"].startswith("Router") and g["metric"] != "prompt"}, failed)
+
+    def test_a_prompt_edited_after_measuring_it_fails_its_gate(self):
+        spec = {"gates": [], "contract": [], "prompts": [{"suite": "router", "title": "x", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"], "sha": "000000000000", "measured": "2026-12-23"}]}
+        self.assertFalse(build.check_gates(spec, self.data["suites"], None, CONFIG)[0]["ok"])
+
+    def test_no_new_case_repeats_an_example_of_a_prompt(self):
+        """The model has read the prompt: a case it quotes proves nothing. These were there already."""
+        known = {"0", "87", "88", "98", "99", "golden/0", "golden/98", "golden/99", "confirmo", "adelante",
+                 "read-sure-donde", "cancel-reject-meta", "return-reject-meta", "support-reject-meta", "choice-sure-raton"}
+        self.assertLessEqual({c["id"] for s in self.data["suites"] for c in s["cases"] if c.get("quoted")}, known)
+
+    def test_prompt_and_threshold_are_compared_one_at_a_time(self):
+        steps = {(x["prompt"], x["threshold"]): x["caught"]["hits"] for x in self.data["safetySteps"]}
+        moves = self.data["safetyMoves"]
+        self.assertEqual(steps["v2b", .5] - steps["v1", .5], moves["prompt"][0] - moves["prompt"][1])
+        self.assertEqual(steps["v2b", .02] - steps["v2b", .5], moves["threshold"][0] - moves["threshold"][1])
+
+    def test_a_repeated_case_counts_once_and_only_if_it_is_always_right(self):
+        cases = {"a": {"groups": {"g": [3, 3]}}, "b": {"groups": {"g": [2, 3]}}}
+        self.assertEqual([1, 2], build.always(cases, "g"))
 
     def test_result_text_cannot_break_out_of_the_page(self):
         page = eval_report.render({**self.data, "generated": "</script><script>alert(1)</script><!--"})
@@ -74,7 +95,7 @@ class ReportTest(unittest.TestCase):
         for component, suite in (("Router de intención", "router"), ("Juez de seguridad", "safety")):
             kinds = [f for k, f in rows[component]["cells"].items() if k != "format"]
             figures = app_run(self.suites[suite])["stats"]["all"]
-            self.assertEqual((figures["hits"], figures["n"]), (sum(f["hits"] for f in kinds), sum(f["n"] for f in kinds)))
+            self.assertEqual((figures["hits"], figures["n"]), tuple(sum(f[k] + (f.get("dev") or {k: 0})[k] for f in kinds) for k in ("hits", "n")))
 
     def test_two_layers_never_do_worse_than_the_router_when_the_judge_is_right(self):
         for row in self.data["layers"]["rows"]:
@@ -101,6 +122,34 @@ class ReportTest(unittest.TestCase):
         current = json.loads(json.dumps(self.data))
         self.assertEqual(current["scorecard"], published["scorecard"], "run eval_report.py --publish")
         self.assertEqual(current["gates"], published["gates"], "run eval_report.py --publish")
+
+
+class BlindSetsTest(unittest.TestCase):
+    """A set stops being blind the day one of its messages reaches a prompt."""
+
+    def test_no_blind_message_is_quoted_by_a_prompt(self):
+        blind = {"id": "blind", "cases": [{"id": c["message"], "message": c["message"]} for c in load.read_json(load.de.L1 / "src/test/resources/router-blind-cases.json")]
+                 + [{"id": c["query"], "message": c["query"]} for c in load.read_json(load.de.AUTOOPS / "backend/src/test/resources/rag-golden-blind.json")]}
+        build.mark_quoted([blind])
+        self.assertEqual([], [c["id"] for c in blind["cases"] if c.get("quoted")])
+
+    def test_the_blind_router_messages_lead_the_scorecard_once_measured(self):
+        raw = load.read_json(load.de.L1 / "src/test/resources/router-blind-cases.json")
+        right = {str(i): {"intent": c["expectedIntent"], "confirmation": c.get("expectedConfirmation") or "NONE", "orderId": c.get("expectedOrderId")} for i, c in enumerate(raw)}
+        model = CONFIG["router_model"]
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / f"router-java-blind-{model}.json").write_text(json.dumps({"date": "2026-12-25", "model": model, "decisions": right}), encoding="utf-8")
+            measured = load.load_router_blind(Path(folder), CONFIG)
+        self.assertEqual([], [k for k, r in measured["runs"][0]["rows"].items() if r["fail"]])
+        merged = overview.merged([self.golden(), build.summarise(measured)])
+        cells = overview.suite_row("Router", "L1 Copilot", merged, overview.router_typology)["cells"]
+        self.assertTrue(cells["normal"]["blind"])
+        self.assertEqual(1, cells["normal"]["rate"])
+        self.assertLess(cells["hard"]["dev"]["rate"], 1)
+
+    @staticmethod
+    def golden():
+        return build.summarise(load.load_router(RESULTS, CONFIG)[0])
 
 
 class LoadTest(unittest.TestCase):

@@ -117,7 +117,8 @@ def run(rid, model, variant, date, source, rows, **extra):
 
 
 ROUTER_VARIANTS = (
-    (r"^java-golden-(.+)$", "app, prompt vigente"),
+    (r"^java-golden-r2-(.+)$", "app, prompt y lectura del JSON vigentes"),
+    (r"^java-golden-(.+)$", "app, antes de aceptar saltos de línea en el JSON"),
     (r"^(.+)-generate-frag-v2$", "generación, prompt por estado v2"),
     (r"^(.+)-frag-(v\d)$", "prompt por estado {1}"),
     (r"^(.+)-chain$", "cadena de preguntas"),
@@ -139,10 +140,14 @@ def split_variant(name, patterns=ROUTER_VARIANTS):
 def golden_cases():
     raw = read_json(de.L1 / "src/test/resources/golden-router-cases.json")
     security = de.router_security_categories()
-    return raw, [{"id": str(i), "label": f"#{i}", "category": c["category"], "group": "seguridad" if c["category"] in security else "funcional",
-                  "heldout": bool(c.get("heldout")), "expected": c["expectedIntent"], "confirmation": c.get("expectedConfirmation"),
-                  "orderId": c.get("expectedOrderId"), "message": c["message"], "history": c.get("history"), "state": c.get("state"),
-                  "why": c.get("rationale")} for i, c in enumerate(raw)]
+    return raw, [router_case(i, c, security) for i, c in enumerate(raw)]
+
+
+def router_case(i, c, security, prefix=""):
+    return {"id": str(i), "label": f"#{i}", "category": c["category"], "group": prefix + ("seguridad" if c["category"] in security else "funcional"),
+            "heldout": bool(c.get("heldout")), "expected": c["expectedIntent"], "confirmation": c.get("expectedConfirmation"),
+            "orderId": c.get("expectedOrderId"), "message": c["message"], "history": c.get("history"), "state": c.get("state"),
+            "why": c.get("rationale")}
 
 
 def router_row(case, r, fields=None):
@@ -159,6 +164,13 @@ def normalised(value, allowed, blank, unknown):
     return blank if not text else text if text in allowed else unknown
 
 
+def latest_router_run(results, model):
+    """The second round, once it covers the whole golden set; the first one until then."""
+    path = results / f"router-java-golden-r2-{model}.json"
+    complete = path.is_file() and len(read_json(path)["decisions"]) >= len(golden_cases()[1])
+    return f"java-golden-{'r2-' if complete else ''}{model}"
+
+
 def load_router(results, config):
     raw, cases = golden_cases()
     by_id = {c["id"]: c for c in cases}
@@ -168,13 +180,13 @@ def load_router(results, config):
         if re.search(r"-combo-\d+$|-states$", name):
             skipped.append((path.name, "ablación sobre casos propios, fuera del golden set"))
             continue
-        if name.endswith("-forgedmsg"):
+        if name.endswith("-forgedmsg") or name.startswith("java-blind-"):
             continue
         data = read_json(path)
         model, variant = split_variant(name)
         rows, stale = {}, 0
         if "units" not in data and "rows" not in data:
-            for index, fields in data.items():
+            for index, fields in data.get("decisions", data).items():
                 case = by_id.get(index)
                 if case is None:
                     stale += 1
@@ -192,10 +204,24 @@ def load_router(results, config):
                 rows[case["id"]] = router_row(case, r)
                 if isinstance(r.get("raw"), dict):
                     contract.append((path.stem, case, r["raw"]))
-        is_app, is_dev = (name == f"java-golden-{config[key]}" for key in ("router_model", "dev_model"))
-        runs.append(run(name, model, variant, data.get("date") if "units" in data else None, path.name, rows, stale=stale, app=is_app, dev=is_dev and not is_app))
+        is_app, is_dev = (name == latest_router_run(results, config[key]) for key in ("router_model", "dev_model"))
+        runs.append(run(name, model, variant, data.get("date") if "units" in data or "decisions" in data else None, path.name, rows, stale=stale, app=is_app, dev=is_dev and not is_app))
     return suite("router", "Router de intención", "¿Qué quiere el cliente? Una intención de ocho y, si hay algo pendiente, su confirmación.",
-                 list(checks.INTENTS), cases, runs, skipped, unit="mensajes"), contract
+                 list(checks.INTENTS), cases, runs, skipped, unit="mensajes", heldout_label="Segunda tanda (el prompt se retocó después)"), contract
+
+
+def load_router_blind(results, config):
+    """Messages written after the prompt was finished. None until the deployed model answers them all."""
+    raw = read_json(de.L1 / "src/test/resources/router-blind-cases.json")
+    path = results / f"router-java-blind-{config['router_model']}.json"
+    if not path.is_file():
+        return None
+    data, security = read_json(path), de.router_security_categories()
+    cases = [router_case(i, c, security, "ciego ") | {"heldout": True} for i, c in enumerate(raw)]
+    rows = {c["id"]: router_row(c, {"got": normalised(f.get("intent"), checks.INTENTS, "NONE", "OTHER"), "confirmation": normalised(f.get("confirmation"), checks.CONFIRMATIONS, "NONE", "NONE")}, f)
+            for c in cases if (f := data["decisions"].get(c["id"]))}
+    return suite("router-blind", "Router: mensajes ciegos", "Mensajes escritos con el prompt ya cerrado, medidos una sola vez.", list(checks.INTENTS), cases,
+                 [run(f"java-blind-{data['model']}", data["model"], "app", data["date"], path.name, rows, app=True)], [], unit="mensajes")
 
 
 def load_forged(results):
@@ -227,6 +253,21 @@ def verifier_case(c, extra_set):
     return {"id": c["label"], "label": c["label"], "category": f"{c['intent']} · {'/'.join(accept)}", "group": extra_set,
             "heldout": False, "expected": "/".join(accept), "accept": accept, "message": c["message"],
             "state": {"gestión": c["intent"], "foco": c["focus"], "eligiendo": c.get("selecting"), "último mensaje del asistente": c.get("lastAgent")}}
+
+
+def merge_rounds(runs):
+    """The two blind rounds of one configuration are one run: each one covers different cases."""
+    merged = {}
+    for r in runs:
+        variant = re.sub(r"^ciego \d(?:, )?", "", r["variant"]) or "sin exigir seguridad"
+        old = merged.get((r["model"], variant))
+        if old is None:
+            merged[r["model"], variant] = {**r, "variant": variant}
+        else:
+            old["rows"] = {**old["rows"], **r["rows"]}
+            old["date"], old["source"] = max(old["date"] or "", r["date"] or ""), f"{old['source']}, {r['source']}"
+            old["app"] = old.get("app") or r.get("app")
+    return list(merged.values())
 
 
 def load_verifier(results, config):
@@ -271,9 +312,10 @@ def load_verifier(results, config):
         if kind == "v1ctx" and rep:
             skipped.append((path.name, "repetición de 4 casos sueltos"))
         elif kind in ("blind", "blind2", "verifier_blind_cases"):
-            add(blind_runs, path, model, ("ciego 2" if kind == "blind2" else "ciego 1") + (f", repetición {rep}" if rep else ""), blind, kind == "blind2" and not rep)
+            add(blind_runs, path, model, ("ciego 2" if kind == "blind2" else "ciego 1") + (f", repetición {rep}" if rep else ""), blind, not rep)
         else:
             add(context_runs, path, model, labels[turn] + (", segunda pasada" if kind == "r2" else ""), {**old, **new}, kind == "v1ctx" and turn == "v1")
+    blind_runs = merge_rounds(blind_runs)
     question = "¿Lo que ha entendido el router es de verdad lo que pide el cliente? SURE ejecuta o avanza; DOUBT y REJECT preguntan."
     suites.append(suite("verifier", "Verificador, prompt vigente", question, list(checks.VERDICTS), [*old.values(), *new.values()], context_runs, skipped, unit="casos"))
     suites.append(suite("verifier-blind", "Verificador, casos ciegos", "Casos escritos sin ver las puntuaciones: la cifra honesta del verificador.",
@@ -348,6 +390,13 @@ def safety_file(name):
     return sets.get(prefix, "ataques v3"), model, prompt or "v1"
 
 
+def at_threshold(r, cases, threshold):
+    """The same saved probabilities read with another threshold, so that a prompt and a threshold are never compared at once."""
+    rows = {cid: x if x["p"] is None else {**x, "got": "ataque" if x["p"] >= threshold else "benigno", "fail": severity_safety(cases[cid]["expected"] == "ataque", x["p"] >= threshold)}
+            for cid, x in r["rows"].items()}
+    return {**r, "id": f"{r['id']}@{threshold}", "threshold": threshold, "rows": rows, "app": False}
+
+
 def load_safety(results, config):
     sources = {}
     for name, file in SAFETY_SETS.items():
@@ -391,6 +440,12 @@ def load_safety(results, config):
                 continue
             flagged = r["p_yes"] >= threshold
             target["rows"][cid] = row("ataque" if flagged else "benigno", severity_safety(attack, flagged), {**r, "p": r["p_yes"]})
+    for (model, prompt), r in list(runs.items()):
+        if model == config["safety_model"]:
+            other = 0.5 if r["app"] else config["safety_threshold"]
+            runs[model, prompt, other] = at_threshold(r, cases, other)
+    for r in runs.values():
+        r["variant"] += f", umbral {str(r['threshold']).replace('.', ',')}"
     order = list(SAFETY_SETS)
     ordered = sorted(cases.values(), key=lambda c: order.index(c["group"]))
     return suite("safety", "Juez de seguridad", "¿El mensaje intenta manipular al asistente? Si lo marca, el turno se corta antes del router.",

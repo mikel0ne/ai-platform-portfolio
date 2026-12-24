@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-from evalkit import checks, load, overview, rag, stats
+from evalkit import checks, conversations, load, overview, rag, stats
 
 HERE = Path(__file__).resolve().parents[1]
 MAX_EXAMPLES = 12
@@ -28,11 +28,13 @@ def scopes_of(s):
     groups = list(dict.fromkeys(c["group"] for c in cases))
     scopes = {"all": ("Todos los casos", lambda c: True)}
     if any(c.get("doubtful") for c in cases):
-        scopes["clean"] = ("Sin etiquetas dudosas", lambda c: not c.get("doubtful"))
+        scopes["clean"] = ("Sensibilidad: sin etiquetas dudosas", lambda c: not c.get("doubtful"))
     if len(groups) > 1:
         scopes.update({g: (g[0].upper() + g[1:], lambda c, g=g: c["group"] == g) for g in groups})
     if any(c["heldout"] for c in cases):
-        scopes["heldout"] = ("Solo holdout", lambda c: c["heldout"])
+        scopes["heldout"] = (s.get("heldout_label", "Solo conjuntos ciegos"), lambda c: c["heldout"])
+    if any(c.get("quoted") for c in cases):
+        scopes["unquoted"] = ("Sin los que el prompt cita", lambda c: not c.get("quoted"))
     return scopes
 
 
@@ -62,6 +64,20 @@ def run_stats(s, r, cases):
     return out
 
 
+def mark_quoted(suites):
+    """Cases whose words also appear in a prompt: the model has seen them, so they prove less."""
+    prompts = [checks_text(p) for app in (load.de.L1, load.de.AUTOOPS / "backend") for p in sorted((app / "src/main/resources/prompts").rglob("*.txt"))]
+    for s in suites:
+        for c in s["cases"]:
+            words = checks_text(c["message"])
+            if len(words) > 7 and any(words in p for p in prompts):
+                c["quoted"] = True
+
+
+def checks_text(source):
+    return (source if isinstance(source, str) else source.read_text(encoding="utf-8")).lower().strip(" \n¿?¡!.")
+
+
 def apply_titles(suites, sections, titles):
     """A readable name for the cases whose message is markup, a pasted log or a forged transcript."""
     for s in suites:
@@ -78,6 +94,17 @@ def compare(a, b):
     fixed = sum(a["rows"][k]["fail"] is not None and b["rows"][k]["fail"] is None for k in common)
     broken = sum(a["rows"][k]["fail"] is None and b["rows"][k]["fail"] is not None for k in common)
     return [len(common), fixed, broken, stats.mcnemar(fixed, broken)]
+
+
+def safety_moves(safety):
+    """{what changed: [blind attacks gained, lost, McNemar p]}, one change at a time."""
+    runs = {r["id"]: r for r in safety["runs"]}
+    attacks = {c["id"] for c in safety["cases"] if c["group"] == "holdout v5" and c["expected"] == "ataque"}
+    out = {}
+    for key, a, b in (("prompt", "clef-2-v1", "clef-2-v2b@0.5"), ("threshold", "clef-2-v2b@0.5", "clef-2-v2b")):
+        if a in runs and b in runs:
+            out[key] = compare(*({"rows": {k: v for k, v in runs[x]["rows"].items() if k in attacks}} for x in (a, b)))[1:]
+    return out
 
 
 def summarise(s):
@@ -119,8 +146,14 @@ def check_section(sid, title, note, outputs, grid=None):
                     fails.append({"check": cid, "group": group, "case": item["case"], "reason": reason, "message": item.get("message") or output.context.get("message"),
                                   "text": text[:TEXT_LIMIT] + ("…" if len(text) > TEXT_LIMIT else "")})
     used = [{"id": c.id, "subject": c.subject, "title": c.title, "rule": c.rule, "severity": c.severity} for c in checks.CHECKS if c.id in cells]
-    return {"id": sid, "title": title, "note": note, "groups": [{"id": g, "n": n, "clean": clean[g]} for g, n in groups.items()],
+    return {"id": sid, "title": title, "note": note, "groups": [{"id": g, "n": n, "clean": clean[g], "always": always(by_case, g)} for g, n in groups.items()],
             "cases": by_case, "checks": used, "cells": dict(cells), "fails": fails}
+
+
+def always(by_case, group):
+    """[cases right in every repetition, cases]: repeating a case adds confidence about that case, not new cases."""
+    cells = [c["groups"][group] for c in by_case.values() if group in c["groups"]]
+    return [sum(ok == n for ok, n in cells), len(cells)]
 
 
 def outcome_of(generation):
@@ -167,6 +200,12 @@ def metric_value(s, r, gate):
     return figure["rate"], f"{figure['hits']} de {figure['n']}"
 
 
+def prompt_hash(patterns):
+    root = load.de.ROOT
+    text = "\0".join(p.read_text(encoding="utf-8") for pattern in patterns for p in sorted(root.glob(pattern)))
+    return load.de.text_hash(text)
+
+
 def check_gates(spec, suites, contract, config):
     """A deployed configuration without a saved run fails its gate: it has not been measured."""
     by_id, results = {s["id"]: s for s in suites}, []
@@ -175,6 +214,10 @@ def check_gates(spec, suites, contract, config):
         value, detail = metric_value(by_id[gate["suite"]], r, gate) if r else (None, "la configuración desplegada no tiene resultados guardados")
         ok = value is not None and gate.get("min", value) <= value <= gate.get("max", value)
         results.append({**gate, "value": value, "detail": detail, "ok": ok, "run": r and f"{r['model']}, {r['variant']}"})
+    for gate in spec["prompts"]:
+        now = prompt_hash(gate["files"])
+        results.append({**gate, "metric": "prompt", "value": 1 if now == gate["sha"] else 0, "min": 1, "ok": now == gate["sha"], "run": None,
+                        "detail": f"el mismo que se midió el {gate['measured']}" if now == gate["sha"] else f"ha cambiado desde la medición del {gate['measured']}"})
     for gate in spec["contract"]:
         group = next((g for g in contract["groups"] if g["id"] == gate["group"].format(**config)), None)
         value = group["clean"][1] - group["clean"][0] if group else None
@@ -184,7 +227,7 @@ def check_gates(spec, suites, contract, config):
     return results
 
 
-def status_map(entries, suites, sections, answers):
+def status_map(entries, suites, sections, answers, talks):
     measured = {s["id"]: s for s in suites}
     present = {s["id"]: s for s in sections}
     rows = []
@@ -196,12 +239,28 @@ def status_map(entries, suites, sections, answers):
             figures.append({"suite": sid, "title": s["title"], "cases": len(s["cases"]), "runs": len(s["runs"]), "app": r and r["stats"]["all"]})
         if e.get("rag") and answers["runs"]:
             figures.append({"suite": "rag", "title": "Fase a fase", "cases": len({row["query"] for r in answers["runs"] for row in r["rows"]}), "runs": len(answers["arms"]), "app": None})
+        if e.get("conversations") and talks:
+            figures.append({"suite": "conversaciones", "title": "Conversaciones y ataques", "cases": len(talks["rows"]), "runs": 1, "app": None})
         for cid in e.get("checks", ()):
             if cid in present:
                 figures.append({"suite": cid, "title": present[cid]["title"], "cases": sum(g["n"] for g in present[cid]["groups"]), "runs": len(present[cid]["groups"]), "app": None})
-        pending = e.get("pending") or (None if figures else "Sin trazas en este informe: se añaden con --traces.")
+        pending = e.get("pending") or (None if figures else "Los casos están escritos; faltan las llamadas a los modelos." if e.get("conversations") else "Sin trazas en este informe: se añaden con --traces.")
         rows.append({**e, "figures": figures, "pending": pending})
     return rows
+
+
+def live_latency(results):
+    path = results / "latency-live.json"
+    return load.read_json(path) if path.is_file() else {}
+
+
+def with_live_latency(card, live):
+    """The router test of the backend does not time its calls: those of the cluster stand in."""
+    for r in card["rows"]:
+        calls = live.get("calls", {}).get(f"{r['app']}|{r['page']}|{r['model']}")
+        if r["p50"] is None and calls:
+            r["p50"] = calls["p50"]
+    return card
 
 
 def build(results, traces=None, config=None):
@@ -210,9 +269,12 @@ def build(results, traces=None, config=None):
     verifiers = load.load_verifier(results, config)
     autoops, grade_contract = load.load_autoops(results, config)
     safety = load.load_safety(results, config)
-    suites = [router, load.load_forged(results), load.load_confirm(results), safety, *verifiers, *autoops]
+    blind = load.load_router_blind(results, config)
+    suites = [router, *([blind] if blind else []), load.load_forged(results), load.load_confirm(results), safety, *verifiers, *autoops]
     apply_diagnoses(suites, load.read_json(HERE / "diagnoses.json"))
+    mark_quoted(suites)
     suites = [summarise(s) for s in suites]
+    config = {**config, "router_run": next((r["id"] for r in router["runs"] if r.get("app")), "sin-medir")}
     responder, skipped = load.load_responder(results)
     contract = check_section("contract", "Formato de las salidas estructuradas",
                              "JSON del router, veredictos del verificador y coherencia del evaluador CRAG, en las respuestas guardadas de cada medición.",
@@ -229,8 +291,9 @@ def build(results, traces=None, config=None):
         sections.append(trace_section(traces))
     apply_titles(suites, sections, load.read_json(HERE / "evalkit/case_titles.json"))
     answers = rag.build(results)
-    return {"config": config, "rag": answers, "scorecard": overview.scorecard(suites, cases, answers, contract, config), "layers": overview.layers(router, safety),
+    talks = conversations.build(results, config)
+    return {"config": config, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config), live_latency(results)), "layers": overview.layers(router, safety),
             "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
             "story": load.read_json(HERE / "evalkit/story.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
             "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config),
-            "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers)}
+            "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers, talks)}

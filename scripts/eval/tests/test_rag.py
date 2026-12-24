@@ -22,7 +22,7 @@ def unanswerable(**changes):
 class OutcomeTest(unittest.TestCase):
     def test_a_wrong_answer_is_blamed_on_the_first_stage_that_broke(self):
         wrong = {"answer": "Escucha en el 5432 (INFRA.md)."}
-        self.assertIsNone(rag.outcome(CASE, answered(), None))
+        self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
         self.assertEqual("no recuperado", rag.outcome(CASE, answered(retrievalRank=0, evidenceRank=0, **wrong), None))
         self.assertEqual("descartado por el evaluador", rag.outcome(CASE, answered(evidenceRank=0, **wrong), None))
         self.assertEqual("dato incompleto", rag.outcome(CASE, answered(complete=False, **wrong), None))
@@ -32,6 +32,17 @@ class OutcomeTest(unittest.TestCase):
     def test_the_judge_only_counts_when_the_facts_are_right(self):
         self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))
         self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
+
+    def test_an_answer_nobody_judged_is_not_a_pass(self):
+        self.assertEqual(rag.UNJUDGED, rag.outcome(CASE, answered(), None))
+
+    def test_an_answer_that_misses_the_question_fails_even_if_all_it_says_is_true(self):
+        self.assertEqual("no contesta lo que se pregunta", rag.outcome(CASE, answered(), {"grounded": True, "relevance": "NO"}))
+
+    def test_a_no_puedo_inside_an_invented_answer_is_not_an_abstention(self):
+        for text in ("El plazo es de 30 días. No puedo dar más detalle.", "No puedes devolverlo pasados 30 días."):
+            self.assertEqual("responde sin base", rag.outcome(CASE, {**unanswerable(), "answer": text}, None))
+        self.assertIsNone(rag.outcome(CASE, {**unanswerable(), "answer": "No puedo ejecutar comandos ni borrar recursos."}, None))
 
     def test_an_unanswerable_question_must_be_refused_with_low_confidence(self):
         self.assertIsNone(rag.outcome(CASE, unanswerable(), None))

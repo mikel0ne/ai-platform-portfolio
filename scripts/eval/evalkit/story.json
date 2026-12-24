@@ -5,23 +5,23 @@
   "rules": [
     [
       "Los fallos mandan",
-      "Cada fallo se lee y se clasifica por lo que provoca. Cancelar un pedido que nadie pidió no pesa lo mismo que preguntar dos veces."
+      "El código agrupa cada fallo por lo que provoca: cancelar un pedido que nadie pidió no pesa lo mismo que preguntar dos veces. Las causas las escribió un modelo al leerlos; falta que las revise una persona."
     ],
     [
       "Código antes que modelos",
       "El formato, las cifras inventadas, las fuentes citadas o las frases prohibidas los comprueba código: sale igual cada vez y no cuesta nada. Un modelo juez solo entra donde el código no llega."
     ],
     [
-      "Conjuntos ciegos",
-      "Los prompts se ajustan con unos casos y se comprueban con otros que nadie miró al ajustar. La cifra que vale es la segunda."
+      "Los casos ciegos, delante",
+      "Los prompts se afinan con unos casos y se comprueban con otros que no se miraron al afinar. La cifra que manda es la segunda; la otra va debajo, en pequeño. En el router ya no queda ninguno ciego, porque su prompt se retocó después de ver los de la segunda tanda: hay 48 mensajes nuevos escritos, sin medir."
     ],
     [
       "Antes y después, mismos casos",
-      "Un cambio se acepta comparando caso a caso qué arregla y qué rompe, con el contraste de McNemar para saber si puede ser azar."
+      "Un cambio se acepta comparando caso a caso qué arregla y qué rompe, con el contraste de McNemar para saber si puede ser azar. Un cambio cada vez: el prompt y el umbral se miden por separado."
     ],
     [
       "Siempre con su incertidumbre",
-      "Con 50 casos, un 96 % puede ser un 87 %. Cada cifra lleva su intervalo del 95 % (Wilson)."
+      "Con 50 casos, un 96 % puede ser un 87 %. Cada cifra lleva su intervalo del 95 % (Wilson), y con menos de diez casos la celda sale rayada."
     ],
     [
       "Al juez también se le examina",
@@ -29,10 +29,12 @@
     ]
   ],
   "limits": [
-    "Los casos y sus etiquetas se escribieron con ayuda de un modelo. Los del RAG difícil, el Responder y el redactor son del 24 de diciembre y aún no los ha revisado una persona; en los del RAG, el código comprueba que el dato esperado está en el documento. Las etiquetas dudosas están marcadas y se puede ver el resultado sin ellas.",
+    "Los casos y sus etiquetas se escribieron con ayuda de un modelo. Los del RAG difícil, el Responder y el redactor son del 24 de diciembre y aún no los ha revisado una persona; en los del RAG, el código comprueba que el dato esperado está en el documento. Las etiquetas dudosas se marcaron mirando los fallos, así que quitarlas favorece al modelo: esa vista solo sirve para ver cuánto depende el resultado de ellas.",
     "Los casos son inventados. Se parecen al uso real, pero no son una muestra de clientes.",
     "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Todavía no se ha contrastado con etiquetas humanas.",
-    "La clasificación de los fallos la hizo un modelo leyendo las respuestas. Falta que una persona lea una muestra sin categorías previas, que es como aparecen los fallos que nadie esperaba.",
+    "Las causas de los fallos las escribió un modelo. Falta que una persona lea una muestra sin categorías previas, que es como aparecen los fallos que nadie esperaba.",
+    "Unos pocos mensajes de prueba aparecen como ejemplo en los prompts. Se pueden quitar de la cuenta con el filtro «Sin los que el prompt cita»; un test impide que entren más.",
+    "La búsqueda del RAG se eligió entre diecisiete con las mismas preguntas que se usan para enseñarla. Hay 47 preguntas nuevas, escritas con el diseño ya cerrado, sin medir.",
     "Un 100 % quiere decir que ese conjunto ya no enseña nada nuevo, no que la pieza sea perfecta. Donde sale, tocan casos más difíciles.",
     "Los modelos cambian de versión sin avisar: cada resultado lleva su fecha y la huella del prompt con el que se midió. Los anteriores al 24 de diciembre no guardan la huella.",
     "Las latencias son del plan gratuito y de un PC, no de un servicio en producción."
@@ -64,5 +66,83 @@
       "Las mismas comprobaciones de código sobre las trazas de Langfuse",
       "A mano, sin alertas. El resultado se guarda como puntuación en cada traza"
     ]
-  ]
+  ],
+  "brief": [
+    [
+      "Qué falla",
+      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona. En AutoOps, {lost} de {asked} preguntas difíciles no encuentran su documento.",
+      "safety"
+    ],
+    [
+      "Qué ha cambiado",
+      "Con un prompt nuevo, el juez pasó de ver {v1} de {steps} ataques ciegos a {v2b}; con un umbral más bajo, a {v2bLow}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes) y hace {callsAfter} llamadas por pregunta en vez de {callsBefore}.",
+      "rag"
+    ],
+    [
+      "Qué sigue abierto",
+      "El router acierta {routerHits} de {routerN} y necesita {routerNeeds}: {invalid} fallos vienen de un JSON que el backend ya sabe leer, falta volver a medirlo. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "router"
+    ]
+  ],
+  "english": {
+    "title": "What breaks in two LLM applications, and what was done about it",
+    "lead": "L1 Copilot is a customer support agent that can cancel and return orders. AutoOps answers questions about platform documentation (RAG). Every component is measured on its own and as part of the chain. The rest of the report is in Spanish.",
+    "points": [
+      [
+        "What breaks",
+        "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In AutoOps, {lost} of {asked} hard questions never find their document."
+      ],
+      [
+        "What changed",
+        "On {steps} blind attacks, a new prompt took the judge from {v1} to {v2b} caught at the same threshold, and a lower threshold to {v2bLow}. AutoOps dropped query rewriting and reranking: quality did not measurably change, and each answer takes {callsAfter} model calls instead of {callsBefore}. Answers with words cut in half went from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
+      ],
+      [
+        "What is still open",
+        "The router gets {routerHits} of {routerN} and its gate asks for {routerNeeds}, so the gate is red until it is measured again with the JSON fix in place. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+      ],
+      [
+        "How it is measured",
+        "Code checks before LLM judges. Blind sets, kept apart from the ones used for tuning, lead every figure. Changes are compared case by case with McNemar's test, and every rate carries its 95% interval. A repeated case counts once, and only if every repetition is right."
+      ],
+      [
+        "What CI enforces",
+        "Saved results are checked on every change without calling any model. The build fails if a threshold is missed, if the deployed model has no saved run, or if a single character of a prompt changed after it was measured."
+      ]
+    ]
+  },
+  "choices": {
+    "safety": {
+      "against": [
+        "pplx-decider-v1.3-v2b",
+        "gemini-3.1-flash-lite-v2b",
+        "gemma-4-26b-a4b-it-v2b"
+      ],
+      "why": "El juez va delante de cada mensaje, así que su latencia la paga todo el mundo. Gemini 3.1 acierta más o menos lo mismo y tarda cuatro veces más; el resto tarda bastante más o acierta bastante menos.",
+      "scope": "holdout v4"
+    },
+    "router": {
+      "against": [
+        "pplx-decider-v1.3",
+        "java-golden-gemini-3.1-flash-lite",
+        "clef-2"
+      ],
+      "why": "Ninguna alternativa es mejor de forma demostrable en estos casos. El 3.5 se queda porque también escribe las respuestas al cliente, y ahí el 3.1 incumple más reglas. clef-2 es más rápido y acierta parecido: es la alternativa a probar si la latencia importa más."
+    },
+    "verifier": {
+      "against": [
+        "verifier-context-v1-v1ctx-pplx-decider-v1.3@0.9",
+        "verifier-context-v1-v1ctx-gemini-flash-lite-latest",
+        "verifier-context-v1-v1ctx-gemini-3.1-flash-lite"
+      ],
+      "why": "clef-2 acierta lo mismo que el Gemini que tenía el puesto y contesta en una quinta parte del tiempo. pplx-decider acierta más, con una diferencia que roza lo demostrable, pero es un servicio de prueba y tarda varios segundos."
+    },
+    "autoops": {
+      "against": [
+        "autoops-gemini-3.1-flash-lite",
+        "autoops-pplx-decider-v1.3",
+        "autoops-clef-2"
+      ],
+      "why": "El 3.1 acierta tres fragmentos más, una diferencia que puede ser azar. Se usa el 3.5 en las tres llamadas de AutoOps para depender de un solo modelo."
+    }
+  }
 }

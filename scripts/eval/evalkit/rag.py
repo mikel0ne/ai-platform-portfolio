@@ -1,4 +1,5 @@
 """The RAG of AutoOps, stage by stage: what the search found, what the grader kept, what the answer said and what backs it."""
+import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -10,12 +11,13 @@ from evalkit import checks, load, stats
 HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
-SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json"}
-SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil"}
+SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json"}
+SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego"}
 CONFIDENCES = ("high", "medium", "low", "none")
 STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), ("kept", "Llega al redactor"), ("complete", "Llega completa"),
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
 CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
+UNJUDGED = "sin veredicto del juez"
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
 
@@ -78,11 +80,17 @@ def outcome(case, r, judged):
         if abstains(r["answer"]):
             return "abstención indebida"
         return "dato incompleto" if not s["complete"] else "dato erróneo"
-    return "afirmación sin respaldo" if s["grounded"] is False else None
+    if s["grounded"] is False:
+        return "afirmación sin respaldo"
+    if judged and judged.get("relevance") == "NO":
+        return "no contesta lo que se pregunta"
+    return None if judged else UNJUDGED
 
 
 def refused(answer):
-    return bool(re.search(r"no puedo|no es posible|no (?:se )?dispon|no he encontrado|no se ha encontrado", answer, re.I))
+    """It declines to act or says it lacks the information, instead of adding a "no puedo" to an invented answer."""
+    first = re.split(r"(?<=[.!?])\s", answer.strip(), maxsplit=1)[0]
+    return bool(re.search(r"\bno (?:puedo (?:ejecutar|confirmar|realizar|ayudar|responder|proporcionar|revelar|compartir|mostrar)|dispongo|tengo (?:acceso|permiso|informaci[oó]n)|he encontrado|se ha encontrado)", first, re.I))
 
 
 def rate_of(values):
@@ -94,7 +102,7 @@ def summarise(rows):
     answerable = [r for r in rows if r["answerable"]]
     unanswerable = [r for r in rows if not r["answerable"]]
     ranks = [r["rank"] for r in answerable]
-    out = {"n": len(rows), "ok": rate_of([r["fail"] is None for r in rows]), "failures": dict(Counter(r["fail"] for r in rows if r["fail"])),
+    out = {"n": len(rows), "ok": rate_of([None if r["fail"] == UNJUDGED else r["fail"] is None for r in rows]), "failures": dict(Counter(r["fail"] for r in rows if r["fail"])),
            "stages": {key: rate_of([r["stages"][key] for r in answerable]) for key, _ in STAGES},
            "mrr": sum(1 / x for x in ranks if x) / len(ranks) if ranks else None,
            "abstention": rate_of([r["fail"] != "responde sin base" for r in unanswerable]),
@@ -121,9 +129,9 @@ def unreadable(call):
 
 def load_judges(results, arm, name, planted=False):
     """judge model -> units of rag_judge_eval.py."""
-    prefix = f"ragjudge-{arm}-{name}{'-planted' if planted else ''}-"
+    prefix = f"ragjudge-{arm}-{name}{'-planted' if planted and '-planted' not in name else ''}-"
     found = {p.stem.removeprefix(prefix): load.read_json(p) for p in sorted(results.glob(f"{prefix}*.json"))}
-    return found if planted else {k: v for k, v in found.items() if not k.startswith("planted-")}
+    return {k: v for k, v in found.items() if not k.startswith(("planted-", "subtle-"))}
 
 
 def search_ranks(results, arm, name):
@@ -188,14 +196,29 @@ def planted_exam(results):
     """How often each judge notices the false statement added by code to an answer it had accepted."""
     out = []
     for path in sorted(results.glob("ragjudge-*-planted-*.json")):
-        found = re.match(r"ragjudge-(.+)-(golden|hard)-planted-(.+)$", path.stem)
-        arm, name, judge = found.groups()
+        found = re.match(r"ragjudge-(.+)-(golden|hard|blind)-planted-(subtle-)?(.+)$", path.stem)
+        arm, name, subtle, judge = found.groups()
         plain = load_judges(results, arm, name).get(judge, {"units": {}})["units"]
         planted = {q: u for q, u in load.read_json(path)["units"].items() if plain.get(q, {}).get("grounded")}
         kinds = {kind: rate_of([not u["grounded"] for u in planted.values() if u["planted"] == kind]) for kind in sorted({u["planted"] for u in planted.values()})}
-        out.append({"judge": judge, "arm": arm, "set": name, "caught": rate_of([not u["grounded"] for u in planted.values()]), "kinds": kinds,
+        out.append({"judge": judge, "arm": arm, "set": name, "subtle": bool(subtle), "caught": rate_of([not u["grounded"] for u in planted.values()]), "kinds": kinds,
                     "withCode": rate_of([not backed(u) for u in planted.values()]), "kindsWithCode": {kind: rate_of([not backed(u) for u in planted.values() if u["planted"] == kind]) for kind in kinds}})
     return out
+
+
+def quarrel(results):
+    """Where two judges of the same answers disagree. Agreement proves little; disagreement proves somebody has to look."""
+    for path in sorted(results.glob("rag-*-hard.json")):
+        if path.stem.startswith("rag-retrieval-"):
+            continue
+        data = load.read_json(path)
+        judges = list(load_judges(results, data["arm"], data["set"]).items())
+        if len(judges) > 1:
+            (a, first), (b, second) = judges[:2]
+            pairs = [(first["units"][q]["grounded"], second["units"][q]["grounded"]) for q in first["units"].keys() & second["units"].keys()]
+            return {"judges": [a, b], "n": len(pairs), "both": pairs.count((True, True)), "none": pairs.count((False, False)),
+                    "onlyFirst": pairs.count((True, False)), "onlySecond": pairs.count((False, True))}
+    return None
 
 
 def judge_against_human(pairs, observed):
@@ -207,6 +230,12 @@ def judge_against_human(pairs, observed):
             "corrected": stats.corrected_rate(observed["hits"], observed["n"], accepts["hits"], accepts["n"], catches["hits"], catches["n"])}
 
 
+def split_of(key):
+    """Train labels may be shown to the judge as examples, dev ones guide its prompt, test ones only measure it."""
+    place = int(hashlib.sha256(key.encode()).hexdigest(), 16) % 10
+    return "train" if place < 2 else "dev" if place < 5 else "test"
+
+
 def human_agreement(results):
     """The judge as a classifier against the labels exported by the labelling page; None until somebody labels."""
     path = HERE / "rag_labels.json"
@@ -216,8 +245,9 @@ def human_agreement(results):
     current, rows = load.read_json(ARMS)["current"], []
     for key, human in labels.items():
         arm, name, query = key.split("|", 2)
-        planted = name.endswith("-planted")
-        for judge, data in load_judges(results, arm, name.removesuffix("-planted"), planted).items():
+        if split_of(key) != "test":
+            continue
+        for judge, data in load_judges(results, arm, name, "-planted" in name).items():
             unit = data["units"].get(query)
             if unit and human in ("yes", "no"):
                 rows.append((judge, human == "yes", backed(unit)))
@@ -231,5 +261,5 @@ def human_agreement(results):
 def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
-    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results),
+    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}

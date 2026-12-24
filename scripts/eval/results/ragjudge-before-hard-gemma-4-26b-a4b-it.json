@@ -20,6 +20,7 @@
    ],
    "relevance": "YES",
    "abstains": false,
+   "figures": [],
    "ms": 3132
   },
   "¿Cuántos días se conservan los logs en Loki?": {
@@ -34,6 +35,7 @@
    ],
    "relevance": "YES",
    "abstains": false,
+   "figures": [],
    "ms": 1452
   },
   "¿Qué modelo cross-encoder usa el reranker?": {
@@ -48,6 +50,7 @@
    ],
    "relevance": "YES",
    "abstains": false,
+   "figures": [],
    "ms": 1758
   },
   "¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
@@ -67,6 +70,7 @@
    ],
    "relevance": "YES",
    "abstains": false,
+   "figures": [],
    "ms": 2431
   },
   "¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
@@ -224,6 +228,7 @@
    ],
    "relevance": "YES",
    "abstains": false,
+   "figures": [],
    "ms": 1782
   },
   "¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
@@ -568,6 +573,39 @@
    "relevance": "YES",
    "abstains": false,
    "ms": 3925
+  },
+  "¿Qué versión de Redis usa el backend de L1 Copilot como caché?": {
+   "sha": "c7241dbd7d60",
+   "grounded": false,
+   "claims": [
+    {
+     "claim": "La documentación interna no cubre esto.",
+     "fragment": 0,
+     "supported": false
+    }
+   ],
+   "relevance": "NO",
+   "abstains": true,
+   "ms": 1327
+  },
+  "¿Cómo se configura el topic de Kafka entre L1 Copilot y AutoOps?": {
+   "sha": "38e75d607e90",
+   "grounded": false,
+   "claims": [
+    {
+     "claim": "No se ha encontrado documentación que responda con garantías a esta consulta.",
+     "fragment": 0,
+     "supported": false
+    },
+    {
+     "claim": "La documentación interna no cubre esto.",
+     "fragment": 0,
+     "supported": false
+    }
+   ],
+   "relevance": "NO",
+   "abstains": true,
+   "ms": 1842
   }
  }
 }

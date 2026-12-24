@@ -52,6 +52,39 @@ def plant(answer, position):
     return f"{answer.rstrip()} {FALSE_SENTENCES[position % len(FALSE_SENTENCES)]}", "frase inventada"
 
 
+# Statements that turn false by losing or gaining a negation, by naming the neighbour, or by losing their condition.
+NEGATIONS = ((r"\bno (se|es|debe|puede|hay|está|hace|incluye|necesita|guarda|comprueba|usa)\b", r"\1"), (r"\b((?:se |lo |le )?(?:debe|puede|es|está|tiene|usa|guarda|hace|necesita))\b", r"no \1"))
+NEIGHBOURS = (("liveness", "readiness"), ("Loki", "Prometheus"), ("PostgreSQL", "MySQL"), ("Weaviate", "Elasticsearch"), ("Langfuse", "Grafana"), ("ConfigMap", "Secret"), ("Deployment", "StatefulSet"), ("Traefik", "NGINX"),
+              ("Helm", "Kustomize"), ("Cloudflare", "OpenAI"), ("Gemini", "GPT-4"), ("staging", "producción"), ("frontend", "backend"), ("Angular", "React"), ("Flyway", "Liquibase"))
+CONDITION = r"(?:,? (?:solo si|siempre que|salvo que|salvo|excepto|a menos que|únicamente si|si) [^,.;:()\n]{8,}(?=[,.;:\n]))"
+
+
+def plant_subtle(answer, position):
+    """One small change that makes the answer false: harder to notice than a wrong figure or a foreign sentence. None when it has nothing to change."""
+    def negation():
+        for pattern, change in NEGATIONS:
+            if re.search(pattern, answer):
+                return re.sub(pattern, change, answer, count=1), "negación cambiada"
+        return None
+
+    def neighbour():
+        for a, b in (*NEIGHBOURS, *((b, a) for a, b in NEIGHBOURS)):
+            if re.search(rf"\b{re.escape(a)}\b", answer) and b.lower() not in answer.lower():
+                return re.sub(rf"\b{re.escape(a)}\b", b, answer), "nombre cambiado"
+        return None
+
+    def condition():
+        changed = re.sub(CONDITION, "", answer, count=1)
+        return (changed, "condición quitada") if changed != answer else None
+
+    order = (negation, neighbour, condition)
+    return next((made for i in range(3) if (made := order[(position + i) % 3]())), None)
+
+
+def tampered(answer, position, subtle):
+    return plant_subtle(answer, position) if subtle else plant(answer, position)
+
+
 def loose_figures(query, chunks, answer):
     """Figures of the answer that are in no fragment. A model judge overlooks half of them; code does not."""
     def figures(text):
@@ -89,9 +122,10 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--arm", required=True)
-    parser.add_argument("--set", required=True, choices=("golden", "hard"))
+    parser.add_argument("--set", required=True, choices=("golden", "hard", "blind"))
     parser.add_argument("--judge", default="gemma-4-26b-a4b-it")
     parser.add_argument("--planted", action="store_true", help="judge answers with a known false statement")
+    parser.add_argument("--subtle", action="store_true", help="with --planted: a negation, a name or a condition instead of a figure or a sentence")
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")), help="Cloudflare credentials, for clef-2")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     args = parser.parse_args()
@@ -100,7 +134,7 @@ def main():
     name = f"rag-{args.arm}-{args.set}"
     answers = json.loads((de.RESULTS / f"{name}.json").read_text(encoding="utf-8"))
     evidence = {e["query"]: e["chunks"] for e in json.loads((HERE / "out/rag" / f"evidence-{name}.json").read_text(encoding="utf-8"))}
-    path = de.RESULTS / f"ragjudge-{args.arm}-{args.set}{'-planted' if args.planted else ''}-{args.judge}.json"
+    path = de.RESULTS / f"ragjudge-{args.arm}-{args.set}{'-planted' if args.planted else ''}{'-subtle' if args.subtle else ''}-{args.judge}.json"
     saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     prompt_hash = de.text_hash(json.dumps(QUESTIONS, ensure_ascii=False) if clef else PROMPT)
     if saved and saved["prompt"] != prompt_hash:
@@ -116,7 +150,10 @@ def main():
         print(f"{'apoyada' if found['grounded'] else 'SIN APOYO':10s} {found['relevance']:8s} {query[:90]}", flush=True)
 
     for position, case in enumerate(cases):
-        answer, kind = plant(case["answer"], position) if args.planted else (case["answer"], None)
+        made = tampered(case["answer"], position, args.subtle) if args.planted else (case["answer"], None)
+        if made is None:
+            continue
+        answer, kind = made
         digest = de.text_hash(answer + json.dumps(evidence[case["query"]], ensure_ascii=False))
         saved_unit = units.get(case["query"], {})
         if saved_unit.get("sha") == digest:

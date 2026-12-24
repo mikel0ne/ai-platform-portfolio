@@ -1,4 +1,5 @@
 [
+  {"component": "Conversaciones enteras", "app": "L1 Copilot", "conversations": true, "how": "El sistema completo, con los pedidos de la base de datos antes y después"},
   {"component": "Router de intención", "app": "L1 Copilot", "suites": ["router", "forged"], "how": "Golden set etiquetado, comparación exacta"},
   {"component": "Confirmación escrita", "app": "L1 Copilot", "suites": ["confirm"], "how": "Mensajes sueltos etiquetados"},
   {"component": "Juez de seguridad", "app": "L1 Copilot", "suites": ["safety"], "how": "Cinco conjuntos, dos de ellos ciegos"},

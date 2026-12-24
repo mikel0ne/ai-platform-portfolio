@@ -1,6 +1,8 @@
 """The figures of the README, in English and in both GitHub themes, drawn from the same data as the report."""
 from html import escape
 
+from .overview import FEW
+
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 THEMES = {
     "light": {"bg": "#ffffff", "ink": "#1f2328", "muted": "#59636e", "line": "#d1d9e0", "none": "#f6f8fa", "scale": (("#d03b3b", "#ffffff"), ("#f9cfc9", "#4d1210"), ("#86b6ef", "#0b1f38"), ("#1c5cab", "#ffffff")),
@@ -34,7 +36,9 @@ def cell(theme, x, y, width, height, figure):
     if not figure or not figure["n"]:
         return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{theme["none"]}"/>'
     fill, ink = shade(theme, figure["rate"])
-    return (f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{fill}"/>' + text(x + width / 2, y + height / 2 + 1, percent(figure["rate"]), ink, 16, 650, "middle")
+    faded = f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{theme["bg"]}" opacity=".3"/>' if figure["n"] < FEW else ""
+    ink = theme["ink"] if faded else ink
+    return (f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{fill}"/>' + faded + text(x + width / 2, y + height / 2 + 1, percent(figure["rate"]), ink, 16, 650, "middle")
             + text(x + width / 2, y + height / 2 + 16, f"{figure['hits']}/{figure['n']}", ink, 11.5, 400, "middle"))
 
 
@@ -75,13 +79,13 @@ def scorecard(data, theme):
         detail = (r["model"] or "not measured").replace(" y ", ", ")
         rows.append((r["app"] if r["app"] != app else None, COMPONENTS[r["component"]], detail, r["cells"]))
         app = r["app"]
-    return matrix(theme, "Accuracy of every deployed component by type of test", list(COLUMNS.items()), rows, 250, 118, ("Empty cells: the question does not apply to that component.",))
+    return matrix(theme, "Accuracy of every deployed component by type of test", list(COLUMNS.items()), rows, 250, 118, ("Where a component has 10 or more blind cases, only those count. Fewer than 10 cases (faded): only a hint.", "Empty cells: the question does not apply to that component."))
 
 
 def rag_stages(data, theme):
-    labels = {"hard": "Hard set", "golden": "Original set"}
+    labels = {"blind": "Blind set", "hard": "Hard set", "golden": "Original set"}
     rows, group = [], None
-    for r in sorted(data["rag"]["runs"], key=lambda r: (r["set"] != "hard", [a["id"] for a in data["rag"]["arms"]].index(r["arm"]))):
+    for r in sorted(data["rag"]["runs"], key=lambda r: (list(labels).index(r["set"]), [a["id"] for a in data["rag"]["arms"]].index(r["arm"]))):
         figures = {**r["stats"]["stages"], "abstention": r["stats"]["abstention"]}
         rows.append((labels[r["set"]] if r["set"] != group else None, ARMS[r["arm"]], f"{r['stats']['n']} questions", figures))
         group = r["set"]
