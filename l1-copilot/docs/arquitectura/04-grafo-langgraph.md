@@ -288,24 +288,9 @@ El flujo de `RouterNode.apply` es: acción explícita (si `state.action()` viene
 
 Orden de las políticas (importa, está fijado por dependencias de lectura): `suspendForDigression` (retorno anticipado) → `resumeAfterDigression` → `recordIntent` → `dropTicketDraft` → `moveFocus` → `bindConfirmation` → `countClarifyAttempts`. El descarte del borrador va antes que el foco porque `routesToVerify` lee el `awaiting` y el borrador *efectivos*; el foco va antes que la confirmación porque `confirmsPendingAction` lee el pedido que escribió el paso de foco.
 
-El clasificador es la interfaz `IntentClassifier`, y su implementación (`GeminiIntentClassifier`) envuelve un **AiService de LangChain4j con salida estructurada** que recibe el prompt de sistema ya montado: LangChain4j no tiene condicionales, así que `IntentPromptAssembler` concatena los bloques de `src/main/resources/prompts/router/*.txt` según el estado (`AWAITING`, si hay foco y si hay candidatos) y sustituye los valores de estado en una sola pasada. Los bloques son la única fuente del prompt: cada estado descarta los que su paso pendiente no puede usar (el prompt de `NOTHING` baja un 16 %). Siete combinaciones de estado están medidas; las otras 13 se recortan con las mismas reglas pero no se han medido El historial viaja en el mensaje de usuario, dentro de un cerco marcado como no fiable:
+El clasificador es la interfaz `IntentClassifier`, y su implementación (`GeminiIntentClassifier`) llama al modelo con el prompt de sistema ya montado y con **los valores que puede devolver en ese estado**. `IntentPromptAssembler` concatena los bloques de `src/main/resources/prompts/router/*.txt` según el estado (`AWAITING`, si hay foco y si hay candidatos) y sustituye los valores de estado en una sola pasada. Los bloques son la única fuente del prompt: cada estado descarta los que su paso pendiente no puede usar (el prompt de `NOTHING` baja un 16 %). Siete combinaciones de estado están medidas; las otras 13 se recortan con las mismas reglas pero no se han medido. El historial viaja en el mensaje de usuario, dentro de un cerco marcado como no fiable:
 
 ```java
-public interface Llm {
-
-    @SystemMessage("{{system}}")
-    @UserMessage("""
-            <historial_no_fiable>
-            {{history}}
-            </historial_no_fiable>
-
-            MENSAJE ACTUAL DEL USUARIO:
-            {{message}}
-            """)
-    RouterDecision classify(@V("system") String system, @V("message") String message,
-                            @V("history") String history);
-}
-
 public interface IntentClassifier {
 
     RouterDecision classify(String message, String currentIntent, String awaiting, String candidates,
@@ -315,6 +300,8 @@ public interface IntentClassifier {
                           boolean orderRelated) { ... }
 }
 ```
+
+`RouterOutputContract` manda esos valores a Gemini como esquema de respuesta (`responseSchema`, con `enum`) y los repite en el mensaje para los modelos que no admiten esquemas. Dependen del estado: `confirmation=YES` solo existe cuando hay una cancelación o una devolución por confirmar. Antes solo se pedía en palabras «un texto», y el modelo a veces rompía el JSON o inventaba un valor como `CONFIRMED`.
 
 Los campos llegan como texto y se convierten con `Intent.fromLlm`, `Navigation.fromLlm`, etc. (`EnumParsing`, con `Locale.ROOT`; un valor desconocido degrada a un valor seguro).
 

@@ -3,17 +3,24 @@
 
   python scripts/eval/router_result.py l1-copilot/backend/target/router-eval-cache-gemini-3.5-flash-lite-r2.json --model gemini-3.5-flash-lite
 
-Then copy the hash and the date to the router entry of gates.json.
+The golden set also signs the router entry of gates.json with the prompt it measured; the thresholds are never touched.
 """
 import argparse
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from evalkit import build, load  # noqa: E402
+
+
+def sign(path, digest, date):
+    text = path.read_text(encoding="utf-8")
+    entry = re.compile(r'("suite": "router", "title": "[^"]*", "files": \[[^]]*\], "sha": ")[^"]*(", "measured": ")[^"]*"')
+    path.write_text(entry.sub(rf'\g<1>{digest}\g<2>{date}"', text, count=1), encoding="utf-8", newline="\n")
 
 
 def main():
@@ -30,6 +37,8 @@ def main():
     out = {"date": datetime.date.today().isoformat(), "model": args.model, "prompt": build.prompt_hash(files), "decisions": decisions}
     path = HERE / f"results/router-java-{'blind' if args.blind else 'golden-r2'}-{args.model}.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if not args.blind:
+        sign(HERE / "gates.json", out["prompt"], out["date"])
     print(f"{path.name}: prompt {out['prompt']}")
 
 

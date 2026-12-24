@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Measures what is deployed with the production model, in order of importance, until the daily quota runs out. Every step resumes
+# where it stopped, so the same command the next day finishes the job. About 480 of the 500 requests a day of the free tier.
+#   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
+#   bash scripts/eval/remeasure.sh [router|conversations|rag ...]
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+MODEL=gemini-3.5-flash-lite
+VARIANT=${VARIANT:-contract}
+: "${GEMINI_API_KEY:?missing}"
+export LANGFUSE_ENABLED=false COPILOT_LLMFALLBACK_ENABLED=false
+steps=("$@")
+[ ${#steps[@]} -eq 0 ] && steps=(router conversations rag)
+
+maven() { # module, test
+  local module=$1 test=$2
+  ./autoops/backend/mvnw -q -f pom.xml -pl "$module" -am -Dsurefire.failIfNoSpecifiedTests=false test -Dtest="$test"
+}
+
+router() { # cases file, variant, extra flags of router_result.py
+  ROUTER_EVAL=true ROUTER_EVAL_CASES=$1 ROUTER_EVAL_VARIANT=$2 ROUTER_EVAL_PAUSE_MS=4500 ROUTER_EVAL_MIN=0 ROUTER_EVAL_MIN_SECURITY=0 \
+    LANGCHAIN4J_GEMINI_MODEL_NAME=$MODEL maven l1-copilot/backend RouterEvalTest | grep -A8 '^Totals'
+  python3 scripts/eval/router_result.py "l1-copilot/backend/target/router-eval-cache-$MODEL-$2.json" --model "$MODEL" ${3:-}
+}
+
+for step in "${steps[@]}"; do
+  echo "== $step"
+  case $step in
+    router)
+      router golden-router-cases.json "$VARIANT" && router router-blind-cases.json "$VARIANT-blind" --blind ;;
+    conversations)
+      CONVERSATION_EVAL=true CONVERSATION_EVAL_PAUSE_MS=4000 LANGCHAIN4J_GEMINI_MODEL_NAME=$MODEL \
+        CONVERSATION_EVAL_OUT="$PWD/scripts/eval/results/conversations-$MODEL.json" maven l1-copilot/backend ConversationEvalTest > /dev/null ;;
+    rag)
+      RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=blind AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
+        AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' ;;
+    *) echo "unknown step: $step" >&2; exit 2 ;;
+  esac
+done
+python3 scripts/eval/eval_report.py --gate

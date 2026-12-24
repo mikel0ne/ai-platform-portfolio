@@ -14,7 +14,7 @@
     {"suite": "autoops-coverage", "scope": "all", "metric": "failures", "failure": "cobertura inventada", "max": 0, "title": "CRAG: coberturas inventadas", "origin": "Una sola deja sin segunda búsqueda a quien la necesita"}
   ],
   "prompts": [
-    {"suite": "router", "title": "Router: el prompt es el medido", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"], "sha": "8e87ae62516e", "measured": "2026-12-23", "origin": "Si cambia una letra, lo medido ya no vale"},
+    {"suite": "router", "title": "Router: el prompt y las respuestas permitidas son los medidos", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt", "l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/router/RouterOutputContract.java"], "sha": "8e87ae62516e", "measured": "2026-12-23", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "safety", "title": "Seguridad: el prompt es el medido", "files": ["l1-copilot/backend/src/main/resources/prompts/safety_judge_v2b.txt"], "sha": "2ce3c3ef9e7c", "measured": "2026-12-23", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "verifier", "title": "Verificador: los prompts son los medidos", "files": ["l1-copilot/backend/src/main/resources/prompts/action_verifier.txt", "l1-copilot/backend/src/main/resources/prompts/read_verifier.txt"], "sha": "087eeac12975", "measured": "2026-12-23", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "responder-cases", "title": "Responder: el prompt es el medido", "files": ["l1-copilot/backend/src/main/resources/prompts/responder.txt"], "sha": "160264efe593", "measured": "2026-12-24", "origin": "Si cambia una letra, lo medido ya no vale"},
@@ -23,6 +23,6 @@
     {"suite": "rag", "title": "RAG: los prompts en uso son los medidos", "folder": "autoops/backend/src/main/resources/prompts", "origin": "Cada medición guarda la huella de los prompts que usó"}
   ],
   "contract": [
-    {"group": "router-java-golden-{router_model}", "max": 3, "title": "Router: respuestas fuera de contrato", "origin": "Los que el backend podía perdonar al fijarlo"}
+    {"group": "router-{router_run}", "max": 3, "title": "Router: respuestas fuera de contrato", "origin": "Los que el backend podía perdonar al fijarlo"}
   ]
 }
