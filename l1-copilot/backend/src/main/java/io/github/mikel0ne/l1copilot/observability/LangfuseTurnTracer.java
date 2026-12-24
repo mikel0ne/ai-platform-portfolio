@@ -87,6 +87,7 @@ public class LangfuseTurnTracer {
             fallbacks.backends().forEach(this::metadata);
             metadata("resolved", String.valueOf(state.resolved()));
             metadata("blocked", String.valueOf(state.blocked()));
+            metadata("safetyOutcome", state.safetyOutcome());
             if (state.blocked()) {
                 metadata("blockFinal", String.valueOf(state.blockFinal()));
             }
@@ -100,6 +101,7 @@ public class LangfuseTurnTracer {
                 scores.sendAsync(traceId, "verify_verdict", state.verdict().name(),
                         LangfuseScoreGateway.CATEGORICAL, null);
             }
+            scores.sendAsync(traceId, "safety_outcome", state.safetyOutcome(), LangfuseScoreGateway.CATEGORICAL, null);
             state.safetyScore().ifPresent(score -> scores.sendAsync(traceId, "safety_judge", score,
                     LangfuseScoreGateway.NUMERIC, state.blocked() ? "blocked" : null));
             scores.sendAsync(traceId, "resolved", state.resolved() ? 1 : 0,

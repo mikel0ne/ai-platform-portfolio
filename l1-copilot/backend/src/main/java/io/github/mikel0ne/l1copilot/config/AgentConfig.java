@@ -27,6 +27,7 @@ import io.github.mikel0ne.l1copilot.config.qualifier.ResponseModel;
 import io.github.mikel0ne.l1copilot.config.qualifier.TicketModel;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
 import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.CompileConfig;
 import org.bsc.langgraph4j.CompiledGraph;
@@ -69,11 +70,11 @@ public class AgentConfig {
     @Bean
     public Verifier verifier(@Deterministic ChatModel chatModel, VerifierProperties properties, ClefTransport clef,
                              CircuitBreakerProperties breaker, GeminiFallbackModels fallbackModels,
-                             LangChain4jProperties gemini) {
+                             LangChain4jProperties gemini, LangfuseModelTracing tracing) {
         ChatModel fallbackModel = StringUtils.hasText(gemini.apiKey())
-                ? fallbackModels.get(properties.fallback().model())
+                ? fallbackModels.get(properties.fallback().model(), LangfuseModelTracing.VERIFIER)
                 : chatModel;
-        return verifierFor(properties, chatModel, fallbackModel, clef, breaker);
+        return verifierFor(properties, chatModel, fallbackModel, tracing.traced(clef, LangfuseModelTracing.VERIFIER), breaker);
     }
 
     static Verifier verifierFor(VerifierProperties properties, ChatModel chatModel, ClefTransport clef,
