@@ -102,7 +102,7 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
 
 ### ADR-5: H2 en dev, PostgreSQL en despliegue
 **Decisión:** Perfil `dev` con H2 en memoria + seed automático; perfil `prod` con PostgreSQL.
-**Motivo:** Arranque sin dependencias en local; realismo en Kubernetes. El esquema se gestiona con scripts SQL separados por dialecto (`schema-h2.sql`/`data-h2.sql` en dev con `spring.sql.init.platform=h2`; versión Postgres en `schema-postgresql.sql`/`data-postgresql.sql` aplicada a la BD del proyecto por `l1-copilot/scripts/setup-l1-copilot-db.sh` — ver [`docs/infraestructura/03-infra-compartida.md`](../infraestructura/03-infra-compartida.md)). La separación es necesaria porque la aritmética de fechas del seed no es portable entre H2 y PostgreSQL.
+**Motivo:** Arranque sin dependencias en local; realismo en Kubernetes. El esquema lo crean y lo actualizan las migraciones de Flyway (`db/migration`), las mismas en los dos motores, al arrancar la aplicación. Solo el seed está separado (`data-h2.sql`, `data-postgresql.sql`), porque su aritmética de fechas no es portable. Lo que depende del motor (bloqueo de filas, clave única) se prueba también sobre PostgreSQL con Testcontainers.
 
 ### ADR-6: Memoria conversacional en memoria (`BoundedMemorySaver`)
 **Decisión:** Checkpointer en memoria del proceso, con tope de conversaciones (1000) y de checkpoints por conversación (10) para que un pod longevo no crezca sin límite.

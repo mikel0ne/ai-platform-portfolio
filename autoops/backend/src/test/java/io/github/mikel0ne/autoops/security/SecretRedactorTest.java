@@ -3,9 +3,14 @@ package io.github.mikel0ne.autoops.security;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Duration;
+import java.util.stream.Stream;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 // Every credential here is made up for the test; "Zq7" marks the part that must never come out.
 class SecretRedactorTest {
@@ -27,6 +32,9 @@ class SecretRedactorTest {
             key AIzaZq7aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
             sk-lf-Zq7aaaa-bbbb-cccc-dddd-eeee
             Set-Cookie: session=Zq7cookie; Path=/
+            password="Zq7 with \\"quotes\\" Zq7inside" ok
+            password="Zq7 never closed because the line was cut
+            session-eyJZq7hbGciOi.eyJZq7zdWIi
             """)
     void nothing_of_a_seeded_secret_survives(String line) {
         assertThat(SecretRedactor.redact(line)).contains(SecretRedactor.MASK).doesNotContain("Zq7");
@@ -51,6 +59,38 @@ class SecretRedactorTest {
             "image registry.local/autoops-backend:0.6.5 pulled"})
     void what_debugging_needs_is_left_alone(String line) {
         assertThat(SecretRedactor.redact(line)).isEqualTo(line);
+    }
+
+    static Stream<String> hostileUnits() {
+        return Stream.of("password-", "password", "password=", "password=\"", "\"password\":\\\"", "password ", "password\\", "token.",
+                "authorization: bearer ", "a", "a://a:", "://", "eyJ-", "eyJa.", "sk-", "-----BEGIN PRIVATE KEY", "-----END ", "PRIVATE KEY ",
+                "\n", " ", "\u001B[0", "A+/");
+    }
+
+    // Anyone able to make a workload log a line chooses this input.
+    @ParameterizedTest
+    @MethodSource("hostileUnits")
+    void a_hostile_log_costs_no_more_than_an_ordinary_one(String unit) {
+        for (int length : new int[] {4_096, 8_000, 1_000_000}) {
+            String log = unit.repeat(length / unit.length());
+            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> SecretRedactor.redact(log), "one line of " + length);
+            assertTimeoutPreemptively(Duration.ofSeconds(2),
+                    () -> SecretRedactor.redact("password=\"" + log + "x"), "quoted value of " + length);
+        }
+    }
+
+    @Test
+    void many_long_hostile_lines_stay_cheap() {
+        String log = ("password-".repeat(900) + "\n").repeat(500);
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> SecretRedactor.redact(log));
+    }
+
+    @Test
+    void an_endless_line_is_cut_and_says_so() {
+        String redacted = SecretRedactor.redact("first\n" + "x".repeat(SecretRedactor.MAX_LINE + 10) + "\nlast");
+
+        assertThat(redacted).startsWith("first\n").endsWith("x[10 characters cut]\nlast");
     }
 
     @Test

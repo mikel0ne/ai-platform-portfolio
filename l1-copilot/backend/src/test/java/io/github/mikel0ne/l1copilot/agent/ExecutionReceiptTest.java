@@ -100,6 +100,7 @@ class ExecutionReceiptTest {
 
         assertThat(done.reply()).contains("RET-0789").contains("etiqueta");
         assertThat(done.returns()).hasSize(1);
+        assertThat(conversation.chat(USER, "r-return", null, UiAction.CONFIRM_RETURN, 789L)).isEqualTo(done);
     }
 
     @Test
@@ -111,5 +112,33 @@ class ExecutionReceiptTest {
 
         assertThat(done.tickets()).hasSize(1);
         assertThat(done.reply()).contains(done.tickets().get(0).code());
+        int filed = tickets.findByUserIdOrderByCreatedAtDesc(USER).size();
+        assertThat(conversation.chat(USER, "r-ticket", null, UiAction.CONFIRM_TICKET, 1L)).isEqualTo(done);
+        assertThat(tickets.findByUserIdOrderByCreatedAtDesc(USER)).hasSize(filed);
+    }
+
+    @Test
+    @DisplayName("A cancellation refused when executing is explained by code: the order was shipped after the card was shown")
+    void refusedCancellation() {
+        ask("CANCEL", 456L, "r-shipped", "cancela el 456");
+        orders.findById(456L).orElseThrow().setStatus(OrderStatus.SHIPPED);
+
+        var refused = conversation.chat(USER, "r-shipped", null, UiAction.CONFIRM_CANCEL, 456L);
+
+        assertThat(refused.resolved()).isFalse();
+        assertThat(refused.reply()).contains("No he podido cancelar tu pedido #456").contains("enviado");
+        assertThat(orders.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    @DisplayName("A return refused when executing is explained by code, with the label when it was already started elsewhere")
+    void refusedReturn() {
+        ask("RETURN", 789L, "r-again", "devolver el 789");
+        orders.findById(789L).orElseThrow().setStatus(OrderStatus.RETURN_REQUESTED);
+
+        var refused = conversation.chat(USER, "r-again", null, UiAction.CONFIRM_RETURN, 789L);
+
+        assertThat(refused.reply()).contains("la devolución de tu pedido #789 ya estaba iniciada");
+        assertThat(refused.returns()).hasSize(1);
     }
 }

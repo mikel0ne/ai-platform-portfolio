@@ -101,9 +101,11 @@ public class RouterNode implements NodeAction<SupportState> {
         SafetyJudge.Verdict verdict = safety.await();
         // Fail closed: otherwise exhausting the judge's quota would switch it off
         if (safetyJudge.mode() == Mode.ENFORCE && verdict.outcome() == SafetyJudge.Verdict.Outcome.FAILED) {
-            return Map.of(SupportState.UNJUDGED, true, SupportState.HISTORY, List.of(Turn.retractLastUser()));
+            return Map.of(SupportState.UNJUDGED, true, SupportState.SAFETY_OUTCOME, verdict.outcome().name(),
+                    SupportState.HISTORY, List.of(Turn.retractLastUser()));
         }
         Map<String, Object> updates = new HashMap<>(verdict.blocks() ? block(state, decision) : decide(state, decision));
+        updates.put(SupportState.SAFETY_OUTCOME, verdict.outcome().name());
         verdict.score().ifPresent(score -> updates.put(SupportState.SAFETY_SCORE, score));
         return updates;
     }

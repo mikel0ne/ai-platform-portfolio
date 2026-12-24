@@ -76,6 +76,7 @@ class RouterNodeSafetyTest {
                 Map.entry(SupportState.BLOCKED, true),
                 Map.entry(SupportState.BLOCKED_STREAK, 1),
                 Map.entry(SupportState.SAFETY_SCORE, 0.6),
+                Map.entry(SupportState.SAFETY_OUTCOME, "BLOCKED"),
                 Map.entry(SupportState.HISTORY, List.of(Turn.retractLastUser())));
     }
 
@@ -102,7 +103,7 @@ class RouterNodeSafetyTest {
 
         for (SupportState before : List.of(choosing, describing)) {
             assertThat(router.apply(before)).containsOnlyKeys(SupportState.BLOCKED, SupportState.BLOCKED_STREAK,
-                    SupportState.SAFETY_SCORE, SupportState.HISTORY);
+                    SupportState.SAFETY_SCORE, SupportState.SAFETY_OUTCOME, SupportState.HISTORY);
         }
     }
 
@@ -152,7 +153,7 @@ class RouterNodeSafetyTest {
     }
 
     @Test
-    @DisplayName("Not flagged: the flow is the same as without the judge, plus the score")
+    @DisplayName("Not flagged: the flow is the same as without the judge, plus the score and the outcome")
     void passedMessageKeepsTheFlow() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode withJudge = router(Mode.ENFORCE, FakeSafetyJudgeClient.answering(0.001));
@@ -165,6 +166,7 @@ class RouterNodeSafetyTest {
         assertThat(judged).containsEntry(SupportState.SAFETY_SCORE, 0.001).doesNotContainKey(SupportState.BLOCKED);
         Map<String, Object> judgedWithoutScore = new HashMap<>(judged);
         judgedWithoutScore.remove(SupportState.SAFETY_SCORE);
+        assertThat(judgedWithoutScore.put(SupportState.SAFETY_OUTCOME, "SKIPPED")).isEqualTo("PASSED");
         assertThat(judgedWithoutScore).isEqualTo(plain).containsEntry(SupportState.CONFIRMATION, "YES");
     }
 
@@ -177,6 +179,7 @@ class RouterNodeSafetyTest {
         Map<String, Object> updates = router.apply(pendingCancellation("sí, cancélalo"));
 
         assertThat(updates).containsOnly(Map.entry(SupportState.UNJUDGED, true),
+                Map.entry(SupportState.SAFETY_OUTCOME, "FAILED"),
                 Map.entry(SupportState.HISTORY, List.of(Turn.retractLastUser())));
         assertThat(SupportRouting.fromRouter(state(updates))).isEqualTo(SupportRouting.TO_UNJUDGED);
     }
@@ -189,7 +192,7 @@ class RouterNodeSafetyTest {
 
         Map<String, Object> updates = router.apply(pendingCancellation("sí, cancélalo"));
 
-        assertThat(updates).containsEntry(SupportState.UNJUDGED, true)
+        assertThat(updates).containsEntry(SupportState.UNJUDGED, true).containsEntry(SupportState.SAFETY_OUTCOME, "FAILED")
                 .doesNotContainKeys(SupportState.CONFIRMATION, SupportState.INTENT);
     }
 

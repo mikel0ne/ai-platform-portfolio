@@ -32,7 +32,7 @@ guía 06; recuerda el `/api` del context-path).
 | Código backend | `infra/scripts/deploy.sh --project l1-copilot --component backend` (bump + build + push + helm; Recreate: ~30-60 s de corte, las conversaciones en memoria se pierden) |
 | Código frontend | `infra/scripts/deploy.sh --project l1-copilot --component frontend` (bump + build + push + helm; rolling, sin corte) |
 | Values del chart (recursos, probes, env…) | editar `infra/values-l1-copilot-*.yaml` → volver a ejecutar `deploy.sh` para ese componente |
-| Esquema de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/schema-postgresql.sql` → `bash l1-copilot/scripts/setup-l1-copilot-db.sh` (CREATE TABLE IF NOT EXISTS; para cambios destructivos: `DROP TABLE` o `DROP DATABASE l1_copilot` y re-ejecutar) |
+| Esquema de la BD del proyecto | añadir `V<n>__<cambio>.sql` en `l1-copilot/backend/src/main/resources/db/migration/` → desplegar el backend, que la aplica al arrancar (una migración ya aplicada no se edita: Flyway rechaza el arranque si cambia) |
 | Seed de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/data-postgresql.sql` → `bash l1-copilot/scripts/seed-l1-copilot-db.sh` |
 | Versión del chart Postgres / Registry | re-ejecutar `infra/scripts/03-setup-postgres.sh` o `02-setup-registry.sh` con la imagen nueva (editar la variable `PG_VERSION` o el tag) |
 | Secretos | guía 07 §4 (apply del secret + rollout restart) |
@@ -104,6 +104,5 @@ docker rmi registry.local/l1-copilot-backend:<tag> registry.local/l1-copilot-fro
 
 - Checkpointer persistente (Postgres) → `replicaCount > 1` y rolling updates sin
   pérdida de conversaciones.
-- Migraciones con Flyway en vez del script `setup-l1-copilot-db.sh`.
 - Métricas con Prometheus (los logs ya van a Loki + Grafana, ver [`infra/INFRA.md`](../../../infra/INFRA.md)); Actuator expone `health` e `info`.
 - CD: la CI de GitHub Actions ya construye y prueba los backends y frontends; falta publicar la imagen y desplegar desde ella.

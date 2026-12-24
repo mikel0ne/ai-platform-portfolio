@@ -1,8 +1,9 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Treatment;
+import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 
-// What was executed is told by code: with a model in between, its outage would hide an action already committed.
+// What was executed, or refused when executing, is told by code: with a model in between, its outage would hide an action already committed.
 final class Receipts {
 
     private Receipts() {
@@ -12,6 +13,39 @@ final class Receipts {
         return treatment == Treatment.USTED
                 ? "Hecho: su pedido #%d queda cancelado. ¿Puedo ayudarle en algo más?".formatted(orderId)
                 : "Hecho: tu pedido #%d queda cancelado. ¿Te ayudo con algo más?".formatted(orderId);
+    }
+
+    static String cancellationRefused(long orderId, OrderStatus status, Treatment treatment) {
+        String order = (treatment == Treatment.USTED ? "su pedido #%d" : "tu pedido #%d").formatted(orderId);
+        if (status == OrderStatus.CANCELLED) {
+            return "No he cambiado nada: %s ya estaba cancelado.".formatted(order);
+        }
+        String refused = "No he podido cancelar %s: ahora está %s y ya no admite la cancelación. No se ha cambiado nada."
+                .formatted(order, label(status));
+        if (status != OrderStatus.DELIVERED) {
+            return refused;
+        }
+        return refused + (treatment == Treatment.USTED ? " Si lo desea, puede devolverlo." : " Si quieres, puedes devolverlo.");
+    }
+
+    static String returnRefused(long orderId, OrderStatus status, Treatment treatment) {
+        String order = (treatment == Treatment.USTED ? "su pedido #%d" : "tu pedido #%d").formatted(orderId);
+        return status == OrderStatus.RETURN_REQUESTED
+                ? "No he cambiado nada: la devolución de %s ya estaba iniciada.".formatted(order)
+                : "No he podido iniciar la devolución de %s: ahora está %s y no la admite. No se ha cambiado nada."
+                        .formatted(order, label(status));
+    }
+
+    private static String label(OrderStatus status) {
+        return switch (status) {
+            case CREATED -> "creado, sin pagar";
+            case PAID -> "pagado, pendiente de envío";
+            case SHIPPED -> "enviado";
+            case IN_DELIVERY -> "en reparto";
+            case DELIVERED -> "entregado";
+            case CANCELLED -> "cancelado";
+            case RETURN_REQUESTED -> "en devolución";
+        };
     }
 
     static String returnStarted(String reference, long orderId, Treatment treatment) {

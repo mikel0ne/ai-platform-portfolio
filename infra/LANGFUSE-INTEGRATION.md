@@ -131,6 +131,7 @@ chat.turn                                   root (agent)
 ├─ <node> (one per graph node that runs)    span/tool/retriever   LangfuseNodeHook (NodeHook.WrapCall)
 │  └─ gemini.chat                           generation            LangfuseChatModelListener
 │  └─ gemini.chat (cache)                   generation            LangfuseCacheHitTracer, on a cache hit
+│  └─ clef.decide                           generation            LangfuseClefTransport, one per call to Clef
 ```
 
 - **One span per node.** `LangfuseNodeHook` is registered in `SupportAgentGraph.build()` and wraps every
@@ -139,6 +140,9 @@ chat.turn                                   root (agent)
   `retriever`; the rest are plain `span`. As in AutoOps, the hook relies on nodes running on the calling thread.
 - **One `generation` per real model call.** The listener is built per role in `ChatModelConfig.buildModel(role, ...)`, so
   every generation carries a `role` metadata entry and `cache=MISS`. Usage and model name come from the response.
+- **The judge and the verifier are generations too**, with `role` = `safety-judge` or `verifier`: `clef.decide` on Clef and
+  `gemini.chat` on the Gemini fallback. Input is the prompt plus the turn, output the label probabilities, and the span length is the
+  latency. A failed call, a timeout and each retry leave their own generation at level `ERROR`.
 - **Cache hits are visible.** `CachingChatModel` calls `LangfuseCacheHitTracer`, which emits a `gemini.chat (cache)` generation with `cache=HIT`, zero
   tokens and cost `{"total":0}`: the hit consumed no quota and must not inflate the spend.
 - **Session, user and intent on every span.** The root sets `langfuse.session.id` (the `conversationId`, the same
@@ -157,6 +161,8 @@ Scores, sent through `LangfuseScoreGateway` (see section 4):
 | Name | `dataType` | Value |
 |------|-----------|-------|
 | `verify_verdict` | `CATEGORICAL` | `SURE`, `DOUBT` or `REJECT` (the final `state.verdict()`) |
+| `safety_judge` | `NUMERIC` | probability of manipulation, when the judge gave one |
+| `safety_outcome` | `CATEGORICAL` | `passed`, `blocked`, `failed` (no verdict: the turn is not processed), `skipped` (button, bare assent or judge off) or `flagged` (shadow mode). On every turn that ends; a turn cut short by a model outage has no scores |
 | `resolved` | `BOOLEAN` | `1` / `0` from `state.resolved()` |
 
 Tolerant verifier parsing: the verifier is split into a raw call (`RawVerifier`) and `ParsingVerifier`, which

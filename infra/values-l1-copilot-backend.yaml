@@ -40,7 +40,7 @@ configmap:
     COPILOT_LANGFUSE_ENABLED: "true"
     COPILOT_LANGFUSE_ENDPOINT: "http://langfuse-web.langfuse.svc.cluster.local:3000/api/public/otel"
     COPILOT_LANGFUSE_ENVIRONMENT: "k8s"
-    # Model: alias Google keeps pointing at the current Flash-Lite (today gemini-3.5-flash-lite).
+    # Model: pinned, not the gemini-flash-lite-latest alias, which would swap the measured model without a commit.
     LANGCHAIN4J_GEMINI_MODEL_NAME: "gemini-3.5-flash-lite"
 
 # Sensitive variables: the chart never creates these Secrets; deploy.sh syncs them

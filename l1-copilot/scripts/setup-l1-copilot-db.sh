@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
 # setup-l1-copilot-db.sh
-# Creates the `l1_copilot` database in the shared PostgreSQL and applies the
-# project schema, then calls seed-l1-copilot-db.sh to load the seed.
+# Creates the empty `l1_copilot` database in the shared PostgreSQL. The tables are
+# not its business: the backend migrates the schema with Flyway when it starts.
 #
 # One database per project inside the cluster's single Postgres engine
 # (see infra/INFRA.md and l1-copilot/docs/infraestructura/03-infra-compartida.md).
 #
-# Idempotent:
-#   - The database is only created when missing.
-#   - The schema uses CREATE TABLE IF NOT EXISTS.
-#   - The seed (data-postgresql.sql) truncates and inserts, so it can be reapplied.
+# Idempotent: the database is only created when missing, and an existing one is
+# never touched. The demo data is loaded apart, with seed-l1-copilot-db.sh, once
+# the backend has created the tables.
 #
 # Requires:
 #   - The shared Postgres reachable from the host (postgres.local:15432 by
@@ -26,9 +25,6 @@
 #   PGUSER      (default: POSTGRES_USER from infra/.env.local)
 #   PGPASSWORD  (default: POSTGRES_PASSWORD from infra/.env.local, required)
 #   PROJECT_DB  (default: l1_copilot)
-#
-# Flags:
-#   --no-seed   Only creates the database and applies the schema; loads no data.
 # =============================================================================
 
 set -euo pipefail
@@ -44,27 +40,12 @@ fi
 : "${PGHOST:=postgres.local}"
 : "${PGPORT:=15432}"
 : "${PROJECT_DB:=l1_copilot}"
-# See seed-l1-copilot-db.sh: forcing UTF8 stops native Windows psql from reading
-# the SQL with the system ANSI codepage.
-PGCLIENTENCODING=UTF8
-export PGHOST PGPORT PGUSER PGPASSWORD PGCLIENTENCODING
+export PGHOST PGPORT PGUSER PGPASSWORD
 
-SCHEMA_FILE="backend/src/main/resources/schema-postgresql.sql"
-SEED_SCRIPT="$(dirname "$0")/seed-l1-copilot-db.sh"
-
-NO_SEED=false
-for arg in "$@"; do
-  case "$arg" in
-    --no-seed) NO_SEED=true ;;
-    -h|--help)
-      echo "Usage: $0 [--no-seed]"
-      echo "  Creates database $PROJECT_DB, applies the schema and loads the seed."
-      echo "  --no-seed   Skips seed-l1-copilot-db.sh at the end."
-      exit 0
-      ;;
-    *) echo "Unknown argument: $arg" >&2; exit 1 ;;
-  esac
-done
+if [ $# -gt 0 ]; then
+  echo "Usage: $0 (no arguments; creates database $PROJECT_DB when missing)"
+  case "$1" in -h|--help) exit 0 ;; *) exit 1 ;; esac
+fi
 
 step()  { echo -e "\n==> $*"; }
 ok()    { echo "    [ok] $*"; }
@@ -76,7 +57,6 @@ fail()  { echo "    [x]  $*"; exit 1; }
 # -----------------------------------------------------------------------------
 step "Checking requirements..."
 command -v psql >/dev/null 2>&1 || fail "psql not found on PATH."
-[ -f "$SCHEMA_FILE" ] || fail "$SCHEMA_FILE not found (are you at the repo root?)."
 
 if ! psql -d postgres -tAc "SELECT 1" >/dev/null 2>&1; then
   fail "Cannot connect to $PGHOST:$PGPORT as $PGUSER. Is Rancher Desktop running and NodePort 15432 exposed?"
@@ -97,27 +77,10 @@ else
   ok "Database '$PROJECT_DB' created"
 fi
 
-# -----------------------------------------------------------------------------
-# 2. Apply the schema (idempotent with CREATE TABLE IF NOT EXISTS)
-# -----------------------------------------------------------------------------
-step "Applying $SCHEMA_FILE..."
-psql -d "$PROJECT_DB" -v ON_ERROR_STOP=1 -f "$SCHEMA_FILE"
-ok "Schema applied"
-
-# -----------------------------------------------------------------------------
-# 3. Seed
-# -----------------------------------------------------------------------------
-if $NO_SEED; then
-  warn "Seed skipped (--no-seed). To load it later: bash $SEED_SCRIPT"
-else
-  step "Loading the seed with $SEED_SCRIPT"
-  PGDATABASE="$PROJECT_DB" bash "$SEED_SCRIPT"
-fi
-
 cat <<EOF
 
 ============================================================
-  L1 Copilot database ready
+  L1 Copilot database exists
 ============================================================
   External host (host)      : $PGHOST:$PGPORT
   Internal host (in-cluster): postgres.infra.svc.cluster.local:5432
@@ -126,5 +89,8 @@ cat <<EOF
 ------------------------------------------------------------
   JDBC URL for the backend (prod profile):
   jdbc:postgresql://postgres.infra.svc.cluster.local:5432/$PROJECT_DB
+============================================================
+  Next: deploy the backend (it creates the tables), then load the demo data:
+  bash l1-copilot/scripts/seed-l1-copilot-db.sh
 ============================================================
 EOF

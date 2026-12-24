@@ -24,7 +24,7 @@ graph TB
     router -->|"acción explícita aceptada"| cancel_check
     router -->|"acción explícita aceptada"| return_check
     router -->|"acción explícita que no encaja"| stale_action
-    stale_action["stale_action<br/>(no cambia nada; avisa de que ya no vale)"] --> respond
+    stale_action["stale_action<br/>(no ejecuta nada; avisa, o repite el recibo<br/>si es la última acción ejecutada)"] --> respond
 
     verify{{"verify<br/>(LLM: SURE / DOUBT / REJECT<br/>sobre la decisión del router)"}}
     verify -->|SURE → ejecuta| tracking
@@ -381,9 +381,9 @@ No todo turno es lenguaje natural. Un clic en una tarjeta o en un botón llega e
 - **`PICK_ORDER`** — válida con `awaiting=ORDER_CHOICE`, una petición de pedido en curso (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`, o la suspendida por una digresión) y el id en la lista ofrecida. Fija el foco, cierra la pregunta y conserva la intención; `SupportRouting.needsVerify` no pide verificación cuando la acción fue aceptada, y el turno va directo a `tracking` / `cancel_check` / `return_check` / `support`.
 - **`CONFIRM_CANCEL` / `ABORT_CANCEL` / `CONFIRM_RETURN` / `ABORT_RETURN`** — válidas solo con `awaiting` en la confirmación de esa acción y el mismo pedido en foco; resuelven `confirmation=YES/NO`. Una acción **irreversible** no depende de interpretar «sí/cancélalo»: el clic ES la autorización, y `cancel_exec` / `return_exec` siguen exigiendo `confirmation=YES` con el estado correcto.
 - **`CONFIRM_TICKET` / `ABORT_TICKET`** — válidas solo con `awaiting=TICKET_CONFIRM` y el número del borrador que se está mostrando: una tarjeta con un texto anterior no crea nada. Escrito a mano solo confirma un asentimiento suelto («sí», «vale»), que resuelve `AssentGuard` sin LLM; para el router ese estado es `TICKET_INFO`, así que su prompt no cambia y él nunca puede confirmar.
-- **Acción que no encaja** (falsificada, repetida, caducada o de otro pedido) — `actionAccepted=false` y el router la encamina a `stale_action` (`StaleActionNode`): no cambia nada del estado, informa de que esa opción ya no está vigente y, si había una confirmación pendiente, vuelve a mostrar su tarjeta con lo guardado (el pedido o el borrador); si se estaba eligiendo pedido, vuelve a mostrar el listado (`PendingStep`, compartido con `BlockedNode`). El hecho que recibe el Responder explica con naturalidad que la conversación avanzó desde que se mostró la opción (sin tono de error) y le pide ofrecer seguir; el front desactiva las tarjetas viejas y esto es la red de seguridad.
+- **Acción que no encaja** (falsificada, repetida, caducada o de otro pedido) — `actionAccepted=false` y el router la encamina a `stale_action` (`StaleActionNode`): no cambia nada del estado, informa de que esa opción ya no está vigente y, si había una confirmación pendiente, vuelve a mostrar su tarjeta con lo guardado (el pedido o el borrador); si se estaba eligiendo pedido, vuelve a mostrar el listado (`PendingStep`, compartido con `BlockedNode`). El hecho que recibe el Responder explica con naturalidad que la conversación avanzó desde que se mostró la opción (sin tono de error) y le pide ofrecer seguir; el front desactiva las tarjetas viejas y esto es la red de seguridad. Si lo que se repite es la última acción ejecutada (`LAST_EXECUTED`: un reintento del cliente porque se perdió la respuesta), no se dice que no se ha hecho nada: se devuelve el recibo original con sus tarjetas.
 
-Patrón **human-in-the-loop** clásico: la decisión crítica es una acción explícita del usuario, determinista y testeable, no una inferencia probabilística. Cubierto por `RouterNodeTest` (acciones aceptadas y rechazadas), `SupportAgentFlowTest` (`cardPickTracksWithoutRouterOrVerifier`, `cardPickThenConfirmCancelsWithoutRouterOrVerifier`, `staleConfirmAfterCancellationDoesNothing`), `SecurityInjectionTest` y `ChatControllerTest` (contrato).
+Patrón **human-in-the-loop** clásico: la decisión crítica es una acción explícita del usuario, determinista y testeable, no una inferencia probabilística. Cubierto por `RouterNodeTest` (acciones aceptadas y rechazadas), `SupportAgentFlowTest` (`cardPickTracksWithoutRouterOrVerifier`, `cardPickThenConfirmCancelsWithoutRouterOrVerifier`, `repeatedConfirmAfterCancellationGetsTheOriginalReceipt`), `SecurityInjectionTest` y `ChatControllerTest` (contrato).
 
 #### Base de conocimiento estática: `faq.md` / `FaqKnowledgeBase`
 
@@ -434,7 +434,8 @@ Mismo patrón: invocan la tool Java correspondiente, vuelcan el resultado tipado
 
 Tras ejecutar una acción (`cancel_exec`, `return_exec` o la creación en `support`) la respuesta es el **recibo** que deja el
 nodo en `receipt`, escrito en código (`Receipts`, tú/usted) y sin llamar al LLM: la acción ya está confirmada en la base de
-datos y un fallo del modelo no puede convertirla en un 503 (`ExecutionReceiptTest`). En el resto de turnos redacta el LLM:
+datos y un fallo del modelo no puede convertirla en un 503 (`ExecutionReceiptTest`). También lo escribe el código cuando la acción confirmada se rechaza porque el pedido cambió de estado
+entretanto: el texto dice el estado real y que no se ha cambiado nada. En el resto de turnos redacta el LLM:
 
 ```java
 Responder writer = state.intent() == Intent.CHATTY ? chattyResponder : responder;   // CHATTY usa el modelo de temperatura 0.7

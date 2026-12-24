@@ -45,7 +45,7 @@ graph TB
 | Clúster | Rancher Desktop (k3s) | Traefik incluido de serie; `kubectl`, `helm`, `docker` vienen con la instalación |
 | Registry | [`infra/scripts/02-setup-registry.sh`](../../../infra/scripts/02-setup-registry.sh) | namespace `registry`, NodePort `30500`. Opcional: `05-setup-registry-ingress.sh` añade Traefik TCP en `15000` |
 | PostgreSQL 16 | [`infra/scripts/03-setup-postgres.sh`](../../../infra/scripts/03-setup-postgres.sh) | namespace `infra`, NodePort `15432`. Opcional: `04-setup-postgres-ingress.sh` lo expone en `localhost:5432` |
-| BD del proyecto | [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) | crea `l1_copilot` dentro del Postgres compartido y aplica `schema-postgresql.sql` + `data-postgresql.sql` |
+| BD del proyecto | [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) | crea `l1_copilot` vacía dentro del Postgres compartido; el backend migra el esquema al arrancar |
 | Backend / Frontend | [`infra/scripts/deploy.sh --project l1-copilot --component <c>`](../../../infra/scripts/deploy.sh) (chart [`infra/charts/generic-app`](../../../infra/charts/generic-app) + values en [`infra/values-l1-copilot-*.yaml`](../../../infra)) | un único script + chart parametrizable; cada release es una app |
 | Secretos | `infra/.env.local` (lo sincroniza `deploy.sh`); ver guía 07 | nunca en valores versionados |
 
@@ -86,6 +86,9 @@ bash l1-copilot/scripts/setup-l1-copilot-db.sh
 bash infra/scripts/deploy.sh --project l1-copilot --component backend
 bash infra/scripts/deploy.sh --project l1-copilot --component frontend
 # (o los dos a la vez: --component all)
+
+#    Datos de demo, con las tablas ya creadas por el backend
+bash l1-copilot/scripts/seed-l1-copilot-db.sh
 
 # 5. Ingress de la app (frontend en "/", backend en "/api")
 bash infra/scripts/setup-app-ingress.sh --project l1-copilot

@@ -88,13 +88,13 @@ public class OrderService {
         Order o = lockedOrder(orderId, userId);
 
         if (!o.getStatus().isCancellable()) {
-            return new CancellationResult(orderId, false, String.format(
+            return new CancellationResult(orderId, false, o.getStatus(), String.format(
                     "Rechazada: el pedido está en estado %s", o.getStatus()));
         }
         o.setStatus(OrderStatus.CANCELLED);
         orderRepository.save(o);
         log.info("Order {} cancelled by user {}", orderId, userId);
-        return new CancellationResult(orderId, true, String.format(
+        return new CancellationResult(orderId, true, o.getStatus(), String.format(
                 "El pedido '%s' se ha cancelado correctamente", o.getDescription()));
     }
 
@@ -116,7 +116,7 @@ public class OrderService {
         Order o = lockedOrder(orderId, userId);
 
         if (!o.getStatus().isReturnable()) {
-            return new ReturnResult(orderId, false, null, String.format(
+            return new ReturnResult(orderId, false, o.getStatus(), null, String.format(
                     "Rechazada: el pedido está en estado %s", o.getStatus()));
         }
         o.setStatus(OrderStatus.RETURN_REQUESTED);
@@ -124,7 +124,7 @@ public class OrderService {
         orderRepository.save(o);
         String reference = ReturnCardDto.code(orderId);
         log.info("Return of order {} started by user {}", orderId, userId);
-        return new ReturnResult(orderId, true, reference, String.format(
+        return new ReturnResult(orderId, true, o.getStatus(), reference, String.format(
                 "La devolución del pedido '%s' se ha iniciado correctamente", o.getDescription()));
     }
 

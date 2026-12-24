@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent;
 
+import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
 import io.github.mikel0ne.l1copilot.dto.ReturnCardDto;
 import io.github.mikel0ne.l1copilot.dto.TicketCardDto;
@@ -10,6 +11,7 @@ import org.bsc.langgraph4j.state.Channels;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -46,6 +48,7 @@ public class SupportState extends AgentState {
     public static final String TICKET_DRAFT_KEY = "ticketDraftKey";
     public static final String TOOL_RESULT = "toolResult";
     public static final String RECEIPT = "receipt";
+    public static final String LAST_EXECUTED = "lastExecuted";
     public static final String MISSING_ORDER_ID = "missingOrderId";
     public static final String REPLY = "reply";
     public static final String RESOLVED = "resolved";
@@ -54,6 +57,7 @@ public class SupportState extends AgentState {
     public static final String RETURN_CARDS = "returnCards";
     public static final String BLOCKED = "blocked";
     public static final String SAFETY_SCORE = "safetyScore";
+    public static final String SAFETY_OUTCOME = "safetyOutcome";
     public static final String BLOCK_FINAL = "blockFinal";
     public static final String BLOCKED_STREAK = "blockedStreak";
     public static final String UNJUDGED = "unjudged";
@@ -97,7 +101,8 @@ public class SupportState extends AgentState {
             Map.entry(ACTION, ""),
             Map.entry(ACTION_TARGET_ID, 0L),
             Map.entry(ACTION_ACCEPTED, false),
-            Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE));
+            Map.entry(SAFETY_SCORE, NO_SAFETY_SCORE),
+            Map.entry(SAFETY_OUTCOME, SafetyJudge.Verdict.Outcome.SKIPPED.name()));
 
     static List<Turn> appendCapped(List<Turn> stored, List<Turn> added) {
         List<Turn> all = new ArrayList<>(stored == null ? List.of() : stored);
@@ -157,6 +162,10 @@ public class SupportState extends AgentState {
 
     public Optional<String> receipt() {
         return this.<String>value(RECEIPT).filter(text -> !text.isBlank());
+    }
+
+    public Optional<ExecutedAction> lastExecuted() {
+        return this.value(LAST_EXECUTED);
     }
 
     public Optional<String> ticketDraftKey() {
@@ -304,6 +313,11 @@ public class SupportState extends AgentState {
         return this.<Number>value(SAFETY_SCORE)
                 .map(Number::doubleValue)
                 .filter(score -> score >= 0);
+    }
+
+    /** What the safety judge did with this turn, in lower case: a turn it never saw is "skipped". */
+    public String safetyOutcome() {
+        return this.value(SAFETY_OUTCOME, SafetyJudge.Verdict.Outcome.SKIPPED.name()).toLowerCase(Locale.ROOT);
     }
 
     public List<OrderCardDto> orderCards() {

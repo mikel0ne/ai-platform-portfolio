@@ -1,7 +1,12 @@
 package io.github.mikel0ne.l1copilot.config;
 
+import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.VerifierProperties;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
+import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
+import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
+import io.opentelemetry.api.OpenTelemetry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
@@ -16,13 +21,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GeminiFallbackModelsTest {
 
-    private final GeminiFallbackModels models = new GeminiFallbackModels("test-key");
+    private final GeminiFallbackModels models = new GeminiFallbackModels("test-key", new LangfuseModelTracing(
+            OpenTelemetry.noop().getTracer("test"), new LangfuseProperties(false, null, null, null, null, null, null, null)));
 
     @Test
-    @DisplayName("The judge and the verifier fallbacks naming the same model share one client; another model gets its own")
-    void sameModelSameClient() {
-        assertThat(models.get("gemini-3.1-flash-lite")).isSameAs(models.get("gemini-3.1-flash-lite"));
-        assertThat(models.get("gemini-3.1-flash-lite")).isNotSameAs(models.get("gemini-flash-lite-latest"));
+    @DisplayName("Each model and role has one client, traced: the judge's calls never show up as the verifier's")
+    void oneTracedClientPerModelAndRole() {
+        ChatModel judge = models.get("gemini-3.1-flash-lite", LangfuseModelTracing.JUDGE);
+
+        assertThat(judge).isSameAs(models.get("gemini-3.1-flash-lite", LangfuseModelTracing.JUDGE))
+                .isNotSameAs(models.get("gemini-3.1-flash-lite", LangfuseModelTracing.VERIFIER))
+                .isNotSameAs(models.get("gemini-3.5-flash-lite", LangfuseModelTracing.JUDGE));
+        assertThat(judge.listeners()).singleElement().isInstanceOf(LangfuseChatModelListener.class);
     }
 
     @Test
@@ -31,12 +41,12 @@ class GeminiFallbackModelsTest {
         VerifierProperties defaults = new Binder(new MapConfigurationPropertySource(Map.of()))
                 .bindOrCreate("copilot.verifier", VerifierProperties.class);
         VerifierProperties custom = new Binder(new MapConfigurationPropertySource(
-                Map.of("copilot.verifier.fallback.model", "gemini-flash-lite-latest")))
+                Map.of("copilot.verifier.fallback.model", "gemini-3.5-flash-lite")))
                 .bindOrCreate("copilot.verifier", VerifierProperties.class);
 
         assertThat(defaults.fallback().model()).isEqualTo("gemini-3.1-flash-lite")
                 .isEqualTo(SafetyJudgeProperties.Fallback.DEFAULT_MODEL);
-        assertThat(custom.fallback().model()).isEqualTo("gemini-flash-lite-latest");
+        assertThat(custom.fallback().model()).isEqualTo("gemini-3.5-flash-lite");
         assertThatThrownBy(() -> new VerifierProperties.Fallback(true, " ")).isInstanceOf(IllegalArgumentException.class);
     }
 

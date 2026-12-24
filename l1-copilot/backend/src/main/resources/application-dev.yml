@@ -1,4 +1,4 @@
-# Development profile: in-memory H2 seeded on startup. GEMINI_API_KEY comes from the environment.
+# Development profile: in-memory H2, migrated by Flyway and seeded on startup. GEMINI_API_KEY comes from the environment.
 spring:
   datasource:
     url: jdbc:h2:mem:copilot;DB_CLOSE_DELAY=-1

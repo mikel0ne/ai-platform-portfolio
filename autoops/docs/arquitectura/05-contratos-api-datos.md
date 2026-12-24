@@ -5,7 +5,7 @@ Contratos estables de AutoOps: las **tools MCP** (lo que ve el cliente), el **en
 
 ## 1. Contrato de las tools MCP
 
-`diagnose_pod`, `list_events`, `pod_logs` y `query_logs` devuelven su salida dentro de `{ "notice": "…", "data": … }`: lo que
+`search_docs`, `diagnose_pod`, `list_events`, `pod_logs` y `query_logs` devuelven su salida dentro de `{ "notice": "…", "data": … }`: lo que
 se describe abajo es `data`. Un `namespace` fuera de `autoops.tools.allowed-namespaces` da error, con la lista de los permitidos.
 
 El cliente MCP descubre las tools por *introspección* (Spring AI publica nombre, descripción y esquema de

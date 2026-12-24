@@ -1,5 +1,5 @@
 # Kubernetes profile. The l1_copilot database lives in the shared PostgreSQL of the `infra` namespace
-# (created by l1-copilot/scripts/setup-l1-copilot-db.sh); credentials arrive as env vars from Secrets.
+# (created empty by l1-copilot/scripts/setup-l1-copilot-db.sh; Flyway creates the tables); credentials arrive as env vars from Secrets.
 server:
   port: 8080   # must match container.port in the Helm values
 

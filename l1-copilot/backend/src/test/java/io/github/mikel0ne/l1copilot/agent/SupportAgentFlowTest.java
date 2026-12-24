@@ -860,17 +860,17 @@ class SupportAgentFlowTest {
     }
 
     @Test
-    @DisplayName("A stale confirm button after the cancellation was done: nothing is repeated")
-    void staleConfirmAfterCancellationDoesNothing() {
+    @DisplayName("Confirming again a cancellation already done repeats its receipt, not the cancellation")
+    void repeatedConfirmAfterCancellationGetsTheOriginalReceipt() {
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("CANCEL", 456L, "NONE", "NONE"));
 
         conversationService.chat("u-001", "conv-stale", "cancela el 456");
-        conversationService.chat("u-001", "conv-stale", null, UiAction.CONFIRM_CANCEL, 456L);
+        var done = conversationService.chat("u-001", "conv-stale", null, UiAction.CONFIRM_CANCEL, 456L);
         var again = conversationService.chat("u-001", "conv-stale", null, UiAction.CONFIRM_CANCEL, 456L);
 
-        assertThat(again.resolved()).isFalse();
-        assertThat(again.reply()).contains("ya no está vigente");
+        assertThat(again).isEqualTo(done);
+        assertThat(again.reply()).contains("#456 queda cancelado");
         assertThat(orderRepository.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
     }
 

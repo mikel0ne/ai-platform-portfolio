@@ -33,9 +33,12 @@ English version of the decision records in
 
 ## ADR-5: H2 in development, PostgreSQL when deployed
 
-- **Decision.** The `dev` profile uses in-memory H2 with seed data; `prod` uses PostgreSQL. SQL scripts are separate per dialect.
-- **Why.** Local start without dependencies, realism in Kubernetes. The scripts are split because the date arithmetic of the
-  seed is not portable.
+- **Decision.** The `dev` profile uses in-memory H2 with seed data; `prod` uses PostgreSQL. One set of Flyway migrations creates
+  the schema in both. Only the seed is separate per dialect, because its date arithmetic is not portable.
+- **Why.** Local start without dependencies, realism in Kubernetes, and a database that already has data gets new columns without
+  a reseed.
+- **Accepted limit.** H2 is not PostgreSQL: what depends on the engine (row locks, the unique key behind the tickets) is tested on
+  both, with Testcontainers for PostgreSQL.
 
 ## ADR-6: conversation memory in the process
 

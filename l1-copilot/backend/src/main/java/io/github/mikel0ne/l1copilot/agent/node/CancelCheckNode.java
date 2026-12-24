@@ -2,6 +2,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.dto.result.CancellationCheck;
 import io.github.mikel0ne.l1copilot.service.OrderService;
@@ -43,6 +44,11 @@ public class CancelCheckNode extends OrderActionCheckNode {
                     + "pedido (no una incidencia). No prometas plazos ni inventes datos.", orderId);
         }
         return eligibility.description();
+    }
+
+    @Override
+    String refusedReceipt(long orderId, OrderStatus status, Treatment treatment) {
+        return Receipts.cancellationRefused(orderId, status, treatment);
     }
 
     @Override

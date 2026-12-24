@@ -8,6 +8,7 @@ import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.llm.Responder;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter.TicketDraft;
+import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.dto.result.CancellationCheck;
 import io.github.mikel0ne.l1copilot.dto.result.CancellationResult;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
@@ -165,9 +166,9 @@ class RouterFailureE2eEvalTest {
         when(orderService.checkReturnable(any(), any())).thenAnswer(inv -> new ReturnCheck(
                 inv.getArgument(0), true, "DELIVERED", "El pedido se puede devolver"));
         when(orderService.cancelOrder(any(), any())).thenAnswer(inv -> new CancellationResult(
-                inv.getArgument(0), true, "Pedido cancelado"));
+                inv.getArgument(0), true, OrderStatus.CANCELLED, "Pedido cancelado"));
         when(orderService.requestReturn(any(), any())).thenAnswer(inv -> new ReturnResult(
-                inv.getArgument(0), true, "RET-1", "Devolución iniciada"));
+                inv.getArgument(0), true, OrderStatus.RETURN_REQUESTED, "RET-1", "Devolución iniciada"));
         when(ticketService.listTickets(any())).thenReturn(List.of());
         when(ticketService.createTicket(any(), any(), any(), any(), any()))
                 .thenReturn(new TicketCreated(1L, "Incidencia", "OPEN", Instant.now()));

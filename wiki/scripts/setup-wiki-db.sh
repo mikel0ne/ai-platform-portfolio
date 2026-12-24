@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # setup-wiki-db.sh
-# Creates the empty `wiki` database in the shared PostgreSQL. Unlike
+# Creates the empty `wiki` database in the shared PostgreSQL. Like
 # l1-copilot/scripts/setup-l1-copilot-db.sh it applies no schema: Wiki.js
 # migrates its own schema on startup against an empty database (see
 # infra/scripts/08-setup-wikijs.sh, which deploys the pod after this script).

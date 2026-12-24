@@ -42,15 +42,14 @@ infra por DNS entre namespaces (`postgres.infra.svc.cluster.local`).
 
 - En un entorno real: BD gestionada u operador (CloudNativePG); registry gestionado.
 
-### D-4: El esquema de la BD del proyecto se aplica con un script propio
+### D-4: Cada proyecto tiene su BD y migra su propio esquema
 El Postgres compartido se levanta vacío (solo crea `appdb`/`appuser`). Cada proyecto
-crea **su BD y su esquema** con un script propio: en este repo,
+crea **su BD** con un script propio: en este repo,
 [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) crea la
-BD `l1_copilot` y aplica `l1-copilot/backend/src/main/resources/schema-postgresql.sql` +
-`data-postgresql.sql`. El backend arranca con `ddl-auto: none` y
-`sql.init.mode: never` (no toca el esquema en prod).
+BD `l1_copilot` vacía. Las tablas las crea y actualiza el backend al arrancar, con las migraciones de
+Flyway de `db/migration`; los datos de demo se cargan aparte.
 
-- En un entorno real: migraciones Flyway/Liquibase ejecutadas por la app o un Job.
+- En un entorno real: las mismas migraciones con un usuario de BD propio, distinto del que usa la aplicación.
 
 ### D-5: Traefik único con host `l1-copilot.local`
 Un solo host sirve la SPA (`/`) y la API (`/api`): el frontend usa rutas relativas, no
@@ -128,7 +127,7 @@ infra/                                      # FUENTE DE VERDAD de la infraestruc
 └── values-l1-copilot-frontend.yaml         # values del frontend (release l1-copilot-frontend)
 
 l1-copilot/scripts/                         # scripts ESPECÍFICOS del proyecto
-├── setup-l1-copilot-db.sh                  # crea BD l1_copilot y aplica schema+seed
+├── setup-l1-copilot-db.sh                  # crea la BD l1_copilot vacía
 └── seed-l1-copilot-db.sh                   # recarga solo el seed (TRUNCATE + INSERT)
 
 docker/

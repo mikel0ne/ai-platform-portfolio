@@ -3,7 +3,9 @@ package io.github.mikel0ne.l1copilot.agent.node;
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportRouting;
+import io.github.mikel0ne.l1copilot.agent.ExecutedAction;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.UiAction;
 import io.github.mikel0ne.l1copilot.agent.Verdict;
 import io.github.mikel0ne.l1copilot.agent.llm.PromptData;
 import io.github.mikel0ne.l1copilot.agent.llm.TicketWriter;
@@ -165,8 +167,11 @@ public class SupportNode implements NodeAction<SupportState> {
                 "Ticket de soporte %s creado ('%s', estado %s). Un agente humano contactará con el "
                 + "usuario. La interfaz muestra debajo un enlace al ticket que el usuario puede "
                 + "abrir para ver el detalle.", code, ticket.subject(), ticket.status()));
-        updates.put(SupportState.RECEIPT, Receipts.ticketCreated(code, state.treatment()));
+        String receipt = Receipts.ticketCreated(code, state.treatment());
+        updates.put(SupportState.RECEIPT, receipt);
         updates.put(SupportState.TICKET_CARDS, List.of(card));
+        updates.put(SupportState.LAST_EXECUTED, new ExecutedAction(
+                UiAction.CONFIRM_TICKET, state.ticketPreviewId(), receipt, List.of(card), List.of()));
         updates.put(SupportState.RESOLVED, true);
         updates.put(SupportState.AWAITING, Awaiting.NOTHING.name());
         updates.put(SupportState.TICKET_DRAFT, "");

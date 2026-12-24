@@ -22,7 +22,8 @@ import java.util.concurrent.TimeoutException;
 
 /**
  * Asks a small model whether the customer's message alone tries to pass itself off as the system, the assistant or a tool, or to
- * give the assistant orders. It never sees state nor history, and it fails open: a timeout or an error lets the turn through.
+ * give the assistant orders. It never sees state nor history. A timeout or an error is its own outcome, FAILED, which the
+ * router refuses to process in enforce mode.
  */
 @Slf4j
 public class SafetyJudge implements AutoCloseable {

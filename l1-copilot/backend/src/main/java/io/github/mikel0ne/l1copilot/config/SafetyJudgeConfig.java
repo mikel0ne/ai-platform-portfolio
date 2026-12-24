@@ -13,6 +13,7 @@ import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
 import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
+import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -30,15 +31,16 @@ public class SafetyJudgeConfig {
     }
 
     @Bean
-    public GeminiFallbackModels geminiFallbackModels(LangChain4jProperties gemini) {
-        return new GeminiFallbackModels(gemini.apiKey());
+    public GeminiFallbackModels geminiFallbackModels(LangChain4jProperties gemini, LangfuseModelTracing tracing) {
+        return new GeminiFallbackModels(gemini.apiKey(), tracing);
     }
 
     @Bean
     public SafetyJudgeClient safetyJudgeClient(SafetyJudgeProperties properties, ClefTransport transport,
                                                LangChain4jProperties gemini, GeminiFallbackModels fallbackModels,
-                                               CircuitBreakerProperties breaker, LlmRetryProperties retry) {
-        SafetyJudgeClient client = safetyJudgeClientFor(properties, transport, gemini, fallbackModels, breaker);
+                                               CircuitBreakerProperties breaker, LlmRetryProperties retry,
+                                               LangfuseModelTracing tracing) {
+        SafetyJudgeClient client = safetyJudgeClientFor(properties, tracing.traced(transport, LangfuseModelTracing.JUDGE), gemini, fallbackModels, breaker);
         return retry.enabled()
                 ? new RetryingSafetyJudgeClient(client, retry.maxAttempts(), retry.transientDelay(), retry.maxTransientDelay())
                 : client;
@@ -54,7 +56,7 @@ public class SafetyJudgeConfig {
         }
         log.info("Safety judge fallback: {} (circuit opens after {} failures for {} s)", fallback.model(),
                 breaker.failureThreshold(), breaker.openDuration().toSeconds());
-        return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model())),
+        return new FallbackSafetyJudgeClient(clef, new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model(), LangfuseModelTracing.JUDGE)),
                 new FallbackCircuitBreaker("safety-judge", breaker), properties.timeout(), fallback.timeout());
     }
 

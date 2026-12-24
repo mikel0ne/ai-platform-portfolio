@@ -32,13 +32,13 @@ flowchart LR
 
 | Tool | Parámetros | Devuelve |
 |---|---|---|
-| `search_docs` | `query: String`, `k: int = 5` (tope `autoops.crag.k-max`) | `RagResult`: fragmentos relevantes con su fuente, sección y score, las `iterations` del bucle y la `confidence` (`high \| medium \| low \| none`), tras híbrido + reranking + bucle CRAG. |
+| `search_docs` | `query: String`, `k: int = 5` (tope `autoops.crag.k-max`) | `Untrusted<RagResult>`: fragmentos relevantes con su fuente, sección y score, las `iterations` del bucle y la `confidence` (`high \| medium \| low \| none`), tras híbrido + reranking + bucle CRAG. |
 
 ### 1.2 Kubernetes (todas de solo lectura)
 
 > **Límites comunes a estas tools y a `query_logs`** ([modelo de amenazas](../threat-model.md)): solo los namespaces de
 > `autoops.tools.allowed-namespaces` (cualquier otro se rechaza antes de llamar a Kubernetes o a Loki). `diagnose_pod`,
-> `list_events`, `pod_logs` y `query_logs` devuelven `{ notice, data }`: `data` es texto de las cargas de trabajo, con las
+> `list_events`, `pod_logs`, `query_logs` y `search_docs` devuelven `{ notice, data }`: `data` es texto de las cargas de trabajo o de los documentos, con las
 > credenciales reconocibles tapadas y sin caracteres invisibles, y `notice` avisa de que no es de fiar.
 
 | Tool | Parámetros | Devuelve |

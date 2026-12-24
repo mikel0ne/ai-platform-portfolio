@@ -324,7 +324,7 @@ the paid tier, from estimated average token counts per call and the list prices 
 
 | Model | Input | Output (thinking included) |
 |---|---|---|
-| `gemini-flash-lite-latest` (Gemini 3.5 Flash-Lite, used in the cluster) | $0.30 / M tokens | $2.50 / M tokens |
+| `gemini-3.5-flash-lite` (used in the cluster) | $0.30 / M tokens | $2.50 / M tokens |
 | `gemini-3.1-flash-lite` (used in development) | $0.25 / M tokens | $1.50 / M tokens |
 | `gemini-embedding-2` | $0.20 / M tokens | free |
 

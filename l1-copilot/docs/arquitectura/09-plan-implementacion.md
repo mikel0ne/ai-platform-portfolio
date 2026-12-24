@@ -41,7 +41,7 @@ gantt
 **Releer:** [03 — Modelo de datos](03-modelo-datos.md).
 
 1. Entidades `User`, `Order` (+`OrderStatus`), `Ticket` (+`TicketStatus`); repositorios con variantes `...AndUserId`.
-2. Esquema y seed separados por dialecto: `schema-h2.sql`/`data-h2.sql` (perfil `dev`, `platform=h2`) y `schema-postgresql.sql`/`data-postgresql.sql` (perfiles `local`/`prod`, `platform=postgresql`); fechas relativas a `CURRENT_DATE`.
+2. Esquema con migraciones de Flyway (`db/migration`), comunes a H2 y PostgreSQL, y seed separado por dialecto (`data-h2.sql`, `data-postgresql.sql`); fechas relativas a `CURRENT_DATE`.
 3. Records de `dto/result` (`OrderSummary`, `ShipmentStatus`, `CancellationResult`, `TicketCreated`).
 4. Tests `@DataJpaTest`: seed cargado, `findTop3ByUserIdOrderByOrderDateDesc` devuelve orden correcto, `findByIdAndUserId` no cruza usuarios.
 
