@@ -91,6 +91,7 @@ public class GeminiModelConfig {
                 .temperature(props.temperature())
                 .timeout(props.timeout())
                 .maxRetries(0)
+                .returnThinking(false)
                 .listeners(List.of(listener))
                 .build();
     }
