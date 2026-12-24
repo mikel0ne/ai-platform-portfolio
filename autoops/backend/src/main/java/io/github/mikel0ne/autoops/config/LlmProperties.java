@@ -15,8 +15,13 @@ public record LlmProperties(
         @NotBlank String embeddingModelName,
         Duration timeout,
         Integer maxRetries,
-        Double temperature
+        Double temperature,
+        OpenAiCompatible openaiCompatible
 ) {
+    // When base-url is set, chat calls go to that endpoint; embeddings stay with Gemini, whose vectors are indexed.
+    public record OpenAiCompatible(String baseUrl, String apiKey) {
+    }
+
     public LlmProperties {
         if (timeout == null) timeout = Duration.ofSeconds(30);
         if (maxRetries == null) maxRetries = 2;
