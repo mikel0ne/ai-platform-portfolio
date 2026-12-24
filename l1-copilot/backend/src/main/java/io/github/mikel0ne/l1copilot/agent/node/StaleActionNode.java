@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
+import io.github.mikel0ne.l1copilot.agent.ExecutedAction;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import lombok.RequiredArgsConstructor;
@@ -9,8 +10,10 @@ import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
-// An explicit action that does not match the pending step (forged, repeated or stale) changes nothing in the conversation.
+// An explicit action that does not match the pending step (forged, repeated or stale) executes nothing; repeating the last
+// executed one, as a client retrying after a lost answer does, gets the original receipt.
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -24,6 +27,16 @@ public class StaleActionNode implements NodeAction<SupportState> {
                 state.action().orElse(null), state.actionTargetId(), state.awaiting(), state.orderId().orElse(null));
 
         Map<String, Object> updates = new HashMap<>();
+        Optional<ExecutedAction> repeated = state.lastExecuted()
+                .filter(done -> done.matches(state.action().orElse(null), state.actionTargetId()));
+        if (repeated.isPresent()) {
+            updates.put(SupportState.RECEIPT, repeated.get().receipt());
+            updates.put(SupportState.TICKET_CARDS, repeated.get().tickets());
+            updates.put(SupportState.RETURN_CARDS, repeated.get().returns());
+            updates.put(SupportState.RESOLVED, true);
+            PendingStep.showAgain(state, orderService, updates);
+            return updates;
+        }
         updates.put(SupportState.TOOL_RESULT, "Hecho: la opción que el cliente ha pulsado ya no está vigente, porque la "
                 + "conversación ha avanzado desde que se le mostró, y no se ha ejecutado nada. No es un error ni una "
                 + "falta del cliente: explícaselo con naturalidad, sin disculpas ni lenguaje de fallo, y ofrécele seguir "

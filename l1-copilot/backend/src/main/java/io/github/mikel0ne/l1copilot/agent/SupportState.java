@@ -48,6 +48,7 @@ public class SupportState extends AgentState {
     public static final String RECEIPT = "receipt";
     public static final String MISSING_ORDER_ID = "missingOrderId";
     public static final String REPLY = "reply";
+    public static final String LAST_EXECUTED = "lastExecuted";
     public static final String RESOLVED = "resolved";
     public static final String ORDER_CARDS = "orderCards";
     public static final String TICKET_CARDS = "ticketCards";
@@ -161,6 +162,10 @@ public class SupportState extends AgentState {
 
     public Optional<String> ticketDraftKey() {
         return this.value(TICKET_DRAFT_KEY);
+    }
+
+    public Optional<ExecutedAction> lastExecuted() {
+        return this.value(LAST_EXECUTED);
     }
 
     public Optional<Long> offeredOrderId() {

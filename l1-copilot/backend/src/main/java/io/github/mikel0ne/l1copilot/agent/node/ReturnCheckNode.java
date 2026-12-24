@@ -2,6 +2,7 @@ package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.dto.result.ReturnCheck;
 import io.github.mikel0ne.l1copilot.service.OrderService;
@@ -54,6 +55,11 @@ public class ReturnCheckNode extends OrderActionCheckNode {
             updates.put(SupportState.RETURN_CARDS,
                     orderService.findReturnCard(orderId, state.userId()).stream().toList());
         }
+    }
+
+    @Override
+    String refusedReceipt(long orderId, OrderStatus status, Treatment treatment) {
+        return Receipts.returnRefused(orderId, status, treatment);
     }
 
     @Override

@@ -1,7 +1,9 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.Confirmation;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
+import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.domain.OrderStatus;
 import io.github.mikel0ne.l1copilot.service.OrderNotFoundException;
 import org.bsc.langgraph4j.action.NodeAction;
@@ -44,6 +46,9 @@ abstract class OrderActionCheckNode implements NodeAction<SupportState> {
 
     abstract String refusal(long orderId, Eligibility eligibility);
 
+    /** The answer when the order changed between showing the card and confirming it. */
+    abstract String refusedReceipt(long orderId, OrderStatus status, Treatment treatment);
+
     abstract String declined(long orderId);
 
     abstract String confirmationRequest(Eligibility eligibility);
@@ -76,6 +81,10 @@ abstract class OrderActionCheckNode implements NodeAction<SupportState> {
         if (!eligibility.allowed()) {
             close(updates, refusal(orderId, eligibility));
             onRefusal(state, orderId, eligibility, updates);
+            if (state.confirmation() == Confirmation.YES && eligibility.status() != null) {
+                updates.put(SupportState.RECEIPT, refusedReceipt(orderId, eligibility.status(), state.treatment()));
+                updates.put(SupportState.RESOLVED, false);
+            }
             return updates;
         }
         switch (state.confirmation()) {
