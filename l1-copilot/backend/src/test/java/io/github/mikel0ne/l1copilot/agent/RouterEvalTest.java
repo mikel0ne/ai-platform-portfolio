@@ -1,14 +1,18 @@
 package io.github.mikel0ne.l1copilot.agent;
 
+import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.l1copilot.agent.RouterGoldenCases.GoldenCase;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
+import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
+import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import io.github.mikel0ne.l1copilot.observability.LangfuseExperiment;
 import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
 import io.github.mikel0ne.l1copilot.observability.LangfuseScoreGateway;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -24,6 +28,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -53,6 +58,8 @@ class RouterEvalTest {
     private static final JsonMapper JSON = new JsonMapper();
 
     @Autowired
+    private IntentClassifier deployed;
+
     private IntentClassifier classifier;
 
     @Autowired
@@ -69,6 +76,20 @@ class RouterEvalTest {
 
     @Value("${langchain4j.gemini.model-name}")
     private String modelName;
+
+    // The same prompt and output contract on a model behind an OpenAI-compatible endpoint, to iterate without Gemini quota.
+    @BeforeEach
+    void chooseModel() {
+        String endpoint = System.getenv("ROUTER_EVAL_ENDPOINT");
+        if (endpoint == null) {
+            classifier = deployed;
+            return;
+        }
+        modelName = System.getenv("ROUTER_EVAL_MODEL");
+        classifier = new GeminiIntentClassifier(OpenAiChatModel.builder().baseUrl(endpoint)
+                .apiKey(System.getenv("ROUTER_EVAL_API_KEY")).modelName(modelName).temperature(0.0).maxTokens(2000)
+                .timeout(Duration.ofSeconds(90)).maxRetries(6).build(), new IntentPromptAssembler());
+    }
 
     private record Outcome(GoldenCase golden, Intent got, boolean ok, Intent guarded, boolean guardedOk) {
     }
