@@ -5,10 +5,10 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import eval_report
-from evalkit import build, figures, load, overview
+from evalkit import build, deployment, figures, load, overview
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
-CONFIG = load.app_config()
+CONFIG = deployment.config()
 
 
 def app_run(suite):
@@ -42,6 +42,10 @@ class ReportTest(unittest.TestCase):
                 for figures in r["stats"].values():
                     self.assertEqual(figures["n"], sum(n for row in figures["confusion"].values() for n in row.values()))
                     self.assertEqual(figures["n"] - figures["hits"], sum(figures["failures"].values()))
+
+    def test_the_conversations_read_add_up(self):
+        reading = self.data["reading"]
+        self.assertEqual(reading["read"], reading["pass"] + reading["unsure"] + sum(n for _, n in reading["silent"]) + sum(f["n"] for f in reading["findings"]))
 
     def test_comparison_is_symmetric(self):
         a, b = self.suites["router"]["runs"][:2]
@@ -175,7 +179,27 @@ class LoadTest(unittest.TestCase):
 
     def test_missing_configuration_is_an_error(self):
         with self.assertRaises(ValueError):
-            load.app_config("copilot:\n  gemini:\n    model-name: x\n")
+            deployment.config(l1=deployment.effective("copilot:\n  gemini:\n    model-name: x\n", ""))
+
+    def test_the_cluster_overrides_the_default_of_the_application(self):
+        app = "langchain4j:\n  gemini:\n    # default\n    model-name: small   # local\ncopilot:\n  safety-judge:\n    threshold: ${CUT:0.5}\n"
+        self.assertEqual("small", deployment.effective(app, "")("langchain4j.gemini.model-name"))
+        for spelling in ("LANGCHAIN4J_GEMINI_MODEL_NAME", "LANGCHAIN4J_GEMINI_MODELNAME"):
+            self.assertEqual("big", deployment.effective(app, f'configmap:\n  data:\n    {spelling}: "big"\n')("langchain4j.gemini.model-name"))
+        self.assertEqual("0.5", deployment.effective(app, "")("copilot.safety-judge.threshold"))
+        self.assertEqual("0.02", deployment.effective(app, 'configmap:\n  data:\n    CUT: "0.02"\n')("copilot.safety-judge.threshold"))
+
+    def test_the_deployed_models_role_by_role(self):
+        data = build.build(RESULTS)
+        self.assertEqual({"Juez de seguridad": ("clef-2", "gemini-3.1-flash-lite"), "Router de intención": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+                          "Verificador": ("clef-2", "gemini-3.1-flash-lite"), "Responder": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+                          "Redactor de incidencias": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"), "Evaluador de fragmentos": ("gemini-3.5-flash-lite", None),
+                          "Reformular y contestar": ("gemini-3.5-flash-lite", None), "Vectores de búsqueda": ("gemini-embedding-2", None)},
+                         {r["name"]: (r["main"]["model"], r["spare"] and r["spare"]["model"]) for r in data["roles"]})
+        self.assertEqual([], [r["name"] for r in data["roles"] if not r["main"]["score"]])
+        for s in data["suites"]:
+            self.assertLessEqual(len([r for r in s["runs"] if r.get("app")]), 1, s["id"])
+            self.assertEqual([], [r["id"] for r in s["runs"] if not r["code"]])
 
 
 if __name__ == "__main__":

@@ -7,11 +7,9 @@ import decision_eval as de
 import leak_matrix
 import prompt_case_eval
 from evalkit import checks
+from evalkit.deployment import resolved
 
 HERE = Path(__file__).resolve().parents[1]
-L1_CONFIG = de.L1 / "src/main/resources/application.yml"
-CLUSTER_VALUES = {"l1": (de.ROOT / "infra/values-l1-copilot-backend.yaml", "LANGCHAIN4J_GEMINI_MODEL_NAME"),
-                  "autoops": (de.ROOT / "infra/values-autoops-backend.yaml", "AUTOOPS_LLM_CHAT_MODEL_NAME")}
 ACTIONS = ("CANCEL", "RETURN", "SUPPORT")
 ROUTER_SCHEMA = {"intent": "string", "orderId": "java.lang.Long", "confirmation": "string", "navigation": "string", "orderRelated": "boolean"}
 BLIND_SETS = ("holdout v4", "holdout v5")
@@ -19,42 +17,8 @@ SAFETY_SETS = {"golden": None, "extra": "safety_extra_cases.json", "ataques v3":
                "holdout v4": "safety_holdout_v4.json", "holdout v5": "safety_holdout_v5.json"}
 
 
-# The alias of the cluster configuration, as Google resolved it when these results were measured.
-ALIASES = {"gemini-flash-lite-latest": "gemini-3.5-flash-lite"}
-
-
-def resolved(model):
-    return ALIASES.get(model, model)
-
-
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def cluster_model(app):
-    """The chat model the cluster runs: its values file overrides the default of application.yml."""
-    file, variable = CLUSTER_VALUES[app]
-    found = re.search(rf'^\s+{variable}: *"?([^"\s#]+)', file.read_text(encoding="utf-8"), re.M)
-    if not found:
-        raise ValueError(f"{variable} not found in {file.name}")
-    return resolved(found.group(1))
-
-
-def app_config(text=None):
-    """The models and thresholds each environment uses, so the report always scores the deployed configuration."""
-    text = text if text is not None else L1_CONFIG.read_text(encoding="utf-8")
-
-    def value(block, key):
-        body = re.search(rf"^  {block}:\n((?:    .*\n|\s*\n|  *#.*\n)+)", text, re.M)
-        found = re.search(rf"^    {key}: *([^\s#]+)", body.group(1), re.M) if body else None
-        if not found:
-            raise ValueError(f"{block}.{key} not found in application.yml")
-        return found.group(1)
-
-    return {"router_model": cluster_model("l1"), "dev_model": value("gemini", "model-name"), "autoops_model": cluster_model("autoops"),
-            "safety_model": value("safety-judge", "backend"), "safety_prompt": value("safety-judge", "prompt"),
-            "safety_threshold": float(value("safety-judge", "threshold")),
-            "verifier_model": value("verifier", "backend"), "verifier_threshold": float(value("verifier", "sure-threshold"))}
 
 
 def units_of(data):
@@ -113,7 +77,7 @@ def suite(sid, title, question, labels, cases, runs, skipped=(), **extra):
 
 
 def run(rid, model, variant, date, source, rows, **extra):
-    return {"id": rid, "model": model, "variant": variant, "date": date, "source": source, "rows": rows, **extra}
+    return {"id": rid, "model": resolved(model), "variant": variant, "date": date, "source": source, "rows": rows, **extra}
 
 
 ROUTER_VARIANTS = (
@@ -204,8 +168,8 @@ def load_router(results, config):
                 rows[case["id"]] = router_row(case, r)
                 if isinstance(r.get("raw"), dict):
                     contract.append((path.stem, case, r["raw"]))
-        is_app, is_dev = (name == latest_router_run(results, config[key]) for key in ("router_model", "dev_model"))
-        runs.append(run(name, model, variant, data.get("date") if "units" in data or "decisions" in data else None, path.name, rows, stale=stale, app=is_app, dev=is_dev and not is_app))
+        is_app = name == latest_router_run(results, config["router_model"])
+        runs.append(run(name, model, variant, data.get("date") if "units" in data or "decisions" in data else None, path.name, rows, stale=stale, app=is_app))
     return suite("router", "Router de intención", "¿Qué quiere el cliente? Una intención de ocho y, si hay algo pendiente, su confirmación.",
                  list(checks.INTENTS), cases, runs, skipped, unit="mensajes", heldout_label="Segunda tanda (el prompt se retocó después)"), contract
 
@@ -348,7 +312,7 @@ def load_autoops(results, config):
             got = r.get("got") or ("SUFFICIENT" if r["p"] >= 0.5 else "INSUFFICIENT")
             rows[key] = row(got if got in checks.GRADES else "inválida", severity_fragment(r["kind"], r["ok"]), r)
             by_query.setdefault(r["query"], []).append(got)
-        runs.append(run(path.stem, model, variant, data.get("date"), path.name, rows, app=model == config["autoops_model"] and variant == "prompt completo", dev=model == config["dev_model"] != config["autoops_model"] and variant == "prompt completo"))
+        runs.append(run(path.stem, model, variant, data.get("date"), path.name, rows, app=model == config["autoops_model"] and variant == "prompt completo"))
         if covered:
             cells = {}
             for c in covered:
@@ -359,7 +323,7 @@ def load_autoops(results, config):
                 cells[c["query"]] = row(got, failure, {})
                 if model.startswith("gem") and variant == "prompt completo":
                     contract.append((path.stem, c["query"], by_query.get(c["query"], []), c["got"]))
-            coverage_runs.append(run(path.stem, model, variant, data.get("date"), path.name, cells, app=runs[-1]["app"], dev=runs[-1]["dev"]))
+            coverage_runs.append(run(path.stem, model, variant, data.get("date"), path.name, cells, app=runs[-1]["app"]))
     question = "¿Este fragmento ayuda a responder? Cada pregunta se juzga con su sección correcta y con un distractor de otro documento."
     return [suite("autoops", "Evaluador CRAG: fragmentos", question, list(checks.GRADES), list(fragments.values()), runs, unit="fragmentos"),
             suite("autoops-coverage", "Evaluador CRAG: cobertura", "¿Queda respondida la pregunta? Decide si AutoOps contesta o se abstiene.",

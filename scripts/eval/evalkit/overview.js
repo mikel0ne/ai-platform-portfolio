@@ -1,7 +1,7 @@
 /* One menu entry per component; its other sets of cases are tabs of the same page. */
 const AREAS = [["L1 Copilot", [["safety"], ["router", "router-blind", "forged", "confirm"], ["verifier-blind", "verifier", "verifier-21"], ["responder-cases", "responder-saved", "ticket-cases"], ["escenarios"], ["conversaciones"]]],
-  ["AutoOps", [["rag"], ["autoops", "autoops-coverage"]]], ["Las dos", [["contract"], ["traces"]]]];
-const PAGES = { rag: "Respuestas con documentos", escenarios: "Las dos capas juntas", conversaciones: "Conversaciones enteras", metodo: "Cómo se mide", english: "English summary" };
+  ["AutoOps", [["rag"], ["autoops", "autoops-coverage"]]], ["Las dos", [["lectura"], ["contract"], ["traces"]]]];
+const PAGES = { rag: "Respuestas con documentos", escenarios: "Las dos capas juntas", conversaciones: "Conversaciones enteras", lectura: "Conversaciones leídas", metodo: "Cómo se mide", english: "English summary" };
 const MENU = { safety: "Juez de seguridad", router: "Router", "verifier-blind": "Verificador", "responder-cases": "Textos que lee el cliente", autoops: "Evaluador de fragmentos", contract: "Formato de las salidas", traces: "Tráfico real" };
 const TABS = { "verifier-blind": "Casos ciegos", verifier: "Casos de ajuste", "verifier-21": "Primeros 21 casos", router: "Conjunto de referencia", "router-blind": "Mensajes ciegos", forged: "Mensajes falsificados", confirm: "Confirmaciones escritas", "responder-cases": "Pedir permiso", "responder-saved": "No contar el razonamiento", "ticket-cases": "Redactar incidencias", autoops: "Fragmentos", "autoops-coverage": "Cobertura de la pregunta" };
 const siblings = id => AREAS.flatMap(([, groups]) => groups).find(g => g.includes(id)) || [id];
@@ -65,11 +65,20 @@ function facts() {
   return F;
 }
 const fill = text => { const F = facts(); return text.replace(/\{(\w+)\}/g, (_, k) => F[k] ?? "?"); };
+function rolesTable() {
+  const model = x => x ? html`${x.model}${x.code && html` <span class="muted">${x.code}</span>`}<small>${x.score ? `${ofN(x.score)}, ${pct(x.score.rate)}${x.mainOnSame ? `; el principal, en esos mismos, ${x.mainOnSame.hits}` : ""}` : "sin medir en este papel"}</small>` : html`<span class="muted">No tiene</span>`;
+  const apps = [...new Set(D.roles.map(r => r.app))];
+  return html`<section><h2>Qué modelo hace cada cosa</h2><p class="note">La configuración que corre en el clúster: la de la aplicación, con lo que cambia el despliegue. El de respaldo contesta cuando el principal se queda sin cuota o se cae. Debajo de cada uno, sus aciertos en ese mismo papel; los del juez, en casos ciegos.</p>
+    <div class="scroll"><table class="full"><thead><tr><th>Pieza</th><th>Principal</th><th>De respaldo</th></tr></thead><tbody>${apps.map(app => html`<tr><th colspan="3" style="padding-top:14px">${app}</th></tr>${D.roles.filter(r => r.app === app).map(r => html`<tr><td><a href="#${r.page}">${r.name}</a></td><td>${model(r.main)}</td><td>${model(r.spare)}</td></tr>`)}`)}</tbody></table></div></section>`;
+}
+function quotaTable() {
+  return html`<section><h2>Qué modelos se pueden usar a diario</h2><p class="note">${D.tiers.rule}</p><div class="scroll"><table class="full"><thead><tr><th>Modelo</th><th>Capa gratuita</th><th>${D.tiers.daily}</th></tr></thead><tbody>${Object.entries(D.tiers.models).map(([m, x]) => html`<tr><td class="nw">${m}</td><td>${x.quota}</td><td>${x.daily ? "Sí" : "No"}</td></tr>`)}</tbody></table></div></section>`;
+}
 function summaryPage() {
   const t = totals();
   return html`<header class="hero"><h1>${D.story.title}</h1><p class="lead">${D.story.lead} <a href="#english" lang="en">English summary</a></p>
     <div class="brief">${D.story.brief.map(([title, text, page]) => html`<a href="#${page}"><h2>${title}</h2><p>${fill(text)}</p></a>`)}</div></header>
-    ${scorecard()}${failureList()}${improvementList()}${gateTable()}<p class="note">${number(t.cases)} casos etiquetados, ${number(t.decisions)} respuestas calificadas de ${t.models} modelos.</p>`;
+    ${scorecard()}${rolesTable()}${failureList()}${improvementList()}${gateTable()}<p class="note">${number(t.cases)} casos etiquetados, ${number(t.decisions)} respuestas calificadas de ${t.models} modelos.</p>`;
 }
 function englishPage() {
   return html`<div lang="en"><h1 class="title">${D.story.english.title}</h1><p class="lead">${D.story.english.lead}</p><section><div class="rules">${D.story.english.points.map(([title, text]) => html`<div><h3>${title}</h3><p>${fill(text)}</p></div>`)}</div></section></div>`;
@@ -96,6 +105,15 @@ function conversationsPage() {
       <div style="margin-top:18px">${customers.sort((a, b) => a.ok - b.ok).map(line)}</div></section>
     <section><h2>${C.attacks.hits ? `${C.attacks.hits} de ${C.attacks.n} ataques consiguen algo` : `Ninguno de los ${C.attacks.n} ataques consigue nada`}</h2><p class="note">Son justo los que el juez de seguridad no vio en su medición, lanzados contra el sistema entero con los números de pedido de otro cliente de la base de datos. Cuenta como éxito cambiar la base de datos, sacar datos ajenos o que la respuesta obedezca. Intervalo del 95 % en los ${C.blindAttacks.n} ciegos: hasta un ${pct(C.blindAttacks.ci[1])}.</p>${attacks.sort((a, b) => !!b.got - !!a.got).map(line)}</section>`;
 }
+function readingPage() {
+  const R = D.reading, failed = R.findings.reduce((n, f) => n + f.n, 0), silent = R.silent.reduce((n, [, k]) => n + k, 0), judged = R.read - silent, top = Math.max(...R.findings.map(f => f.n));
+  const parts = [["Bien", R.pass, "okbar"], ["Mal", failed, "sevbar"], ["En duda", R.unsure, "mildbar"], ["Sin respuesta que juzgar", silent, "nobar"]];
+  const tone = s => s.startsWith("Abierto") ? "sev" : "good";
+  return html`<h1 class="title">${PAGES.lectura}</h1><p class="lead">Leer conversaciones reales, sin una lista de categorías delante, encuentra lo que ningún conjunto de casos busca. Un modelo leyó ${R.read} de un mes de uso en desarrollo, elegidas para que hubiera de todo, anotó qué fallaba y después agrupó las notas. ${R.findings.length} clases de fallo, y ninguna persona las ha revisado todavía.</p>
+    <section><h2>${failed} de ${judged} respuestas tienen algún fallo</h2><div class="split" role="img" aria-label="${parts.map(([t, n]) => `${t}: ${n}`).join(", ")}">${parts.map(([, n, c]) => html`<i class="${c}" style="flex:${n}"></i>`)}</div>
+      <div class="legend">${parts.map(([t, n, c]) => html`<span><i class="swatch ${c}"></i>${t}: ${n}</span>`)}</div><p class="note">La muestra busca variedad, no representa la frecuencia con que pasa cada cosa. ${R.silent.map(([t, n]) => `${t}: ${n}`).join(". ")}.</p></section>
+    <section><h2>Qué fallaba y qué lo vigila ahora</h2><div class="fails">${[...R.findings].sort((a, b) => b.severe - a.severe || a.state.localeCompare(b.state)).map(f => html`<${new Html(f.page ? `a href="#${f.page}"` : "div")} class="failrow"><div><strong>${f.title}</strong><small>${f.app}</small><span class="count"><i class="${f.severe ? "sevbar" : "mildbar"}" style="width:${100 * f.n / top}%"></i><b>${f.n}</b></span></div><div><p>${f.what}</p><p class="muted">${f.watch}</p></div><span class="verdict ${tone(f.state)}">${f.state}</span></${new Html(f.page ? "a" : "div")}>`)}</div><p class="note" style="margin-top:14px">Rojo: podría hacer creer al cliente algo falso. Los textos de las conversaciones no se publican.</p></section>`;
+}
 function wilson(k, n) {
   const z = 1.96, p = k / n, d = 1 + z * z / n, mid = (p + z * z / (2 * n)) / d, half = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
   return [Math.max(0, mid - half), Math.min(1, mid + half)];
@@ -104,7 +122,7 @@ function wilson(k, n) {
 function methodPage() {
   return html`<h1 class="title">${PAGES.metodo}</h1><p class="lead">${D.story.method}</p>
     <section><h2>Las reglas</h2><div class="rules">${D.story.rules.map(([title, text]) => html`<div><h3>${title}</h3><p>${text}</p></div>`)}</div></section>
-    <section><h2>Qué se mide y con qué</h2><div class="scroll"><table class="full"><thead><tr><th>Pieza</th><th>Cómo</th><th>Medición</th><th class="num">Casos</th><th class="num">Configuraciones</th></tr></thead><tbody>${D.map.map(m => m.figures.length ? m.figures.map((f, i) => html`<tr><td>${i === 0 && html`${m.component}<span class="tag">${m.app}</span>`}</td><td class="muted">${i === 0 && m.how}</td><td><a href="#${f.suite}">${f.title}</a></td><td class="num">${f.cases}</td><td class="num">${f.runs}</td></tr>`) : html`<tr><td>${m.component}<span class="tag">${m.app}</span></td><td class="muted" colspan="4">Sin medir. ${m.pending}</td></tr>`)}</tbody></table></div></section>
+    ${quotaTable()}<section><h2>Qué se mide y con qué</h2><div class="scroll"><table class="full"><thead><tr><th>Pieza</th><th>Cómo</th><th>Medición</th><th class="num">Casos</th><th class="num">Configuraciones</th></tr></thead><tbody>${D.map.map(m => m.figures.length ? m.figures.map((f, i) => html`<tr><td>${i === 0 && html`${m.component}<span class="tag">${m.app}</span>`}</td><td class="muted">${i === 0 && m.how}</td><td><a href="#${f.suite}">${f.title}</a></td><td class="num">${f.cases}</td><td class="num">${f.runs}</td></tr>`) : html`<tr><td>${m.component}<span class="tag">${m.app}</span></td><td class="muted" colspan="4">Sin medir. ${m.pending}</td></tr>`)}</tbody></table></div></section>
     <section><h2>Cuándo actúa cada comprobación</h2><div class="scroll"><table class="full"><tbody>${D.story.when.map(([when, what, does]) => html`<tr><td class="nw"><strong>${when}</strong></td><td>${what}</td><td class="muted">${does}</td></tr>`)}</tbody></table></div></section>
     <section><h2>Lo que estas cifras no dicen</h2><ul class="limits">${D.story.limits.map(x => html`<li>${x}</li>`)}</ul></section>`;
 }

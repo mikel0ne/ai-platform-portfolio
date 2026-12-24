@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 import rag_judge_eval
+import rag_label
 from evalkit import checks, load, rag
 
 CASE = {"facts": [r"15432"], "forbidden": [r"namespace borrado"]}
@@ -111,8 +112,27 @@ class JudgeTest(unittest.TestCase):
 
     def test_without_labels_there_is_no_agreement_to_report(self):
         with tempfile.TemporaryDirectory() as empty:
-            if not (rag.HERE / "rag_labels.json").is_file():
-                self.assertIsNone(rag.human_agreement(Path(empty)))
+            self.assertIsNone(rag.human_agreement(Path(empty), Path(empty) / "none.json"))
+            self.assertIsNone(rag.model_agreement(Path(empty), Path(empty) / "none.json"))
+
+    def test_the_labels_of_a_model_never_count_as_those_of_a_person(self):
+        self.assertNotEqual("human", load.read_json(rag.MODEL_LABELS)["by"])
+        built = rag.build(rag.HERE / "results")
+        self.assertEqual(rag.HUMAN_LABELS.is_file(), built["human"] is not None)
+        for judge in built["agreement"]["judges"].values():
+            self.assertEqual(judge["n"], judge["yesYes"] + judge["yesNo"] + judge["noYes"] + judge["noNo"])
+
+    def test_the_set_for_a_person_is_blind_and_held_out(self):
+        items = [{"key": f"after|hard|{kind}{i}", "kind": kind, "answer": "x"} for kind in ("rejected", "accepted", "planted") for i in range(60)]
+        chosen = rag_label.held_out(items, 40, 10)
+        self.assertEqual({"test"}, {rag.split_of(x["key"]) for x in chosen})
+        self.assertEqual(10, sum("planted" in x["key"] for x in chosen))
+        self.assertFalse(any("kind" in x for x in chosen))
+
+    def test_doubts_on_the_same_topic_are_asked_once(self):
+        items = [{"key": k, "query": k, "answer": "x", "chunks": []} for k in "abc"]
+        labels = {"a": {"label": "unsure", "note": "n", "topic": "citation"}, "b": {"label": "unsure", "note": "n", "topic": "citation"}, "c": {"label": "unsure", "note": "n"}}
+        self.assertEqual(["a", "c"], [x["key"] for x in rag_label.doubts(items, labels, {}, [])])
 
 
 if __name__ == "__main__":

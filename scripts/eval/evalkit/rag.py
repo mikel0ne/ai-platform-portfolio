@@ -11,6 +11,7 @@ from evalkit import checks, load, stats
 HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
+HUMAN_LABELS, MODEL_LABELS = HERE / "rag_labels_human.json", HERE / "rag_labels.json"
 SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json"}
 SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego"}
 CONFIDENCES = ("high", "medium", "low", "none")
@@ -236,30 +237,43 @@ def split_of(key):
     return "train" if place < 2 else "dev" if place < 5 else "test"
 
 
-def human_agreement(results):
-    """The judge as a classifier against the labels exported by the labelling page; None until somebody labels."""
-    path = HERE / "rag_labels.json"
-    if not path.is_file():
-        return None
-    labels = {k: v["label"] for k, v in load.read_json(path)["labels"].items()}
-    current, rows = load.read_json(ARMS)["current"], []
-    for key, human in labels.items():
+def judged_labels(results, path, keep=lambda key: True):
+    """(judge, key, label, judge says supported) for every clear label of an answer that judge has read."""
+    labels = load.read_json(path)["labels"] if path.is_file() else {}
+    rows = []
+    for key, entry in labels.items():
         arm, name, query = key.split("|", 2)
-        if split_of(key) != "test":
+        if entry["label"] not in ("yes", "no") or not keep(key):
             continue
         for judge, data in load_judges(results, arm, name, "-planted" in name).items():
-            unit = data["units"].get(query)
-            if unit and human in ("yes", "no"):
-                rows.append((judge, human == "yes", backed(unit)))
+            if query in data["units"]:
+                rows.append((judge, key, entry["label"] == "yes", backed(data["units"][query])))
+    return rows
+
+
+def human_agreement(results, path=HUMAN_LABELS):
+    """The judge as a classifier against what a person labelled; None until somebody does."""
+    rows, current = judged_labels(results, path, lambda key: split_of(key) == "test"), load.read_json(ARMS)["current"]
     out = {}
     for judge in sorted({r[0] for r in rows}):
         judged = [backed(u) for name in SETS for u in load_judges(results, current, name).get(judge, {"units": {}})["units"].values()]
-        out[judge] = judge_against_human([(h, g) for j, h, g in rows if j == judge], stats.rate(sum(judged), len(judged)))
-    return out
+        out[judge] = judge_against_human([(label, says) for j, _, label, says in rows if j == judge], stats.rate(sum(judged), len(judged)))
+    return out or None
+
+
+def model_agreement(results, path=MODEL_LABELS):
+    """How often each judge says the same as another model that read the same answers. Two models agreeing proves neither right."""
+    rows, out = judged_labels(results, path), {}
+    for judge in sorted({r[0] for r in rows}):
+        pairs = [(label, says, "-planted" in key) for j, key, label, says in rows if j == judge]
+        cell = {f"{'yes' if label else 'no'}{'Yes' if says else 'No'}": sum(p[:2] == (label, says) for p in pairs) for label in (True, False) for says in (True, False)}
+        same = {name: stats.rate(sum(label == says for label, says, planted in pairs if planted == wanted), sum(p[2] == wanted for p in pairs)) for name, wanted in (("real", False), ("planted", True))}
+        out[judge] = {"n": len(pairs), "same": stats.rate(cell["yesYes"] + cell["noNo"], len(pairs)), **cell, "by": same}
+    return {"by": load.read_json(path)["by"], "judges": out} if out else None
 
 
 def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
-    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results), "quarrel": quarrel(results),
+    return {"runs": runs, "arms": arms["arms"], "current": arms["current"], "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}

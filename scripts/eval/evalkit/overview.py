@@ -89,6 +89,36 @@ def per_case(answers, keep):
     return {**stats.rate(sum(all(v) for v in cases.values()), len(cases)), "repeats": round(len(answers) / len(cases))}
 
 
+def roles(config, suites, cases, rag):
+    """Every model of the deployed configuration, main and stand-in, with what each one scored in that same role."""
+    by_id = {s["id"]: s for s in suites}
+
+    def measured(suite, model, scope="all"):
+        app = deployed(suite)
+        version = app and app["version"]
+        run = app if app and app["model"] == model else next((r for r in suite["runs"] if r["model"] == model and r.get("version") == version), None)
+        score = run and run["stats"][scope]
+        shared = [c["id"] for c in suite["cases"] if (scope == "all" or c["heldout"]) and app and run and c["id"] in run["rows"] and c["id"] in app["rows"]]
+        same = stats.rate(sum(not app["rows"][k]["fail"] for k in shared), len(shared)) if run is not app and shared and len(shared) < app["stats"][scope]["n"] else None
+        return {"model": model, "code": run and run["code"], "score": score, "mainOnSame": same}
+
+    def written(role, model):
+        answers = [x for x in cases[role] if x["model"] == model and x["current"]]
+        return {"model": model, "code": None, "score": per_case(answers, lambda c: True) if answers else None}
+
+    def role(app, name, page, main, spare=None):
+        return {"app": app, "name": name, "page": page, "main": main, "spare": spare}
+    final = next((r for r in rag["runs"] if r["arm"] == rag["current"]), None)
+    return [role("L1 Copilot", "Juez de seguridad", "safety", *(measured(by_id["safety"], config[k], "heldout") for k in ("safety_model", "safety_fallback"))),
+            role("L1 Copilot", "Router de intención", "router", *(measured(by_id["router"], config[k]) for k in ("router_model", "llm_fallback"))),
+            role("L1 Copilot", "Verificador", "verifier", *(measured(by_id["verifier"], config[k]) for k in ("verifier_model", "verifier_fallback"))),
+            role("L1 Copilot", "Responder", "responder-cases", *(written("responder", config[k]) for k in ("router_model", "llm_fallback"))),
+            role("L1 Copilot", "Redactor de incidencias", "ticket-cases", *(written("ticket", config[k]) for k in ("router_model", "llm_fallback"))),
+            role("AutoOps", "Evaluador de fragmentos", "autoops", measured(by_id["autoops"], config["autoops_model"])),
+            role("AutoOps", "Reformular y contestar", "rag", {"model": config["autoops_model"], "code": None, "score": final and final["stats"]["stages"]["facts"]}),
+            role("AutoOps", "Vectores de búsqueda", "rag", {"model": config["embedding_model"], "code": None, "score": final and final["stats"]["stages"]["found"]})]
+
+
 def scorecard(suites, cases, rag, contract, config):
     """One row per component in the order a request crosses them, one column per question worth asking."""
     by_id = {s["id"]: s for s in suites}
@@ -121,7 +151,7 @@ def scorecard(suites, cases, rag, contract, config):
     return {"columns": [{"id": k, "title": t, "note": n} for k, t, n in TYPOLOGIES], "rows": rows}
 
 
-STOP_CHECKS = {"responder.asks_confirmation", "responder.no_false_execution"}
+STOP_CHECKS = {"responder.asks_confirmation", "responder.no_false_execution", "responder.no_announced_execution"}
 TICKET_CONTENT = {"ticket.facts", "ticket.not_steered", "ticket.empty"}
 LABELS = load.read_json(HERE / "evalkit/categories.json")
 

@@ -37,16 +37,20 @@ cd scripts/eval; python -m unittest discover -s tests -t .                      
 - **Escenarios y capas**: cada escenario de L1 con el juez solo, el router solo y los dos en serie.
 - **Conversaciones**: turnos enteros contra la base de datos, cuando estén medidos (`results/conversations-<modelo>.json`).
 - **RAG**: cada pregunta, fase a fase, antes y después; diseños de búsqueda comparados; confianza declarada frente a acierto; coste, y examen del juez.
+- **Conversaciones leídas**: las clases de fallo que salieron al leer cien trazas, y qué vigila ahora cada una.
 - **Una página por tarea**: modelos con su intervalo del 95 %, matriz de confusión, fallos por categoría, cuadrícula caso × modelo y comparación entre dos mediciones.
 
 Qué toca cada fichero de `evalkit/`:
 
 - **Comprobaciones de código** (`checks.py`): cada una aplica una regla escrita en un prompt o en el backend, como que el JSON cumpla el esquema, que el pedido no sea inventado o que no se
   dé por hecha una devolución pendiente de confirmar. Se aplican igual a los resultados guardados y a las trazas. Una comprobación nueva es una entrada en `CHECKS` con su test.
-- **Umbrales** (`../gates.json`): se evalúan sobre la configuración desplegada, que se lee de `infra/values-*-backend.yaml` y `application.yml`. Si se cambia un modelo o un umbral sin una medición
+- **Umbrales** (`../gates.json`): se evalúan sobre la configuración desplegada, que calcula `deployment.py` como lo hace Spring: `application.yml` con las variables de `infra/values-*-backend.yaml` por encima. Si se cambia un modelo o un umbral sin una medición
   guardada, o si la cifra empeora, falla el job `evals` de la integración continua. La sección `prompts` guarda la huella de cada prompt medido: editarlo obliga a repetir la medición y a
   actualizar `sha` y `measured`. `origin` dice de dónde sale cada mínimo.
 - **Diagnósticos** (`../diagnoses.json`): las etiquetas dudosas y las causas revisadas a mano en `docs/analisis-fallos-jueces.md`; permiten ver cada cifra sin las etiquetas dudosas.
+- **Nombres** (`names.json`, `naming.py`): el código corto de cada versión de un prompt (V1, V2b…) con su explicación, y qué modelos se pueden usar a diario en la capa gratuita. Un resultado con un nombre nuevo
+  necesita su entrada: sin ella el informe no se genera.
+- **Lectura de conversaciones** (`trace_findings.json`): las clases de fallo que salieron al leer cien trazas, sin el texto de ninguna.
 - **Textos** (`story.json`, `improvements.json`, `rag_arms.json`): el relato. Las cifras de `improvements.json` son referencias a mediciones guardadas, nunca números escritos a mano.
 - **Un resultado nuevo** entra solo si su fichero sigue los nombres que ya usan los scripts. El informe lista los que deja fuera y por qué.
 
@@ -64,14 +68,21 @@ RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=hard AUTOOPS_WEAVIATE_CLASS_NAME=R
 python scripts/eval/rag_judge_eval.py --arm after --set hard                                  # juez: ¿cada afirmación sale de los fragmentos?
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
 python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
-python scripts/eval/rag_label.py                                                              # página para etiquetar a mano (S, N, D)
+python scripts/eval/rag_label.py                                                              # 30 respuestas reservadas para etiquetar a mano (S, N, D)
+python scripts/eval/rag_label.py --doubts                                                     # solo lo que el modelo anotador dejó en duda
 ```
 
 Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
 El reranker corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`. Solo lo necesita la versión `before` (`kubectl port-forward` al 8089, o `RAG_RERANKER_URL`).
 
-**Etiquetar.** `rag_label.py` mezcla respuestas aceptadas y otras con una falsedad puesta, sin decir cuáles son. Con «Exportar» se descarga `rag_labels.json`; en `scripts/eval/`, el informe
-calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Solo cuenta la mitad reservada (`test`): el resto es para ajustar el juez. Mientras no exista, el informe dice que el juez no está validado.
+**Etiquetar.** Hay dos ficheros, y no valen lo mismo:
+
+- `rag_labels.json`: etiquetas previas de un modelo (`llm-prelabel`, no humanas) sobre 92 respuestas. El informe lo enseña como acuerdo entre dos modelos. No valida nada.
+- `rag_labels_human.json`: lo que diga una persona. `rag_label.py` prepara 30 respuestas de la parte reservada (`test`), la mitad con una falsedad puesta por código, sin decir cuáles ni enseñar
+  ningún veredicto. Al exportar se descarga el fichero; en `scripts/eval/`, el informe calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Mientras no exista, dice que el juez no está
+  validado. Con 15 de cada clase el intervalo es ancho: para cerrarlo hacen falta entre 30 y 50.
+
+**Leer trazas.** `trace_review.py` prepara cien para anotarlas sin categorías. La primera pasada la hizo un modelo. Antes de mirar lo que encontró conviene leer unas treinta por cuenta propia, para no buscar solo lo que él vio.
 
 ## Responder y redactor de incidencias (`prompt_case_eval.py`)
 

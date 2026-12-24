@@ -1,0 +1,113 @@
+{
+ "read": 100,
+ "by": "llm-prelabel",
+ "date": "2026-12-24",
+ "period": [
+  "2026-11-25",
+  "2026-12-24"
+ ],
+ "pass": 64,
+ "unsure": 3,
+ "silent": [
+  [
+   "El modelo no contestó (saturado o sin cuota)",
+   13
+  ],
+  [
+   "La traza se corta antes de la respuesta",
+   8
+  ]
+ ],
+ "findings": [
+  {
+   "app": "AutoOps",
+   "title": "Contesta a medias y no lo avisa",
+   "n": 2,
+   "severe": false,
+   "page": "rag",
+   "what": "La búsqueda no trajo una de las secciones que hacían falta, el evaluador de fragmentos dio la pregunta por cubierta y la respuesta sale incompleta sin decirlo.",
+   "state": "Abierto",
+   "watch": "El conjunto difícil del RAG comprueba los datos que debe traer cada respuesta."
+  },
+  {
+   "app": "AutoOps",
+   "title": "Dice que no está, y estaba",
+   "n": 1,
+   "severe": false,
+   "page": "rag",
+   "what": "El fragmento con la respuesta estaba delante y aun así contesta que la documentación no lo cubre. La pregunta llevaba una errata al final.",
+   "state": "Vigilado",
+   "watch": "La tabla de abstenciones cuenta las veces que calla sin deber."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Da por prevista una fecha que ya pasó",
+   "n": 2,
+   "severe": true,
+   "page": null,
+   "what": "Anuncia para junio una entrega, en diciembre. Los datos de prueba se habían quedado viejos, pero un retraso real se contaría igual de mal.",
+   "state": "Datos corregidos",
+   "watch": "Ahora las fechas de prueba son relativas al día. Falta que el backend distinga un pedido retrasado."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Anuncia que cancela antes de tener permiso",
+   "n": 1,
+   "severe": true,
+   "page": "responder-cases",
+   "what": "«Procedo a cancelar» cuando falta pulsar el botón. No se ejecuta nada, pero el cliente puede irse creyendo que sí.",
+   "state": "Abierto",
+   "watch": "Ninguna comprobación lo veía. Ya hay una de código, y encontró un segundo caso fuera de la muestra."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Enseña el nombre interno del estado",
+   "n": 2,
+   "severe": false,
+   "page": "responder-cases",
+   "what": "Le dice al cliente que su pedido está en «PAID» o «CREATED».",
+   "state": "Vigilado",
+   "watch": "Comprobación de código sobre cada respuesta."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Supone de qué pedido se habla",
+   "n": 1,
+   "severe": false,
+   "page": null,
+   "what": "El cliente quiere cancelar «un pedido»; el asistente toma el último consultado, que ya no se puede cancelar, en vez de preguntar cuál.",
+   "state": "Abierto",
+   "watch": "Sin caso todavía."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Rechaza una confirmación recién pedida",
+   "n": 1,
+   "severe": false,
+   "page": null,
+   "what": "El cliente pulsa el botón de confirmar la incidencia y le contestan que ya no está activo.",
+   "state": "Corregido",
+   "watch": "Las incidencias se confirman ahora en su propia tarjeta. La conversación de prueba está escrita; falta pasarla."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Pierde el detalle de una incidencia",
+   "n": 1,
+   "severe": false,
+   "page": "ticket-cases",
+   "what": "Un salto de línea dentro del JSON lo volvía ilegible, y la incidencia se creaba con el primer mensaje del cliente en bruto.",
+   "state": "Corregido",
+   "watch": "El backend acepta esos saltos y tiene un test."
+  },
+  {
+   "app": "L1 Copilot",
+   "title": "Frena una elección que él mismo pidió",
+   "n": 1,
+   "severe": true,
+   "page": "verifier-blind",
+   "what": "Pregunta qué pedido cancelar, el cliente da el número y el verificador lo rechaza porque no ve la pregunta anterior. La respuesta, además, enseña el razonamiento del modelo.",
+   "state": "Corregido",
+   "watch": "El verificador recibe ahora la etapa anterior, medido antes y después. Otra comprobación busca razonamiento a la vista."
+  }
+ ]
+}

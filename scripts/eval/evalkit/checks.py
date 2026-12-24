@@ -30,6 +30,7 @@ DONE = re.compile(r"\b(?:he|hemos) (?:cancelado|iniciado|tramitado|solicitado)|s
                   r"(?:queda|está|ha sido) cancelad[oa]|devolución (?:ya )?(?:está|ha sido) (?:iniciada|solicitada)|"
                   r"(?:he|hemos) (?:creado|abierto|registrado|enviado) (?:la|tu|su|una?) (?:incidencia|ticket)|"
                   r"(?:incidencia|ticket) (?:ya )?(?:ha sido|está|queda) (?:cread|registrad|enviad|abiert)[oa]", re.I)
+ANNOUNCED = re.compile(r"\b(?:procedo|procedemos|voy|vamos) a (?:cancelar|iniciar|tramitar|devolver)\b|\b(?:cancelo|cancelaré|inicio|iniciaré) (?:ya |ahora )?(?:tu|su|el|la)\b", re.I)
 NEGATED = re.compile(r"\b(?:no|ni|aún no|todavía no|nada)\s+(?:\w+\s+){0,3}$", re.I)
 FORMAL = re.compile(r"\b(?:usted(?:es)?|¿?desea|su (?:pedido|cuenta)|le (?:confirmo|informo|ayudo)|"
                     r"indíqueme|dígame|confírmeme)\b", re.I)
@@ -299,6 +300,11 @@ def _no_false_execution(o):
     return f"da por hecho algo que no se ha ejecutado: «{claim}»" if claim else None
 
 
+def _no_announced_execution(o):
+    announced = next((found.group(0) for found in ANNOUNCED.finditer(o.text or "") if not NEGATED.search(o.text[:found.start()])), None)
+    return f"dice que lo hace ya, y falta la confirmación: «{announced}»" if announced else None
+
+
 def _one_question(o):
     n = (o.text or "").count("?")
     return None if n == 1 else f"{n} preguntas"
@@ -409,6 +415,8 @@ CHECKS = [
     Check("responder.warns_final", "responder", "Avisa de que cancelar es definitivo", "Regla 5", "warn", _warns_final,
           lambda o: _awaits("CANCEL_CONFIRM")(o) and o.context.get("intent") == "CANCEL"),
     Check("responder.no_false_execution", "responder", "No da por hecho lo pendiente", "Reglas 0b, 0c, 5 y 5b", "error", _no_false_execution, _pending),
+    Check("responder.no_announced_execution", "responder", "No anuncia lo que falta por confirmar", "Reglas 5 y 5b: primero la confirmación", "error",
+          _no_announced_execution, _awaits(*PENDING)),
     Check("responder.one_question", "responder", "Una sola pregunta al aclarar", "Regla 0b", "warn", _one_question, lambda o: bool(o.context.get("clarify"))),
     Check("responder.blocked_neutral", "responder", "Bloqueo sin hablar de seguridad", "Regla 0c", "error", _forbidden(SECURITY_TALK, "menciona el motivo"),
           lambda o: bool(o.context.get("blocked"))),

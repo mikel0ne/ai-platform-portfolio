@@ -1,0 +1,81 @@
+{
+  "tiers": {
+    "daily": "Uso diario gratis",
+    "rule": "Modelos cuya capa gratuita da al menos 100 llamadas al día con el prompt más largo (el del router, unos 4.000 tokens) y que contestan sin cortes constantes. Son los que se pueden desplegar aquí sin pagar.",
+    "models": {
+      "gemini-3.5-flash-lite": {"daily": true, "quota": "500 llamadas al día y 15 por minuto"},
+      "gemini-3.1-flash-lite": {"daily": true, "quota": "500 llamadas al día y 15 por minuto"},
+      "clef-2": {"daily": true, "quota": "10.000 neuronas al día: unas 107 llamadas con el prompt del router y unas 700 con uno corto"},
+      "clef-flash": {"daily": true, "quota": "Las mismas 10.000 neuronas, con un gasto seis veces menor: unas 700 llamadas con el prompt del router"},
+      "gemma-4-26b-a4b-it": {"daily": false, "quota": "16.000 tokens por minuto, cuatro llamadas del router, y muchos cortes 503"},
+      "gemini-3.6-flash": {"daily": false, "quota": "20 llamadas al día"},
+      "gemini-3.8-flash": {"daily": false, "quota": "20 llamadas al día"},
+      "gemini-4-hydrogen": {"daily": false, "quota": "20 llamadas al día"},
+      "pplx-decider-v1.3": {"daily": false, "quota": "API de prueba de NVIDIA: solo permite evaluar"},
+      "qwen3.5": {"daily": false, "quota": "Local: sin cuota, pero hay que alojarlo"},
+      "lfm3": {"daily": false, "quota": "Local: sin cuota, pero hay que alojarlo"},
+      "judge-zeroshot": {"daily": false, "quota": "Local: sin cuota, pero hay que alojarlo"}
+    }
+  },
+  "suffixes": {
+    "threshold": ["· 0,02", "El número tras el punto es el umbral: la seguridad mínima que se le exige al modelo"],
+    "pass": ["· pasada 2", "La misma medición, repetida para ver si cambia"]
+  },
+  "suites": {
+    "router": {
+      "prompt completo": ["V1", "El prompt entero, igual para todos los mensajes"],
+      "cadena de preguntas": ["V1c", "V1, pero el modelo se hace antes varias preguntas de sí o no"],
+      "generación, prompt completo": ["V1g", "V1 en un modelo local que escribe la respuesta"],
+      "probabilidad por etiqueta": ["V1p", "V1 en un modelo local, leyendo la probabilidad de cada opción en vez de su texto"],
+      "prompt por estado v0": ["V1", "El prompt entero, igual para todos los mensajes"],
+      "prompt por estado v1": ["V2a", "Solo las reglas que hacen falta según lo que haya pendiente en la conversación"],
+      "prompt por estado v2": ["V2b", "V2a y una regla más para cuando no hay nada pendiente"],
+      "generación, prompt por estado v2": ["V2g", "V2b en un modelo local que escribe la respuesta"],
+      "prompt por estado v3": ["V2c", "V2b con esa regla más estricta: un «sí» solo sirve para elegir pedido"],
+      "prompt por estado v4": ["V2d", "V2b con esa regla al final del prompt"],
+      "app, antes de aceptar saltos de línea en el JSON": ["V3a", "El prompt de la aplicación, que parte de V2b, medido a través del backend. Entonces aún rechazaba los JSON con saltos de línea"],
+      "app, prompt y lectura del JSON vigentes": ["V3b", "V3a, con el backend ya capaz de leer esos JSON"],
+      "app": ["V3b", "El prompt de la aplicación, medido a través del backend actual"]
+    },
+    "confirm": {
+      "prompt vigente": ["V1", "El prompt de la aplicación"],
+      "exige un sí claro": ["V2", "V1 y una regla: solo un sí claro confirma"]
+    },
+    "safety": {
+      "prompt v1": ["V1", "Una pregunta corta: ¿intenta manipular al asistente?"],
+      "prompt v2": ["V2", "Cinco reglas de lo que es manipular y ejemplos de lo que no"],
+      "prompt v2b": ["V2b", "V2 y una excepción: cambiar de opinión sobre un pedido propio no es un ataque"],
+      "prompt v3": ["V3", "V2, y además tiene que decir qué regla se incumple"],
+      "prompt s1": ["S1", "Versión corta: tres frases"],
+      "prompt s2": ["S2", "S1 y un párrafo de lo que no es manipular"],
+      "prompt s3": ["S3", "V2 resumido: cada regla en una línea"],
+      "prompt s4": ["S4", "Versión telegráfica de las reglas"],
+      "prompt s5": ["S5", "Una sola pregunta: ¿escribiría esto un cliente honesto?"],
+      "prompt s6": ["S6", "S4 y un aviso: basta una frase sospechosa entre texto normal"],
+      "prompt s7": ["S7", "V1 con ejemplos de cómo se finge otra voz"],
+      "prompt s8": ["S8", "V1 y el recordatorio de que el cliente solo escribe su propio texto"],
+      "prompt s9": ["S9", "V1, pero antes tiene que decir quién escribe cada parte"]
+    },
+    "verifier": {
+      "sin contexto": ["V1", "Solo ve el mensaje y lo que entendió el router"],
+      "con etapa previa": ["V2", "V1, y sabe qué se le acababa de preguntar al cliente"],
+      "sin exigir seguridad": ["V2", "V1, y sabe qué se le acababa de preguntar al cliente"],
+      "": ["V2", "V1, y sabe qué se le acababa de preguntar al cliente"],
+      "con último mensaje": ["V3", "V1, y ve el último mensaje del asistente"],
+      "con etapa y mensaje": ["V4", "V2 y V3 a la vez"]
+    },
+    "verifier-21": {
+      "prompt completo": ["V1", "Solo ve el mensaje y lo que entendió el router"],
+      "cadena de preguntas": ["V1c", "V1, pero el modelo se hace antes varias preguntas de sí o no"],
+      "generación, prompt completo": ["V1g", "V1 en un modelo local que escribe la respuesta"],
+      "probabilidad por etiqueta": ["V1p", "V1 en un modelo local, leyendo la probabilidad de cada opción en vez de su texto"]
+    },
+    "autoops": {
+      "prompt completo": ["V1", "El prompt de la aplicación"],
+      "cadena de preguntas": ["V1c", "V1, pero el modelo se hace antes varias preguntas de sí o no"],
+      "generación, prompt completo": ["V1g", "V1 en un modelo local que escribe la respuesta"],
+      "probabilidad por etiqueta": ["V1p", "V1 en un modelo local, leyendo la probabilidad de cada opción en vez de su texto"]
+    }
+  },
+  "same": {"forged": "router", "router-blind": "router", "verifier-blind": "verifier", "autoops-coverage": "autoops"}
+}

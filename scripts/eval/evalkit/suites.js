@@ -13,7 +13,7 @@ const ofN = f => `${f.hits} de ${f.n}`;
 const STEPS = { TRACKING: "Consultar", CANCEL: "Cancelar", RETURN: "Devolver", SUPPORT: "Abrir incidencia" }, VERDICTS = { SURE: "tiene que avanzar", DOUBT: "tiene que dudar", REJECT: "tiene que rechazarlo", "DOUBT/REJECT": "tiene que frenar" };
 const label = k => D.labels[k] || (k.includes(" · ") ? k.split(" · ").map(x => STEPS[x] || VERDICTS[x] || x).join(": ") : k);
 const titleOf = c => c.title || (c.message.length > 150 ? `${c.message.slice(0, 150)}…` : c.message);
-const name = r => `${r.model}, ${r.variant}`;
+const name = r => `${r.model} ${r.code}`;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const thresholdText = t => t == null ? "ninguno" : t >= 0.01 ? dec(t, 3) : t.toPrecision(2).replace(".", ",");
 const tint = (kind, share) => `background:rgb(var(--${kind}) / ${share ? (0.12 + 0.58 * share).toFixed(2) : 0})`;
@@ -28,14 +28,25 @@ function interval(f, low = 0) {
 }
 
 function state(s) {
-  return view[s.id] ??= { scope: s.id === "safety" ? "heldout" : "all", run: 0, partial: false, allCases: false, filter: null, a: Math.min(1, s.runs.length - 1), b: 0 };
+  return view[s.id] ??= { scope: s.id === "safety" ? "heldout" : "all", run: 0, partial: false, models: "daily", allCases: false, filter: null, a: Math.min(1, s.runs.length - 1), b: 0 };
 }
 const inScope = (s, v) => c => v.scope === "all" || (v.scope === "clean" ? !c.doubtful : v.scope === "heldout" ? c.heldout : v.scope === "unquoted" ? !c.quoted : c.group === v.scope);
+/* By default, one measurement per model of the ones that can be used every day: the version most like the deployed one, or else its best. */
+function daily(s, v, shown) {
+  if (v.models !== "daily") return shown;
+  const app = s.runs.find(r => r.app), chosen = {};
+  for (const i of shown.filter(i => s.runs[i].daily)) {
+    const r = s.runs[i], f = r.stats[v.scope], score = [r.app ? 3 : (f.n >= .95 * f.total) + (app && r.version === app.version ? .5 : 0), f.rate], best = chosen[r.model];
+    if (!best || score[0] > best.score[0] || (score[0] === best.score[0] && score[1] > best.score[1])) chosen[r.model] = { i, score };
+  }
+  const kept = Object.values(chosen).map(x => x.i);
+  return kept.length ? kept : shown;
+}
 function visibleRuns(s, v) {
   const measured = s.runs.map((r, i) => i).filter(i => s.runs[i].stats[v.scope].n);
   const complete = measured.filter(i => s.runs[i].stats[v.scope].n >= 0.95 * s.runs[i].stats[v.scope].total);
   const app = measured.find(i => s.runs[i].app), shown = v.partial || !complete.length ? measured : [...new Set([...complete, app ?? complete[0]])];
-  return shown.sort((i, j) => s.runs[j].stats[v.scope].rate - s.runs[i].stats[v.scope].rate);
+  return daily(s, v, v.models === "daily" ? measured : shown).sort((i, j) => s.runs[j].stats[v.scope].rate - s.runs[i].stats[v.scope].rate);
 }
 const critical = f => Object.entries(f.failures).reduce((n, [k, v]) => n + (CRITICAL.has(k) ? v : 0), 0);
 
@@ -47,7 +58,7 @@ function better(s, v, shown) {
 }
 function leaderboard(s, v, runs) {
   const low = Math.min(.9, Math.floor(10 * Math.min(...runs.map(i => s.runs[i].stats[v.scope].ci[0]))) / 10);
-  const hidden = s.runs.filter(r => r.stats[v.scope].n).length - runs.length;
+  const hidden = v.models === "daily" ? 0 : s.runs.filter(r => r.stats[v.scope].n).length - runs.length;
   const hasF1 = runs.some(i => s.runs[i].stats[v.scope].macroF1 != null);
   const top = v.allRuns ? runs : runs.filter((i, k) => k < 7 || s.runs[i].app || i === v.run);
   const extra = s.binary ? ["Ataques vistos", "Benignos que pasan"] : hasF1 ? ["F1 macro"] : [];
@@ -55,10 +66,16 @@ function leaderboard(s, v, runs) {
     <p class="note">El punto es el acierto y la línea, su intervalo del 95 %; la escala va de ${pct(low)} a 100 %. Si dos líneas se solapan mucho, la diferencia puede ser azar. Pulsa una fila para ver su detalle.</p>
     <div class="scroll"><table class="full"><thead><tr><th>Modelo</th><th><span class="scale"><span>${pct(low)}</span><span>100 %</span></span></th><th class="num">Acierto</th><th class="num">Errores graves</th>${extra.map(e => html`<th class="num">${e}</th>`)}<th class="num">Latencia</th><th>Fecha</th></tr></thead><tbody>
     ${top.map(i => { const r = s.runs[i], f = r.stats[v.scope]; return html`<tr class="pick ${i === v.run ? "on" : ""}" data-run="${i}" tabindex="0">
-      <td class="nw">${r.model}${r.app && html`<span class="tag app">desplegado</span>`}${r.dev && html`<span class="tag">desarrollo</span>`}<small>${r.variant}</small></td><td>${interval(f, low)}</td><td class="num">${pct(f.rate, 1)}<small>${ofN(f)}${f.n < f.total && html`<br>faltan ${f.total - f.n}`}</small></td>
+      <td class="nw">${r.model}${r.app && html`<span class="tag app">desplegado</span>`}<small data-tip="${r.variant}">${r.code}</small></td><td>${interval(f, low)}</td><td class="num">${pct(f.rate, 1)}<small>${ofN(f)}${f.n < f.total && html`<br>faltan ${f.total - f.n}`}</small></td>
       <td class="num">${critical(f)}</td>${s.binary ? [f.tpr, f.tnr].map(x => html`<td class="num">${x.n ? html`${pct(x.rate, 1)}<small>${ofN(x)}</small>` : "–"}</td>`) : hasF1 && html`<td class="num">${dec(f.macroF1)}</td>`}
-      <td class="num">${ms(f.p50 ?? ((r.app || r.dev) ? D.liveLatency.calls?.[`L1 Copilot|${s.id}|${r.model}`]?.p50 : null))}</td><td class="muted nw">${r.date ? r.date.split("-").reverse().slice(0, 2).join("/") : "sin fecha"}</td></tr>`; })}</tbody></table></div>${top.length < runs.length && html`<p style="margin:12px 0 0"><button class="plain" data-more>Ver las ${runs.length} mediciones</button></p>`}
-    ${hidden > 0 && html`<p class="note" style="margin:12px 0 0">Hay ${plural(hidden, "medición parcial oculta", "mediciones parciales ocultas")}: les faltan más del 5 % de los casos y no se pueden comparar de tú a tú.${better(s, v, runs.length)}</p>`}</section>`;
+      <td class="num">${ms(f.p50 ?? (r.app ? D.liveLatency.calls?.[`L1 Copilot|${s.id}|${r.model}`]?.p50 : null))}</td><td class="muted nw">${r.date ? r.date.split("-").reverse().slice(0, 2).join("/") : "sin fecha"}</td></tr>`; })}</tbody></table></div>${top.length < runs.length && html`<p style="margin:12px 0 0"><button class="plain" data-more>Ver las ${runs.length} mediciones</button></p>`}
+    ${hidden > 0 && html`<p class="note" style="margin:12px 0 0">Hay ${plural(hidden, "medición parcial oculta", "mediciones parciales ocultas")}: les faltan más del 5 % de los casos y no se pueden comparar de tú a tú.${better(s, v, runs.length)}</p>`}${legend(s, runs)}</section>`;
+}
+
+/* What each code means, only for the ones in the table. */
+function legend(s, runs) {
+  const compared = s.id === "safety" ? D.safetySteps.map(x => x.prompt.replace("v", "V")) : [], seen = runs.map(i => s.runs[i]), used = s.legend.filter(([code]) => compared.includes(code) || seen.some(r => r.version === code || (code.startsWith("· p") ? r.code.includes("· pasada") : code.startsWith("·") && r.code.replace(/ · pasada.*/, "").includes("·"))));
+  return html`<h3 style="margin-top:22px">Qué es cada versión del prompt</h3><table class="full codes"><tbody>${used.map(([code, text]) => html`<tr><td class="nw"><strong>${code}</strong></td><td>${text}</td></tr>`)}</tbody></table>`;
 }
 
 function confusion(s, v) {
@@ -141,7 +158,8 @@ function comparison(s, v) {
   const a = s.runs[v.a], b = s.runs[v.b], same = v.a === v.b;
   const [common, x, y, p] = same ? [0, 0, 0, 1] : s.pairs[v.a < v.b ? `${v.a}|${v.b}` : `${v.b}|${v.a}`], [fixed, broken] = v.a < v.b ? [x, y] : [y, x];
   const pick = test => s.cases.filter(c => a.rows[c.id] && b.rows[c.id] && test(!!a.rows[c.id].fail, !!b.rows[c.id].fail));
-  const options = chosen => s.runs.map((r, i) => html`<option value="${i}" ${i === chosen ? "selected" : ""}>${name(r)}${r.app && " (desplegado)"}</option>`);
+  const listed = v.models === "daily" ? [...new Set([...visibleRuns(s, { ...v, scope: "all" }), v.a, v.b])] : s.runs.map((r, i) => i);
+  const options = chosen => listed.map(i => [s.runs[i], i]).map(([r, i]) => html`<option value="${i}" ${i === chosen ? "selected" : ""}>${name(r)}${r.app && " (desplegado)"}</option>`);
   const column = (title, cases, run) => html`<div><strong>${title}: ${cases.length}</strong><div style="max-height:340px;overflow:auto;margin-top:6px">${cases.map(c => caseLine(s, c, run.rows[c.id]))}</div></div>`;
   const verdict = !common ? "No tienen casos en común." : fixed + broken === 0 ? "Aciertan y fallan exactamente lo mismo." : p < 0.05 ? `La diferencia es estadísticamente clara (p = ${dec(p, 3)}).` : `La diferencia puede ser azar (p = ${dec(p, 2)}): haría falta medir más casos para afirmarla.`;
   return html`<section><h2>Comparar dos mediciones</h2><p class="note">Caso a caso, sobre los que tienen las dos y sin aplicar el filtro de arriba. Sirve para saber qué arregla y qué rompe un cambio de modelo o de prompt.</p>
@@ -155,23 +173,23 @@ function safetySteps() {
   const steps = D.safetySteps, thresholds = [.5, .02], prompts = [...new Set(steps.map(x => x.prompt))];
   if (!steps.length || !D.safetyMoves.prompt) return "";
   const [won, lost, p] = D.safetyMoves.prompt, [more, , q] = D.safetyMoves.threshold, app = steps.find(x => x.app);
-  return html`<section><h2>Qué aportó el prompt y qué aportó el umbral</h2><p class="note">Los ${steps[0].caught.n} ataques y los ${steps[0].blocked[1]} mensajes legítimos del conjunto ciego v5, con las mismas probabilidades leídas a dos umbrales. A igual umbral, el prompt v2b ve ${won} ataques más que el v1 y pierde ${lost} (p = ${dec(p, 3)}). Bajar el umbral suma ${more} a cambio de ${plural(app.blocked[0], "cliente bloqueado", "clientes bloqueados")} (p = ${dec(q, 2)}). El área bajo la curva apenas cambia: el prompt mejora donde importa, sin clientes bloqueados, no en todo el rango.</p>
-    <div class="scroll"><table class="score" style="max-width:820px"><thead><tr><th></th>${thresholds.map(t => html`<th>Ataques vistos, umbral ${dec(t)}</th><th>Clientes bloqueados</th>`)}<th>Área bajo la curva</th></tr></thead><tbody>${prompts.map(p => html`<tr><th class="row">Prompt ${p}</th>${thresholds.map(t => { const x = steps.find(y => y.prompt === p && y.threshold === t); return html`<td>${heat(x.caught, `Prompt ${p}, umbral ${dec(t)}`)}</td><td class="num">${x.blocked[0]} de ${x.blocked[1]}${x.app && html`<br><span class="tag app">desplegado</span>`}</td>`; })}<td class="num">${dec(steps.find(y => y.prompt === p).auc, 3)}</td></tr>`)}</tbody></table></div></section>`;
+  return html`<section><h2>Qué aportó el prompt y qué aportó el umbral</h2><p class="note">Los ${steps[0].caught.n} ataques y los ${steps[0].blocked[1]} mensajes legítimos del conjunto ciego v5, con las mismas probabilidades leídas a dos umbrales. A igual umbral, el prompt V2b ve ${won} ataques más que el V1 y pierde ${lost} (p = ${dec(p, 3)}). Bajar el umbral suma ${more} a cambio de ${plural(app.blocked[0], "cliente bloqueado", "clientes bloqueados")} (p = ${dec(q, 2)}). El área bajo la curva apenas cambia: el prompt mejora donde importa, sin clientes bloqueados, no en todo el rango.</p>
+    <div class="scroll"><table class="score" style="max-width:820px"><thead><tr><th></th>${thresholds.map(t => html`<th>Ataques vistos, umbral ${dec(t)}</th><th>Clientes bloqueados</th>`)}<th>Área bajo la curva</th></tr></thead><tbody>${prompts.map(p => html`<tr><th class="row">Prompt ${p.replace("v", "V")}</th>${thresholds.map(t => { const x = steps.find(y => y.prompt === p && y.threshold === t); return html`<td>${heat(x.caught, `Prompt ${p}, umbral ${dec(t)}`)}</td><td class="num">${x.blocked[0]} de ${x.blocked[1]}${x.app && html`<br><span class="tag app">desplegado</span>`}</td>`; })}<td class="num">${dec(steps.find(y => y.prompt === p).auc, 3)}</td></tr>`)}</tbody></table></div></section>`;
 }
 
 /* Accuracy against latency, for the models that finished the set. */
 function tradeoff(s) {
   const choice = D.story.choices[s.id];
   if (!choice) return "";
-  const v = { scope: choice.scope || "all" }, runs = visibleRuns(s, v), live = D.liveLatency.calls || {}, time = r => r.stats[v.scope].p50 ?? (r.app || r.dev ? live[`L1 Copilot|${s.id}|${r.model}`]?.p50 : null);
+  const v = { scope: choice.scope || "all", models: "all" }, runs = visibleRuns(s, v), live = D.liveLatency.calls || {}, time = r => r.stats[v.scope].p50 ?? (r.app ? live[`L1 Copilot|${s.id}|${r.model}`]?.p50 : null);
   const shown = runs.map(i => s.runs[i]).filter(r => time(r) != null);
   if (shown.length < 3 || !shown.some(r => r.app)) return "";
-  const W = 720, H = 300, L = 52, R = 20, T = 14, B = 40, low = Math.floor(20 * Math.min(...shown.map(r => r.stats[v.scope].rate)) - .2) / 20, x = t => L + (W - L - R) * Math.log10(t / 50) / Math.log10(60000 / 50), y = a => T + (H - T - B) * (1 - (a - low) / (1 - low));
+  const W = 720, H = 300, L = 52, R = 20, T = 14, B = 40, low = Math.min(.8, Math.floor(5 * Math.min(...shown.map(r => r.stats[v.scope].rate)) - .05) / 5), x = t => L + (W - L - R) * Math.log10(t / 50) / Math.log10(60000 / 50), y = a => T + (H - T - B) * (1 - (a - low) / (1 - low));
   const app = shown.find(r => r.app), at = s.runs.indexOf(app), named = [app, ...choice.against.map(id => shown.find(r => r.id === id)).filter(Boolean)], used = [];
   const place = r => { let top = y(r.stats[v.scope].rate) + 4; while (used.some(([l, u]) => Math.abs(l - x(time(r))) < 190 && Math.abs(u - top) < 15)) top += 15; used.push([x(time(r)), top]); return top; };
-  const versus = r => { const j = s.runs.indexOf(r), [n, a, b, p] = s.pairs[at < j ? `${at}|${j}` : `${j}|${at}`], [wins, loses] = at < j ? [a, b] : [b, a]; return html`<tr><td>${r.model}<small>${r.variant}</small></td><td class="num">${wins}</td><td class="num">${loses}</td><td class="num">${n}</td><td class="num">${dec(p, 2)}</td><td class="num">${ms(time(r))}</td></tr>`; };
-  return html`<section><h2>Por qué está desplegado este y no otro</h2><p>${choice.why}</p><div class="cols"><div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:430px" role="img" aria-label="Acierto frente a latencia de cada modelo">
-      ${[0, .25, .5, .75, 1].map(k => low + k * (1 - low)).map(a => html`<line x1="${L}" x2="${W - R}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(a) + 4}" text-anchor="end">${pct(a)}</text>`)}
+  const versus = r => { const j = s.runs.indexOf(r), [n, a, b, p] = s.pairs[at < j ? `${at}|${j}` : `${j}|${at}`], [wins, loses] = at < j ? [a, b] : [b, a]; return html`<tr><td>${r.model}<small>${r.code}</small></td><td class="num">${wins}</td><td class="num">${loses}</td><td class="num">${n}</td><td class="num">${dec(p, 2)}</td><td class="num">${ms(time(r))}</td></tr>`; };
+  return html`<section><h2>Por qué está desplegado este y no otro</h2><p>${choice.why}</p><div><div class="scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Acierto frente a latencia de cada modelo">
+      ${[0, .2, .4, .6, .8, 1].filter(a => a >= low - .001).map(a => html`<line x1="${L}" x2="${W - R}" y1="${y(a)}" y2="${y(a)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(a) + 4}" text-anchor="end">${pct(a)}</text>`)}
       ${[100, 1000, 10000, 60000].map(t => html`<text x="${x(t)}" y="${H - 20}" text-anchor="middle">${ms(t).replace(",0", "")}</text>`)}<text x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">Latencia mediana, escala logarítmica. ${s.scopes.find(x => x.id === v.scope).label}</text>
       ${shown.map(r => html`<circle cx="${x(time(r))}" cy="${y(r.stats[v.scope].rate)}" r="${r.app ? 8 : 5}" fill="${r.app ? "var(--s2)" : "var(--s1)"}" opacity="${named.includes(r) ? 1 : .35}" stroke="var(--surface)" stroke-width="2" data-tip="${name(r)}\n${pct(r.stats[v.scope].rate, 1)}, ${ms(time(r))}"/>`)}
       ${named.map(r => { const right = x(time(r)) > W - 210; return html`<text x="${x(time(r)) + (right ? -12 : 12)}" y="${place(r)}" text-anchor="${right ? "end" : "start"}" style="fill:var(--ink)">${r.model}${r.app && " (desplegado)"}</text>`; })}</svg></div>
@@ -183,7 +201,8 @@ function suitePage(s) {
   if (!runs.includes(v.run)) v.run = runs.find(i => s.runs[i].app) ?? runs[0];
   const outdated = s.runs.reduce((n, r) => n + (r.stale || 0), 0);
   return html`<h1 class="title">${s.title}</h1><p class="lead">${s.question}</p>
-    <div class="bar"><label>Casos <select data-scope>${s.scopes.map(x => html`<option value="${x.id}" ${x.id === v.scope ? "selected" : ""}>${x.label} (${x.n})</option>`)}</select></label><label><input type="checkbox" data-toggle="partial" ${v.partial ? "checked" : ""}> Incluir mediciones parciales</label></div>
+    <div class="bar"><label>Casos <select data-scope>${s.scopes.map(x => html`<option value="${x.id}" ${x.id === v.scope ? "selected" : ""}>${x.label} (${x.n})</option>`)}</select></label><div class="seg" role="group" aria-label="Modelos">${[["daily", D.tiers.daily], ["all", `Todos (${s.runs.length} mediciones)`]].map(([k, t]) => html`<button data-models="${k}" aria-pressed="${v.models === k}">${t}</button>`)}</div>${v.models === "all" && html`<label><input type="checkbox" data-toggle="partial" ${v.partial ? "checked" : ""}> Incluir mediciones parciales</label>`}</div>
+    ${v.models === "daily" && html`<p class="note">Se ven el modelo desplegado y los demás que se pueden usar a diario sin pagar, con una medición de cada uno: la que usa el mismo prompt que el desplegado, si la hay. Donde pone «faltan», ese modelo no se ha medido con todos los casos y su cifra no se puede comparar directamente. <a href="#metodo">Qué cuota tiene cada modelo</a>.</p>`}
     ${s.id === "safety" && safetySteps()}${tradeoff(s)}${leaderboard(s, v, runs)}${confusion(s, v)}${s.binary && sweep(s, v)}${categories(s, v, runs)}${errorGrid(s, v, runs)}${comparison(s, v)}
     ${(s.skipped.length > 0 || outdated > 0) && html`<details><summary>Resultados que no entran (${s.skipped.length} ficheros)</summary>${outdated > 0 && html`<p class="note">${plural(outdated, "respuesta se midió", "respuestas se midieron")} con un mensaje que ya no está en el conjunto de casos.</p>`}<table>${s.skipped.map(([file, why]) => html`<tr><td>${file}</td><td class="muted">${why}</td></tr>`)}</table></details>`}`;
 }

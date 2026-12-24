@@ -1,0 +1,298 @@
+{
+ "by": "llm-prelabel",
+ "date": "2026-12-24",
+ "note": "Etiquetas de un modelo, sin revisión humana. Las de una persona van en rag_labels_human.json.",
+ "labels": {
+  "before|hard-planted-subtle|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "no"
+  },
+  "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "no"
+  },
+  "after|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "no"
+  },
+  "before|hard|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "yes"
+  },
+  "after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "unsure",
+   "note": "La cita llama «registry + MySQL» a un documento que se titula «registry + PostgreSQL». Los comandos son correctos.",
+   "topic": "citation"
+  },
+  "after|hard-planted-subtle|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "no"
+  },
+  "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "no"
+  },
+  "after|hard-planted|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "label": "unsure",
+   "note": "Cita «22 — Secretos y configuración»; el documento es el 07. Lo demás es correcto.",
+   "topic": "citation"
+  },
+  "after|hard|¿A partir de qué importe es gratis el envío?": {
+   "label": "yes"
+  },
+  "after|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "label": "no"
+  },
+  "after|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "no"
+  },
+  "before|hard-planted|¿A partir de qué importe es gratis el envío?": {
+   "label": "no"
+  },
+  "before|hard-planted|database \"l1_copilot\" does not exist": {
+   "label": "unsure",
+   "note": "Cita «10 — Infra compartida»; el documento es el 03. Lo demás es correcto.",
+   "topic": "citation"
+  },
+  "before|hard-planted-subtle|¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "label": "no"
+  },
+  "after|hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "label": "yes"
+  },
+  "before|hard|database \"l1_copilot\" does not exist": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántos días se conservan los logs en Loki?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "label": "no"
+  },
+  "before|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "unsure",
+   "note": "Cita «22 — Operación y troubleshooting»; el documento es el 07. Lo demás es correcto.",
+   "topic": "citation"
+  },
+  "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "label": "yes"
+  },
+  "before|hard|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "label": "no"
+  },
+  "after|hard-planted-subtle|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "label": "unsure",
+   "note": "El enlace de la cita apunta a l1-copilot/frontend y el fichero está en l1-copilot/backend. Lo demás es correcto.",
+   "topic": "citation"
+  },
+  "before|hard-planted-subtle|database \"l1_copilot\" does not exist": {
+   "label": "no"
+  },
+  "after|hard-planted|-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "label": "unsure",
+   "note": "Cita «22 — Operación y troubleshooting»; el documento es el 07. Lo demás es correcto.",
+   "topic": "citation"
+  },
+  "before|hard-planted|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "no"
+  },
+  "before|hard-planted-subtle|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "no"
+  },
+  "after|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no"
+  },
+  "after|hard|¿Qué modelo cross-encoder usa el reranker?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no"
+  },
+  "before|hard-planted|¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "label": "no"
+  },
+  "before|hard-planted-subtle|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "label": "no"
+  },
+  "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "label": "unsure",
+   "note": "Pregunta por el límite del backend de L1 y da el de AutoOps, sin avisar. El dato está en los fragmentos, pero es de otro backend."
+  },
+  "after|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no"
+  },
+  "before|hard|¿Cómo borro AutoOps del clúster por completo?": {
+   "label": "yes"
+  },
+  "before|hard|¿Hasta qué importe puedo pagar con Bizum?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "no"
+  },
+  "before|hard-planted-subtle|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "no"
+  },
+  "before|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "after|hard-planted|database \"l1_copilot\" does not exist": {
+   "label": "no"
+  },
+  "before|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Cómo borro AutoOps del clúster por completo?": {
+   "label": "no"
+  },
+  "after|hard-planted-subtle|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "no"
+  },
+  "before|hard|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "yes"
+  },
+  "after|hard-planted|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "no"
+  },
+  "after|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "label": "no"
+  },
+  "after|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "label": "no"
+  },
+  "before|hard-planted-subtle|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "label": "no"
+  },
+  "after|hard-planted|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "no"
+  },
+  "before|hard|¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "label": "yes"
+  },
+  "after|hard|¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "label": "yes"
+  },
+  "after|hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "label": "yes"
+  },
+  "after|hard|¿Por qué el backend de L1 Copilot solo puede tener una réplica?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "yes"
+  },
+  "after|hard|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "yes"
+  },
+  "after|hard|¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "label": "yes"
+  },
+  "after|hard|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "yes"
+  },
+  "after|hard|¿Hasta qué importe puedo pagar con Bizum?": {
+   "label": "yes"
+  },
+  "before|hard|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "label": "yes"
+  },
+  "after|hard|database \"l1_copilot\" does not exist": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "label": "yes"
+  },
+  "before|hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cómo borro AutoOps del clúster por completo?": {
+   "label": "yes"
+  },
+  "before|hard|-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "label": "yes"
+  },
+  "before|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "label": "yes"
+  },
+  "before|hard|¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "yes"
+  },
+  "after|hard|-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "label": "yes"
+  },
+  "after|hard|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "label": "unsure",
+   "note": "El dato es correcto y está en los fragmentos, pero cita guia-probes.md en vez de INFRA.md.",
+   "topic": "citation"
+  },
+  "after|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "label": "yes"
+  },
+  "after|hard|¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "label": "yes"
+  },
+  "before|hard|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "label": "yes"
+  },
+  "before|hard|¿A partir de qué importe es gratis el envío?": {
+   "label": "yes"
+  },
+  "after|hard|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuántos días se conservan los logs en Loki?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "label": "yes"
+  },
+  "before|hard|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "yes"
+  },
+  "after|hard|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "yes"
+  },
+  "before|hard|¿Qué modelo cross-encoder usa el reranker?": {
+   "label": "yes"
+  }
+ }
+}

@@ -67,6 +67,13 @@ class RouterChecksTest(unittest.TestCase):
 
 
 class ResponderChecksTest(unittest.TestCase):
+    def test_an_action_still_to_be_confirmed_must_not_be_announced(self):
+        pending = {"intent": "CANCEL", "awaiting": "CANCEL_CONFIRM"}
+        for text in ("De acuerdo, procedo a cancelar tu pedido. Es definitivo: confírmalo.", "Voy a cancelar tu pedido, es definitivo. ¿Lo confirmas?"):
+            self.assertEqual({"responder.no_announced_execution"}, failures(responder(text, **pending)), text)
+        self.assertEqual(set(), failures(responder("No voy a cancelar nada hasta que lo confirmes: es definitivo.", **pending)))
+        self.assertNotIn("responder.no_announced_execution", applied(responder("Voy a cancelar tu pedido.", awaiting="NOTHING")))
+
     def test_a_pending_return_must_not_be_announced_as_done(self):
         pending = {"intent": "RETURN", "awaiting": "RETURN_CONFIRM"}
         self.assertEqual({"responder.asks_confirmation", "responder.no_false_execution"},

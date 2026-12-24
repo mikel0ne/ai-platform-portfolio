@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-from evalkit import checks, conversations, load, overview, rag, stats
+from evalkit import checks, conversations, deployment, load, naming, overview, rag, stats
 
 HERE = Path(__file__).resolve().parents[1]
 MAX_EXAMPLES = 12
@@ -264,7 +264,7 @@ def with_live_latency(card, live):
 
 
 def build(results, traces=None, config=None):
-    config = config or load.app_config()
+    config = config or deployment.config()
     router, router_contract = load.load_router(results, config)
     verifiers = load.load_verifier(results, config)
     autoops, grade_contract = load.load_autoops(results, config)
@@ -274,6 +274,8 @@ def build(results, traces=None, config=None):
     apply_diagnoses(suites, load.read_json(HERE / "diagnoses.json"))
     mark_quoted(suites)
     suites = [summarise(s) for s in suites]
+    for s in suites:
+        naming.apply(s)
     config = {**config, "router_run": next((r["id"] for r in router["runs"] if r.get("app")), "sin-medir")}
     responder, skipped = load.load_responder(results)
     contract = check_section("contract", "Formato de las salidas estructuradas",
@@ -294,6 +296,6 @@ def build(results, traces=None, config=None):
     talks = conversations.build(results, config)
     return {"config": config, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config), live_latency(results)), "layers": overview.layers(router, safety),
             "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
-            "story": load.read_json(HERE / "evalkit/story.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
+            "story": load.read_json(HERE / "evalkit/story.json"), "tiers": naming.NAMES["tiers"], "roles": overview.roles(config, suites, cases, answers), "reading": load.read_json(HERE / "evalkit/trace_findings.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
             "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config),
             "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers, talks)}

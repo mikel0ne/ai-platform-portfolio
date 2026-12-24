@@ -5,7 +5,7 @@
   "rules": [
     [
       "Los fallos mandan",
-      "El código agrupa cada fallo por lo que provoca: cancelar un pedido que nadie pidió no pesa lo mismo que preguntar dos veces. Las causas las escribió un modelo al leerlos; falta que las revise una persona."
+      "El código agrupa cada fallo por lo que provoca: cancelar un pedido que nadie pidió no pesa lo mismo que preguntar dos veces. Las causas las escribió un modelo al leerlos, sin que las haya revisado una persona."
     ],
     [
       "Código antes que modelos",
@@ -31,8 +31,8 @@
   "limits": [
     "Los casos y sus etiquetas se escribieron con ayuda de un modelo. Los del RAG difícil, el Responder y el redactor son del 24 de diciembre y aún no los ha revisado una persona; en los del RAG, el código comprueba que el dato esperado está en el documento. Las etiquetas dudosas se marcaron mirando los fallos, así que quitarlas favorece al modelo: esa vista solo sirve para ver cuánto depende el resultado de ellas.",
     "Los casos son inventados. Se parecen al uso real, pero no son una muestra de clientes.",
-    "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Todavía no se ha contrastado con etiquetas humanas.",
-    "Las causas de los fallos las escribió un modelo. Falta que una persona lea una muestra sin categorías previas, que es como aparecen los fallos que nadie esperaba.",
+    "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Lo que hay es su acuerdo con otro modelo, que no lo valida. Hay treinta respuestas preparadas, fuera de todo ajuste, para que las etiquete una persona.",
+    "Las causas de los fallos y la lectura de las cien conversaciones son de un modelo (llm-prelabel), no de una persona. Un modelo que lee a otro pasa por alto lo que a los dos les parece normal; falta que las mire una persona.",
     "Unos pocos mensajes de prueba aparecen como ejemplo en los prompts. Se pueden quitar de la cuenta con el filtro «Sin los que el prompt cita»; un test impide que entren más.",
     "La búsqueda del RAG se eligió entre diecisiete con las mismas preguntas que se usan para enseñarla. Hay 47 preguntas nuevas, escritas con el diseño ya cerrado, sin medir.",
     "Un 100 % quiere decir que ese conjunto ya no enseña nada nuevo, no que la pieza sea perfecta. Donde sale, tocan casos más difíciles.",
@@ -126,7 +126,7 @@
         "java-golden-gemini-3.1-flash-lite",
         "clef-2"
       ],
-      "why": "Ninguna alternativa es mejor de forma demostrable en estos casos. El 3.5 se queda porque también escribe las respuestas al cliente, y ahí el 3.1 incumple más reglas. clef-2 es más rápido y acierta parecido: es la alternativa a probar si la latencia importa más."
+      "why": "Ninguna alternativa es mejor de forma demostrable en estos casos. El 3.5 se queda porque también escribe las respuestas al cliente: ahí hace bien 16 casos de 16 y el 3.1, 15, que tampoco es una diferencia clara. clef-2 es más rápido y acierta parecido: es la alternativa a probar si la latencia importa más."
     },
     "verifier": {
       "against": [
