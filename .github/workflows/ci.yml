@@ -56,3 +56,13 @@ jobs:
             helm template check infra/charts/generic-app -f "$values" --set image.tag=ci --namespace check > /dev/null
           done
       - run: shellcheck --severity=error infra/scripts/*.sh scripts/*.sh l1-copilot/scripts/*.sh wiki/scripts/*.sh
+
+  evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts/eval
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s tests -t .
+      - run: python3 eval_report.py --gate

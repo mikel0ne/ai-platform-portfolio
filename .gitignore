@@ -38,6 +38,9 @@ service-account-key.json
 # deploy.sh guard test scratch dir (left behind only if the run is interrupted)
 infra/scripts/test/.work.*
 
+# Evaluation report and exported conversations
+scripts/eval/out/
+
 # Python bytecode caches
 __pycache__/
 *.pyc
