@@ -5,6 +5,7 @@ import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
+import io.github.mikel0ne.l1copilot.agent.llm.ControlCharTolerantChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 
 /** The router on the langchain4j chat model: the system prompt is assembled for the conversation state, then sent. */
@@ -30,7 +31,7 @@ public class GeminiIntentClassifier implements IntentClassifier {
     private final IntentPromptAssembler assembler;
 
     public GeminiIntentClassifier(ChatModel chatModel, IntentPromptAssembler assembler) {
-        this.llm = AiServices.create(Llm.class, chatModel);
+        this.llm = AiServices.create(Llm.class, new ControlCharTolerantChatModel(chatModel));
         this.assembler = assembler;
     }
 

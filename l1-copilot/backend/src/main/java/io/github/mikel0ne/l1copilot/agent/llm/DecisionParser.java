@@ -35,6 +35,10 @@ final class DecisionParser {
         }
     }
 
+    static boolean hasJsonObject(String raw) {
+        return raw != null && raw.indexOf('{') >= 0 && raw.lastIndexOf('}') > raw.indexOf('{');
+    }
+
     static String sanitize(String raw) {
         if (raw == null) {
             throw new IllegalArgumentException("null response");
