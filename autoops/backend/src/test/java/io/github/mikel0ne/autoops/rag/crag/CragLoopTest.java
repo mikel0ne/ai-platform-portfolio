@@ -43,6 +43,17 @@ class CragLoopTest {
     }
 
     @Test
+    void reads_a_grading_whose_tokens_come_split_by_line_breaks() {
+        String split = grades("SUFFICIENT").replace("SUFFICIENT", "SUFFIC\n\nIENT").replace("verdict", "\n\nverdict");
+
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 0, 0.5, 3, 12, 1), List.of(split), List.of())
+                .search("probes", 5);
+
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).isNotEmpty();
+    }
+
+    @Test
     void caps_the_requested_k_at_k_max() {
         var retriever = new TestSupport.FakeRetriever(0.9);
         var props = new CragProperties(5, 2, 0.5, 3, 12, 1);

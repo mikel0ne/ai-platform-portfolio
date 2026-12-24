@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
+import io.github.mikel0ne.platform.commons.json.JsonText;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -22,7 +23,7 @@ final class DecisionParser {
 
     static Verifier.Decision parse(String raw) {
         try {
-            JsonNode node = MAPPER.readTree(sanitize(raw));
+            JsonNode node = MAPPER.readTree(JsonText.sanitize(raw));
             String verdict = node.path("verdict").asString("").trim().toUpperCase(Locale.ROOT);
             if (!VERDICTS.contains(verdict)) {
                 throw new IllegalArgumentException("missing or unknown verdict: '" + verdict + "'");
@@ -33,45 +34,6 @@ final class DecisionParser {
                     e.getMessage(), abbreviate(raw));
             return new Verifier.Decision("DOUBT", "verifier output not parseable");
         }
-    }
-
-    static boolean hasJsonObject(String raw) {
-        return raw != null && raw.indexOf('{') >= 0 && raw.lastIndexOf('}') > raw.indexOf('{');
-    }
-
-    static String sanitize(String raw) {
-        if (raw == null) {
-            throw new IllegalArgumentException("null response");
-        }
-        int start = raw.indexOf('{');
-        int end = raw.lastIndexOf('}');
-        if (start < 0 || end < start) {
-            throw new IllegalArgumentException("no JSON object");
-        }
-        StringBuilder out = new StringBuilder(end - start + 1);
-        boolean inString = false;
-        boolean escaped = false;
-        for (int i = start; i <= end; i++) {
-            char c = raw.charAt(i);
-            if (inString && !escaped && c < 0x20) {
-                switch (c) {
-                    case '\n' -> out.append("\\n");
-                    case '\r' -> out.append("\\r");
-                    case '\t' -> out.append("\\t");
-                    default -> out.append(' ');
-                }
-                continue;
-            }
-            out.append(c);
-            if (escaped) {
-                escaped = false;
-            } else if (c == '\\' && inString) {
-                escaped = true;
-            } else if (c == '"') {
-                inString = !inString;
-            }
-        }
-        return out.toString();
     }
 
     private static String abbreviate(String raw) {

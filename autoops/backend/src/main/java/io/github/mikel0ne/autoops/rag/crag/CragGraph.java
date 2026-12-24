@@ -14,6 +14,7 @@ import io.github.mikel0ne.autoops.rag.crag.nodes.MultiQueryNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RetrieveNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RewriteNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.TopKNode;
+import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Scope;
 import lombok.RequiredArgsConstructor;
@@ -77,11 +78,12 @@ public class CragGraph implements DisposableBean {
         // Small on purpose: every variant embeds its query, and the embedding API has a per-minute quota.
         ExecutorService executor = Executors.newFixedThreadPool(props.retrievalParallelism(), new RetrievalThreadFactory());
         retrievalExecutor = executor;
-        GradeNode grade = new GradeNode(AiServices.create(Grader.class, llm), props.maxIterations());
+        ChatModel tolerant = ControlCharTolerantChatModel.joining(llm);
+        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations());
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
         MultiQueryNode multiQuery = new MultiQueryNode(
-                retriever, AiServices.create(QueryVariantGenerator.class, llm), props.multiQueryN(),
+                retriever, AiServices.create(QueryVariantGenerator.class, tolerant), props.multiQueryN(),
                 props.rerankCandidates(), executor);
         try {
             return new StateGraph<>(CragState::new)

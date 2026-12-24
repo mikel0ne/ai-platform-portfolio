@@ -4,7 +4,7 @@ import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
-import io.github.mikel0ne.l1copilot.agent.llm.ControlCharTolerantChatModel;
+import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 
 /** The router on the langchain4j chat model: both the system prompt and the allowed answers depend on the conversation state. */

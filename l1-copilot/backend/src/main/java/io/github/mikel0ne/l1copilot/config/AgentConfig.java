@@ -8,7 +8,7 @@ import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
 import io.github.mikel0ne.l1copilot.agent.llm.ActionRawVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
-import io.github.mikel0ne.l1copilot.agent.llm.ControlCharTolerantChatModel;
+import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.FallbackVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.ParsingVerifier;
