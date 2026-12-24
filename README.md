@@ -127,7 +127,7 @@ ships a [`.mcp.json`](.mcp.json) for Claude Code.
 
 - **Live pod state**: `diagnose_pod` returns a one-call dossier (phase, conditions, restarts, events, log
   tail), plus `list_pods`, `list_workloads`, `describe_pod`, `list_events` and `pod_logs`.
-- **History from Loki**: `query_logs` across pods and namespaces, by time window or around a timestamp.
+- **History from Loki**: `query_logs` across the pods of a namespace, by time window or around a timestamp.
 - **Docs search**: `search_docs`, the corrective RAG above.
 - **Read-only by RBAC, not by convention**: the ServiceAccount can get and list pods, logs, events and
   workloads, and nothing else; Secrets and ConfigMaps are deliberately left out.
@@ -143,6 +143,8 @@ flowchart LR
     end
     mcp --> k8s & lokigw & rag
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
+- **Log lines are untrusted input**: a namespace allowlist enforced in code, credentials redacted, and logs returned
+  marked as data. The [threat model](autoops/docs/threat-model.md) says what that mitigates and what it does not solve.
     lokigw --> loki[(Loki)]
     rag --> weaviate[(Weaviate<br/>hybrid + reranker)]
     rag --> gemini[[Gemini]]

@@ -12,6 +12,8 @@ import io.fabric8.kubernetes.api.model.Pod;
 import io.fabric8.kubernetes.api.model.PodCondition;
 import io.fabric8.kubernetes.api.model.Quantity;
 import io.fabric8.kubernetes.client.KubernetesClient;
+import io.github.mikel0ne.autoops.security.NamespacePolicy;
+import io.github.mikel0ne.autoops.security.SecretRedactor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -36,12 +38,14 @@ public class K8sInspectionService {
     static final int MAX_EVENTS = 50;
 
     private final ObjectProvider<KubernetesClient> clientProvider;
+    private final NamespacePolicy namespaces;
 
     private KubernetesClient client() {
         return clientProvider.getObject();
     }
 
     public PodDiagnosis diagnose(String namespace, String name) {
+        namespaces.require(namespace);
         Pod pod = client().pods().inNamespace(namespace).withName(name).get();
         if (pod == null) {
             throw new NotFoundException("Pod not found: " + namespace + "/" + name);
@@ -75,6 +79,7 @@ public class K8sInspectionService {
     }
 
     public List<PodStatus> pods(String namespace, String selector) {
+        namespaces.require(namespace);
         var ops = client().pods().inNamespace(namespace);
         List<Pod> items = (selector == null || selector.isBlank())
                 ? ops.list().getItems()
@@ -90,29 +95,27 @@ public class K8sInspectionService {
     }
 
     public List<WorkloadStatus> workloads(String namespace) {
+        if (namespace == null || namespace.isBlank()) {
+            return namespaces.allowed().stream().flatMap(allowed -> workloadsOf(allowed).stream()).toList();
+        }
+        return workloadsOf(namespaces.require(namespace));
+    }
+
+    private List<WorkloadStatus> workloadsOf(String namespace) {
         List<WorkloadStatus> out = new ArrayList<>();
         var apps = client().apps();
 
-        var deployments = (namespace == null || namespace.isBlank())
-                ? apps.deployments().inAnyNamespace().list().getItems()
-                : apps.deployments().inNamespace(namespace).list().getItems();
-        deployments.forEach(d -> out.add(new WorkloadStatus("Deployment",
+        apps.deployments().inNamespace(namespace).list().getItems().forEach(d -> out.add(new WorkloadStatus("Deployment",
                 d.getMetadata().getName(),
                 nz(d.getSpec() == null ? null : d.getSpec().getReplicas()),
                 nz(d.getStatus() == null ? null : d.getStatus().getAvailableReplicas()))));
 
-        var statefulSets = (namespace == null || namespace.isBlank())
-                ? apps.statefulSets().inAnyNamespace().list().getItems()
-                : apps.statefulSets().inNamespace(namespace).list().getItems();
-        statefulSets.forEach(s -> out.add(new WorkloadStatus("StatefulSet",
+        apps.statefulSets().inNamespace(namespace).list().getItems().forEach(s -> out.add(new WorkloadStatus("StatefulSet",
                 s.getMetadata().getName(),
                 nz(s.getSpec() == null ? null : s.getSpec().getReplicas()),
                 nz(s.getStatus() == null ? null : s.getStatus().getReadyReplicas()))));
 
-        var daemonSets = (namespace == null || namespace.isBlank())
-                ? apps.daemonSets().inAnyNamespace().list().getItems()
-                : apps.daemonSets().inNamespace(namespace).list().getItems();
-        daemonSets.forEach(ds -> out.add(new WorkloadStatus("DaemonSet",
+        apps.daemonSets().inNamespace(namespace).list().getItems().forEach(ds -> out.add(new WorkloadStatus("DaemonSet",
                 ds.getMetadata().getName(),
                 nz(ds.getStatus() == null ? null : ds.getStatus().getDesiredNumberScheduled()),
                 nz(ds.getStatus() == null ? null : ds.getStatus().getNumberAvailable()))));
@@ -121,6 +124,7 @@ public class K8sInspectionService {
     }
 
     public PodDescription describe(String namespace, String name) {
+        namespaces.require(namespace);
         Pod pod = client().pods().inNamespace(namespace).withName(name).get();
         if (pod == null) {
             throw new NotFoundException("Pod not found: " + namespace + "/" + name);
@@ -145,6 +149,7 @@ public class K8sInspectionService {
     }
 
     public List<PodDiagnosis.EventInfo> events(String namespace, String object) {
+        namespaces.require(namespace);
         var events = client().v1().events().inNamespace(namespace);
         List<Event> items = (object == null || object.isBlank())
                 ? events.list().getItems()
@@ -163,10 +168,11 @@ public class K8sInspectionService {
     }
 
     static PodDiagnosis.EventInfo toEventInfo(Event e) {
-        return new PodDiagnosis.EventInfo(e.getType(), e.getReason(), e.getMessage(), ago(eventInstant(e)));
+        return new PodDiagnosis.EventInfo(e.getType(), e.getReason(), SecretRedactor.redact(e.getMessage()), ago(eventInstant(e)));
     }
 
     public String logs(String namespace, String name, String container, int lines, boolean previous) {
+        namespaces.require(namespace);
         return safeLogs(namespace, name, container, Math.max(1, Math.min(lines, MAX_LOG_LINES)), previous);
     }
 
@@ -174,12 +180,12 @@ public class K8sInspectionService {
         try {
             var pod = client().pods().inNamespace(namespace).withName(name);
             var base = (container == null || container.isBlank()) ? pod : pod.inContainer(container);
-            return previous
+            return SecretRedactor.redact(previous
                     ? base.terminated().tailingLines(lines).getLog()
-                    : base.tailingLines(lines).getLog();
+                    : base.tailingLines(lines).getLog());
         } catch (RuntimeException ex) {
             log.debug("Could not fetch logs for {}/{}: {}", namespace, name, ex.getMessage());
-            return "(no logs available: " + ex.getMessage() + ")";
+            return "(no logs available: " + SecretRedactor.redact(ex.getMessage()) + ")";
         }
     }
 

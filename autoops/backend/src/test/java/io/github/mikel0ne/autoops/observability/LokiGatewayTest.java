@@ -1,6 +1,9 @@
 package io.github.mikel0ne.autoops.observability;
 
+import io.github.mikel0ne.autoops.error.InvalidRequestException;
 import io.github.mikel0ne.autoops.observability.model.LogEntry;
+import io.github.mikel0ne.autoops.security.NamespacePolicy;
+import io.github.mikel0ne.autoops.security.ToolProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -10,8 +13,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -69,6 +74,27 @@ class LokiGatewayTest {
     }
 
     @Test
+    void resolveWindow_rejects_an_explicit_range_longer_than_the_maximum() {
+        assertThatThrownBy(() -> LokiGateway.resolveWindow("2026-06-01T00:00:00Z", "2026-06-02T00:00:01Z", null))
+                .isInstanceOf(InvalidRequestException.class).hasMessageContaining("1440 minutes");
+        assertThatThrownBy(() -> LokiGateway.resolveWindow("2026-01-01T00:00:00Z", null, null))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
+    void resolveWindow_accepts_an_old_range_of_exactly_the_maximum() {
+        LokiGateway.TimeWindow v = LokiGateway.resolveWindow("2026-06-01T00:00:00Z", "2026-06-02T00:00:00Z", null);
+
+        assertThat(v.from()).isEqualTo(Instant.parse("2026-06-01T00:00:00Z"));
+    }
+
+    @Test
+    void resolveWindow_rejects_a_reversed_range() {
+        assertThatThrownBy(() -> LokiGateway.resolveWindow("2026-06-02T00:00:00Z", "2026-06-01T00:00:00Z", null))
+                .isInstanceOf(InvalidRequestException.class).hasMessageContaining("after");
+    }
+
+    @Test
     void flatten_merges_and_sorts_several_streams_chronologically() {
         var streamA = new LokiGateway.LokiStream(
                 Map.of("namespace", "autoops", "pod", "p1", "container", "app"),
@@ -104,7 +130,7 @@ class LokiGatewayTest {
                 .andRespond(withSuccess("{\"status\":\"success\",\"data\":{\"resultType\":\"streams\",\"result\":[]}}",
                         MediaType.APPLICATION_JSON));
 
-        LokiGateway gateway = new LokiGateway(builder.build());
+        LokiGateway gateway = new LokiGateway(builder.build(), new NamespacePolicy(new ToolProperties(Set.of("autoops"))));
 
         assertThat(gateway.queryRange("autoops", null, null, null, null, null, 15, 10)).isEmpty();
         server.verify();

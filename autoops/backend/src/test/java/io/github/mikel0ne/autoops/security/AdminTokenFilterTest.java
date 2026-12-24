@@ -37,8 +37,9 @@ class AdminTokenFilterTest {
     }
 
     @Test
-    void opt_in_filter_stays_open_until_a_token_is_configured() throws Exception {
-        assertThat(callMcp("", null).getStatus()).isEqualTo(200);
+    void mcp_is_closed_until_a_token_is_configured_and_sent() throws Exception {
+        assertThat(callMcp("", null).getStatus()).isEqualTo(401);
+        assertThat(callMcp("", "").getStatus()).isEqualTo(401);
         assertThat(callMcp("s3cret", null).getStatus()).isEqualTo(401);
         assertThat(callMcp("s3cret", "s3cret").getStatus()).isEqualTo(200);
     }
@@ -49,7 +50,7 @@ class AdminTokenFilterTest {
             request.addHeader(AdminSecurityConfig.MCP_HEADER, header);
         }
         var response = new MockHttpServletResponse();
-        new AdminTokenFilter(AdminSecurityConfig.MCP_HEADER, configuredToken, true)
+        new AdminTokenFilter(AdminSecurityConfig.MCP_HEADER, configuredToken)
                 .doFilter(request, response, new MockFilterChain());
         return response;
     }

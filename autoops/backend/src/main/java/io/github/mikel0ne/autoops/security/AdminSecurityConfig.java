@@ -17,11 +17,10 @@ public class AdminSecurityConfig {
         return registration;
     }
 
-    // Opt-in so the existing MCP clients keep working until they send the header; set the token to close /mcp.
     @Bean
     FilterRegistrationBean<AdminTokenFilter> mcpTokenFilter(@Value("${autoops.mcp.token:}") String token) {
         FilterRegistrationBean<AdminTokenFilter> registration =
-                new FilterRegistrationBean<>(new AdminTokenFilter(MCP_HEADER, token, true));
+                new FilterRegistrationBean<>(new AdminTokenFilter(MCP_HEADER, token));
         registration.addUrlPatterns("/mcp", "/mcp/*");
         return registration;
     }

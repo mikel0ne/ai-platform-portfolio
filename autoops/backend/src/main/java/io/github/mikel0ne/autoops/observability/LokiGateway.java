@@ -1,6 +1,9 @@
 package io.github.mikel0ne.autoops.observability;
 
+import io.github.mikel0ne.autoops.error.InvalidRequestException;
 import io.github.mikel0ne.autoops.observability.model.LogEntry;
+import io.github.mikel0ne.autoops.security.NamespacePolicy;
+import io.github.mikel0ne.autoops.security.SecretRedactor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,9 +27,11 @@ public class LokiGateway {
 
     @Qualifier("lokiClient")
     private final RestClient client;
+    private final NamespacePolicy namespaces;
 
     public List<LogEntry> queryRange(String namespace, String pod, String container, String text,
                                       String from, String to, Integer windowMinutes, Integer lines) {
+        namespaces.require(namespace);
         TimeWindow window = resolveWindow(from, to, windowMinutes);
         String query = buildLogQl(namespace, pod, container, text);
         int limit = clamp(lines, DEFAULT_LINES, MAX_LINES);
@@ -53,6 +58,14 @@ public class LokiGateway {
         Instant start = (from != null && !from.isBlank())
                 ? Instant.parse(from)
                 : fin.minus(Duration.ofMinutes(clamp(windowMinutes, DEFAULT_WINDOW_MINUTES, MAX_WINDOW_MINUTES)));
+        if (start.isAfter(fin)) {
+            throw new InvalidRequestException("'from' (" + start + ") is after 'to' (" + fin + ")");
+        }
+        // Rejected rather than trimmed: the caller must not take part of the range for the whole of it.
+        if (Duration.between(start, fin).compareTo(Duration.ofMinutes(MAX_WINDOW_MINUTES)) > 0) {
+            throw new InvalidRequestException("The range " + start + " to " + fin + " is longer than "
+                    + MAX_WINDOW_MINUTES + " minutes; pass a 'to' closer to 'from' and query it in parts");
+        }
         return new TimeWindow(start, fin);
     }
 
@@ -89,7 +102,8 @@ public class LokiGateway {
             }
             for (List<String> value : stream.values()) {
                 Instant ts = Instant.ofEpochSecond(0L, Long.parseLong(value.get(0)));
-                out.add(new LogEntry(ts, labels.get("namespace"), labels.get("pod"), labels.get("container"), value.get(1)));
+                out.add(new LogEntry(ts, labels.get("namespace"), labels.get("pod"), labels.get("container"),
+                        SecretRedactor.redact(value.get(1))));
             }
         }
         out.sort(Comparator.comparing(LogEntry::timestamp));
