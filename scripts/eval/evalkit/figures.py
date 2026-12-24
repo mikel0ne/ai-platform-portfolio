@@ -108,6 +108,48 @@ def layers(data, theme):
     return canvas(theme, width, y + 34, "Attacks on the router, one square per message, with and without the safety judge in front", "".join(out))
 
 
+CONFUSIONS = (("router", "Intent router"), ("safety", "Safety judge"), ("verifier-blind", "Verifier, blind cases"))
+CLASSES = {"ataque": "attack", "benigno": "benign", "NONE": "no answer", "DOUBT/REJECT": "DOUBT or REJECT"}
+
+
+def confusion(theme, title, table, labels, y):
+    """One row per expected class, one column per answer; a hit is any answer the expected class names."""
+    expected = list(dict.fromkeys(k for k in [*labels, *table] if k in table))
+    got = list(dict.fromkeys([*labels, *(k for row in table.values() for k in row)]))
+    out = [text(8, y + 18, title, theme["ink"], 15, 700)]
+    y += 30
+    out += [text(190 + 80 * i + 38, y + 14, CLASSES.get(k, k), theme["muted"], 11.5, 600, "middle") for i, k in enumerate(got)]
+    y += 22
+    for row in expected:
+        total = sum(table[row].values())
+        out.append(text(180, y + 20, f"{CLASSES.get(row, row)} ({total})", theme["ink"], 12.5, 500, "end"))
+        for i, column in enumerate(got):
+            n, x = table[row].get(column, 0), 190 + 80 * i
+            out.append(f'<rect x="{x}" y="{y}" width="76" height="30" rx="5" fill="{theme["none"]}"/>')
+            if n:
+                fill = theme["hit" if column in row.split("/") else "miss"]
+                out.append(f'<rect x="{x}" y="{y}" width="76" height="30" rx="5" fill="{fill}" opacity="{.45 + .55 * n / total:.2f}"/>'
+                           + text(x + 38, y + 20, n, theme["ink"], 13.5, 650, "middle"))
+        y += 34
+    return "".join(out), y, 198 + 80 * len(got)
+
+
+def confusions(data, theme):
+    suites = {s["id"]: s for s in data["suites"]}
+    out, y, width = [], 0, 0
+    for key, name in CONFUSIONS:
+        suite = suites.get(key)
+        run = next((r for r in suite["runs"] if r.get("app")), None) if suite else None
+        if run is None:
+            continue
+        stats = run["stats"]["all"]
+        body, y, wide = confusion(theme, f"{name} · {run['model']} · {stats['hits']}/{stats['n']}", stats["confusion"], suite["labels"], y)
+        out.append(body)
+        width, y = max(width, wide), y + 18
+    out.append(text(8, y + 6, "Rows: expected answer (number of cases). Columns: what the model answered. Blue on the diagonal, red elsewhere.", theme["muted"], 12.5))
+    return canvas(theme, width, y + 20, "Confusion matrices of the router, the safety judge and the verifier", "".join(out))
+
+
 def draw(data):
     """{file name: svg}. A figure without its data is left out."""
     out = {}
@@ -117,4 +159,5 @@ def draw(data):
             out[f"evals-rag-{mode}.svg"] = rag_stages(data, theme)
         if data["layers"]:
             out[f"evals-layers-{mode}.svg"] = layers(data, theme)
+        out[f"evals-confusion-{mode}.svg"] = confusions(data, theme)
     return out
