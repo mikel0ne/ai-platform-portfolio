@@ -108,10 +108,10 @@ class ReportTest(unittest.TestCase):
 
     def test_the_scorecard_splits_each_component_without_losing_cases(self):
         rows = {r["component"]: r for r in self.data["scorecard"]["rows"]}
-        for component, suite in (("Router de intención", "router"), ("Juez de seguridad", "safety")):
+        for component, names in (("Router de intención", ("router", "router-blind")), ("Juez de seguridad", ("safety",))):
             kinds = [f for k, f in rows[component]["cells"].items() if k != "format"]
-            figures = app_run(self.suites[suite])["stats"]["all"]
-            self.assertEqual((figures["hits"], figures["n"]), tuple(sum(f[k] + (f.get("dev") or {k: 0})[k] for f in kinds) for k in ("hits", "n")))
+            measured = [app_run(self.suites[name])["stats"]["all"] for name in names if name in self.suites]
+            self.assertEqual(tuple(sum(m[k] for m in measured) for k in ("hits", "n")), tuple(sum(f[k] + (f.get("dev") or {k: 0})[k] for f in kinds) for k in ("hits", "n")))
 
     def test_two_layers_never_do_worse_than_the_router_when_the_judge_is_right(self):
         for row in self.data["layers"]["rows"]:
@@ -157,11 +157,11 @@ class BlindSetsTest(unittest.TestCase):
             (Path(folder) / f"router-java-blind-{model}.json").write_text(json.dumps({"date": "2026-12-25", "model": model, "decisions": right}), encoding="utf-8")
             measured = load.load_router_blind(Path(folder), CONFIG)
         self.assertEqual([], [k for k, r in measured["runs"][0]["rows"].items() if r["fail"]])
-        merged = overview.merged([self.golden(), build.summarise(measured)])
-        cells = overview.suite_row("Router", "L1 Copilot", merged, overview.router_typology)["cells"]
+        cells, golden = (overview.suite_row("Router", "L1 Copilot", overview.merged(suites), overview.router_typology)["cells"]
+                         for suites in ([self.golden(), build.summarise(measured)], [self.golden()]))
         self.assertTrue(cells["normal"]["blind"])
         self.assertEqual(1, cells["normal"]["rate"])
-        self.assertLess(cells["hard"]["dev"]["rate"], 1)
+        self.assertEqual([golden["hard"][k] for k in ("hits", "n")], [cells["hard"]["dev"][k] for k in ("hits", "n")])
 
     @staticmethod
     def golden():
