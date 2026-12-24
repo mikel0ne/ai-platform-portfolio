@@ -2,15 +2,17 @@
 # Measures what is deployed with the production model, in order of importance, until the daily quota runs out. Every step resumes
 # where it stopped, so the same command the next day finishes the job. About 480 of the 500 requests a day of the free tier.
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
-#   bash scripts/eval/remeasure.sh [router|conversations|rag ...]
+#   and python scripts/eval/rerank_proxy.py --env-file <file with CLOUDFLARE_*>
+#   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 MODEL=gemini-3.5-flash-lite
 VARIANT=${VARIANT:-contract}
+RAG_ARM=voted
 : "${GEMINI_API_KEY:?missing}"
 export LANGFUSE_ENABLED=false COPILOT_LLMFALLBACK_ENABLED=false
 steps=("$@")
-[ ${#steps[@]} -eq 0 ] && steps=(router conversations rag)
+[ ${#steps[@]} -eq 0 ] && steps=(router conversations rag judge)
 
 maven() { # module, test
   local module=$1 test=$2
@@ -32,8 +34,14 @@ for step in "${steps[@]}"; do
       CONVERSATION_EVAL=true CONVERSATION_EVAL_PAUSE_MS=4000 LANGCHAIN4J_GEMINI_MODEL_NAME=$MODEL \
         CONVERSATION_EVAL_OUT="$PWD/scripts/eval/results/conversations-$MODEL.json" maven l1-copilot/backend ConversationEvalTest > /dev/null ;;
     rag)
-      RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=blind AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
-        AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' ;;
+      for set in ${RAG_SETS:-parts review hard blind}; do
+        RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
+          AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' || break
+      done ;;
+    judge) # Cloudflare, free up to 10,000 neurons a day: what backs each answer, and what the judge misses
+      for set in ${RAG_SETS:-parts review hard blind}; do
+        [ -f "scripts/eval/results/rag-$RAG_ARM-$set.json" ] && python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge clef-2
+      done ;;
     *) echo "unknown step: $step" >&2; exit 2 ;;
   esac
 done

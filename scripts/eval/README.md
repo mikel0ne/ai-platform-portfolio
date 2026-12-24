@@ -56,16 +56,18 @@ Qué toca cada fichero de `evalkit/`:
 
 ## RAG de AutoOps, de la búsqueda a la respuesta
 
-Tres conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
-premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
+Cinco conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
+premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). Dos más pequeños salen de fallos vistos: `rag-golden-review.json` (8: idioma de la pregunta y límites que se confunden entre proyectos) y
+`rag-golden-parts.json` (12 preguntas de varias partes; en 6 la documentación solo contesta la mitad y la confianza tiene que ser `medium`). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
 
 ```bash
 kubectl port-forward svc/weaviate 8088:8080 -n infra
 python scripts/eval/rag_corpus.py --ref main                                                  # congela los documentos en out/rag/corpus
 RAG_INDEX=true ./mvnw -pl autoops/backend -am test -Dtest=RagRetrievalEvalTest                # crea los índices de prueba
 RAG_RETRIEVAL_EVAL=true RAG_EVAL_SET=hard ./mvnw ... -Dtest=RagRetrievalEvalTest              # diseños de búsqueda, sin redactar respuestas
-RAG_EVAL=true RAG_EVAL_ARM=after RAG_EVAL_SET=hard AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain ./mvnw ... -Dtest=RagEvalTest   # respuesta completa
-python scripts/eval/rag_judge_eval.py --arm after --set hard                                  # juez: ¿cada afirmación sale de los fragmentos?
+python scripts/eval/rerank_proxy.py --env-file <fichero con CLOUDFLARE_*>                     # el reranker desplegado, en el 8090
+bash scripts/eval/remeasure.sh rag judge                                                      # lo desplegado (versión `voted`): respuesta completa de los conjuntos y juez
+python scripts/eval/rag_judge_eval.py --arm voted --set hard --judge clef-2                   # juez: ¿cada afirmación sale de los fragmentos?
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
 python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
 python scripts/eval/rag_label.py                                                              # 30 respuestas reservadas para etiquetar a mano (S, N, D)
@@ -73,7 +75,8 @@ python scripts/eval/rag_label.py --doubts                                       
 ```
 
 Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
-El reranker corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`. Solo lo necesita la versión `before` (`kubectl port-forward` al 8089, o `RAG_RERANKER_URL`).
+Sin cuota de embeddings o de reranker el producto sigue contestando con una búsqueda peor; la medición no: se para, para no apuntar como buena una búsqueda distinta de la desplegada.
+El reranker inglés del clúster corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`. Solo lo necesita la versión `before` (`kubectl port-forward` al 8089, o `RAG_RERANKER_URL`).
 
 **Etiquetar.** Hay dos ficheros, y no valen lo mismo:
 

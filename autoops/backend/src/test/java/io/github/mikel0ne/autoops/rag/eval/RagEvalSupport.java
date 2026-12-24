@@ -74,7 +74,14 @@ final class RagEvalSupport {
         @Primary
         Reranker cachedReranker(WeaviateGateway gateway, EvalModels models) {
             CachedReranking cached = reranking(gateway, models, "rerank-bge-reranker-base", env("RAG_BGE_URL", "http://127.0.0.1:8090"));
-            return (question, chunks) -> cached.rerank(question, chunks, chunks.size());
+            return (question, chunks) -> {
+                try {
+                    return cached.rerank(question, chunks, chunks.size());
+                } catch (RuntimeException e) {
+                    // An Error, because the product survives any exception here and would be measured without its reranker.
+                    throw new AssertionError("reranker unavailable: " + e.getMessage(), e);
+                }
+            };
         }
     }
 
