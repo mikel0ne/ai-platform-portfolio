@@ -14,8 +14,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Clef first; when it fails or takes too long, or while its circuit is open, the Gemini judge answers instead. Each backend
- * has its own timeout, so a slow Clef still leaves the fallback time to answer the same turn.
+ * Clef first; when it has no credentials, fails or takes too long, or while its circuit is open, the Gemini judge answers.
+ * Each backend has its own timeout, so a slow Clef still leaves the fallback time to answer the same turn.
  */
 public class FallbackSafetyJudgeClient implements SafetyJudgeClient {
 
@@ -41,22 +41,27 @@ public class FallbackSafetyJudgeClient implements SafetyJudgeClient {
 
     @Override
     public boolean isConfigured() {
-        return primary.isConfigured();
+        return primary.isConfigured() || fallback.isConfigured();
     }
 
     @Override
     public Duration budget(Duration timeout) {
-        return primaryTimeout.plus(fallbackTimeout);
+        return primary.isConfigured() ? primaryTimeout.plus(fallbackTimeout) : fallbackTimeout;
     }
 
     @Override
     public double manipulationProbability(String systemPrompt, String userTurn) {
+        if (!primary.isConfigured()) {
+            return askFallback(systemPrompt, userTurn);
+        }
         return breaker.call(
                 () -> within(primaryTimeout, () -> primary.manipulationProbability(systemPrompt, userTurn)),
-                () -> {
-                    FallbackUsage.record(FallbackUsage.JUDGE, FallbackUsage.GEMINI_FALLBACK);
-                    return within(fallbackTimeout, () -> fallback.manipulationProbability(systemPrompt, userTurn));
-                });
+                () -> askFallback(systemPrompt, userTurn));
+    }
+
+    private double askFallback(String systemPrompt, String userTurn) {
+        FallbackUsage.record(FallbackUsage.JUDGE, FallbackUsage.GEMINI_FALLBACK);
+        return within(fallbackTimeout, () -> fallback.manipulationProbability(systemPrompt, userTurn));
     }
 
     private double within(Duration timeout, Callable<Double> call) {

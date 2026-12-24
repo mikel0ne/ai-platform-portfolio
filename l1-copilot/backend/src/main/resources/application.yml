@@ -119,7 +119,7 @@ copilot:
   # mode: off | shadow (score and log only) | enforce. prompt: v1 | v2 | v2b (v2 plus: undoing the customer's own earlier
   # order request is not an attack). v2b with threshold 0.02 caught 69/74 attacks with 0 false positives in 56 benign messages
   # (threshold picked on that same set: medium confidence). To go back: prompt: v2, threshold: 0.011.
-  # Fail-closed in enforce: when both backends fail or time out the chain is retried as in llm-retry; only then the message is not processed and the customer is told so. Without CLOUDFLARE_* it stays off with a warning at startup.
+  # Fail-closed in enforce: when both backends fail or time out the chain is retried as in llm-retry; only then the message is not processed and the customer is told so. Without CLOUDFLARE_* the Gemini fallback judges alone; without it too, the judge stays off, with a warning at startup.
   # fallback: when Clef fails (429, 5xx, no answer within timeout, unreadable answer) the Gemini model below answers the same prompt with a
   # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0, within fallback.timeout of its own; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
   safety-judge:

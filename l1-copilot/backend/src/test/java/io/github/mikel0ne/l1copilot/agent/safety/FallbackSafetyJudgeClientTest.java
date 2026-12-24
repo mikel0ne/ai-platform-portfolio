@@ -118,8 +118,8 @@ class FallbackSafetyJudgeClientTest {
     }
 
     @Test
-    @DisplayName("It is configured when Clef is")
-    void configuredLikeThePrimary() {
+    @DisplayName("Without Cloudflare credentials Gemini judges alone, in its own time and without spending the circuit")
+    void withoutClefTheFallbackJudges() {
         SafetyJudgeClient unconfigured = new SafetyJudgeClient() {
             @Override
             public double manipulationProbability(String systemPrompt, String userTurn) {
@@ -132,8 +132,16 @@ class FallbackSafetyJudgeClientTest {
             }
         };
 
-        assertThat(client(unconfigured, gemini).isConfigured()).isFalse();
-        assertThat(client(clef, gemini).isConfigured()).isTrue();
+        FallbackSafetyJudgeClient client = client(unconfigured, gemini);
+        assertThat(client.isConfigured()).isTrue();
+        assertThat(client.budget(Duration.ofSeconds(9))).isEqualTo(Duration.ofSeconds(2));
+        assertThat(client(unconfigured, unconfigured).isConfigured()).isFalse();
+        try (SafetyJudge judge = new SafetyJudge(
+                FakeSafetyJudgeClient.properties(Mode.ENFORCE, PromptVersion.V2, 0.011, Duration.ofSeconds(2)), client)) {
+            assertThat(judge.mode()).isEqualTo(Mode.ENFORCE);
+            assertThat(judge.submit("hola").await().outcome()).isEqualTo(SafetyJudge.Verdict.Outcome.BLOCKED);
+        }
+        assertThat(breaker.state()).isEqualTo(FallbackCircuitBreaker.State.CLOSED);
     }
 
     @Test

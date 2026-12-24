@@ -519,7 +519,7 @@ razonamiento mínimo, temperatura 0) recibe el mismo prompt (V1, V2 o V2B, segú
 probabilidades intermedias, así que cualquier umbral lo marca igual. El del verificador (`copilot.verifier.fallback.model`,
 mismo valor por defecto, mismos prompts, razonamiento mínimo y temperatura 0; se apaga con `copilot.verifier.fallback.enabled`)
 tampoco usa el modelo del router y el Responder. Si fallan los dos, el juez no da veredicto y el turno no se procesa (fail-closed), y el verificador falla el turno como
-modelo no disponible. Sin credenciales Cloudflare el juez queda apagado y el verificador usa Gemini directo, ambos con aviso.
+modelo no disponible. Sin credenciales Cloudflare los dos usan Gemini directo, con aviso; el juez solo queda apagado si tampoco hay respaldo.
 Los turnos atendidos por el respaldo llevan `judgeBackend` / `verifierBackend` = `gemini-fallback` en los metadatos de la traza
 Langfuse `chat.turn` (ausentes cuando atendió Clef), y el log registra con WARN cada apertura y cierre del circuito.
 
