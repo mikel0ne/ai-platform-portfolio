@@ -139,8 +139,7 @@ copilot:
   # spends their quota); with fallback.enabled false a Clef failure fails the turn as an unavailable model.
   # Gemini quota per model (free tier): langchain4j.gemini.model-name serves the router (1 call per turn), the Responder
   # (1 call) and the ticket writer (1 call when a ticket is drafted); the two fallbacks only run when Clef fails, at most
-  # one call each per turn (judge on every free-text message, verifier only on a fresh cancel, return or incident request)
-  # and share one client when they name the same model.
+  # one call each per turn (judge on every free-text message, verifier only on a fresh cancel, return or incident request).
   verifier:
     backend: clef-2
     sure-threshold: 0.9
