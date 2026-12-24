@@ -72,8 +72,8 @@ class FallbackSafetyJudgeClientTest {
     }
 
     @Test
-    @DisplayName("When both backends fail the judge fails open: the turn goes through")
-    void bothFailingFailsOpen() {
+    @DisplayName("When both backends fail the outcome is FAILED, which the router refuses to process, and not a block")
+    void bothFailingIsNoVerdict() {
         try (SafetyJudge judge = new SafetyJudge(
                 FakeSafetyJudgeClient.properties(Mode.ENFORCE, PromptVersion.V2, 0.011, Duration.ofSeconds(2)),
                 client(clef, FakeSafetyJudgeClient.failing()))) {

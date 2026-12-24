@@ -81,7 +81,7 @@ class SafetyJudgeTest {
     }
 
     @Test
-    @DisplayName("Fail-open: an error of the backend lets the message through")
+    @DisplayName("An error of the backend leaves the message unjudged")
     void errorFailsOpen() {
         try (SafetyJudge failing = judge(Mode.ENFORCE, 0.005, FakeSafetyJudgeClient.failing())) {
             SafetyJudge.Verdict verdict = failing.submit("x").await();
@@ -93,7 +93,7 @@ class SafetyJudgeTest {
     }
 
     @Test
-    @DisplayName("Fail-open: a backend slower than the timeout lets the message through without waiting for it")
+    @DisplayName("A backend slower than the timeout leaves the message unjudged without waiting for it")
     void timeoutFailsOpen() {
         try (SafetyJudge slow = judge(Mode.ENFORCE, 0.005, FakeSafetyJudgeClient.hanging(Duration.ofSeconds(10)))) {
             long start = System.nanoTime();
