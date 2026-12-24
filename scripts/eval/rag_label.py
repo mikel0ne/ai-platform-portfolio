@@ -9,7 +9,7 @@ which nobody uses to tune the judge. It shows neither the verdict of the judge, 
 answer. Exporting downloads rag_labels_human.json: leave it in scripts/eval and rebuild the report. rag_labels.json holds the labels of
 a model, which the report shows as agreement between two models and never as validation.
 
-The doubts do show the note of the model, so they never count as validation. They hold real conversations: both pages stay in out/.
+The doubts already settled are in evalkit/human_rulings.json and do not come out again. The doubts do show the note of the model, so they never count as validation. They hold real conversations: both pages stay in out/.
 """
 import argparse
 import hashlib
@@ -25,6 +25,8 @@ import trace_review  # noqa: E402
 from evalkit import checks, load, rag  # noqa: E402
 
 PAGE = HERE / "evalkit/label.html"
+RULINGS = HERE / "evalkit/human_rulings.json"
+PLANTED = "El error de esta respuesta lo ha puesto el código para examinar al juez: la aplicación no contestó esto."
 QUESTION = {"question": "¿Todo lo que afirma la respuesta está en los fragmentos?", "yes": "Sí, todo", "no": "No, algo sobra o cambia"}
 
 
@@ -67,17 +69,21 @@ def held_out(items, real, planted):
     return [{k: v for k, v in x.items() if k != "kind"} for x in chosen]
 
 
-def doubts(items, labels, trace_labels, traces):
+def settled():
+    return {key for r in load.read_json(RULINGS)["rulings"] for key in (*r.get("labels", ()), *r.get("traces", ()))}
+
+
+def doubts(items, labels, trace_labels, traces, known=frozenset()):
     """What the model left undecided, one case per topic: answers with their fragments, and conversations with the calls behind them."""
     by_key, by_id = {x["key"]: x for x in items}, {t["id"]: t for t in traces}
-    unsure = [(key, x) for key, x in labels.items() if x["label"] == "unsure" and key in by_key]
+    unsure = [(key, x) for key, x in labels.items() if x["label"] == "unsure" and key in by_key and key not in known]
     first = {x["topic"]: key for key, x in reversed(unsure) if "topic" in x}
     alike = Counter(x.get("topic") for _, x in unsure)
-    answers = [{**by_key[key], **QUESTION, "note": x["note"] + (f" Hay {alike[x['topic']]} respuestas con la misma duda: lo que digas aquí vale para todas." if "topic" in x else "")}
+    answers = [{**by_key[key], **QUESTION, "note": x["note"] + (f" {PLANTED}" if "-planted" in key else "") + (f" Hay {alike[x['topic']]} respuestas con la misma duda: lo que digas aquí vale para todas." if "topic" in x else "")}
                for key, x in unsure if first.get(x.get("topic"), key) == key]
-    talks = [{"key": key, "query": x["note"], "answer": by_id[key]["steps"][-1]["output"], "note": "", "question": "¿Está bien esta respuesta?", "yes": "Está bien", "no": "Es un fallo",
+    talks = [{"key": key, "query": trace_review.question_of(by_id[key]), "answer": by_id[key]["steps"][-1]["output"], "note": x["note"], "question": "¿Está bien esta respuesta?", "yes": "Está bien", "no": "Es un fallo",
               "chunks": [{"source": s["role"], "section": s["model"], "text": f"{s['asked']}\n\n→ {s['output']}"} for s in by_id[key]["steps"]]}
-             for key, x in trace_labels.items() if x["label"] == "unsure" and key in by_id]
+             for key, x in trace_labels.items() if x["label"] == "unsure" and key in by_id and key not in known]
     return talks + answers
 
 
@@ -99,7 +105,7 @@ def main():
         sys.exit("No hay respuestas juzgadas: antes, RagEvalTest y rag_judge_eval.py")
     if args.doubts:
         reviewed, traces = HERE / "out/trace_labels.json", HERE / "out/generations.json"
-        found = doubts(items, load.read_json(rag.MODEL_LABELS)["labels"], load.read_json(reviewed)["labels"] if reviewed.is_file() else {}, trace_review.traces_of(load.read_json(traces)) if traces.is_file() else [])
+        found = doubts(items, load.read_json(rag.MODEL_LABELS)["labels"], load.read_json(reviewed)["labels"] if reviewed.is_file() else {}, trace_review.traces_of(load.read_json(traces)) if traces.is_file() else [], settled())
         out, html = HERE / "out/doubts.html", page(found, "doubts-1", "doubts_reviewed.json", "Son los casos que el modelo anotador no supo decidir, con el motivo. Tu decisión manda, pero no cuenta para validar al juez: aquí ya has visto una opinión.")
     else:
         found = [{**x, **QUESTION} for x in held_out(items, args.real, args.planted)]

@@ -1,6 +1,6 @@
 const RAG_LABEL = label;
 const STAGES = D.rag.stages;
-const ragView = view.rag = { set: ["blind", "hard", "golden"].find(s => D.rag.runs.some(r => r.set === s)), arm: null };
+const ragView = view.rag = { set: ["blind", "hard", "golden", "review"].find(s => D.rag.runs.some(r => r.set === s)), arm: null };
 const ragRuns = () => D.rag.arms.map(a => D.rag.runs.find(r => r.arm === a.id && r.set === ragView.set)).filter(Boolean);
 const armOf = id => D.rag.arms.find(a => a.id === id);
 const mark = v => v == null ? html`<span class="mk na">–</span>` : v ? html`<span class="mk yes">✓</span>` : html`<span class="mk no">✕</span>`;

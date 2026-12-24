@@ -122,7 +122,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--arm", required=True)
-    parser.add_argument("--set", required=True, choices=("golden", "hard", "blind"))
+    parser.add_argument("--set", required=True, choices=("golden", "hard", "blind", "review"))
     parser.add_argument("--judge", default="gemma-4-26b-a4b-it")
     parser.add_argument("--planted", action="store_true", help="judge answers with a known false statement")
     parser.add_argument("--subtle", action="store_true", help="with --planted: a negation, a name or a condition instead of a figure or a sentence")

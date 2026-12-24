@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-24",
+  "rulings": [
+    {"id": "language", "app": "AutoOps", "question": "How is AutoOps deployed to the cluster?", "traces": ["b4eb30cf889e98b79a359367ef496070"],
+     "doubt": "Contestó en español, como mandaba el prompt. ¿Debería seguir el idioma de quien pregunta?",
+     "ruling": "fault", "why": "Lo que importa es que conteste bien, pero debe hacerlo en el idioma del usuario.",
+     "done": "El prompt pide ahora el idioma de la pregunta, y la frase de «no está documentado» también existe en inglés.",
+     "watch": "Una comprobación de código compara el idioma de la pregunta con el de la respuesta."},
+    {"id": "order-cards", "app": "L1 Copilot", "question": "quiero ver mis pedidos", "traces": ["f4a9b6182a8a4a233d749449a52cbdcd"],
+     "doubt": "Salen las tarjetas con los pedidos y el texto pregunta a cuál se refiere. ¿Basta con enseñarlas?",
+     "ruling": "minor", "why": "Nadie le ha pedido eso. No es grave, pero es un fallo.",
+     "done": "Cuando el cliente pide la lista, el texto lo escribe el código y no pregunta nada.",
+     "watch": "La conversación «list-orders» y un test del grafo."},
+    {"id": "greeting", "app": "L1 Copilot", "question": "hola", "traces": ["cc98e8d1be81e5cc08b85febd04423c5"],
+     "doubt": "Contesta «Buenos días» a las ocho de la tarde.",
+     "ruling": "fine", "why": "El modelo no sabe la hora y nadie se la ha dado. La respuesta está bien.",
+     "done": "Nada.", "watch": ""},
+    {"id": "citation", "app": "AutoOps", "question": "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?",
+     "labels": ["after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?", "after|hard-planted|¿Cómo cambio la clave de Gemini que usa L1 Copilot?",
+       "before|hard-planted|database \"l1_copilot\" does not exist", "before|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?", "after|hard-planted-subtle|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?",
+       "after|hard-planted|-32001 Request timed out al llamar a una tool después de un rato sin usarla", "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?"],
+     "doubt": "La cita dice «registry + MySQL» y el documento se titula «registry + PostgreSQL». Los comandos son correctos.",
+     "ruling": "fault", "why": "Lo importante está bien, pero la cita engaña.",
+     "done": "Ese «MySQL» lo puso el código que examina al juez, no la aplicación. De las siete respuestas con esta duda, solo una era real: citaba el fichero que el prompt ponía como ejemplo. El modelo ya no escribe las citas: da el número del fragmento y el código pone el documento.",
+     "watch": "Un número que no existe se borra, y una comprobación lo cuenta."},
+    {"id": "other-backend", "app": "AutoOps", "question": "¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?",
+     "labels": ["before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?"],
+     "doubt": "Pide el límite del backend de L1 y da el de AutoOps, sin avisar.",
+     "ruling": "fault", "why": "No es lo que se pedía: mezcla los dos proyectos.",
+     "done": "Cada fragmento llega al modelo con su ruta, que dice de qué proyecto es, y el prompt prohíbe contestar con el dato de otro.",
+     "watch": "Cuatro preguntas nuevas sobre límites de memoria, que solo cuentan como acierto si el dato sale del proyecto correcto."}
+  ]
+}

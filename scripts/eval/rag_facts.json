@@ -233,5 +233,33 @@
   "forbidden": [
    "\\bInter\\b"
   ]
+ },
+ "What is the memory limit of the L1 Copilot backend?": {
+  "sources": [
+   "^l1-copilot/"
+  ]
+ },
+ "¿Qué límite de memoria tiene el backend de L1?": {
+  "sources": [
+   "^l1-copilot/"
+  ]
+ },
+ "¿Qué límite de memoria tiene el backend de AutoOps?": {
+  "sources": [
+   "^autoops/"
+  ]
+ },
+ "¿Qué límite de memoria tiene el frontend de L1?": {
+  "sources": [
+   "^l1-copilot/"
+  ],
+  "forbidden": [
+   "512\\s?Mi"
+  ]
+ },
+ "¿Qué base de datos usa L1 Copilot en el clúster?": {
+  "forbidden": [
+   "MySQL"
+  ]
  }
 }

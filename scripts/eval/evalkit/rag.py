@@ -12,8 +12,8 @@ HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
 HUMAN_LABELS, MODEL_LABELS = HERE / "rag_labels_human.json", HERE / "rag_labels.json"
-SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json"}
-SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego"}
+SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "review": "rag-golden-review.json"}
+SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "review": "fallos señalados al revisar"}
 CONFIDENCES = ("high", "medium", "low", "none")
 STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), ("kept", "Llega al redactor"), ("complete", "Llega completa"),
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))
@@ -220,6 +220,8 @@ def load_rankings(results, labels, chosen):
         ranks = {name: [c["arms"][name]["rank"] for c in data["cases"]] for name in data["cases"][0]["arms"]}
         arms = []
         for name, found in ranks.items():
+            if name not in labels:
+                continue
             gained, lost = (sum(bool(x) == win and bool(y) != win for x, y in zip(found, ranks["hybrid"])) for win in (True, False))
             arms.append({"id": name, "label": labels.get(name, name), "chosen": name == chosen, "base": name == "hybrid", "hit1": stats.rate(sum(r == 1 for r in found), len(found)),
                          "hit5": stats.rate(sum(r > 0 for r in found), len(found)), "mrr": sum(1 / r for r in found if r) / len(found), "gained": gained, "lost": lost, "p": stats.mcnemar(gained, lost)})
@@ -231,7 +233,7 @@ def planted_exam(results):
     """How often each judge notices the false statement added by code to an answer it had accepted."""
     out = []
     for path in sorted(results.glob("ragjudge-*-planted-*.json")):
-        found = re.match(r"ragjudge-(.+)-(golden|hard|blind)-planted-(subtle-)?(.+)$", path.stem)
+        found = re.match(r"ragjudge-(.+)-(golden|hard|blind|review)-planted-(subtle-)?(.+)$", path.stem)
         arm, name, subtle, judge = found.groups()
         plain = load_judges(results, arm, name).get(judge, {"units": {}})["units"]
         planted = {q: u for q, u in load.read_json(path)["units"].items() if plain.get(q, {}).get("grounded")}

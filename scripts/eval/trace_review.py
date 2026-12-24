@@ -13,6 +13,7 @@ The page holds real conversations: it stays in out/, which git ignores.
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -47,6 +48,15 @@ def customer_text(prompt):
     """What changes from turn to turn: the last user message, without the instructions that go before it."""
     said = prompt.rpartition("UserMessage {")[2] or prompt
     return said.partition('text = "')[2].rpartition('"')[0] or said
+
+
+def question_of(trace):
+    """What the person wrote, word for word: the prompts carry it after a label."""
+    for step in trace["steps"]:
+        said = re.search(r"(?:MENSAJE (?:ACTUAL )?DEL USUARIO|Pregunta):\s*(.+?)(?=\s*(?:\n\s*\n|\nYou must answer|\nRespuesta:|\Z))", step["asked"], re.S)
+        if said:
+            return said[1].strip()
+    return trace["steps"][0]["asked"].strip()
 
 
 def pick(traces, size):

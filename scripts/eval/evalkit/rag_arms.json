@@ -4,16 +4,17 @@
   "arms": [
     {"id": "before", "label": "Antes", "search": "variants+rerank@5 (deployed)", "note": "Reordena 5 por búsqueda; la confianza mira las reformulaciones"},
     {"id": "after", "label": "Después", "search": "hybrid", "note": "Búsqueda híbrida sin reordenar; la confianza mira la pregunta; abstenerse lo decide el código"},
-    {"id": "voted", "label": "Con reordenador", "search": "vote", "note": "Lo de «Después», más el voto de un reordenador multilingüe sobre 10 candidatos"}
+    {"id": "voted", "label": "Ahora", "search": "vote", "note": "Lo de «Después», más peso a los vectores, el voto de un reordenador multilingüe y las citas puestas por código"}
   ],
   "rankings": {
-    "chosen": "bge-reranker-base: vote@10",
+    "chosen": "bge-reranker-base, alpha 0.65: vote@10",
     "labels": {
       "keyword": "Solo palabras clave (BM25)",
       "vector": "Solo vectores",
-      "hybrid": "Búsqueda híbrida, sin reordenar",
-      "hybrid, alpha 0.25": "Híbrida con más peso de las palabras",
-      "hybrid, alpha 0.75": "Híbrida con más peso de los vectores",
+      "hybrid": "Híbrida a partes iguales, sin reordenar",
+      "hybrid, alpha 0.25": "Híbrida, 25 % vectores",
+      "hybrid, alpha 0.65": "Híbrida, 65 % vectores",
+      "hybrid, alpha 0.75": "Híbrida, 75 % vectores",
       "rerank@10": "Modelo inglés: decide él, 10 candidatos",
       "vote@10": "Modelo inglés: un voto, 10 candidatos",
       "rerank@20": "Modelo inglés: decide él, 20 candidatos",
@@ -21,7 +22,11 @@
       "bge-reranker-base: rerank@10": "Modelo multilingüe: decide él, 10 candidatos",
       "bge-reranker-base: vote@10": "Modelo multilingüe: un voto, 10 candidatos",
       "bge-reranker-base: rerank@20": "Modelo multilingüe: decide él, 20 candidatos",
-      "bge-reranker-base: vote@20": "Modelo multilingüe: un voto, 20 candidatos"
+      "bge-reranker-base: vote@20": "Modelo multilingüe: un voto, 20 candidatos",
+      "bge-reranker-base, alpha 0.65: rerank@10": "65 % vectores y decide el multilingüe, 10 candidatos",
+      "bge-reranker-base, alpha 0.65: vote@10": "65 % vectores y un voto del multilingüe, 10 candidatos",
+      "bge-reranker-base, alpha 0.65: rerank@20": "65 % vectores y decide el multilingüe, 20 candidatos",
+      "bge-reranker-base, alpha 0.65: vote@20": "65 % vectores y un voto del multilingüe, 20 candidatos"
     }
   },
   "retrieval": {

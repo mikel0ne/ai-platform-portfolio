@@ -150,6 +150,16 @@ class JudgeTest(unittest.TestCase):
         items = [{"key": k, "query": k, "answer": "x", "chunks": []} for k in "abc"]
         labels = {"a": {"label": "unsure", "note": "n", "topic": "citation"}, "b": {"label": "unsure", "note": "n", "topic": "citation"}, "c": {"label": "unsure", "note": "n"}}
         self.assertEqual(["a", "c"], [x["key"] for x in rag_label.doubts(items, labels, {}, [])])
+        self.assertEqual(["c"], [x["key"] for x in rag_label.doubts(items, labels, {}, [], {"a", "b"})])
+
+    def test_a_doubt_about_a_conversation_shows_what_the_person_wrote(self):
+        trace = {"id": "t", "steps": [{"role": "Router", "model": "m", "asked": "HISTORIAL\nMENSAJE ACTUAL DEL USUARIO:\nquiero ver mis pedidos\n\nYou must answer", "output": "{}"}, {"role": "Responder", "model": "m", "asked": "x", "output": "¿Cuál?"}]}
+        found = rag_label.doubts([], {}, {"t": {"label": "unsure", "note": "¿Basta con enseñarlas?"}}, [trace])
+        self.assertEqual(("quiero ver mis pedidos", "¿Basta con enseñarlas?"), (found[0]["query"], found[0]["note"]))
+
+    def test_every_doubt_of_the_model_has_a_ruling(self):
+        unsure = {key for key, x in load.read_json(rag.MODEL_LABELS)["labels"].items() if x["label"] == "unsure"}
+        self.assertEqual(set(), unsure - rag_label.settled())
 
 
 if __name__ == "__main__":
