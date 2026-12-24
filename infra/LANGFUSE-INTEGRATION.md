@@ -180,6 +180,15 @@ group as a whole set), the tags are `security`/`functional` and `heldout`/`origi
 the model. `ROUTER_EVAL_REPLAY=true` publishes the decisions already cached as a run, tagged `replay`, without
 calling the model: it spends no quota and skips the cases that have no cached decision.
 
+**Saved results as experiments.** `scripts/eval/langfuse_push.py --send` sends the results already stored in
+`scripts/eval/results` without calling any model: one dataset per component (`eval-router`, `eval-safety`, `eval-rag-hard`...),
+one experiment per measured configuration and one `eval.<component>/<category>` trace per case, in the project of its
+application and in the `sdk-experiment` environment. Scores: `eval_correct` (100 or 0), `eval_failure` (categorical: the kind
+of failure, or `ninguno`) and, for the RAG, one `rag_*` score per stage (`rag_found`, `rag_kept`, `rag_facts`, `rag_grounded`...). The span
+starts at noon UTC of the day of the measurement, so set the date range accordingly. Ids derive from the run and the case, and
+Langfuse overwrites a repeated score but stores a repeated span twice, so the script reads the stored spans first and skips
+them.
+
 The dashboard `Router eval` (Dashboards, project `l1-copilot`) is built in the Langfuse UI, not from the repository,
 so it is lost if Langfuse's database is. Langfuse has no gauge: the widgets are numbers, bars, a pivot table and a time
 series, and a 100-or-0 average reads directly as a percentage. It has a row of six numbers (accuracy, accuracy with
