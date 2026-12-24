@@ -3,8 +3,6 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Origin, SearchMessage } from '../core/models';
 
-type ScoreLevel = 'top' | 'mid' | 'low';
-
 @Component({
   selector: 'app-answer-bubble',
   imports: [CommonModule, MarkdownComponent],
@@ -41,7 +39,7 @@ type ScoreLevel = 'top' | 'mid' | 'low';
 
         @if (msg.citations && msg.citations.length > 0) {
           <div class="citations">
-            <div class="citations-head">Fuentes</div>
+            <div class="citations-head">{{ msg.confidence === 'none' ? 'Lo más parecido encontrado' : 'Fuentes' }}</div>
             @for (citation of msg.citations; track $index) {
               <div class="citation">
                 <div class="citation-row">
@@ -53,11 +51,6 @@ type ScoreLevel = 'top' | 'mid' | 'low';
                   } @else {
                     <span class="cite-title" [title]="citation.title">{{ citation.source }}</span>
                   }
-                  <span class="cite-score"
-                        [class]="'score-' + scoreLevel(citation.score)"
-                        title="Score del reranker normalizado a 0-10 (sigmoide); orientativo, no garantiza relevancia real — ver confianza">
-                    {{ normalizedScore(citation.score) | number:'1.1-1' }}
-                  </span>
                 </div>
                 @if (citation.section) {
                   <div class="cite-section">{{ citation.section }}</div>
@@ -191,19 +184,6 @@ type ScoreLevel = 'top' | 'mid' | 'low';
       white-space: nowrap;
     }
     span.cite-title { color: #57606a; font-weight: 500; }
-    .cite-score {
-      margin-left: auto;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-      font-size: 0.7rem;
-      font-weight: 700;
-      border-radius: 20px;
-      padding: 0 7px;
-      border: 1px solid transparent;
-    }
-    .score-top { background: #d1fae5; color: #065f46; }
-    .score-mid { background: #fef3c7; color: #b45309; }
-    .score-low { background: #fff; color: #57606a; border-color: #d0d7de; }
     .cite-section {
       padding-left: 0.1rem;
       color: #57606a;
@@ -231,20 +211,5 @@ export class AnswerBubbleComponent {
 
   originLabel(origin: Origin): string {
     return AnswerBubbleComponent.ORIGIN_LABEL[origin] ?? origin;
-  }
-
-  // With a slope of 1 the observed reranker scores (~3-4) all saturated at 9.5-9.8 and became indistinguishable.
-  private static readonly SCORE_TEMPERATURE = 3;
-
-  // The cross-encoder score is an unbounded logit; a sigmoid centred on 0 maps it to 0-10 for display only.
-  normalizedScore(score: number): number {
-    return 10 / (1 + Math.exp(-score / AnswerBubbleComponent.SCORE_TEMPERATURE));
-  }
-
-  scoreLevel(score: number): ScoreLevel {
-    const normalized = this.normalizedScore(score);
-    if (normalized >= 7) return 'top';
-    if (normalized >= 4) return 'mid';
-    return 'low';
   }
 }

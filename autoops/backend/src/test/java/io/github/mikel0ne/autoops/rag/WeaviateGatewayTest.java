@@ -1,6 +1,7 @@
 package io.github.mikel0ne.autoops.rag;
 
 import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.weaviate.client.v1.graphql.query.fields.Field;
 import org.junit.jupiter.api.Test;
 
@@ -124,5 +125,36 @@ class WeaviateGatewayTest {
         verify(gateway, never()).deleteChunksFrom(anyString(), anyInt());
         verify(gateway, never()).deleteDocument(anyString());
         verify(gateway, never()).existingDocIds(any(), any());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static WeaviateGateway searchGateway(EmbeddingModel queryEmbedder) {
+        ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
+        when(provider.getObject()).thenReturn(queryEmbedder);
+        return new WeaviateGateway(null, provider, provider, new WeaviateProperties(null, null, null, null),
+                new CragProperties(null, null, null, null, null, null), null);
+    }
+
+    @Test
+    void searches_with_the_query_vector_and_the_configured_weight() {
+        EmbeddingModel embedder = mock(EmbeddingModel.class);
+        when(embedder.embed("probes")).thenReturn(Response.from(Embedding.from(new float[]{1f})));
+
+        var hybrid = searchGateway(embedder).hybridArgument("probes");
+
+        assertThat(hybrid.getVector()).containsExactly(1f);
+        assertThat(hybrid.getAlpha()).isEqualTo(0.5f);
+    }
+
+    @Test
+    void searches_by_keywords_only_when_the_embedding_quota_is_exhausted() {
+        EmbeddingModel embedder = mock(EmbeddingModel.class);
+        when(embedder.embed("probes")).thenThrow(new RateLimitException("daily quota"));
+
+        var hybrid = searchGateway(embedder).hybridArgument("probes");
+
+        assertThat(hybrid.getQuery()).isEqualTo("probes");
+        assertThat(hybrid.getVector()).isNull();
+        assertThat(hybrid.getAlpha()).isZero();
     }
 }

@@ -48,10 +48,14 @@ logging:
 langchain4j:
   gemini:
     api-key: ${GEMINI_API_KEY:}
-    # gemini-* uses the native Gemini client; gemma-* the OpenAI-compatible endpoint (larger free quota).
+    # gemini-* uses the native Gemini client; gemma-* Google's OpenAI-compatible endpoint (larger free quota);
+    # any other name goes to openai-compatible (NVIDIA, a local vLLM...).
     model-name: gemini-3.1-flash-lite
+    openai-compatible:
+      base-url: ${OPENAI_COMPATIBLE_BASE_URL:}
+      api-key: ${OPENAI_COMPATIBLE_API_KEY:}
     timeout: 30s
-    max-retries: 2
+    max-retries: 2         # only when copilot.llm-retry is off; otherwise the client does not retry on its own
     # One model per role: classification must be deterministic, small talk benefits from variety.
     temperatures:
       deterministic: 0.0   # router and verifier

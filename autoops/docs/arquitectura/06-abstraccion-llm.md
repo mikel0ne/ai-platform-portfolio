@@ -119,6 +119,14 @@ public class GeminiModelConfig {
 }
 ```
 
+**Chat por un endpoint compatible con OpenAI.** Con `autoops.llm.openai-compatible.base-url` y `api-key`
+(`OPENAI_COMPATIBLE_BASE_URL`, `OPENAI_COMPATIBLE_API_KEY`) el `ChatModel` pasa a ese endpoint (NVIDIA, un vLLM
+propio…) con el modelo de `chat-model-name`; los embeddings siguen en Gemini, porque el índice está hecho con ellos.
+
+**Sin embeddings, búsqueda por palabras.** Los embeddings tienen su propia cuota diaria. Si calcular el vector de la
+consulta falla, `WeaviateGateway` busca solo con BM25 (`alpha` 0) y marca el span con `keywordOnly`, en lugar de
+responder 503.
+
 ## 4. Añadir un proveedor nuevo (receta)
 
 Ejemplo: Azure OpenAI. Total: 1 dependencia + 1 clase + configuración. Cero cambios en tools, RAG, CRAG o K8s.

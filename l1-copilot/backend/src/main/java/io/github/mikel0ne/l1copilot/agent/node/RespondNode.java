@@ -63,7 +63,7 @@ public class RespondNode implements NodeAction<SupportState> {
     private String written(SupportState state) {
         Responder writer = state.intent() == Intent.CHATTY && !state.blocked() ? chattyResponder : responder;
 
-        String written = writer.write(
+        String written = StatusNames.translate(writer.write(
                 state.intent().name(),
                 state.awaiting().name(),
                 state.toolResult().isBlank() ? "(sin datos)" : state.toolResult(),
@@ -72,12 +72,13 @@ public class RespondNode implements NodeAction<SupportState> {
                 describeFocusOrder(state),
                 state.treatment().name(),
                 state.tentative(),
-                history.responder().render(state.history()));
+                history.responder().render(state.history())));
         return state.blockFinal() ? BlockedNode.FINAL_NOTICE + " " + written.strip() : written;
     }
 
+    // A clarification asks about the order it offers, which a "sí" would act on, not about the previous one.
     private String describeFocusOrder(SupportState state) {
-        return state.orderId()
+        return state.offeredOrderId().or(state::orderId)
                 .flatMap(id -> orderService.findOrder(id, state.userId()))
                 .map(o -> "#" + o.id() + " '" + o.description() + "' (" + o.status() + ")")
                 .orElse("(ninguno)");

@@ -21,6 +21,8 @@ logging:
     root: INFO
     io.github.mikel0ne.autoops: DEBUG
     dev.langchain4j: INFO
+    # The SDK never drops the session of a client that left without closing it and warns on each ping, every 20 s.
+    io.modelcontextprotocol.util.KeepAliveScheduler: ERROR
 
 # The LLM is internal (grade/rewrite in CRAG, compose the chat answer); MCP clients do their own reasoning.
 autoops:
@@ -29,6 +31,10 @@ autoops:
     api-key: ${GEMINI_API_KEY:}
     chat-model-name: gemini-3.1-flash-lite
     embedding-model-name: gemini-embedding-2
+    # With base-url set, chat calls use that endpoint (NVIDIA, a local vLLM...); embeddings stay with Gemini.
+    openai-compatible:
+      base-url: ${OPENAI_COMPATIBLE_BASE_URL:}
+      api-key: ${OPENAI_COMPATIBLE_API_KEY:}
     timeout: 30s
     max-retries: 2         # embeddings only; chat calls follow llm-retry
     temperature: 0.2

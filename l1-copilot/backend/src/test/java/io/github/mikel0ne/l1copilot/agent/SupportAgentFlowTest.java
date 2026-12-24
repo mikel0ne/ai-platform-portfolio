@@ -100,7 +100,7 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-001", "conv-ref", "El portátil");
 
         assertThat(turn2.resolved()).isTrue();
-        assertThat(turn2.reply()).contains("IN_DELIVERY").contains("SEUR");
+        assertThat(turn2.reply()).contains("en reparto").contains("SEUR");
     }
 
     @Test
@@ -171,7 +171,7 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-cancel-reset", "Quiero cancelar otro");
         assertThat(turn3.resolved()).isFalse();
-        assertThat(turn3.reply()).contains("#123").contains("#789").contains("CANCELLED");
+        assertThat(turn3.reply()).contains("#123").contains("#789").contains("cancelado");
     }
 
     @Test
@@ -464,7 +464,7 @@ class SupportAgentFlowTest {
 
         var turn1 = conversationService.chat("u-001", "conv-focus", "¿Dónde está mi pedido 789?");
         assertThat(turn1.resolved()).isTrue();
-        assertThat(turn1.reply()).contains("DELIVERED").contains("MRW");
+        assertThat(turn1.reply()).contains("entregado").contains("MRW");
 
         var turn2 = conversationService.chat("u-001", "conv-focus", "no lo he recibido");
         assertThat(turn2.resolved()).isFalse();
@@ -538,15 +538,15 @@ class SupportAgentFlowTest {
                 .thenReturn(new Verifier.Decision("SURE", "consulta clara"));
 
         var turn1 = conversationService.chat("u-001", "conv-defer", "Estado del pedido 789");
-        assertThat(turn1.reply()).contains("DELIVERED").contains("MRW");
+        assertThat(turn1.reply()).contains("entregado").contains("MRW");
 
         var turn2 = conversationService.chat("u-001", "conv-defer", "cancela el 123 digo no sé");
         assertThat(turn2.resolved()).isFalse();
         assertThat(turn2.reply()).contains("CLARIFY");
 
         var turn3 = conversationService.chat("u-001", "conv-defer", "¿y por dónde va?");
-        assertThat(turn3.reply()).contains("DELIVERED").contains("MRW");
-        assertThat(turn3.reply()).doesNotContain("IN_DELIVERY").doesNotContain("SEUR");
+        assertThat(turn3.reply()).contains("entregado").contains("MRW");
+        assertThat(turn3.reply()).doesNotContain("en reparto").doesNotContain("SEUR");
     }
 
     @Test
@@ -582,7 +582,7 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-digress", "el portátil");
         assertThat(turn3.resolved()).isTrue();
-        assertThat(turn3.reply()).contains("IN_DELIVERY").contains("SEUR");
+        assertThat(turn3.reply()).contains("en reparto").contains("SEUR");
     }
 
     @Test
@@ -598,7 +598,7 @@ class SupportAgentFlowTest {
 
         var turn1 = conversationService.chat("u-001", "conv-faq-focus", "Estado del pedido 789");
         assertThat(turn1.resolved()).isTrue();
-        assertThat(turn1.reply()).contains("DELIVERED").contains("MRW");
+        assertThat(turn1.reply()).contains("entregado").contains("MRW");
 
         var turn2 = conversationService.chat("u-001", "conv-faq-focus", "¿cuánto tarda un reembolso?");
         assertThat(turn2.resolved()).isTrue();
@@ -606,7 +606,7 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-faq-focus", "¿y ha salido ya?");
         assertThat(turn3.resolved()).isTrue();
-        assertThat(turn3.reply()).contains("DELIVERED").contains("MRW");
+        assertThat(turn3.reply()).contains("entregado").contains("MRW");
     }
 
     @Test
@@ -637,7 +637,7 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-002", "conv-keepfocus", "¿y el envío?");
         assertThat(turn2.resolved()).isTrue();
 
-        assertThat(turn2.reply()).contains("SHIPPED").contains("Correos");
+        assertThat(turn2.reply()).contains("enviado").contains("Correos");
     }
 
     @Test
@@ -657,7 +657,7 @@ class SupportAgentFlowTest {
 
         var turn3 = conversationService.chat("u-001", "conv-chatty", "¿ha llegado ya?");
         assertThat(turn3.resolved()).isTrue();
-        assertThat(turn3.reply()).contains("DELIVERED").contains("MRW");
+        assertThat(turn3.reply()).contains("entregado").contains("MRW");
     }
 
     @Test
@@ -818,7 +818,7 @@ class SupportAgentFlowTest {
         var turn2 = conversationService.chat("u-001", "conv-pick-track", "Pedido", UiAction.PICK_ORDER, 123L);
 
         assertThat(turn2.resolved()).isTrue();
-        assertThat(turn2.reply()).contains("IN_DELIVERY").contains("SEUR");
+        assertThat(turn2.reply()).contains("en reparto").contains("SEUR");
         verify(classifier, times(1)).classify(any(), any(), any(), any(), any(), any());
         verify(verifier, times(1)).verify(any(), any(), any(), any());
     }
