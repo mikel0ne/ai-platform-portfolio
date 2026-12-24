@@ -54,10 +54,9 @@ flowchart LR
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
-- **Hybrid search** in Weaviate (vector + BM25). Query variants with Reciprocal Rank Fusion and a cross-encoder
-  rerank are implemented but **off by default**: on 33 hard questions the variants made no measurable difference, and
-  the reranker, trained in English, pushed the right section of these Spanish docs down
-  ([numbers](../README.md#evaluation)).
+- **Hybrid search** in Weaviate (vector + BM25), and **a multilingual cross-encoder with one vote**: its order is merged with
+  the search's own instead of replacing it, because letting it decide measured worse. If it fails, the search order stands
+  ([numbers](../README.md#evaluation)). Query variants are implemented but off: they found nothing more.
 - **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
@@ -65,6 +64,9 @@ flowchart LR
   large ones return the hit with its neighbours, bounded to the section.
 - **Four confidence levels** (`high | medium | low | none`). With `none` the chat says the docs do not cover it, in
   code and without calling the model.
+- **Citations written by code**: the model cites a fragment number and code turns it into the document, so a source
+  cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.
+- **Answers in the language of the question**, over documents in Spanish.
 
 ## MCP tools
 
@@ -85,7 +87,7 @@ data. What this does and does not solve is in the [threat model](docs/threat-mod
 ## Stack
 
 Java 17 · Spring Boot 4.1 · **Spring AI 2.0 MCP Server** (Streamable HTTP) · **LangChain4j 1.23** (Gemini chat
-and embeddings) · **LangGraph4j 1.8** (CRAG subgraph) · Weaviate 1.27 + reranker-transformers · fabric8 Kubernetes
+and embeddings) · **LangGraph4j 1.8** (CRAG subgraph) · Weaviate 1.27 · bge-reranker-base on Cloudflare Workers AI · fabric8 Kubernetes
 client · Loki · Angular 22 · Helm on k3s (Rancher Desktop).
 
 ## Running it
@@ -131,7 +133,7 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 ## Evaluation
 
 The results, stage by stage, are in the [root README](../README.md#evaluation) and the
-[report](../docs/evals/index.html). Three sets of questions over the real documentation:
+[report](https://mikel0ne.github.io/ai-platform-portfolio/). Sets of questions over the real documentation:
 
 | Set | Questions | What it is for |
 |---|---|---|
@@ -169,6 +171,7 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 | 008 | Streamable HTTP transport inside the cluster. |
 | 009 | Aggregated logs through Loki to complement the live pod log. |
 | 010-011 | Multi-source ingestion (GitHub, Wiki.js) with hybrid chunking, and query-time section auto-merging instead of a stored neighbour window. |
+| 012 | The reranker votes instead of deciding, and code writes the citations. |
 
 ## Security notes
 

@@ -150,18 +150,27 @@ flowchart TB
     expand --> END((END))
 ```
 
-El reranker y el abanico de reformulaciones están **apagados por defecto** desde que se midieron (24-12-2026,
-`scripts/eval/README.md`): sobre 33 preguntas difíciles, la búsqueda híbrida sola pone la sección correcta en primer
-lugar en 23 y entre las cinco primeras en 32; reordenando 20 resultados con el cross-encoder del clúster baja a 16 y
-27. Ese modelo (`ms-marco-MiniLM-L-6-v2`) se entrenó en inglés y la documentación está en español. Un reranker
-multilingüe (`bge-reranker-base`) solo empata con no reordenar. Las dos piezas siguen en el código, tras
-`autoops.crag.rerank-candidates` y `autoops.crag.multi-query-n`, para volver a medirlas con otro corpus o modelo.
+La configuración sale de medirla el 24-12-2026 (`scripts/eval/README.md`) con 238 preguntas generadas a partir de los
+documentos y 33 escritas a mano. Entre las 238, la sección correcta queda entre las cinco primeras en:
+
+| Orden de los resultados | Entre 5 | Frente a la búsqueda anterior |
+|---|---|---|
+| Híbrida, `alpha` 0,5 (la anterior) | 177 | |
+| Híbrida, `alpha` 0,65 | 190 | gana 16, pierde 3 (p = 0,004) |
+| **`alpha` 0,65 y un voto del reranker multilingüe (la actual)** | **192** | gana 17, pierde 2 (p < 0,001) |
+| Decide el reranker multilingüe, `alpha` 0,65 | 175 | peor que darle un voto |
+| Decide el reranker inglés del clúster | 142 | mucho peor |
+
+Lo que mejora de verdad es el peso de los vectores. El voto del reranker, sobre ese mismo peso, gana 6 preguntas y pierde 4: no
+se distingue del azar, pero tampoco estorba, y cuesta unos 0,4 s. Las reformulaciones (`autoops.crag.multi-query-n`) siguen
+apagadas: no encontraban más y costaban una llamada.
 
 Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
-2. **Reranking (opcional, apagado)** — el cross-encoder reordena una sola vez, contra la pregunta original, los
-   `rerank-candidates` resultados ya fusionados.
+2. **Reranking con un voto** — `RerankingRetriever` puntúa los `rerank-candidates` primeros resultados contra la pregunta
+   original con un cross-encoder multilingüe (`bge-reranker-base`, Cloudflare) y **fusiona** (RRF) su orden con el de la búsqueda.
+   No tiene la última palabra. Si no contesta o no hay credenciales, queda el orden de la búsqueda.
 3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y
    las fusiona con *Reciprocal Rank Fusion* antes de `topK`/`grade` (§3.2bis). No se reabre en los
@@ -180,6 +189,9 @@ Estrategias, por orden de retorno:
 6. **Confianza explícita** — `RagService` deriva `high | medium | low | none` de la cobertura final y la
    devuelve junto a los fragmentos. Con `none`, el chat responde que la documentación no lo cubre **sin llamar
    al LLM**: abstenerse es una decisión del código.
+7. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
+   proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
+   número que no existe se borra. La respuesta sigue el idioma de la pregunta.
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero

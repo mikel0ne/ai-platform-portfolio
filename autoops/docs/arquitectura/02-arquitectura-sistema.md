@@ -25,7 +25,7 @@ El cerebro de recuperación, compartido por la tool `search_docs` y por el chat:
   el `Chunker` los trocea (heading + recursivo; cada chunk almacena su núcleo + `sectionChars`) → embeddings →
   Weaviate (ver ADR-010/011).
 - **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **bucle correctivo
-  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). El reranking y las variantes de la consulta existen, apagados por defecto. El ciclo se modela
+  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). Un reranker multilingüe da un voto sobre el orden; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
   con **LangGraph4j** (ver [03-tools-mcp.md](03-tools-mcp.md) §3).
 
 ### Servicio Kubernetes (read-only, fabric8)

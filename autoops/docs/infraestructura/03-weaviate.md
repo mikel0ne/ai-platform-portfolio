@@ -55,12 +55,13 @@ La **dimensión del vector** la fija el primer embedding insertado (no está pre
 El modelo es **Gemini `gemini-embedding-2`** (el free tier real; `text-embedding-004` **no** está disponible
 en esta API/key). Si se cambia de modelo, recrear la clase y **re-ingestar** (`ingest-autoops.sh --reset`).
 
-## 3. Reranking (opcional, apagado)
+## 3. Reranking
 
-El código puede reordenar la búsqueda híbrida con el módulo `reranker-transformers` (`autoops.crag.rerank-candidates`),
-pero está **apagado por defecto** desde que se midió: el modelo desplegado solo se entrenó en inglés y empeoraba el orden de una
-documentación en español (cifras en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md) y en el
-[informe](../../../docs/evals/index.html)). El módulo sigue en el manifiesto de §1 para poder volver a medirlo.
+El reranker en uso **no es el de Weaviate**: es `bge-reranker-base`, multilingüe, en Cloudflare Workers AI
+(`autoops.reranker.provider: cloudflare`, con las claves `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`). El módulo
+`reranker-transformers` de este clúster lleva un modelo entrenado en inglés que empeora el orden de una documentación en español
+(cifras en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md)). Sigue en el manifiesto de §1 como alternativa sin nube
+(`provider: weaviate`) y para poder volver a medirlo; mientras no se use, su Deployment puede quedarse a cero réplicas.
 
 ## 4. Conexión desde AutoOps
 

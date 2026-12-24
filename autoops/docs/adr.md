@@ -97,3 +97,17 @@ detail. The numbers match.
   merge relevant chunks into their **section**, never the document, according to that size and to how many hits fell in it.
 - **Consequences.** A full reindex. In exchange: no duplicated text, no bleed between sections, a grader that judges clean text,
   and an expansion that is deterministic and bounded.
+
+## ADR-012: the reranker votes, and code writes the citations
+
+- **Context.** The cross-encoder in the cluster only knows English and pushed the right section of these Spanish documents down.
+  Separately, the writer copied a file name from the example in its own prompt as if it were the source.
+- **Decision.**
+  1. A multilingual cross-encoder (`bge-reranker-base`, hosted) scores the first ten results, and its order is merged with the
+     order of the search by reciprocal rank fusion. It never has the last word, and when it fails the search order stands.
+  2. Hybrid search weighs vectors a little more (`alpha` 0.65).
+  3. The writer cites fragment numbers. Code turns each number into its document and drops the ones that do not exist.
+- **Evidence.** On 238 questions generated from the documentation, the right section reaches the top five in 192 instead of 177
+  (17 gained, 2 lost). Almost all of it comes from the new weight: on top of it, the vote gains 6 and loses 4, which is no
+  measurable difference. Letting the reranker decide is worse (175).
+- **Consequences.** About 0.4 s and one more external call per search.

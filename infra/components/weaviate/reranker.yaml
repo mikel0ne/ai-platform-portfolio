@@ -1,9 +1,9 @@
 # =============================================================================
 # reranker.yaml: Weaviate reranker-transformers module (namespace `infra`)
 # =============================================================================
-# Cross-encoder that reorders hybrid search results by relevance. AutoOps
-# (WeaviateGateway) asks for the rerank natively in the query
-# (_additional { rerank ... }), so this module is required by search.
+# English cross-encoder. AutoOps only uses it with autoops.reranker.provider=weaviate;
+# by default it asks a multilingual one on Cloudflare, which ranks Spanish docs better.
+# It can stay at zero replicas meanwhile.
 #
 # Applied by infra/scripts/06-setup-weaviate.sh together with weaviate.yaml;
 # Weaviate finds it through RERANKER_INFERENCE_API (see weaviate.yaml).

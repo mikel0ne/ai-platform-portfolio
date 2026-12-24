@@ -12,8 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.List;
 
 /**
- * Gives the cross-encoder one vote next to the order of the search instead of the last word: measured on 238 questions, letting
- * it decide alone gained nothing, and the vote found the right section more often. Without a reranker the search order stands.
+ * Gives the cross-encoder one vote next to the order of the search instead of the last word: on 238 questions, letting it decide
+ * was worse than the search alone, and the vote is not. Without a reranker the search order stands.
  */
 @Slf4j
 @RequiredArgsConstructor
