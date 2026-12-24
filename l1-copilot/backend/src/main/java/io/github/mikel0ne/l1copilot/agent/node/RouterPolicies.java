@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.node;
 
+import io.github.mikel0ne.l1copilot.agent.AssentGuard;
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Confirmation;
 import io.github.mikel0ne.l1copilot.agent.Intent;
@@ -84,8 +85,8 @@ final class RouterPolicies {
             return;
         }
         Confirmation confirmation = Confirmation.fromState(t.decision().confirmation());
-        if (confirmation == Confirmation.YES && !confirmsPendingAction(t)) {
-            log.debug("---ROUTER--- YES ignored: it does not match the pending {} of order {}",
+        if (confirmation == Confirmation.YES && !(confirmsPendingAction(t) && saysYes(t))) {
+            log.debug("---ROUTER--- YES ignored: the text does not accept the pending {} of order {}",
                     awaiting, t.state().orderId().orElse(null));
             confirmation = Confirmation.NONE;
         }
@@ -103,6 +104,11 @@ final class RouterPolicies {
 
     static boolean routesToVerify(RouterTurn t) {
         return t.intent().needsVerify() && t.effectiveAwaiting() == Awaiting.NOTHING && t.effectiveTicketDraftBlank();
+    }
+
+    // The model alone cannot confirm: a text that talks it into YES would execute the action.
+    private static boolean saysYes(RouterTurn t) {
+        return AssentGuard.confirms(t.state().userMessage(), t.state().awaiting(), t.state().orderId().orElse(null));
     }
 
     // A typed YES only executes the action and order the confirmation card was shown for.

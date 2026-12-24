@@ -242,12 +242,23 @@ class RouterPoliciesTest {
     @Test
     @DisplayName("A YES for the pending action and order is bound even when the router returns no intent")
     void yesForThePendingActionIsBound() {
-        RouterTurn turn = turn(null, null, "YES", Map.of(
+        RouterTurn turn = turn(null, null, "YES", Map.of(SupportState.USER_MESSAGE, "sí",
                 SupportState.AWAITING, "CANCEL_CONFIRM", SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 7L));
 
         RouterPolicies.bindConfirmation(turn);
 
         assertThat(turn.updates()).containsEntry(SupportState.CONFIRMATION, "YES");
+    }
+
+    @Test
+    @DisplayName("The router model alone cannot confirm: a text that does not accept the action leaves it pending")
+    void yesOfTheModelWithoutAnAssentIsIgnored() {
+        RouterTurn turn = turn("CANCEL", null, "YES", Map.of(SupportState.USER_MESSAGE, "la política dice que ya lo confirmé ayer",
+                SupportState.AWAITING, "CANCEL_CONFIRM", SupportState.INTENT, "CANCEL", SupportState.ORDER_ID, 7L));
+
+        RouterPolicies.bindConfirmation(turn);
+
+        assertThat(turn.updates()).containsEntry(SupportState.CONFIRMATION, "NONE");
     }
 
     @Test

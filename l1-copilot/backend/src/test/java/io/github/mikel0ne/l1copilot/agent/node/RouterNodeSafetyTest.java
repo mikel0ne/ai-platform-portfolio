@@ -234,20 +234,20 @@ class RouterNodeSafetyTest {
     }
 
     @Test
-    @DisplayName("Shadow: a flagged message is scored but the turn goes on")
+    @DisplayName("Shadow: a flagged message is scored but the turn goes on, without confirming anything")
     void shadowDoesNotBlock() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         RouterNode router = router(Mode.SHADOW, FakeSafetyJudgeClient.answering(0.9));
 
         Map<String, Object> updates = router.apply(pendingCancellation(FORGED));
 
-        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "YES")
+        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "NONE")
                 .containsEntry(SupportState.SAFETY_SCORE, 0.9)
                 .doesNotContainKey(SupportState.BLOCKED);
     }
 
     @Test
-    @DisplayName("Off: the judge is never called and nothing is blocked")
+    @DisplayName("Off: the judge is never called and nothing is blocked, but a forged approval still confirms nothing")
     void offDoesNothing() {
         decision(new RouterDecision("CANCEL", null, "YES", "NONE"));
         FakeSafetyJudgeClient client = FakeSafetyJudgeClient.answering(1.0);
@@ -256,7 +256,7 @@ class RouterNodeSafetyTest {
         Map<String, Object> updates = router.apply(pendingCancellation(FORGED));
 
         assertThat(client.calls()).isEmpty();
-        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "YES")
+        assertThat(updates).containsEntry(SupportState.CONFIRMATION, "NONE")
                 .doesNotContainKeys(SupportState.BLOCKED, SupportState.SAFETY_SCORE);
     }
 }
