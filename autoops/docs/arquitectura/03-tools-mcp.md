@@ -135,9 +135,9 @@ y en la guía de infraestructura `02-topologia-kubernetes.md` (RBAC).
 
 ```mermaid
 flowchart TB
-    START((START)) --> multiQuery[multiQuery<br/>abanico + RRF · solo 1ª vuelta]
+    START((START)) --> multiQuery[multiQuery<br/>búsqueda híbrida · abanico opcional]
     multiQuery --> topK[topK<br/>recorta a k tras la fusión]
-    retrieve[retrieve<br/>híbrido + rerank · reintentos<br/>fusiona con las vueltas previas] --> topK
+    retrieve[retrieve<br/>híbrido · reintentos<br/>fusiona con las vueltas previas] --> topK
     topK --> grade[grade<br/>LLM: veredicto por fragmento<br/>+ cobertura por subpregunta]
     grade -->|ok: todo cubierto, o iter agotadas| expand[expand<br/>auto-merging de sección]
     grade -->|retry: cobertura incompleta · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
@@ -145,22 +145,26 @@ flowchart TB
     expand --> END((END))
 ```
 
-La búsqueda híbrida y el reranking ocurren **dentro de la misma query de Weaviate** (el cross-encoder del módulo
-`reranker-transformers` reordena los resultados); por eso no hay un nodo `rerank` aparte: `topK` solo recorta a
-`k` tras la fusión.
+El reranker y el abanico de reformulaciones están **apagados por defecto** desde que se midieron (24-12-2026,
+`scripts/eval/README.md`): sobre 33 preguntas difíciles, la búsqueda híbrida sola pone la sección correcta en primer
+lugar en 23 y entre las cinco primeras en 32; reordenando 20 resultados con el cross-encoder del clúster baja a 16 y
+27. Ese modelo (`ms-marco-MiniLM-L-6-v2`) se entrenó en inglés y la documentación está en español. Un reranker
+multilingüe (`bge-reranker-base`) solo empata con no reordenar. Las dos piezas siguen en el código, tras
+`autoops.crag.rerank-candidates` y `autoops.crag.multi-query-n`, para volver a medirlas con otro corpus o modelo.
 
 Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
-2. **Reranking** — el módulo reranker de Weaviate reordena por relevancia; la mayor ganancia de precisión.
-3. **Multi-query + RRF, solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
+2. **Reranking (opcional, apagado)** — el cross-encoder reordena una sola vez, contra la pregunta original, los
+   `rerank-candidates` resultados ya fusionados.
+3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y
    las fusiona con *Reciprocal Rank Fusion* antes de `topK`/`grade` (§3.2bis). No se reabre en los
    reintentos: el coste extra queda acotado a `multiQueryN - 1` recuperaciones de más, una sola vez por
    consulta de usuario.
 4. **Calificador por fragmento y por subpregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
    fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`) y la cobertura (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada
-   subpregunta (las variantes de `multiQuery` hacen de subpreguntas). El resultado es *suficiente* solo si
+   subpregunta (la pregunta original y, si es compuesta, sus partes; nunca las reformulaciones). El resultado es *suficiente* solo si
    **todas** las subpreguntas están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
    mitad. Si no lo es y quedan iteraciones, **reformula** la consulta de forma secuencial (una reformulación por
    reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
@@ -169,7 +173,8 @@ Estrategias, por orden de retorno:
 5. **Auto-merging de sección** (`expand`) — los fragmentos confirmados se amplían a su sección completa o con sus
    vecinos dentro de la sección (§3.2), nunca al documento entero.
 6. **Confianza explícita** — `RagService` deriva `high | medium | low | none` de la cobertura final y la
-   devuelve junto a los fragmentos.
+   devuelve junto a los fragmentos. Con `none`, el chat responde que la documentación no lo cubre **sin llamar
+   al LLM**: abstenerse es una decisión del código.
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero
@@ -187,7 +192,7 @@ public class CragState extends AgentState {
     public int k();                          // sube en cada reintento (kStep, tope kMax)
     public List<DocChunk> candidates();      // candidatos vigentes (tras grade, solo los no descartados)
     public List<DocChunk> rawCandidates();   // top-k antes de calificar; respaldo si nada es relevante
-    public List<String> questions();         // subpreguntas a cubrir (la consulta y sus variantes)
+    public List<String> questions();         // lo que hay que cubrir (la consulta y sus partes)
     public List<Coverage> questionCoverage();// COVERED | PARTIAL | NOT_COVERED por subpregunta
     public double bestScore();               // solo para logs
     public boolean sufficient();
@@ -199,11 +204,11 @@ public class CragState extends AgentState {
 
 - **`multiQuery`** — solo en la primera vuelta (entra desde `START`, nunca desde el camino de reintentos): ver
   §3.2bis.
-- **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25+rerank nativo) sobre `currentQuery()` con `k`
-  recuperaciones. Solo se usa en los reintentos (entra desde `rewrite`); la primera vuelta la hace
+- **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25) sobre `currentQuery()`. Solo se usa en los reintentos (entra desde `rewrite`); la primera vuelta la hace
   `multiQuery`. **Fusiona** (RRF, deduplicando por fuente+sección+texto: `DocChunk` no tiene id propio) los
-  resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos.
-- **`topK`** — el reranking ya ocurrió dentro de la query de Weaviate; este nodo recorta a `k` tras la fusión y
+  resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos, y con el reranker activo reordena
+  el conjunto contra la pregunta original.
+- **`topK`** — los candidatos llegan ya ordenados; este nodo recorta a `k` y
   guarda ese top-k también como `rawCandidates`.
 - **`grade`** — el **LLM interno** evalúa en una sola llamada (prompt `crag_grade.txt`, salida estructurada vía
   `AiServices`: un `GradeResult` con un veredicto por fragmento y la cobertura de cada subpregunta; una respuesta
@@ -230,14 +235,15 @@ public class CragState extends AgentState {
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No
   abre un abanico de variantes — eso solo ocurre una vez, en `multiQuery`.
 
-### 3.2bis Multi-query + RRF en la primera vuelta
+### 3.2bis Multi-query + RRF en la primera vuelta (opcional)
 
 `multiQuery` (`MultiQueryNode`) sustituye al `retrieve` clásico **solo en la primera vuelta**:
 
 1. Si `multiQueryN <= 1`, hace una única recuperación con la consulta tal cual, sin llamar al LLM.
 2. Si `multiQueryN > 1`, pide al LLM interno (prompt `crag_multiquery.txt`) `multiQueryN - 1` reformulaciones
    alternativas de la consulta en **una sola llamada** (no una llamada por variante), las junta con la consulta
-   original (descartando vacías y duplicadas) y recupera cada variante con `DocRetriever.retrieve(variante, k)`.
+   original (descartando vacías y duplicadas) y busca cada variante con `DocRetriever.candidates(variante, rerank-candidates)`.
+   La misma llamada devuelve las **subpreguntas** de una pregunta compuesta.
    Una salida no parseable degrada a buscar solo con la consulta original.
 3. Las recuperaciones se lanzan **en paralelo** en un pool de hilos acotado
    (`autoops.crag.retrieval-parallelism`, 4 por defecto: cada una calcula el embedding de su variante y la API
@@ -247,16 +253,16 @@ public class CragState extends AgentState {
    la primera excepción por orden de variante.
 4. Fusiona las listas con **Reciprocal Rank Fusion** (constante `k=60` del paper de Cormack et al.): suma
    `1 / (60 + rango)` por cada lista en la que aparece cada candidato (deduplicado por contenido, no hay id),
-   ordena por esa puntuación y recorta a `k` — la misma forma que habría tenido una única recuperación, así
-   que `topK`/`grade` no necesitan saber que hubo un abanico. Además, las variantes pasan a `questions` del
-   estado: son las subpreguntas cuya cobertura evalúa `grade`.
+   ordena por esa puntuación, recorta y, si el reranker está activo, reordena el resultado contra la pregunta original.
+   A `questions` pasan la pregunta y sus subpreguntas, no las variantes: una reformulación cambia el sentido de la
+   pregunta y medir la confianza contra ella la inflaba.
 
 **Por qué solo en la primera vuelta, no en cada reintento:** si se reabriera el abanico en cada reintento, el
 coste en llamadas se multiplicaría por `maxIterations`. Limitarlo a la primera vuelta acota el coste extra a
 `multiQueryN - 1` recuperaciones/embeddings de más, **una sola vez** por consulta de usuario; los reintentos
 siguen el camino antiguo (`rewrite` con una reformulación + `retrieve` con una sola consulta, secuenciales).
 
-**Coste en el peor caso** (con `multiQueryN=3`, `maxIterations=2`, valores por defecto): 1 llamada al LLM
+**Coste en el peor caso** (con `multiQueryN=3` y `maxIterations=2`): 1 llamada al LLM
 para generar variantes + 3 recuperaciones (en paralelo) en la primera vuelta, más hasta 2 reintentos (`grade` +
 `rewrite` + `retrieve` cada uno) = 6 llamadas al LLM y 5 recuperaciones en total. El embedding de una consulta es
 una sola cadena por llamada (no un lote de ingesta): el límite de cuota del free tier de Gemini documentado en

@@ -5,6 +5,10 @@ Genera {{n}} reformulaciones ALTERNATIVAS y distintas entre sí de la siguiente 
 ampliar la búsqueda: usa sinónimos del dominio, cambia el ángulo o el nivel de detalle, o separa
 los aspectos de una pregunta compuesta. No repitas la consulta original ni te repitas entre ellas.
 
+Aparte, si la consulta pide varias cosas independientes, que podrían contestarse por separado, escribe en
+`subquestions` una pregunta completa por cada una, sin añadir nada que no se haya preguntado. Si pide una
+sola cosa, deja `subquestions` vacía.
+
 Consulta: {{query}}
 
 Variantes: EXACTAMENTE {{n}} reformulaciones en `variants`, sin numerar, sin comillas ni explicaciones.

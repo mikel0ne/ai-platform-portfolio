@@ -6,14 +6,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-final class RrfFusion {
+public final class RrfFusion {
 
     private static final int RRF_K = 60;
 
     private RrfFusion() {
     }
 
-    static List<DocChunk> merge(List<List<DocChunk>> lists) {
+    public static List<DocChunk> merge(List<List<DocChunk>> lists) {
         Map<String, Double> rrfScore = new LinkedHashMap<>();
         Map<String, DocChunk> representativeByKey = new LinkedHashMap<>();
         for (List<DocChunk> list : lists) {

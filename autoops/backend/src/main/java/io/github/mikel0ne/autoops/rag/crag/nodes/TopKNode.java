@@ -7,7 +7,7 @@ import org.bsc.langgraph4j.action.NodeAction;
 import java.util.List;
 import java.util.Map;
 
-// Reranking already happened inside the Weaviate query; this keeps the best k after fusion.
+// The candidates arrive in order; this keeps the best k and remembers them in case the grader rejects them all.
 public class TopKNode implements NodeAction<CragState> {
 
     @Override

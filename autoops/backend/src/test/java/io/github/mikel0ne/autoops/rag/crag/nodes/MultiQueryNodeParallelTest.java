@@ -73,12 +73,12 @@ class MultiQueryNodeParallelTest {
     }
 
     private static final io.github.mikel0ne.autoops.rag.crag.llm.QueryVariantGenerator VARIANTS =
-            (q, n) -> new QueryVariants(List.of("q1", "q2", "q3"));
+            (q, n) -> new QueryVariants(List.of("q1", "q2", "q3"), List.of());
 
     @Test
     void parallel_result_equals_the_sequential_one_and_is_faster() {
-        var sequential = new MultiQueryNode(sleepingRetriever(), VARIANTS, 4);
-        var parallel = new MultiQueryNode(sleepingRetriever(), VARIANTS, 4, pool);
+        var sequential = new MultiQueryNode(sleepingRetriever(), VARIANTS, 4, 5);
+        var parallel = new MultiQueryNode(sleepingRetriever(), VARIANTS, 4, 5, pool);
 
         Map<String, Object> expected = sequential.apply(state());
         long start = System.nanoTime();
@@ -86,7 +86,7 @@ class MultiQueryNodeParallelTest {
         long elapsedMs = (System.nanoTime() - start) / 1_000_000;
 
         assertThat(actual).isEqualTo(expected);
-        assertThat(actual.get("questions")).isEqualTo(List.of("q0", "q1", "q2", "q3"));
+        assertThat(actual.get("questions")).isEqualTo(List.of("q0"));
         assertThat(elapsedMs).isLessThan(300);
     }
 
@@ -101,7 +101,7 @@ class MultiQueryNodeParallelTest {
             }
             return List.of(chunk(q, 0.5));
         });
-        var parallel = new MultiQueryNode(onePerVariant, VARIANTS, 4, pool);
+        var parallel = new MultiQueryNode(onePerVariant, VARIANTS, 4, 5, pool);
 
         @SuppressWarnings("unchecked")
         List<DocChunk> candidates = (List<DocChunk>) parallel.apply(state()).get("candidates");
@@ -116,7 +116,7 @@ class MultiQueryNodeParallelTest {
             if (q.equals("q2")) throw new UnsupportedOperationException("boom q2");
             return List.of(chunk(q, 0.5));
         });
-        var parallel = new MultiQueryNode(failing, VARIANTS, 4, pool);
+        var parallel = new MultiQueryNode(failing, VARIANTS, 4, 5, pool);
 
         assertThatThrownBy(() -> parallel.apply(state()))
                 .isExactlyInstanceOf(IllegalStateException.class)
@@ -134,7 +134,7 @@ class MultiQueryNodeParallelTest {
                 span.end();
             }
         });
-        var parallel = new MultiQueryNode(traced, VARIANTS, 4, pool);
+        var parallel = new MultiQueryNode(traced, VARIANTS, 4, 5, pool);
 
         Span parent = t.tracing().child("parent", "chain");
         try (Scope ignored = parent.makeCurrent()) {

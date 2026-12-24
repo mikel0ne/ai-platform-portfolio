@@ -81,12 +81,13 @@ public class CragGraph implements DisposableBean {
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
         MultiQueryNode multiQuery = new MultiQueryNode(
-                retriever, AiServices.create(QueryVariantGenerator.class, llm), props.multiQueryN(), executor);
+                retriever, AiServices.create(QueryVariantGenerator.class, llm), props.multiQueryN(),
+                props.rerankCandidates(), executor);
         try {
             return new StateGraph<>(CragState::new)
                     .addWrapCallNodeHook(nodeSpanHook(tracing))
                     .addNode("multiQuery", node_async(multiQuery))
-                    .addNode("retrieve", node_async(new RetrieveNode(retriever)))
+                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
                     .addNode("topK", node_async(new TopKNode()))
                     .addNode("grade", node_async(grade))
                     .addNode("expand", node_async(new ExpandNode(retriever)))

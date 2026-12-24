@@ -48,21 +48,23 @@ grader confirms that the chunks cover every aspect of the question, or the itera
 
 ```mermaid
 flowchart LR
-    start((start)) --> mq[multiQuery<br/>query variants + RRF]
-    mq --> topK[topK<br/>best k after fusion] --> grade{grade<br/>LLM per chunk<br/>+ per question}
+    start((start)) --> mq[multiQuery<br/>hybrid search,<br/>optional variants]
+    mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((end))
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
-- **Hybrid search + native reranking** in a single Weaviate query (vector + BM25, cross-encoder rerank).
-- **Multi-query fan-out** on the first pass only: the variants are retrieved in parallel (pool of
-  `autoops.crag.retrieval-parallelism`, default 4) and fused with Reciprocal Rank Fusion in variant order; retries
-  use one rewritten query to keep the LLM cost bounded.
+- **Hybrid search** in Weaviate (vector + BM25). Query variants with Reciprocal Rank Fusion and a cross-encoder
+  rerank are implemented but **off by default**: on 33 hard questions the variants made no measurable difference, and
+  the reranker, trained in English, pushed the right section of these Spanish docs down
+  ([numbers](../README.md#evaluation)).
+- **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
-  judged per question, so a compound question is not "answered" by covering one half of it.
+  judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
 - **Section auto-merging** after grading: small sections, or sections hit several times, are returned whole;
   large ones return the hit with its neighbours, bounded to the section.
-- **Four confidence levels** (`high | medium | low | none`) that the chat answer states explicitly.
+- **Four confidence levels** (`high | medium | low | none`). With `none` the chat says the docs do not cover it, in
+  code and without calling the model.
 
 ## MCP tools
 

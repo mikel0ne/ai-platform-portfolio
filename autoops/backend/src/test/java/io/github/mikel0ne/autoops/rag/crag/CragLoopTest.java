@@ -87,15 +87,15 @@ class CragLoopTest {
     }
 
     @Test
-    void partial_coverage_of_a_question_fan_out_gives_medium_confidence() {
+    void an_uncovered_part_of_a_compound_question_gives_medium_confidence() {
         var n1 = new DocChunk("Responde a la original.", "Guía", "probes.md", "A", "", "test", 0.9, "", 0, 0);
         var n2 = new DocChunk("No responde a nada en concreto.", "Guía", "probes.md", "B", "", "test",
                 0.5, "", 0, 0);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(n1, n2)));
         var props = new CragProperties(5, 0, 0.5, 3, 12, 2);
         var chat = new TestSupport.ScriptedChatModel(
-                List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "NOT_COVERED"))),
-                List.of(), List.of(variants("variante")));
+                List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "COVERED", "NOT_COVERED"))),
+                List.of(), List.of("{\"variants\":[\"variante\"],\"subquestions\":[\"parte uno\",\"parte dos\"]}"));
         var graph = new CragGraph(retriever, TestSupport.provider(chat), props, prompts, LangfuseTestTracing.noop());
 
         RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("pregunta compuesta", 0);
@@ -136,7 +136,7 @@ class CragLoopTest {
     @Test
     void multi_query_fan_out_only_on_first_pass_is_fused_with_rrf() {
         var retriever = new TestSupport.FakeRetriever(0.9, 0.5, 0.5);
-        var props = new CragProperties(2, 2, 0.5, 3, 12, 3, 1);
+        var props = new CragProperties(2, 2, 0.5, 3, 12, 3, 1, null);
         var chat = new TestSupport.ScriptedChatModel(
                 List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of(),
                 List.of(variants("variante uno", "variante dos")));

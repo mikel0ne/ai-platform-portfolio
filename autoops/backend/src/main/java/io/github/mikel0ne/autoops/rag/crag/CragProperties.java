@@ -13,7 +13,8 @@ public record CragProperties(
         Integer kStep,
         Integer kMax,
         Integer multiQueryN,
-        Integer retrievalParallelism
+        Integer retrievalParallelism,
+        Integer rerankCandidates
 ) {
     @ConstructorBinding
     public CragProperties {
@@ -22,12 +23,13 @@ public record CragProperties(
         if (alpha == null) alpha = 0.5;
         if (kStep == null) kStep = 3;
         if (kMax == null) kMax = 12;
-        if (multiQueryN == null) multiQueryN = 3;
+        if (multiQueryN == null) multiQueryN = 1;
         if (retrievalParallelism == null || retrievalParallelism < 1) retrievalParallelism = 4;
+        if (rerankCandidates == null) rerankCandidates = 0;
     }
 
     public CragProperties(Integer k, Integer maxIterations, Double alpha, Integer kStep, Integer kMax,
                           Integer multiQueryN) {
-        this(k, maxIterations, alpha, kStep, kMax, multiQueryN, null);
+        this(k, maxIterations, alpha, kStep, kMax, multiQueryN, null, null);
     }
 }

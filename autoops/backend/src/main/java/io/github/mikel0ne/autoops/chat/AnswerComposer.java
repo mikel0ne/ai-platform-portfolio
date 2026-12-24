@@ -26,11 +26,14 @@ public class AnswerComposer {
     private final PromptLoader prompts;
     private final LangfuseTracing tracing;
 
+    static final String NOT_COVERED = "La documentación interna no cubre esta consulta.";
+
     public String compose(String query, RagResult rag) {
-        List<DocChunk> base = rag.evidence();
-        if (base.isEmpty()) {
-            return "No he encontrado documentación interna que responda a esa consulta.";
+        // Abstaining is decided here, not by the writer: it never sees chunks the grader rejected.
+        if (rag.confidence() == Confidence.NONE || rag.chunks().isEmpty()) {
+            return NOT_COVERED;
         }
+        List<DocChunk> base = rag.chunks();
         Span span = tracing.child("compose", LangfuseAttributes.TYPE_CHAIN);
         tracing.input(span, query);
         try (Scope ignored = span.makeCurrent()) {
@@ -62,13 +65,7 @@ public class AnswerComposer {
                     directa. Indica claramente, al PRINCIPIO y al FINAL de tu respuesta, que la información \
                     no se ha catalogado como buena y debe tomarse con cautela.
                     """;
-            case NONE -> """
-                    - AVISO IMPORTANTE: estos fragmentos fueron evaluados como NO relevantes para esta \
-                    pregunta. Respóndelos solo si la conexión es clara e indudable; si no la encuentras, \
-                    dilo. Indica EXPLÍCITAMENTE al PRINCIPIO y al FINAL de tu respuesta que no se ha \
-                    encontrado documentación que responda con garantías a esta consulta.
-                    """;
-            case HIGH -> "";
+            case HIGH, NONE -> "";
         };
     }
 

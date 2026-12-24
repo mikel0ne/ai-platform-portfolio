@@ -10,6 +10,7 @@ public interface QueryVariantGenerator {
     @UserMessage(fromResource = "/prompts/crag_multiquery.txt")
     QueryVariants generate(@V("query") String query, @V("n") int n);
 
-    record QueryVariants(List<String> variants) {
+    // `variants` only widen the search; `subquestions` are the separate things the user asked, empty when there is one.
+    record QueryVariants(List<String> variants, List<String> subquestions) {
     }
 }

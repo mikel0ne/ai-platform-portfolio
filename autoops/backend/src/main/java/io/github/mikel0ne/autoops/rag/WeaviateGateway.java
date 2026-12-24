@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -194,7 +195,8 @@ public class WeaviateGateway implements DocRetriever {
     }
 
     private List<Embedding> embedWithRetry(EmbeddingModel embedder, List<Chunk> batch) {
-        List<TextSegment> segments = batch.stream().map(c -> TextSegment.from(c.text())).toList();
+        List<TextSegment> segments = batch.stream()
+                .map(c -> TextSegment.from(props.contextualEmbeddings() ? contextual(c) : c.text())).toList();
         for (int attempt = 1; ; attempt++) {
             try {
                 return embedder.embedAll(segments).content();
@@ -207,6 +209,11 @@ public class WeaviateGateway implements DocRetriever {
                 sleepSeconds(RATE_LIMIT_PAUSE.getSeconds());
             }
         }
+    }
+
+    public static String contextual(Chunk c) {
+        String title = c.title() == null || c.section().startsWith(c.title()) ? "" : c.title() + " > ";
+        return title + c.section() + "\n" + c.text();
     }
 
     void insert(List<Chunk> batch, List<Embedding> embeddings) {
@@ -246,7 +253,11 @@ public class WeaviateGateway implements DocRetriever {
     }
 
     static String objectId(String className, Chunk c) {
-        return UUID.nameUUIDFromBytes((className + "|" + c.docId() + "|" + c.order())
+        return objectId(className, c.docId(), c.order());
+    }
+
+    private static String objectId(String className, String docId, int order) {
+        return UUID.nameUUIDFromBytes((className + "|" + docId + "|" + order)
                 .getBytes(StandardCharsets.UTF_8)).toString();
     }
 
@@ -267,6 +278,10 @@ public class WeaviateGateway implements DocRetriever {
     }
 
     private List<DocChunk> doRetrieve(String query, int k) {
+        return hybridSearch(query, k, searchFields(query));
+    }
+
+    private List<DocChunk> hybridSearch(String query, int limit, Field[] fields) {
         Embedding queryVector = queryEmbeddingModel.getObject().embed(query).content();
 
         HybridArgument hybrid = HybridArgument.builder()
@@ -278,12 +293,46 @@ public class WeaviateGateway implements DocRetriever {
         Result<GraphQLResponse> result = client.graphQL().get()
                 .withClassName(props.className())
                 .withHybrid(hybrid)
-                .withLimit(k)
-                .withFields(searchFields(query))
+                .withLimit(limit)
+                .withFields(fields)
                 .run();
         failOnError("searching Weaviate", result);
 
         return parse(result.getResult());
+    }
+
+    @Override
+    public List<DocChunk> candidates(String query, int limit) {
+        return traced("weaviate.candidates",
+                "{\"query\":\"" + jsonEscape(query) + "\",\"limit\":" + limit + ",\"alpha\":" + crag.alpha() + "}",
+                () -> hybridSearch(query, limit, scoreFields()));
+    }
+
+    // Weaviate only reranks inside a query, so the fused chunks are fetched again by id with the question attached.
+    @Override
+    public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
+        if (chunks.isEmpty()) {
+            return chunks;
+        }
+        return traced("weaviate.rerank",
+                "{\"question\":\"" + jsonEscape(question) + "\",\"candidates\":" + chunks.size() + ",\"k\":" + k + "}",
+                () -> doRerank(question, chunks, k));
+    }
+
+    private List<DocChunk> doRerank(String question, List<DocChunk> chunks, int k) {
+        String[] ids = chunks.stream().map(c -> objectId(props.className(), c.docId(), c.order())).toArray(String[]::new);
+        Result<GraphQLResponse> result = client.graphQL().get()
+                .withClassName(props.className())
+                .withWhere(WhereArgument.builder().filter(WhereFilter.builder()
+                        .path("id").operator(Operator.ContainsAny).valueText(ids).build()).build())
+                .withLimit(ids.length)
+                .withFields(searchFields(question))
+                .run();
+        failOnError("reranking", result);
+        return parse(result.getResult()).stream()
+                .sorted(Comparator.comparingDouble(DocChunk::score).reversed())
+                .limit(k)
+                .toList();
     }
 
     @Override
@@ -388,10 +437,16 @@ public class WeaviateGateway implements DocRetriever {
     }
 
     static Field[] searchFields(String query) {
-        Field additional = Field.builder().name("_additional").fields(
-                Field.builder().name("score").build(),
-                Field.builder().name(rerankExpression(query)).build()
-        ).build();
+        return withAdditional(Field.builder().name("score").build(),
+                Field.builder().name(rerankExpression(query)).build());
+    }
+
+    private static Field[] scoreFields() {
+        return withAdditional(Field.builder().name("score").build());
+    }
+
+    private static Field[] withAdditional(Field... metadata) {
+        Field additional = Field.builder().name("_additional").fields(metadata).build();
         Field[] fields = Arrays.copyOf(resultFields(), RESULT_PROPERTIES.size() + 1);
         fields[RESULT_PROPERTIES.size()] = additional;
         return fields;

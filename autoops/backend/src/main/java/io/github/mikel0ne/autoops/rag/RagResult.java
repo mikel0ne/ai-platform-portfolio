@@ -9,7 +9,7 @@ public record RagResult(List<DocChunk> chunks, int iterations, Confidence confid
         return new RagResult(List.of(), iterations, Confidence.NONE, List.of());
     }
 
-    // Without graded chunks the best discarded candidates are all there is to answer from.
+    // For the MCP client, which reasons for itself: without graded chunks, the best discarded candidates.
     public List<DocChunk> evidence() {
         return chunks.isEmpty() ? discardedCandidates : chunks;
     }

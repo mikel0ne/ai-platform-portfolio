@@ -94,19 +94,15 @@ class AnswerComposerTest {
     }
 
     @Test
-    void no_confidence_uses_discarded_candidates_with_strong_warning() {
+    void no_confidence_abstains_without_showing_the_discarded_chunks_to_the_writer() {
         var chat = new CapturingChatModel();
         var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
-        var discardedChunk = chunk("evaluado como no relevante pero es lo unico que hay", 0.3);
-        var rag = new RagResult(List.of(), 2, Confidence.NONE, List.of(discardedChunk));
+        var rag = new RagResult(List.of(), 2, Confidence.NONE, List.of(chunk("evaluado como no relevante", 0.3)));
 
         String answer = composer.compose("consulta rara", rag);
 
-        assertThat(answer).isEqualTo("respuesta redactada");
-        assertThat(chat.lastPrompt)
-                .contains("AVISO IMPORTANTE")
-                .contains("PRINCIPIO").contains("FINAL")
-                .contains("evaluado como no relevante");
+        assertThat(answer).isEqualTo(AnswerComposer.NOT_COVERED);
+        assertThat(chat.lastPrompt).isNull();
     }
 
     @Test
@@ -117,7 +113,7 @@ class AnswerComposerTest {
 
         String answer = composer.compose("consulta sin nada", rag);
 
-        assertThat(answer).isEqualTo("No he encontrado documentación interna que responda a esa consulta.");
+        assertThat(answer).isEqualTo(AnswerComposer.NOT_COVERED);
         assertThat(chat.lastPrompt).isNull();
     }
 }
