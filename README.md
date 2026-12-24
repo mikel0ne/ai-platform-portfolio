@@ -12,13 +12,25 @@ trigger on its own, and tool access that is safe by construction.
 | 2 | [L1 Support Copilot](#2-l1-support-copilot) | A support agent where the LLM classifies and the code decides. |
 | 3 | [AutoOps MCP server](#3-autoops-mcp-server) | Read-only Kubernetes, logs and docs for any MCP client (Claude Code, Copilot). |
 
+**If you only have five minutes**
+
+- [The model cannot act on its own](#2-l1-support-copilot): a safety judge, a verifier with an asymmetric threshold,
+  confirmations bound to one order and business rules in code, tested as if the LLM were already fooled.
+- [Evaluation that shows where it fails](#evaluation): confusion matrices, attacks square by square, paired
+  comparisons, blind sets, and a CI gate over saved results.
+- [Retrieval decided by measurement](#how-the-search-was-chosen): 26 search designs compared over 238 questions, and
+  one that ties for the most right sections in the top 5 kept.
+- [Citations the model cannot invent](#1-corrective-rag): it names a fragment number, code writes the source.
+
 ## 1. Corrective RAG
 
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** in one Weaviate query: BM25 + vector. Query variants with rank fusion and a cross-encoder rerank
-  are implemented but **off by default**: [measured](#evaluation), they cost a third of the model calls and found nothing more.
+- **Hybrid search** in one Weaviate query (BM25 + vector, weighted towards the vector), and **a multilingual
+  cross-encoder with one vote**: its order is merged with the search's own instead of replacing it, because letting it
+  decide [measured worse](#how-the-search-was-chosen). If it fails, the search order stands. Query variants with rank
+  fusion are implemented but off: they found nothing more.
 - **Bounded retries**: when the evidence falls short, one rewritten query with a wider `k`.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
   "answered" by covering half of it. A search score is never used as a proxy for relevance. The iteration
@@ -26,22 +38,24 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 - **Query-time section auto-merging**: small or repeatedly hit sections are returned whole, mid-sized ones as
   the hit plus its neighbours within the section, under a size ceiling (ADR-011, which supersedes the stored
   neighbour window of ADR-010).
-- **Explicit confidence** (`high | medium | low | none`) and citations in every answer; ingestion from local
-  Markdown, GitHub repositories and Wiki.js.
+- **Explicit confidence** (`high | medium | low | none`). With `none` the chat says the documents do not cover it,
+  from code, without calling the model.
+- **Citations written by code**: the model cites a fragment number and
+  [`Citations.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/chat/Citations.java) turns it into the
+  document and its link, so a source it never saw cannot appear.
+- Answers in the language of the question, over documents in Spanish. Ingestion from local Markdown, GitHub
+  repositories and Wiki.js.
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[multiQuery<br/>optional variants + RRF]
+    start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker vote]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
-![The AutoOps search chat answering a question about probes with a high-confidence badge and cited sources, then the Langfuse trace of that search](docs/img/autoops-search-demo.gif)
-
-The answer cites the exact sections it used and declares its confidence. Behind it (recorded with the variants still on), every search is a
-Langfuse trace with the CRAG nodes as spans (multi-query, three hybrid retrievals, grade, section
-expansion) and the confidence and iteration count as scores:
+Every search is a Langfuse trace with the CRAG nodes as spans and the confidence and iteration count as scores (the
+one below was recorded with the query variants still on, hence its three retrievals):
 
 ![Langfuse trace of one AutoOps search: crag, multiQuery, weaviate.retrieve, topK, grade and expand spans](docs/img/langfuse-autoops-trace.png)
 
@@ -84,8 +98,6 @@ cause is a short list that tests can cover.
   message is not processed.
 - **Confirmations are idempotent and survive a model failure**: 12 parallel clicks on "open ticket" create one ticket, and the
   receipt of an executed action is written by code, not by a model call that can fail after the commit.
-- **A global cap on AutoOps `/search`** (`SearchRateLimiter`): it is an in-memory counter, so it only holds with
-  a single replica.
 
 ```mermaid
 flowchart LR
@@ -143,6 +155,8 @@ ships a [`.mcp.json`](.mcp.json) for Claude Code.
 - **Docs search**: `search_docs`, the corrective RAG above.
 - **Read-only by RBAC, not by convention**: the ServiceAccount can get and list pods, logs, events and
   workloads, and nothing else; Secrets and ConfigMaps are deliberately left out.
+- **Closed by default**: `/mcp` and `/admin/*` need a token header, and stay shut when none is configured.
+  `/search` has no authentication, only a global cap per minute (in memory, so it holds with a single replica).
 - **Log lines are untrusted input**: a namespace allowlist enforced in code, credentials redacted, and logs returned
   marked as data. The [threat model](autoops/docs/threat-model.md) says what that mitigates and what it does not solve.
 
@@ -162,11 +176,13 @@ flowchart LR
     rag --> gemini[[Gemini]]
 ```
 
-![A deployment whose image does not exist: list_pods and diagnose_pod return ImagePullBackOff and "not found", and the assistant concludes the image must be published](docs/img/autoops-diagnose-demo.gif)
+![Claude Code with Opus asks why payments-api keeps failing, calls five AutoOps tools, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](docs/img/autoops-diagnose-session.png)
 
-A deliberately broken Deployment ([`demo-broken.yaml`](scripts/readme-media/demo-broken.yaml), image tag that
-does not exist). The two tool calls and their results are real, taken from the running server and
-abridged with `…`; the window and the closing paragraph are a re-creation, not a recording of Claude Code.
+A rendered transcript of a real Claude Code session, not a screen capture: the question, the tool calls and the
+answer are as recorded, and the tool results are collapsed
+([`render-transcript.py`](scripts/readme-media/render-transcript.py)). The failing app is a stub that exits
+because a variable is missing ([`demo-broken.yaml`](scripts/readme-media/demo-broken.yaml)). The session had
+the cluster and log tools only; `search_docs` was left out.
 
 And the read-only guarantee, checked against the cluster (the last two must answer `no`):
 
@@ -198,7 +214,9 @@ Both applications share one platform on k3s (Rancher Desktop): a **single generi
 ([`infra/charts/generic-app`](infra/charts/generic-app)) deploys every backend, frontend and Wiki.js from a
 values file each, next to a shared PostgreSQL, Weaviate with the reranker, and **Loki + Grafana** for logs.
 **CI** ([`ci.yml`](.github/workflows/ci.yml)) builds and tests both backends and both Angular frontends, lints
-and renders the Helm chart against every values file, and runs ShellCheck on the scripts. AutoOps can diagnose
+and renders the Helm chart against every values file, runs ShellCheck on the scripts, tests the evaluation code and
+checks its thresholds. A [weekly workflow](.github/workflows/evals.yml) measures the router again when an API key is
+configured, and uploads the report as an artifact. AutoOps can diagnose
 the L1 Copilot pods and its RAG indexes this repository's docs, so the projects double as each other's test bed.
 
 ```mermaid
@@ -246,18 +264,31 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-> **The evaluation gate is currently red, on the router**: 99 of 106 cases right (the minimum is 101) and 8 answers with broken
-> JSON (the maximum is 3). The backend can now read that JSON, but the router has not been measured again, so the thresholds stay
-> and CI keeps failing.
+> **The evaluation gate is currently red, on the router and on the RAG.** Router: 99 of 106 cases right (the minimum is 101),
+> 8 answers with broken JSON (the maximum is 3) and a prompt changed since that measurement; the backend can now read that JSON.
+> RAG: the answer prompt changed and has not been measured. Neither has been measured again, so the thresholds stay and CI
+> keeps failing.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
   <img alt="Pass rate of each LLM component on normal requests, messy input, attacks, knowing when to stop and output format" src="docs/img/evals-scorecard-light.svg">
 </picture>
 
-**[Open the full report](docs/evals/index.html)** (one self-contained HTML file, in Spanish: download it and open it).
-It has the confusion matrices, every case with its expected and actual answer, the failures sorted by severity, the
-before and after of each change, and several models side by side.
+**[Open the full report](https://mikel0ne.github.io/ai-platform-portfolio/)** (in Spanish; one self-contained HTML
+file, also in [`docs/evals/index.html`](docs/evals/index.html)). It has every case with its expected and actual
+answer, the failures sorted by severity, the before and after of each change, and several models side by side.
+
+<!-- refresh after router/RAG changes: every figure below comes from `eval_report.py --publish` -->
+
+### Where each classifier is wrong
+
+The three decisions that can trigger or block something, as confusion matrices of the configured models. "No answer" is
+a reply that broke the JSON contract. The safety judge counts every case, including the ones its prompt was tuned with.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-confusion-dark.svg">
+  <img alt="Confusion matrices of the intent router, the safety judge and the verifier on blind cases" src="docs/img/evals-confusion-light.svg">
+</picture>
 
 ![First page of the report: what fails, what changed, what is still open, and the pass rate of each component by type of test](docs/img/evals-report.png)
 
@@ -269,7 +300,8 @@ before and after of each change, and several models side by side.
 | The safety judge missed over a third of new attacks | New prompt, same threshold, checked on a blind set (p = .008) | 37 of 60 detected | 45 of 60 |
 | ...and its threshold was cautious | Lowered from 0.5 to 0.02 (p = .13); blocks 1 customer in 60 | 45 of 60 | 49 of 60 |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 42 |
-| Query variants and reranking added cost, not quality | Both off | 4.1 calls per question | 2.8 |
+| Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
+| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a multilingual reranker with one vote | Right section first: 72 of 238 (99 with no reranker) | 112 of 238 |
 
 ### Does the RAG find the right document, and does the answer stick to it?
 
@@ -280,10 +312,47 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
   <img alt="Share of questions that survive each stage of the RAG pipeline, before and after the changes" src="docs/img/evals-rag-light.svg">
 </picture>
 
-Turning off query variants and reranking saved a third of the calls. **It did not measurably improve the answers**: over the
-32 questions both versions share, it gains one and loses none. The reranker only knows English and the documents are in Spanish, so the more
-candidates it saw, the lower the right one ended up. The design was picked among seventeen with these same questions;
-a new set, written once the design was closed, is ready to be run once.
+"Before" and "After" are the change that switched query variants and the old reranker off: a third fewer calls, and
+**no measurable improvement in the answers** (over the 32 questions both share, it gains one and loses none). The
+current code adds the reranker vote and coded citations, and has not yet been measured end to end. The design
+was picked with these same questions; a blind set, written once it was closed, is waiting to be run once.
+
+Direct search against the corrective loop, same run ("After"), 32 questions with an answer in the documents:
+
+<!-- refresh after the next RAG run: results/rag-after-hard.json -->
+
+| | Right section first | In the top 5 | MRR | LLM calls per question | Latency p50 / p95 |
+|---|---|---|---|---|---|
+| Hybrid search alone | 22/32 | 31/32 | 0.81 | 1 (the answer) | not measured |
+| With the corrective loop (CRAG) | **25/32** | 30/32 | **0.86** | 2.8 | 3.5 s / 9.2 s (without the reranker vote) |
+
+The loop's gain is not in ranking, which this sample is too small to separate. It is that it can say "I don't know"
+and that it grades what reaches the writer.
+
+### How the search was chosen
+
+238 questions generated over the repository's documents, each with one right section; the comparison measures the
+search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker
+needs Cloudflare credentials; without them the search order stands.
+
+<!-- refresh after the RAG changes: results/ranking-synthetic.json -->
+
+| Design | Right section first | In the top 5 | MRR |
+|---|---|---|---|
+| Keywords only (BM25) | 57/238 | 106/238 | 0.32 |
+| English reranker decides | 72/238 | 142/238 | 0.40 |
+| Hybrid, half and half | 99/238 | 177/238 | 0.55 |
+| Vectors only | 111/238 | 186/238 | 0.59 |
+| Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
+| Hybrid, 75 % vectors | 113/238 | 192/238 | 0.61 |
+| Multilingual reranker decides | 96/238 | 175/238 | 0.53 |
+| **65 % vectors, multilingual reranker votes** (the default) | **112/238** | **192/238** | **0.60** |
+| Half and half, multilingual reranker reads section titles and votes over 20 | 120/238 | 180/238 | 0.60 |
+
+These are 8 of the 26 designs measured. The default was chosen for the top 5, where it ties for the best; it is not
+the best in first place. Against half and half it gains 17 questions and loses 2 in the top 5 (McNemar p < .001), and
+gains 31 and loses 18 in first place (p = .085). Most of that is the weight: the vote on top of it is not demonstrated
+(+21 / -18 in first place and +6 / -4 in the top 5, p = .75 for both).
 
 ### Two layers against attacks
 
@@ -311,14 +380,16 @@ order and business rules in code.
 - **The judge is examined too**: it is given answers with a planted error and must catch them.
 - **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, if a prompt in use
   changed after it was measured, or if a metric falls below its minimum. It reads saved results, so it needs no API key.
+- **Weekly in CI**: the router is measured again on its golden set, never on the blind sets, which are run once by hand.
 - **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces.
 
 ### What these numbers do not prove
 
 The cases are invented and most were written with the help of a model. The groundedness judge has not been checked
-against human labels yet; it agrees with a second model on 63 of 63 answers, but that model was unsure about
-8 of the 92 it read (2 real, 6 with a planted error) and found no real answer to be wrong, so only planted errors have tested
-the judge. The sets are small: the intervals in the report say how small. The latencies come from a
+against human labels yet. It agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted
+error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in the two runs.
+That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
+to be wrong, so only planted errors have tested the judge. The sets are small: the intervals in the report say how small. The latencies come from a
 free API tier and one PC.
 
 How to run everything: [`scripts/eval/README.md`](scripts/eval/README.md) (Spanish). Both backends also trace every
@@ -347,7 +418,7 @@ That is about **$5 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. Ca
 verifier call (under $0.0003). A confirmation button calls neither the safety judge nor the router. Query embeddings are negligible.
 
 The AutoOps tokens are averages of the 42 measured questions, corrective retries included and as the client library
-reports them; query variants and reranking are off. The reply tokens come from the 16 confirmation cases. The judge and router tokens are estimates.
+reports them; query variants are off. The cost of the reranker on Cloudflare is not included. The reply tokens come from the 16 confirmation cases. The judge and router tokens are estimates.
 
 ## Running it
 
@@ -388,7 +459,7 @@ platform-commons/  Spring-free library shared by both backends: LLM response cac
 infra/          Shared platform: generic Helm chart, values per app, Weaviate, Loki, RBAC, scripts
 docker/         Shared Dockerfiles (backend, frontend) and nginx config
 wiki/           Wiki.js content (an extra RAG source) and its seeding scripts
-docs/           Cross-project notes (open work, code-review findings) and the images and GIFs of this README
+docs/           The evaluation report, judge analyses and the images and GIFs of this README
 scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the scripts that regenerate the README media
 .github/        CI (backends, frontends, Helm chart and shell scripts) and Dependabot
 ```
@@ -397,8 +468,8 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 
 - **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
-- **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG answers in
-  Spanish, so LLM prompts, UI texts and demo data are in Spanish.
+- **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG's documents are in
+  Spanish (it answers in the language of the question), so LLM prompts, UI texts and demo data are in Spanish.
 - **Synthetic demo data.** The RAG corpus (`autoops/corpus`), the wiki pages (`wiki/content`), the
   e-commerce seed (orders, users, tickets) and the FAQ are invented for the demo. No real company data.
 - **AI-generated avatars.** The two demo user pictures in `l1-copilot/frontend/src/assets/avatars` were

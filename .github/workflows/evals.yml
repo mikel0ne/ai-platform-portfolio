@@ -1,0 +1,62 @@
+name: evals
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Secrets are not readable in a job condition, so a first job turns the check into an output.
+  secret:
+    runs-on: ubuntu-latest
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: echo "present=${{ env.GEMINI_API_KEY != '' }}" >> "$GITHUB_OUTPUT"
+
+  report:
+    needs: secret
+    if: needs.secret.outputs.present == 'true'
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MODEL: gemini-3.5-flash-lite
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      # Only the golden set: the blind sets are run once, by hand.
+      - name: Measure the router
+        id: measure
+        continue-on-error: true
+        env:
+          ROUTER_EVAL: 'true'
+          ROUTER_EVAL_VARIANT: ci
+          ROUTER_EVAL_PAUSE_MS: '4500'
+          ROUTER_EVAL_MIN: '0'
+          ROUTER_EVAL_MIN_SECURITY: '0'
+          LANGCHAIN4J_GEMINI_MODEL_NAME: ${{ env.MODEL }}
+          COPILOT_LLMFALLBACK_ENABLED: 'false'
+        run: |
+          ./autoops/backend/mvnw -B -q -f pom.xml -pl l1-copilot/backend -am -Dsurefire.failIfNoSpecifiedTests=false test -Dtest=RouterEvalTest
+          python3 scripts/eval/router_result.py "l1-copilot/backend/target/router-eval-cache-$MODEL-ci.json" --model "$MODEL"
+      - run: python3 scripts/eval/eval_report.py --out scripts/eval/out/report.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: eval-report
+          path: |
+            scripts/eval/out/report.html
+            scripts/eval/results/router-java-*.json
+      # The report is still uploaded, but it shows the saved results: the run must not pass as a new measurement.
+      - name: Fail if the router was not measured
+        if: steps.measure.outcome != 'success'
+        run: exit 1

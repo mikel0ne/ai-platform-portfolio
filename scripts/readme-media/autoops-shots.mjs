@@ -8,15 +8,13 @@ await page.goto('http://autoops.local');
 await page.getByRole('button', { name: /readiness y liveness/ }).waitFor();
 await page.screenshot({ path: path.join(out, 'autoops-00-start.png') });
 await page.getByRole('button', { name: /readiness y liveness/ }).click();
-await page.waitForTimeout(1500);
-await page.waitForTimeout(Number(process.argv[3] ?? 45000));
-
-const text = await page.innerText('body');
-if (/no puedo|error|inténtalo/i.test(text.slice(0, 4000)) && text.length < 900) {
-  console.log(text.slice(0, 400));
+const failed = page.getByText('No he podido consultar');
+await page.getByText(/Confianza (alta|media|baja)/).or(failed).first().waitFor({ timeout: Number(process.argv[3] ?? 120000) });
+if (await failed.count()) {
+  console.log('the search failed, check the backend logs (quota?)');
   await browser.close();
   process.exit(2);
 }
 await page.screenshot({ path: path.join(out, 'autoops-01-answer.png'), fullPage: true });
-console.log(text.slice(0, 600));
+console.log((await page.innerText('body')).slice(0, 600));
 await browser.close();

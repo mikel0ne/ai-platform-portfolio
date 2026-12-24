@@ -1,4 +1,7 @@
-# Deployment whose image does not exist: ImagePullBackOff, the case diagnose_pod is demonstrated on.
+# Deployment that crash loops on a missing environment variable: the case shown in the README.
+# The image is busybox under its own ID (so the pod status shows this name) and the command stands in
+# for the application.
+# printf 'FROM busybox:1.31.1\nLABEL app=payments-api\n' | docker build -t registry.local/payments-api:1.4.2 -
 # kubectl create namespace demo-broken && kubectl apply -f demo-broken.yaml ... kubectl delete namespace demo-broken
 apiVersion: apps/v1
 kind: Deployment
@@ -16,6 +19,16 @@ spec:
     spec:
       containers:
         - name: app
-          image: registry.local/payments-api:9.9.9
-          readinessProbe:
-            httpGet: {path: /actuator/health/readiness, port: 8080}
+          image: registry.local/payments-api:1.4.2
+          imagePullPolicy: Never
+          command: [sh, -c]
+          args:
+            - |
+              echo "INFO  Starting payments-api 1.4.2"
+              if [ -z "$PAYMENTS_DB_URL" ]; then
+                echo "ERROR Startup failed: required environment variable PAYMENTS_DB_URL is not set"
+                exit 1
+              fi
+              exec sleep infinity
+          env:
+            - {name: SERVER_PORT, value: "8080"}
