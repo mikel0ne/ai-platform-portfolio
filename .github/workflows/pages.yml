@@ -16,7 +16,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only the owner can turn Pages on (Settings > Pages > Source: GitHub Actions); until then there is nowhere to deploy.
+  site:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Report not published::GitHub Pages is not enabled in this repository"
+          fi
+
   report:
+    needs: site
+    if: needs.site.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
