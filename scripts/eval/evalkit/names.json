@@ -77,5 +77,5 @@
       "probabilidad por etiqueta": ["V1p", "V1 en un modelo local, leyendo la probabilidad de cada opción en vez de su texto"]
     }
   },
-  "same": {"forged": "router", "router-blind": "router", "verifier-blind": "verifier", "autoops-coverage": "autoops"}
+  "same": {"forged": "router", "router-blind": "router", "router-blind2": "router", "verifier-blind": "verifier", "autoops-coverage": "autoops"}
 }

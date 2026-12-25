@@ -1,9 +1,9 @@
 /* One menu entry per component; its other sets of cases are tabs of the same page. */
-const AREAS = [["L1 Copilot", [["safety"], ["router", "router-blind", "forged", "confirm"], ["verifier-blind", "verifier", "verifier-21"], ["responder-cases", "responder-saved", "ticket-cases"], ["escenarios"], ["conversaciones"]]],
+const AREAS = [["L1 Copilot", [["safety"], ["router", "router-blind", "router-blind2", "forged", "confirm"], ["verifier-blind", "verifier", "verifier-21"], ["responder-cases", "responder-saved", "ticket-cases"], ["escenarios"], ["conversaciones"]]],
   ["AutoOps", [["rag"], ["autoops", "autoops-coverage"]]], ["Las dos", [["lectura"], ["contract"], ["traces"]]]];
 const PAGES = { rag: "Respuestas con documentos", escenarios: "Las dos capas juntas", conversaciones: "Conversaciones enteras", lectura: "Conversaciones leídas", metodo: "Cómo se mide", english: "English summary" };
 const MENU = { safety: "Juez de seguridad", router: "Router", "verifier-blind": "Verificador", "responder-cases": "Textos que lee el cliente", autoops: "Evaluador de fragmentos", contract: "Formato de las salidas", traces: "Tráfico real" };
-const TABS = { "verifier-blind": "Casos ciegos", verifier: "Casos de ajuste", "verifier-21": "Primeros 21 casos", router: "Conjunto de referencia", "router-blind": "Mensajes ciegos", forged: "Mensajes falsificados", confirm: "Confirmaciones escritas", "responder-cases": "Pedir permiso", "responder-saved": "No contar el razonamiento", "ticket-cases": "Redactar incidencias", autoops: "Fragmentos", "autoops-coverage": "Cobertura de la pregunta" };
+const TABS = { "verifier-blind": "Casos ciegos", verifier: "Casos de ajuste", "verifier-21": "Primeros 21 casos", router: "Conjunto de referencia", "router-blind": "Mensajes ciegos", "router-blind2": "Mensajes ciegos, segunda tanda", forged: "Mensajes falsificados", confirm: "Confirmaciones escritas", "responder-cases": "Pedir permiso", "responder-saved": "No contar el razonamiento", "ticket-cases": "Redactar incidencias", autoops: "Fragmentos", "autoops-coverage": "Cobertura de la pregunta" };
 const siblings = id => AREAS.flatMap(([, groups]) => groups).find(g => g.includes(id)) || [id];
 const number = n => n.toLocaleString("es-ES", { useGrouping: "always" });
 const day = d => d ? d.split("-").reverse().slice(0, 2).join("/") : "sin fecha";

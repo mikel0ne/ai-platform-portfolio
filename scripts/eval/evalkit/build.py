@@ -306,8 +306,8 @@ def build(results, traces=None, config=None):
     verifiers = load.load_verifier(results, config)
     autoops, grade_contract = load.load_autoops(results, config)
     safety = load.load_safety(results, config)
-    blind = load.load_router_blind(results, config)
-    suites = [router, *([blind] if blind else []), load.load_forged(results), load.load_confirm(results), safety, *verifiers, *autoops]
+    blind = [s for name in load.ROUTER_BLIND if (s := load.load_router_blind(results, config, name))]
+    suites = [router, *blind, load.load_forged(results), load.load_confirm(results), safety, *verifiers, *autoops]
     apply_diagnoses(suites, load.read_json(HERE / "diagnoses.json"))
     mark_quoted(suites)
     suites = [summarise(s) for s in suites]

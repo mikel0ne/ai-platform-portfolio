@@ -58,7 +58,7 @@ Qué toca cada fichero de `evalkit/`:
 ## RAG de AutoOps, de la búsqueda a la respuesta
 
 Cinco conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
-premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). Dos más pequeños salen de fallos vistos: `rag-golden-review.json` (8: idioma de la pregunta y límites que se confunden entre proyectos) y
+premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). Hay un segundo conjunto ciego sin medir, `rag-golden-blind-v2.json` (30, `blind2`), sobre todo preguntas sin respuesta en los documentos. Dos más pequeños salen de fallos vistos: `rag-golden-review.json` (8: idioma de la pregunta y límites que se confunden entre proyectos) y
 `rag-golden-parts.json` (12 preguntas de varias partes; en 6 la documentación solo contesta la mitad y la confianza tiene que ser `medium`). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
 
 ```bash
@@ -106,7 +106,8 @@ $env:ROUTER_EVAL='true'; $env:ROUTER_EVAL_VARIANT='r2'; ./mvnw test -Dtest=Route
 $env:ROUTER_EVAL_CASES='router-blind-cases.json'                                                # los 48 mensajes ciegos: una sola vez, con otra variante
 $env:CONVERSATION_EVAL='true'; $env:CONVERSATION_EVAL_OUT='<ruta>/conversations-<modelo>.json'; ./mvnw test -Dtest=ConversationEvalTest
 # en la raíz
-python scripts/eval/router_result.py --help                                                     # pasa la caché del router a results/ (--blind para los ciegos)
+python scripts/eval/router_result.py --help                                                     # pasa la caché del router a results/ (--set blind o blind2 para los ciegos)
+bash scripts/eval/remeasure.sh blind2                                                           # los segundos ciegos (58 del router y 30 del RAG), otro día: no caben en la misma cuota
 python scripts/eval/trace_review.py                                                             # 100 trazas reales para leerlas sin categorías previas
 ```
 

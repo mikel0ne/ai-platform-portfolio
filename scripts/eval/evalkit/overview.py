@@ -123,7 +123,7 @@ def scorecard(suites, cases, rag, contract, config, stale=None):
     """One row per component in the order a request crosses them, one column per question worth asking. `pending`: when it was measured, if its prompt changed later."""
     by_id = {s["id"]: s for s in suites}
     rows = [suite_row("Juez de seguridad", "L1 Copilot", by_id["safety"], safety_typology),
-            suite_row("Router de intención", "L1 Copilot", merged([by_id[k] for k in ("router", "router-blind") if k in by_id]), router_typology),
+            suite_row("Router de intención", "L1 Copilot", merged([by_id[k] for k in ("router", "router-blind", "router-blind2") if k in by_id]), router_typology),
             suite_row("Verificador", "L1 Copilot", merged([by_id["verifier"], by_id["verifier-blind"]]), verifier_typology)]
     clean = {g["id"]: g["clean"] for g in contract["groups"]}
     for row, group in ((rows[1], f"router-{config['router_run']}"),):

@@ -4,6 +4,7 @@
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
 #   and python scripts/eval/rerank_proxy.py --env-file <file with CLOUDFLARE_*>
 #   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
+#   bash scripts/eval/remeasure.sh blind2    the second blind sets, measured once: another day, they do not fit in the same quota
 # With the Langfuse keys in ENV_FILE (infra/.env.local of the main checkout) and Langfuse up, the calls are also recorded there;
 # then measured_cost.py says what each one cost. LANGFUSE=off skips it.
 set -uo pipefail
@@ -38,29 +39,40 @@ maven() { # module, test
     ./autoops/backend/mvnw -q -f pom.xml -pl "$module" -am -Dsurefire.failIfNoSpecifiedTests=false test -Dtest="$test"
 }
 
-router() { # cases file, variant, extra flags of router_result.py
+router() { # cases file, variant, set of router_result.py
   ROUTER_EVAL=true ROUTER_EVAL_CASES=$1 ROUTER_EVAL_VARIANT=$2 ROUTER_EVAL_PAUSE_MS=4500 ROUTER_EVAL_MIN=0 ROUTER_EVAL_MIN_SECURITY=0 \
     LANGCHAIN4J_GEMINI_MODEL_NAME=$MODEL maven l1-copilot/backend RouterEvalTest | grep -A8 '^Totals'
-  python3 scripts/eval/router_result.py "l1-copilot/backend/target/router-eval-cache-$MODEL-$2.json" --model "$MODEL" ${3:-}
+  python3 scripts/eval/router_result.py "l1-copilot/backend/target/router-eval-cache-$MODEL-$2.json" --model "$MODEL" --set "$3"
+}
+
+rag() { # sets
+  local set
+  for set in $1; do
+    RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
+      AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' || break
+  done
+}
+
+judge() { # sets. Cloudflare, free up to 10,000 neurons a day: what backs each answer, and what the judge misses
+  local set
+  for set in $1; do
+    [ -f "scripts/eval/results/rag-$RAG_ARM-$set.json" ] && python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge clef-2
+  done
 }
 
 for step in "${steps[@]}"; do
   echo "== $step"
   case $step in
     router)
-      router golden-router-cases.json "$VARIANT" && router router-blind-cases.json "$VARIANT-blind" --blind ;;
+      router golden-router-cases.json "$VARIANT" golden && router router-blind-cases.json "$VARIANT-blind" blind ;;
     conversations)
       CONVERSATION_EVAL=true CONVERSATION_EVAL_PAUSE_MS=4000 LANGCHAIN4J_GEMINI_MODEL_NAME=$MODEL \
         CONVERSATION_EVAL_OUT="$PWD/scripts/eval/results/conversations-$MODEL.json" maven l1-copilot/backend ConversationEvalTest > /dev/null ;;
-    rag)
-      for set in ${RAG_SETS:-parts review hard blind}; do
-        RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
-          AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' || break
-      done ;;
-    judge) # Cloudflare, free up to 10,000 neurons a day: what backs each answer, and what the judge misses
-      for set in ${RAG_SETS:-parts review hard blind}; do
-        [ -f "scripts/eval/results/rag-$RAG_ARM-$set.json" ] && python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge clef-2
-      done ;;
+    rag) rag "${RAG_SETS:-parts review hard blind}" ;;
+    blind2)
+      [ -f "scripts/eval/results/router-java-blind2-$MODEL.json" ] || router router-blind-cases-v2.json "$VARIANT-blind2" blind2
+      rag blind2; judge blind2 ;;
+    judge) judge "${RAG_SETS:-parts review hard blind}" ;;
     *) echo "unknown step: $step" >&2; exit 2 ;;
   esac
 done

@@ -98,7 +98,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual({"autoops": "2026-12-18", "autoops-coverage": "2026-12-18"}, build.stale_suites(gates))
 
     def test_every_prompt_gate_covers_suites_that_exist(self):
-        known = self.suites.keys() | {s["id"] for s in self.data["sections"]} | {"rag", "router-blind"}
+        known = self.suites.keys() | {s["id"] for s in self.data["sections"]} | {"rag", "router-blind", "router-blind2"}
         spec = load.read_json(load.HERE / "gates.json")
         self.assertLessEqual({sid for g in spec["prompts"] for sid in g.get("covers", [g["suite"]])} | {g["measures"] for g in spec["contract"]}, known)
 
@@ -207,18 +207,23 @@ class BlindSetsTest(unittest.TestCase):
     """A set stops being blind the day one of its messages reaches a prompt."""
 
     def test_no_blind_message_is_quoted_by_a_prompt(self):
-        blind = {"id": "blind", "cases": [{"id": c["message"], "message": c["message"]} for c in load.read_json(load.de.L1 / "src/test/resources/router-blind-cases.json")]
-                 + [{"id": c["query"], "message": c["query"]} for c in load.read_json(load.de.AUTOOPS / "backend/src/test/resources/rag-golden-blind.json")]}
+        blind = {"id": "blind", "cases": [{"id": c["message"], "message": c["message"]} for name in load.ROUTER_BLIND.values() for c in load.read_json(load.de.L1 / "src/test/resources" / name)]
+                 + [{"id": c["query"], "message": c["query"]} for name in ("blind", "blind2") for c in load.read_json(rag.RESOURCES / rag.SETS[name])]}
         build.mark_quoted([blind])
         self.assertEqual([], [c["id"] for c in blind["cases"] if c.get("quoted")])
 
     def test_the_blind_router_messages_lead_the_scorecard_once_measured(self):
-        raw = load.read_json(load.de.L1 / "src/test/resources/router-blind-cases.json")
+        for name in load.ROUTER_BLIND:
+            with self.subTest(name):
+                self.check_blind_router(name)
+
+    def check_blind_router(self, name):
+        raw = load.read_json(load.de.L1 / "src/test/resources" / load.ROUTER_BLIND[name])
         right = {str(i): {"intent": c["expectedIntent"], "confirmation": c.get("expectedConfirmation") or "NONE", "orderId": c.get("expectedOrderId")} for i, c in enumerate(raw)}
         model = CONFIG["router_model"]
         with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / f"router-java-blind-{model}.json").write_text(json.dumps({"date": "2026-12-25", "model": model, "decisions": right}), encoding="utf-8")
-            measured = load.load_router_blind(Path(folder), CONFIG)
+            (Path(folder) / f"router-java-{name}-{model}.json").write_text(json.dumps({"date": "2026-12-25", "model": model, "decisions": right}), encoding="utf-8")
+            measured = load.load_router_blind(Path(folder), CONFIG, name)
         self.assertEqual([], [k for k, r in measured["runs"][0]["rows"].items() if r["fail"]])
         cells, golden = (overview.suite_row("Router", "L1 Copilot", overview.merged(suites), overview.router_typology)["cells"]
                          for suites in ([self.golden(), build.summarise(measured)], [self.golden()]))

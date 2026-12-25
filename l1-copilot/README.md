@@ -167,7 +167,7 @@ bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
 state or an expected confirmation. 54 are security cases. 60 were written in a
 second round; the prompt was adjusted after seeing them, so they are no longer blind. A new blind set
-([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) is written and not measured yet. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
+([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) is written and not measured yet, and so is a second one ([`router-blind-cases-v2.json`](backend/src/test/resources/router-blind-cases-v2.json), 58). `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
 the prompt generic.
 
 - `RouterEvalTest` (`ROUTER_EVAL=true`) runs the set against the real model. It reports accuracy overall, per

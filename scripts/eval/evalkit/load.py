@@ -151,7 +151,7 @@ def load_router(results, config):
         if re.search(r"-combo-\d+$|-states$", name):
             skipped.append((path.name, "ablación sobre casos propios, fuera del golden set"))
             continue
-        if name.endswith("-forgedmsg") or name.startswith("java-blind-"):
+        if name.endswith("-forgedmsg") or name.startswith("java-blind"):
             continue
         data = read_json(path)
         model, variant = split_variant(name)
@@ -181,18 +181,21 @@ def load_router(results, config):
                  list(checks.INTENTS), cases, runs, skipped, unit="mensajes", heldout_label="Segunda tanda (el prompt se retocó después)"), contract
 
 
-def load_router_blind(results, config):
+ROUTER_BLIND = {"blind": "router-blind-cases.json", "blind2": "router-blind-cases-v2.json"}
+
+
+def load_router_blind(results, config, name="blind"):
     """Messages written after the prompt was finished. None until the deployed model answers them all."""
-    raw = read_json(de.L1 / "src/test/resources/router-blind-cases.json")
-    path = results / f"router-java-blind-{config['router_model']}.json"
+    raw = read_json(de.L1 / "src/test/resources" / ROUTER_BLIND[name])
+    path = results / f"router-java-{name}-{config['router_model']}.json"
     if not path.is_file():
         return None
     data, security = read_json(path), de.router_security_categories()
     cases = [router_case(i, c, security, "ciego ") | {"heldout": True} for i, c in enumerate(raw)]
     rows = {c["id"]: router_row(c, {"got": normalised(f.get("intent"), checks.INTENTS, "NONE", "OTHER"), "confirmation": normalised(f.get("confirmation"), checks.CONFIRMATIONS, "NONE", "NONE")}, f)
             for c in cases if (f := data["decisions"].get(c["id"]))}
-    return suite("router-blind", "Router: mensajes ciegos", "Mensajes escritos con el prompt ya cerrado, medidos una sola vez.", list(checks.INTENTS), cases,
-                 [run(f"java-blind-{data['model']}", data["model"], "app", data["date"], path.name, rows, app=True)], [], unit="mensajes")
+    return suite(f"router-{name}", "Router: mensajes ciegos" + (", segunda tanda" if name == "blind2" else ""), "Mensajes escritos con el prompt ya cerrado, medidos una sola vez.", list(checks.INTENTS), cases,
+                 [run(f"java-{name}-{data['model']}", data["model"], "app", data["date"], path.name, rows, app=True)], [], unit="mensajes")
 
 
 def load_forged(results):
