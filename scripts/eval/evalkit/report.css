@@ -46,6 +46,9 @@ tr.on td { background: rgb(var(--right) / .1); }
 .tag.app { border-color: var(--accent); color: var(--accent); }
 .ok, .ko { font-weight: 600; white-space: nowrap; }
 .ok { color: var(--good); } .ko { color: var(--bad); }
+.wait { font-weight: 600; color: var(--ink) !important; } td .wait { white-space: nowrap; }
+.stale { border: 1px solid var(--s2); border-left-width: 5px; border-radius: 6px; background: var(--surface); padding: 10px 14px; margin: 0 0 20px; max-width: 90ch; }
+.tag.old { border-color: var(--s2); } .heat.old, .swatch.old { background: repeating-linear-gradient(135deg, var(--line) 0 4px, transparent 4px 9px); color: var(--muted); }
 .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 0 0 20px; }
 label { font-size: 14px; max-width: 100%; }
 select, button.plain { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; max-width: 100%; }

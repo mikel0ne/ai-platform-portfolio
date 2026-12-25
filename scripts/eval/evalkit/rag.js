@@ -11,7 +11,7 @@ function ragPage() {
   if (!last) return html`<h1 class="title">${PAGES.rag}</h1><p class="lead">Todavía no hay mediciones.</p>`;
   ragView.arm = runs.some(r => r.arm === ragView.arm) ? ragView.arm : last.arm;
   const chosen = runs.find(r => r.arm === ragView.arm), sets = [...new Set(D.rag.runs.map(r => r.set))];
-  return html`<h1 class="title">${D.story.rag.title}</h1><p class="lead">${D.story.rag.lead}</p>
+  return html`<h1 class="title">${D.story.rag.title}</h1><p class="lead">${D.story.rag.lead}</p>${oldRun("rag")}
     <div class="bar"><div class="seg" role="group" aria-label="Conjunto de preguntas">${sets.map(s => html`<button data-set="${s}" ${s === ragView.set ? new Html('aria-pressed="true"') : ""}>${D.rag.runs.find(r => r.set === s).setLabel}</button>`)}</div></div>
     ${stageTable(runs)}${ragMatrix(chosen, runs)}${rankingTable()}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
 }

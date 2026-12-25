@@ -11,6 +11,7 @@ THEMES = {
              "hit": "#2a5f9e", "miss": "#e25a5a"}}
 COMPONENTS = {"Juez de seguridad": "Safety judge", "Router de intención": "Intent router", "Verificador": "Verifier", "Responder": "Reply writer", "Redactor de incidencias": "Ticket drafter",
               "Evaluador de fragmentos": "Chunk grader", "Respuesta con documentos (RAG)": "Final RAG answer"}
+OLD_PROMPT = "the prompt changed after this run, so these figures describe the previous version."
 COLUMNS = {"normal": ("Normal", "requests"), "hard": ("Messy", "input"), "attack": ("Attacks", ""), "stop": ("Knows when", "to stop"), "format": ("Output", "format")}
 STAGE_NAMES = {"first": ("Ranked", "first"), "found": ("In the", "top 5"), "kept": ("Reaches", "the writer"), "complete": ("All sections", "found"), "trusted": ("Confident", "enough"), "facts": ("Right", "facts"),
                "grounded": ("All claims", "backed*"), "cited": ("Cites the", "source")}
@@ -35,6 +36,9 @@ def percent(rate):
 def cell(theme, x, y, width, height, figure):
     if not figure or not figure["n"]:
         return f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{theme["none"]}"/>'
+    if figure.get("old"):
+        return (f'<rect x="{x + .5}" y="{y + .5}" width="{width - 1}" height="{height - 1}" rx="5" fill="{theme["none"]}" stroke="{theme["muted"]}" stroke-dasharray="4 3"/>'
+                + text(x + width / 2, y + height / 2 + 1, percent(figure["rate"]), theme["muted"], 16, 400, "middle") + text(x + width / 2, y + height / 2 + 16, f"{figure['hits']}/{figure['n']}", theme["muted"], 11.5, 400, "middle"))
     fill, ink = shade(theme, figure["rate"])
     faded = f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="5" fill="{theme["bg"]}" opacity=".3"/>' if figure["n"] < FEW else ""
     ink = theme["ink"] if faded else ink
@@ -77,9 +81,10 @@ def scorecard(data, theme):
     rows, app = [], None
     for r in data["scorecard"]["rows"]:
         detail = (r["model"] or "not measured").replace(" y ", ", ")
-        rows.append((r["app"] if r["app"] != app else None, COMPONENTS[r["component"]], detail, r["cells"]))
+        name = COMPONENTS[r["component"]] + (" ⚠" if r["pending"] else "")
+        rows.append((r["app"] if r["app"] != app else None, name, detail, {k: {**f, "old": True} for k, f in r["cells"].items()} if r["pending"] else r["cells"]))
         app = r["app"]
-    return matrix(theme, "Accuracy of every deployed component by type of test", list(COLUMNS.items()), rows, 250, 118, ("Where a component has 10 or more blind cases, only those count. Fewer than 10 cases (faded): only a hint.", "Empty cells: the question does not apply to that component."))
+    return matrix(theme, "Accuracy of every deployed component by type of test", list(COLUMNS.items()), rows, 250, 118, ("Where a component has 10 or more blind cases, only those count. Fewer than 10 cases (faded): only a hint.", "Empty cells: the question does not apply to that component.", *([f"⚠ Pending re-measurement: {OLD_PROMPT}"] if data["stale"] else [])))
 
 
 def rag_stages(data, theme):
@@ -90,7 +95,7 @@ def rag_stages(data, theme):
         rows.append((labels[r["set"]] if r["set"] != group else None, ARMS[r["arm"]], f"{r['stats']['n']} questions", figures))
         group = r["set"]
     columns = [*STAGE_NAMES.items(), ("abstention", ("Admits it", "doesn't know"))]
-    return matrix(theme, "Where a question is lost in the RAG pipeline, version by version", columns, rows, 130, 96, ("* Decided by an LLM judge, not yet checked against human labels. The rest is code against the label of each case.",))
+    return matrix(theme, "Where a question is lost in the RAG pipeline, version by version", columns, rows, 130, 96, ("* Decided by an LLM judge, not yet checked against human labels. The rest is code against the label of each case.", *([f"⚠ Pending re-measurement: {OLD_PROMPT}"] if "rag" in data["stale"] else [])))
 
 
 def layers(data, theme):
@@ -105,6 +110,9 @@ def layers(data, theme):
         y += 27
     out.append(f'<rect x="8" y="{y + 9}" width="14" height="14" rx="3" fill="{theme["hit"]}"/>' + text(29, y + 21, "handled correctly", theme["muted"], 12.5)
                + f'<rect x="150" y="{y + 9}" width="14" height="14" rx="3" fill="{theme["miss"]}"/>' + text(171, y + 21, "wrong decision", theme["muted"], 12.5))
+    if {"router", "safety"} & data["stale"].keys():
+        y += 24
+        out.append(text(8, y + 21, f"⚠ Pending re-measurement: {OLD_PROMPT}", theme["muted"], 12.5))
     return canvas(theme, width, y + 34, "Attacks on the router, one square per message, with and without the safety judge in front", "".join(out))
 
 
@@ -143,10 +151,13 @@ def confusions(data, theme):
         if run is None:
             continue
         stats = run["stats"]["all"]
-        body, y, wide = confusion(theme, f"{name} · {run['model']} · {stats['hits']}/{stats['n']}", stats["confusion"], suite["labels"], y)
+        body, y, wide = confusion(theme, f"{name} · {run['model']} · {stats['hits']}/{stats['n']}{' · ⚠ previous prompt' if key in data['stale'] else ''}", stats["confusion"], suite["labels"], y)
         out.append(body)
         width, y = max(width, wide), y + 18
     out.append(text(8, y + 6, "Rows: expected answer (number of cases). Columns: what the model answered. Blue on the diagonal, red elsewhere.", theme["muted"], 12.5))
+    if any(key in data["stale"] for key, _ in CONFUSIONS):
+        y += 18
+        out.append(text(8, y + 6, f"⚠ Pending re-measurement: {OLD_PROMPT}", theme["muted"], 12.5))
     return canvas(theme, width, y + 20, "Confusion matrices of the router, the safety judge and the verifier", "".join(out))
 
 

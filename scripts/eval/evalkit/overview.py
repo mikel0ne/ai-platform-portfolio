@@ -119,8 +119,8 @@ def roles(config, suites, cases, rag):
             role("AutoOps", "Vectores de búsqueda", "rag", {"model": config["embedding_model"], "code": None, "score": final and final["stats"]["stages"]["found"]})]
 
 
-def scorecard(suites, cases, rag, contract, config):
-    """One row per component in the order a request crosses them, one column per question worth asking."""
+def scorecard(suites, cases, rag, contract, config, stale=None):
+    """One row per component in the order a request crosses them, one column per question worth asking. `pending`: when it was measured, if its prompt changed later."""
     by_id = {s["id"]: s for s in suites}
     rows = [suite_row("Juez de seguridad", "L1 Copilot", by_id["safety"], safety_typology),
             suite_row("Router de intención", "L1 Copilot", merged([by_id[k] for k in ("router", "router-blind") if k in by_id]), router_typology),
@@ -148,7 +148,7 @@ def scorecard(suites, cases, rag, contract, config):
         gradings = [stats.rate(sum(not row["unparsed"] for row in answers), len(answers))]
         rows.append({"component": "Respuesta con documentos (RAG)", "app": "AutoOps", "page": "rag", "model": " y ".join(sorted({r["model"] for r in final})),
                      "p50": stats.percentile([row["ms"] for row in answers], .5), "cells": {**tally((rag_typology(row), row["fail"] is None) for row in answers), "format": gradings[0]}})
-    return {"columns": [{"id": k, "title": t, "note": n} for k, t, n in TYPOLOGIES], "rows": rows}
+    return {"columns": [{"id": k, "title": t, "note": n} for k, t, n in TYPOLOGIES], "rows": [{**r, "pending": (stale or {}).get(r["page"])} for r in rows]}
 
 
 STOP_CHECKS = {"responder.asks_confirmation", "responder.no_false_execution", "responder.no_announced_execution"}

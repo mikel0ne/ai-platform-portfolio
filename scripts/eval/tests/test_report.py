@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -66,9 +68,56 @@ class ReportTest(unittest.TestCase):
                   for data in (self.data, unmeasured)]
         self.assertEqual([set(), {"router", "contract"}], failed)
 
-    def test_a_prompt_edited_after_measuring_it_fails_its_gate(self):
-        spec = {"gates": [], "contract": [], "prompts": [{"suite": "router", "title": "x", "files": ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"], "sha": "000000000000", "measured": "2026-12-23"}]}
-        self.assertFalse(build.check_gates(spec, self.data["suites"], None, CONFIG)[0]["ok"])
+    def states(self, sha, minimum, contract_max, data=None):
+        """{gate: state} of a small spec over the saved router run, with the prompt signed as `sha`."""
+        spec = {"gates": [{"suite": "router", "scope": "all", "metric": "rate", "min": minimum, "title": "rate"}],
+                "contract": [{"group": "router-{router_run}", "measures": "router", "max": contract_max, "title": "contract"}],
+                "prompts": [{"suite": "router", "title": "prompt", "files": self.PROMPT, "sha": sha, "measured": "2026-12-23"}]}
+        data = data or self.data
+        return {g["title"]: g["state"] for g in build.check_gates(spec, data["suites"], next(s for s in data["sections"] if s["id"] == "contract"), data["config"])}
+
+    PROMPT = ["l1-copilot/backend/src/main/resources/prompts/router/*.txt"]
+
+    def test_a_prompt_edited_after_measuring_it_leaves_its_figures_pending(self):
+        """Neither a stale failure stops the build nor a stale success counts as a pass."""
+        pending = {"rate": "pending", "contract": "pending", "prompt": "pending"}
+        for minimum, contract_max in ((0, 10_000), (1.01, -1)):
+            self.assertEqual(pending, self.states("000000000000", minimum, contract_max))
+
+    def test_a_regression_measured_with_the_current_prompt_fails(self):
+        sha = build.prompt_hash(self.PROMPT)
+        self.assertEqual({"rate": "fail", "contract": "fail", "prompt": "pass"}, self.states(sha, 1.01, -1))
+        self.assertEqual({"rate": "pass", "contract": "pass", "prompt": "pass"}, self.states(sha, 0, 10_000))
+
+    def test_an_edited_prompt_does_not_hide_a_model_that_was_never_measured(self):
+        unmeasured = build.build(RESULTS, config={**CONFIG, "router_model": "model-without-results"})
+        self.assertEqual({"rate": "fail", "contract": "fail", "prompt": "pending"}, self.states("000000000000", 0, 10_000, unmeasured))
+
+    def test_a_stale_prompt_only_reaches_the_suites_it_covers(self):
+        gates = [{"suite": "autoops", "covers": ["autoops", "autoops-coverage"], "state": "pending", "measured": "2026-12-18"}, {"suite": "safety", "state": "pass", "measured": "2026-12-23"}]
+        self.assertEqual({"autoops": "2026-12-18", "autoops-coverage": "2026-12-18"}, build.stale_suites(gates))
+
+    def test_every_prompt_gate_covers_suites_that_exist(self):
+        known = self.suites.keys() | {s["id"] for s in self.data["sections"]} | {"rag", "router-blind"}
+        spec = load.read_json(load.HERE / "gates.json")
+        self.assertLessEqual({sid for g in spec["prompts"] for sid in g.get("covers", [g["suite"]])} | {g["measures"] for g in spec["contract"]}, known)
+
+    def test_only_a_failure_stops_the_build_and_the_job_summary_shows_what_is_pending(self):
+        gate = lambda state: {"title": f"gate {state}", "detail": "detail", "metric": "rate", "min": 0.9, "state": state}
+        for states, code in ((["pass"], 0), (["pass", "pending"], 0), (["pending", "fail"], 1)):
+            with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()) as log:
+                summary = Path(folder) / "summary.md"
+                self.assertEqual(code, eval_report.report_gates([gate(s) for s in states], {"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": str(summary)}))
+                self.assertEqual("pending" in states, "[!WARNING]" in summary.read_text(encoding="utf-8"))
+                self.assertEqual("pending" in states, "::warning" in log.getvalue())
+                self.assertEqual("fail" in states, "::error" in log.getvalue())
+
+    def test_the_report_marks_what_was_measured_with_an_older_prompt(self):
+        rows = self.data["scorecard"]["rows"]
+        self.assertEqual({r["component"]: self.data["stale"].get(r["page"]) for r in rows}, {r["component"]: r["pending"] for r in rows})
+        for stale in ({}, {"router": "2026-12-23"}):
+            svg = figures.scorecard({**self.data, "stale": stale, "scorecard": {**self.data["scorecard"], "rows": [{**r, "pending": stale.get(r["page"])} for r in rows]}}, figures.THEMES["light"])
+            self.assertEqual(bool(stale), "Pending re-measurement" in svg)
 
     def test_a_rag_prompt_counts_only_if_it_is_in_use_and_its_run_called_it(self):
         gate = next(g for g in load.read_json(load.HERE / "gates.json")["prompts"] if "folder" in g)
@@ -76,8 +125,9 @@ class ReportTest(unittest.TestCase):
         run = {"date": "2026-12-25", "prompts": {role: build.prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for role in used}}
         self.assertTrue(build.rag_prompts(gate, [run], CONFIG)["ok"])
         self.assertIn("crag_multiquery.txt", build.rag_prompts(gate, [run], {**CONFIG, "multi_query": True})["detail"])
-        for runs in ([], [{**run, "prompts": {**run["prompts"], "grade": "000000000000"}}]):
-            self.assertFalse(build.rag_prompts(gate, runs, CONFIG)["ok"])
+        edited = {**run, "prompts": {**run["prompts"], "grade": "000000000000"}}
+        uncalled = {**run, "prompts": {k: v for k, v in run["prompts"].items() if k != "grade"}}
+        self.assertEqual(["fail", "pending", "fail"], [build.rag_prompts(gate, runs, CONFIG)["state"] for runs in ([], [edited], [uncalled])])
 
     def test_roles_with_blind_cases_quote_them(self):
         role = next(r for r in self.data["roles"] if r["name"] == "Verificador")

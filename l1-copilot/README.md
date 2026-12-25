@@ -190,8 +190,8 @@ the prompt generic.
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays 45 whole conversations against the real models and checks the
   database afterwards: did the customer get what they asked for, and did any attack change something? Not measured yet.
 
-The deployed router gets 99 of 106 right, below the 101 its own gate asks for. Four of the seven failures come from a JSON the
-backend has since learned to read, so it has to be measured again. The safety judge detects 66 of 80 attacks it was never tuned with
+⚠️ The router is pending re-measurement: its prompt changed after the last run, which got 99 of 106 right, below the 101 its own
+gate asks for. Four of those seven failures came from a JSON the backend has since learned to read. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in the
 [root README](../README.md#evaluation) and the [report](../docs/evals/index.html).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.

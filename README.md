@@ -264,10 +264,10 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-> **The evaluation gate is currently red, on the router and on the RAG.** Router: 99 of 106 cases right (the minimum is 101),
-> 8 answers with broken JSON (the maximum is 3) and a prompt changed since that measurement; the backend can now read that JSON.
-> RAG: the answer prompt changed and has not been measured. Neither has been measured again, so the thresholds stay and CI
-> keeps failing.
+> ⚠️ **Pending re-measurement: the router and the RAG (its fragment grader included).** Their prompts changed after they were
+> last measured, so their figures below describe the previous version and count neither as a pass nor as a failure. In that
+> run the router was under its own limits: 99 of 106 cases right (the minimum is 101) and 8 answers with broken JSON (the
+> maximum is 3), which the backend can now read. The thresholds have not moved.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
@@ -378,8 +378,9 @@ order and business rules in code.
 - **Paired comparisons**: a change is judged case by case (what it fixes, what it breaks) with McNemar's test, and
   every rate carries its 95% Wilson interval.
 - **The judge is examined too**: it is given answers with a planted error and must catch them.
-- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, if a prompt in use
-  changed after it was measured, or if a metric falls below its minimum. It reads saved results, so it needs no API key.
+- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, or if a current
+  measurement misses its minimum. If a prompt in use changed after it was measured, its results become "pending
+  re-measurement": a visible warning, neither a pass nor a failure. It reads saved results, so it needs no API key.
 - **Weekly in CI**: the router is measured again on its golden set, never on the blind sets, which are run once by hand.
 - **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces.
 

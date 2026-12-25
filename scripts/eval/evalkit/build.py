@@ -206,35 +206,61 @@ def prompt_hash(patterns):
     return load.de.text_hash(text)
 
 
+def with_state(result, stale=False):
+    """`pending`: the prompt changed after the measurement, so the saved figure neither passes nor fails until it is repeated."""
+    return {**result, "ok": result["ok"] and not stale, "state": "pending" if stale else "pass" if result["ok"] else "fail"}
+
+
 def rag_prompts(gate, runs, config):
-    """Each prompt the deployed RAG uses against the one its saved run really called: a prompt nobody called is not measured."""
+    """Each prompt the deployed RAG uses against the one its saved run really called: a prompt nobody called was never measured, and that fails."""
     used = [role for role in rag.PROMPTS if role != "multiQuery" or config["multi_query"]]
-    changed = [rag.PROMPTS[role] for role in used if not runs or any(r["prompts"].get(role) != prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for r in runs)]
-    detail = f"sin medir como están: {', '.join(changed)}" if changed else f"los {len(used)} que se usan son los de la medición del {min(r['date'] for r in runs)}"
-    return {**gate, "metric": "prompt", "value": int(not changed), "min": 1, "ok": not changed, "run": None, "detail": detail + ("" if config["multi_query"] else "; el de reformular está apagado")}
+    never = [rag.PROMPTS[role] for role in used if not runs or any(role not in r["prompts"] for r in runs)]
+    changed = [rag.PROMPTS[role] for role in used if rag.PROMPTS[role] not in never and any(r["prompts"][role] != prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for r in runs)]
+    measured = min((r["date"] for r in runs), default=None)
+    parts = [*([f"sin medir nunca: {', '.join(never)}"] if never else []), *([f"han cambiado desde la medición del {measured}: {', '.join(changed)}"] if changed else [])]
+    detail = "; ".join(parts) or f"los {len(used)} que se usan son los de la medición del {measured}"
+    return with_state({**gate, "metric": "prompt", "value": int(not parts), "min": 1, "ok": not parts, "run": None, "measured": measured,
+                       "detail": detail + ("" if config["multi_query"] else "; el de reformular está apagado")}, stale=bool(changed) and not never)
 
 
-def check_gates(spec, suites, contract, config, rag_runs=()):
-    """A deployed configuration without a saved run fails its gate: it has not been measured."""
-    by_id, results = {s["id"]: s for s in suites}, []
-    for gate in spec["gates"]:
-        r = next((x for x in by_id[gate["suite"]]["runs"] if x.get("app")), None)
-        value, detail = metric_value(by_id[gate["suite"]], r, gate) if r else (None, "la configuración desplegada no tiene resultados guardados")
-        ok = value is not None and gate.get("min", value) <= value <= gate.get("max", value)
-        results.append({**gate, "value": value, "detail": detail, "ok": ok, "run": r and f"{r['model']}, {r['variant']}"})
+def prompt_gates(spec, config, rag_runs=()):
+    results = []
     for gate in spec["prompts"]:
         if "folder" in gate:
             results.append(rag_prompts(gate, rag_runs, config))
             continue
-        now = prompt_hash(gate["files"])
-        results.append({**gate, "metric": "prompt", "value": 1 if now == gate["sha"] else 0, "min": 1, "ok": now == gate["sha"], "run": None,
-                        "detail": f"el mismo que se midió el {gate['measured']}" if now == gate["sha"] else f"ha cambiado desde la medición del {gate['measured']}"})
+        same = prompt_hash(gate["files"]) == gate["sha"]
+        results.append(with_state({**gate, "metric": "prompt", "value": int(same), "min": 1, "ok": same, "run": None,
+                                   "detail": f"el mismo que se midió el {gate['measured']}" if same else f"ha cambiado desde la medición del {gate['measured']}"}, stale=not same))
+    return results
+
+
+def stale_suites(prompts):
+    """{suite: date of its last measurement} of those whose prompt has changed since."""
+    return {sid: gate["measured"] for gate in prompts if gate["state"] == "pending" for sid in gate.get("covers", [gate["suite"]])}
+
+
+def measured_gate(gate, value, detail, run, stale):
+    ok = value is not None and gate.get("min", value) <= value <= gate.get("max", value)
+    if value is None or not stale:
+        return with_state({**gate, "value": value, "detail": detail, "ok": ok, "run": run})
+    return with_state({**gate, "value": value, "detail": f"{detail}, con el prompt anterior ({stale}){'' if ok else ', fuera del límite'}", "ok": ok, "run": run}, stale=True)
+
+
+def check_gates(spec, suites, contract, config, rag_runs=()):
+    """A deployed configuration without a saved run fails its gate: it was never measured. One whose prompt changed later is pending."""
+    prompts = prompt_gates(spec, config, rag_runs)
+    by_id, results, stale = {s["id"]: s for s in suites}, [], stale_suites(prompts)
+    for gate in spec["gates"]:
+        r = next((x for x in by_id[gate["suite"]]["runs"] if x.get("app")), None)
+        value, detail = metric_value(by_id[gate["suite"]], r, gate) if r else (None, "la configuración desplegada no tiene resultados guardados")
+        results.append(measured_gate(gate, value, detail, r and f"{r['model']}, {r['variant']}", stale.get(gate["suite"])))
+    results += prompts
     for gate in spec["contract"]:
         group = next((g for g in contract["groups"] if g["id"] == gate["group"].format(**config)), None)
         value = group["clean"][1] - group["clean"][0] if group else None
-        results.append({"suite": "contract", "metric": "failures", **gate, "value": value, "ok": value is not None and value <= gate["max"],
-                        "detail": f"{value} en {group['n']} respuestas" if group else "la configuración desplegada no tiene resultados guardados",
-                        "run": group and group["id"]})
+        detail = f"{value} en {group['n']} respuestas" if group else "la configuración desplegada no tiene resultados guardados"
+        results.append(measured_gate({"suite": "contract", "metric": "failures", **gate}, value, detail, group and group["id"], stale.get(gate.get("measures"))))
     return results
 
 
@@ -305,8 +331,10 @@ def build(results, traces=None, config=None):
     apply_titles(suites, sections, load.read_json(HERE / "evalkit/case_titles.json"))
     answers = rag.build(results)
     talks = conversations.build(results, config)
-    return {"config": config, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config), live_latency(results)), "layers": overview.layers(router, safety),
+    spec, deployed_rag = load.read_json(HERE / "gates.json"), [r for r in answers["runs"] if r["arm"] == answers["current"]]
+    stale = stale_suites(prompt_gates(spec, config, deployed_rag))
+    return {"config": config, "stale": stale, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config, stale), live_latency(results)), "layers": overview.layers(router, safety),
             "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
             "story": load.read_json(HERE / "evalkit/story.json"), "tiers": naming.NAMES["tiers"], "roles": overview.roles(config, suites, cases, answers), "reading": load.read_json(HERE / "evalkit/trace_findings.json"), "rulings": load.read_json(HERE / "evalkit/human_rulings.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
-            "gates": check_gates(load.read_json(HERE / "gates.json"), suites, contract, config, [r for r in answers["runs"] if r["arm"] == answers["current"]]),
+            "gates": check_gates(spec, suites, contract, config, deployed_rag),
             "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers, talks)}

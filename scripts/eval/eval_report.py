@@ -4,10 +4,11 @@
   python scripts/eval/eval_report.py                                  # out/report.html
   python scripts/eval/generations_export.py && python scripts/eval/eval_report.py --traces out/generations.json
   python scripts/eval/eval_report.py --publish                        # docs/evals/index.html and the figures of the README
-  python scripts/eval/eval_report.py --gate                           # exit 1 if the deployed configuration misses a threshold
+  python scripts/eval/eval_report.py --gate                           # exit 1 if the deployed configuration misses a threshold; a prompt changed since its measurement only warns
 """
 import argparse
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,6 +32,35 @@ def limit_text(gate):
     return f"mínimo {gate['min']}" if "min" in gate else f"máximo {gate['max']}"
 
 
+STATES = {"pass": "PASA ", "pending": "PENDIENTE DE VOLVER A MEDIR", "fail": "FALLA"}
+
+
+def job_summary(gates):
+    """What the run page of GitHub Actions shows, so that a green job cannot hide what is waiting for a measurement."""
+    marks = {"fail": "❌ Falla", "pending": "⚠️ Pendiente de volver a medir", "pass": "✅ Pasa"}
+    count = {state: sum(g["state"] == state for g in gates) for state in marks}
+    lines = ["## Umbrales de las evaluaciones", "", f"{count['pass']} pasan, {count['pending']} pendientes de volver a medir, {count['fail']} fallan.", ""]
+    if count["pending"]:
+        lines += ["> [!WARNING]", "> Hay prompts que han cambiado desde su última medición. Sus cifras guardadas no son las de la configuración actual: ni pasan ni fallan.", ""]
+    lines += ["| Estado | Umbral | Detalle |", "|---|---|---|"]
+    lines += [f"| {marks[state]} | {g['title']} | {g['detail']} ({limit_text(g)}) |" for state in marks for g in gates if g["state"] == state]
+    return "\n".join(lines) + "\n"
+
+
+def report_gates(gates, environment=os.environ):
+    """Exit code of the gate: only a failure stops the build."""
+    if environment.get("GITHUB_ACTIONS") == "true":
+        # One annotation per state: GitHub drops the ones after the tenth of a step.
+        for state, level in (("fail", "error"), ("pending", "warning")):
+            titles = [g["title"] for g in gates if g["state"] == state]
+            if titles:
+                print(f"::{level} title={STATES[state].capitalize()}::{'; '.join(titles)}")
+    if environment.get("GITHUB_STEP_SUMMARY"):
+        with open(environment["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write(job_summary(gates))
+    return int(any(g["state"] == "fail" for g in gates))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -43,11 +73,10 @@ def main():
     if args.publish and args.traces:
         parser.error("the published report cannot hold real conversations")
     data = build.build(args.results, load.read_json(args.traces) if args.traces else None)
-    failed = [g for g in data["gates"] if not g["ok"]]
     for g in data["gates"]:
-        print(f"{'PASA ' if g['ok'] else 'FALLA'} {g['title']}: {g['detail']} ({limit_text(g)})")
+        print(f"{STATES[g['state']]} {g['title']}: {g['detail']} ({limit_text(g)})")
     if args.gate:
-        sys.exit(1 if failed else 0)
+        sys.exit(report_gates(data["gates"]))
     data["generated"] = datetime.now().strftime("%Y-%m-%d %H:%M")
     if args.publish:
         args.out = DOCS / "evals/index.html"

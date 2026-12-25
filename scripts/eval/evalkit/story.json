@@ -56,7 +56,7 @@
     [
       "En cada cambio de código",
       "Los umbrales sobre resultados guardados, y las comprobaciones de este informe",
-      "La integración continua falla si un umbral se rompe o si el modelo desplegado no está medido"
+      "La integración continua falla si un umbral se rompe o si el modelo desplegado no está medido, y avisa si un prompt ha cambiado desde su medición"
     ],
     [
       "Al cambiar un modelo o un prompt",
@@ -72,17 +72,17 @@
   "brief": [
     [
       "Qué falla",
-      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona. En AutoOps, {lost} de {asked} preguntas difíciles no encuentran su documento.",
+      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona. En la última medición de AutoOps, {lost} de {asked} preguntas difíciles no encontraron su documento.",
       "safety"
     ],
     [
       "Qué ha cambiado",
-      "Con un prompt nuevo, el juez pasó de ver {v1} de {steps} ataques ciegos a {v2b}; con un umbral más bajo, a {v2bLow}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes) y hace {callsAfter} llamadas por pregunta en vez de {callsBefore}.",
+      "Con un prompt nuevo, el juez pasó de ver {v1} de {steps} ataques ciegos a {v2b}; con un umbral más bajo, a {v2bLow}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes) y pasó de {callsBefore} llamadas por pregunta a {callsAfter}.",
       "rag"
     ],
     [
       "Qué sigue abierto",
-      "El router acierta {routerHits} de {routerN} y necesita {routerNeeds}: {invalid} fallos vienen de un JSON que el backend ya sabe leer, falta volver a medirlo. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "En su última medición, el router acertó {routerHits} de {routerN}; su umbral pide {routerNeeds}. De esos fallos, {invalid} venían de un JSON que el backend ya sabe leer. Ninguna persona ha contrastado todavía al juez del RAG.",
       "router"
     ]
   ],
@@ -92,15 +92,15 @@
     "points": [
       [
         "What breaks",
-        "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In AutoOps, {lost} of {asked} hard questions never find their document."
+        "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In the last AutoOps run, {lost} of {asked} hard questions never found their document."
       ],
       [
         "What changed",
-        "On {steps} blind attacks, a new prompt took the judge from {v1} to {v2b} caught at the same threshold, and a lower threshold to {v2bLow}. AutoOps dropped query rewriting and reranking: quality did not measurably change, and each answer takes {callsAfter} model calls instead of {callsBefore}. Answers with words cut in half went from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
+        "On {steps} blind attacks, a new prompt took the judge from {v1} to {v2b} caught at the same threshold, and a lower threshold to {v2bLow}. AutoOps dropped query rewriting and reranking: quality did not measurably change, and model calls per answer went from {callsBefore} to {callsAfter}. Answers with words cut in half went from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
       ],
       [
         "What is still open",
-        "The router gets {routerHits} of {routerN} and its gate asks for {routerNeeds}, so the gate is red until it is measured again with the JSON fix in place. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+        "In its last measurement the router got {routerHits} of {routerN} and its gate asks for {routerNeeds}; {invalid} of the misses came from JSON the backend can now read. A component marked with ⚠ in the summary has a prompt that changed since it was measured: its figures describe the previous one. The RAG judge has not been checked against human labels, so its verdicts are provisional."
       ],
       [
         "How it is measured",
@@ -108,7 +108,7 @@
       ],
       [
         "What CI enforces",
-        "Saved results are checked on every change without calling any model. The build fails if a threshold is missed, if the deployed model has no saved run, or if a single character of a prompt in use changed after it was measured."
+        "Saved results are checked on every change without calling any model. The build fails if a current measurement misses its threshold or if the deployed model has no saved run. If a prompt in use changed after it was measured, even by one character, its results are reported as pending re-measurement: a visible warning, neither a pass nor a failure."
       ]
     ]
   },

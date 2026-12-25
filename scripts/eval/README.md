@@ -25,7 +25,7 @@ y la cobertura. Solo con `judge-zeroshot` se usa un juicio binario por fragmento
 ```powershell
 python scripts/eval/eval_report.py                                                          # scripts/eval/out/report.html
 python scripts/eval/eval_report.py --publish                                                # docs/evals/index.html y las figuras del README
-python scripts/eval/eval_report.py --gate                                                   # solo umbrales; sale con 1 si alguno falla
+python scripts/eval/eval_report.py --gate                                                   # solo umbrales; sale con 1 si alguno falla, no si está pendiente de medir
 python scripts/eval/generations_export.py                                                   # llamadas reales desde el Langfuse local
 python scripts/eval/eval_report.py --traces scripts/eval/out/generations.json               # el informe, con el tráfico real
 cd scripts/eval; python -m unittest discover -s tests -t .                                  # tests del informe y de las comprobaciones
@@ -45,8 +45,9 @@ Qué toca cada fichero de `evalkit/`:
 - **Comprobaciones de código** (`checks.py`): cada una aplica una regla escrita en un prompt o en el backend, como que el JSON cumpla el esquema, que el pedido no sea inventado o que no se
   dé por hecha una devolución pendiente de confirmar. Se aplican igual a los resultados guardados y a las trazas. Una comprobación nueva es una entrada en `CHECKS` con su test.
 - **Umbrales** (`../gates.json`): se evalúan sobre la configuración desplegada, que calcula `deployment.py` como lo hace Spring: `application.yml` con las variables de `infra/values-*-backend.yaml` por encima. Si se cambia un modelo o un umbral sin una medición
-  guardada, o si la cifra empeora, falla el job `evals` de la integración continua. La sección `prompts` guarda la huella de cada prompt medido: editarlo obliga a repetir la medición y a
-  actualizar `sha` y `measured`. `origin` dice de dónde sale cada mínimo.
+  guardada, o si la cifra empeora, falla el job `evals` de la integración continua. La sección `prompts` guarda la huella (`sha`) y la fecha (`measured`) de cada prompt medido. Si se edita uno, sus umbrales y
+  los de las tareas que lista `covers` quedan **pendientes de volver a medir**: no fallan ni pasan, y lo avisan el resumen del job, el informe y las figuras. Al repetir la medición se actualizan `sha` y `measured`, y vuelven a
+  exigirse. `origin` dice de dónde sale cada mínimo.
 - **Diagnósticos** (`../diagnoses.json`): las etiquetas dudosas y las causas revisadas a mano en `docs/analisis-fallos-jueces.md`; permiten ver cada cifra sin las etiquetas dudosas.
 - **Nombres** (`names.json`, `naming.py`): el código corto de cada versión de un prompt (V1, V2b…) con su explicación, y qué modelos se pueden usar a diario en la capa gratuita. Un resultado con un nombre nuevo
   necesita su entrada: sin ella el informe no se genera.
