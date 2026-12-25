@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.observability;
 
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseTraceAttributesProcessor;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.common.Attributes;

@@ -14,6 +14,8 @@ import io.github.mikel0ne.autoops.rag.WeaviateGateway;
 import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
 import io.github.mikel0ne.autoops.rag.rerank.Reranker;
 import io.github.mikel0ne.autoops.rag.source.SourceDocument;
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
+import io.opentelemetry.api.trace.Tracer;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -64,9 +66,10 @@ final class RagEvalSupport {
         @Bean
         @Primary
         @ConditionalOnProperty("RAG_EVAL_ENDPOINT")
-        ChatModel evalChatModel(Environment environment) {
+        ChatModel evalChatModel(Environment environment, Tracer langfuseTracer) {
             return OpenAiChatModel.builder().baseUrl(environment.getRequiredProperty("RAG_EVAL_ENDPOINT")).apiKey(environment.getRequiredProperty("RAG_EVAL_API_KEY"))
-                    .modelName(environment.getRequiredProperty("autoops.llm.chat-model-name")).temperature(0.0).maxTokens(4000).timeout(Duration.ofSeconds(120)).maxRetries(0).build();
+                    .modelName(environment.getRequiredProperty("autoops.llm.chat-model-name")).temperature(0.0).maxTokens(4000).timeout(Duration.ofSeconds(120)).maxRetries(0)
+                    .listeners(List.of(new LangfuseChatModelListener(langfuseTracer, "eval", true))).build();
         }
 
         // The deployed model behind scripts/eval/rerank_proxy.py, so its scores are saved and a run can be repeated.

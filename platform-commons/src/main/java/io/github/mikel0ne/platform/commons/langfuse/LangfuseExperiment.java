@@ -1,6 +1,8 @@
-package io.github.mikel0ne.l1copilot.observability;
+package io.github.mikel0ne.platform.commons.langfuse;
 
-import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.api.baggage.BaggageBuilder;
 import io.opentelemetry.api.common.AttributeKey;
@@ -8,10 +10,7 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
-import io.opentelemetry.sdk.OpenTelemetrySdk;
 import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.URI;
@@ -29,15 +28,16 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 // An eval run as a Langfuse experiment: the golden set is a dataset and each case a trace marked with the
 // langfuse.experiment.* attributes of the official SDK; Langfuse v4 in events_only mode ignores dataset-run-items.
+// Best effort: if Langfuse fails, the eval goes on without it, because its model calls spend a daily quota.
 @Slf4j
 public final class LangfuseExperiment {
 
-    private static final JsonMapper JSON = new JsonMapper();
+    private static final ObjectMapper JSON = new ObjectMapper();
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final String EXPERIMENT = "langfuse.experiment.";
     private static final AttributeKey<String> VERSION = AttributeKey.stringKey("langfuse.version");
@@ -49,42 +49,48 @@ public final class LangfuseExperiment {
     public record Result(boolean passed, String comment) {
     }
 
-    private final LangfuseProperties properties;
+    public record Connection(boolean enabled, String apiEndpoint, String publicKey, String secretKey,
+                             String environment, String release, boolean captureContent) {
+    }
+
+    private final Connection connection;
     private final Tracer tracer;
-    private final LangfuseScoreGateway scores;
-    private final OpenTelemetrySdk sdk;
+    private final BiConsumer<String, Map<String, Result>> scores;
     private final String dataset;
     private final String runName;
     private final String description;
     private final Map<String, String> runMetadata;
     private final Map<String, Item> items = new HashMap<>();
-    private final HttpClient http = LangfuseScoreGateway.http11Client();
+    // The JDK client offers an h2c upgrade by default and Langfuse answers by closing the connection.
+    private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(5)).build();
+    private boolean enabled;
     private String datasetId;
     private String experimentId;
 
-    public LangfuseExperiment(LangfuseProperties properties, Tracer tracer, LangfuseScoreGateway scores,
-                              OpenTelemetrySdk sdk, String dataset, String description, String runName,
-                              Map<String, String> runMetadata) {
-        this.properties = properties;
+    // `scores` receives the trace id and its results by score name.
+    public LangfuseExperiment(Connection connection, Tracer tracer, BiConsumer<String, Map<String, Result>> scores,
+                              String dataset, String description, String runName, Map<String, String> runMetadata) {
+        this.connection = connection;
         this.tracer = tracer;
         this.scores = scores;
-        this.sdk = sdk;
         this.dataset = dataset;
         this.runName = runName;
         this.description = description;
         this.runMetadata = Map.copyOf(runMetadata);
-        if (enabled()) {
-            JsonNode stored = ensureDataset();
-            datasetId = stored.path("id").asString();
-            experimentId = experimentId(stored.path("projectId").asString(), datasetId, runName);
+        JsonNode stored = connection.enabled() ? ensureDataset() : null;
+        if (stored != null) {
+            datasetId = stored.path("id").asText();
+            experimentId = experimentId(stored.path("projectId").asText(), datasetId, runName);
+            enabled = true;
         }
     }
 
     // Same derivation as the Python SDK, so every resumed session of a run lands in the same experiment.
     static String experimentId(String projectId, String datasetId, String runName) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(JSON.writeValueAsBytes(
-                    List.of("langfuse-experiment-v1", projectId, datasetId, runName)));
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(json(
+                    List.of("langfuse-experiment-v1", projectId, datasetId, runName)).getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest).substring(0, 16);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
@@ -92,7 +98,7 @@ public final class LangfuseExperiment {
     }
 
     public boolean enabled() {
-        return properties.isEnabled() && sdk != null;
+        return enabled;
     }
 
     public String runName() {
@@ -111,21 +117,22 @@ public final class LangfuseExperiment {
         body.put("metadata", metadata);
         HttpResponse<String> response = send("POST", "/dataset-items", body);
         if (!isSuccess(response)) {
-            throw new IllegalStateException("Langfuse rejected dataset item " + itemId + ": " + describe(response));
+            giveUp("dataset item " + itemId, response);
+            return;
         }
-        items.put(itemId, new Item(JSON.writeValueAsString(expectedOutput), JSON.writeValueAsString(metadata)));
+        items.put(itemId, new Item(json(expectedOutput), json(metadata)));
     }
 
     public CaseTrace startCase(String itemId, String traceName, List<String> tags, String input) {
         Span span = tracer.spanBuilder(traceName)
                 .setAttribute(LangfuseAttributes.TRACE_NAME, traceName)
                 .setAttribute(LangfuseAttributes.OBSERVATION_TYPE, LangfuseAttributes.TYPE_CHAIN)
-                .setAttribute(LangfuseAttributes.ENVIRONMENT, properties.environment())
-                .setAttribute(LangfuseAttributes.RELEASE, properties.release())
+                .setAttribute(LangfuseAttributes.ENVIRONMENT, connection.environment())
+                .setAttribute(LangfuseAttributes.RELEASE, connection.release())
                 .setAttribute(LangfuseAttributes.TRACE_TAGS, tags)
                 .setAttribute(VERSION, runMetadata.getOrDefault("model", "unknown"))
                 .startSpan();
-        if (properties.isCaptureContent()) {
+        if (connection.captureContent()) {
             span.setAttribute(LangfuseAttributes.OBSERVATION_INPUT, String.valueOf(input));
         }
         Item item = items.get(itemId);
@@ -134,7 +141,7 @@ public final class LangfuseExperiment {
             experiment.put(EXPERIMENT + "id", experimentId);
             experiment.put(EXPERIMENT + "name", runName);
             experiment.put(EXPERIMENT + "description", description);
-            experiment.put(EXPERIMENT + "metadata", JSON.writeValueAsString(runMetadata));
+            experiment.put(EXPERIMENT + "metadata", json(runMetadata));
             experiment.put(EXPERIMENT + "dataset.id", datasetId);
             experiment.put(EXPERIMENT + "item.id", itemId);
             experiment.put(EXPERIMENT + "item.expected_output", item.expectedOutput());
@@ -143,12 +150,6 @@ public final class LangfuseExperiment {
             experiment.forEach(span::setAttribute);
         }
         return new CaseTrace(span, experiment);
-    }
-
-    public void flush() {
-        if (sdk != null) {
-            sdk.getSdkTracerProvider().forceFlush().join(TIMEOUT.toSeconds(), TimeUnit.SECONDS);
-        }
     }
 
     public final class CaseTrace {
@@ -176,7 +177,7 @@ public final class LangfuseExperiment {
         }
 
         public void complete(String output, Map<String, String> metadata, Map<String, Result> results) {
-            if (properties.isCaptureContent()) {
+            if (connection.captureContent()) {
                 span.setAttribute(LangfuseAttributes.OBSERVATION_OUTPUT, output);
             }
             metadata.forEach((key, value) -> span.setAttribute(LangfuseAttributes.TRACE_METADATA_PREFIX + key,
@@ -186,8 +187,7 @@ public final class LangfuseExperiment {
             if (traceId == null || !enabled()) {
                 return;
             }
-            results.forEach((name, result) -> scores.send(traceId, name, result.passed() ? 100 : 0,
-                    LangfuseScoreGateway.NUMERIC, result.comment()));
+            scores.accept(traceId, results);
         }
 
         public void abandon(String reason) {
@@ -205,30 +205,56 @@ public final class LangfuseExperiment {
         String path = "/v2/datasets/" + URLEncoder.encode(dataset, StandardCharsets.UTF_8).replace("+", "%20");
         HttpResponse<String> existing = send("GET", path, null);
         if (isSuccess(existing)) {
-            return JSON.readTree(existing.body());
+            return tree(existing.body());
         }
         if (existing == null || existing.statusCode() != 404) {
-            throw new IllegalStateException("Could not read Langfuse dataset " + dataset + ": " + describe(existing));
+            return giveUp("reading dataset " + dataset, existing);
         }
         HttpResponse<String> created = send("POST", "/v2/datasets", Map.of("name", dataset, "description", description));
         if (!isSuccess(created)) {
-            throw new IllegalStateException("Could not create Langfuse dataset " + dataset + ": " + describe(created));
+            return giveUp("creating dataset " + dataset, created);
         }
-        return JSON.readTree(created.body());
+        return tree(created.body());
+    }
+
+    private JsonNode giveUp(String what, HttpResponse<String> response) {
+        enabled = false;
+        log.warn("Langfuse failed on {} ({}): the eval goes on without uploading its cases", what, describe(response));
+        return null;
+    }
+
+    private static String json(Object value) {
+        try {
+            return JSON.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    private static JsonNode tree(String body) {
+        try {
+            return JSON.readTree(body);
+        } catch (JsonProcessingException e) {
+            throw new IllegalArgumentException(e);
+        }
     }
 
     private HttpResponse<String> send(String method, String path, Object body) {
         try {
             HttpRequest.BodyPublisher publisher = body == null
                     ? HttpRequest.BodyPublishers.noBody()
-                    : HttpRequest.BodyPublishers.ofByteArray(JSON.writeValueAsBytes(body));
-            HttpRequest request = HttpRequest.newBuilder(URI.create(properties.apiEndpoint() + path))
+                    : HttpRequest.BodyPublishers.ofString(json(body));
+            HttpRequest request = HttpRequest.newBuilder(URI.create(connection.apiEndpoint() + path))
                     .timeout(TIMEOUT)
                     .header("Authorization", "Basic " + basicAuth())
                     .header("Content-Type", "application/json")
                     .method(method, publisher)
                     .build();
-            return http.send(request, HttpResponse.BodyHandlers.ofString());
+            try {
+                return http.send(request, HttpResponse.BodyHandlers.ofString());
+            } catch (IOException staleConnection) {
+                return http.send(request, HttpResponse.BodyHandlers.ofString());
+            }
         } catch (IOException e) {
             log.warn("Langfuse {} {} failed", method, path, e);
             return null;
@@ -252,6 +278,6 @@ public final class LangfuseExperiment {
 
     private String basicAuth() {
         return Base64.getEncoder().encodeToString(
-                (properties.publicKey() + ":" + properties.secretKey()).getBytes(StandardCharsets.UTF_8));
+                (connection.publicKey() + ":" + connection.secretKey()).getBytes(StandardCharsets.UTF_8));
     }
 }

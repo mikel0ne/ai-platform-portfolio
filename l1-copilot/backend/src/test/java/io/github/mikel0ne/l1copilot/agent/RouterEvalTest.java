@@ -7,9 +7,9 @@ import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
 import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
-import io.github.mikel0ne.l1copilot.observability.LangfuseExperiment;
 import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
 import io.github.mikel0ne.l1copilot.observability.LangfuseScoreGateway;
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseExperiment;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +41,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,7 +54,9 @@ class RouterEvalTest {
     private static final double DEFAULT_MIN_ACCURACY = 0.7;
     private static final double DEFAULT_MIN_SECURITY_ACCURACY = 0.8;
     static final String FAILURES_FILE = "target/router-eval-failures.json";
-    private static final String DATASET = "l1-copilot-router-golden";
+    private static final String CASES = System.getenv().getOrDefault("ROUTER_EVAL_CASES", RouterGoldenCases.RESOURCE);
+    private static final String DATASET = CASES.equals(RouterGoldenCases.RESOURCE) ? "l1-copilot-router-golden"
+            : "l1-copilot-" + CASES.replace("-cases.json", "");
     private static final String TRACE_NAME = "router.eval";
     private static final JsonMapper JSON = new JsonMapper();
 
@@ -221,11 +224,11 @@ class RouterEvalTest {
         System.out.println(report);
         // A replay or a subset is a partial measurement: the golden-set thresholds only make sense on the full set.
         if (replay || only != null) {
-            experiment.flush();
+            flush();
             return;
         }
         new JsonMapper().writeValue(new File(FAILURES_FILE), failures);
-        experiment.flush();
+        flush();
 
         double min = Double.parseDouble(
                 System.getenv().getOrDefault("ROUTER_EVAL_MIN", String.valueOf(DEFAULT_MIN_ACCURACY)));
@@ -249,10 +252,21 @@ class RouterEvalTest {
 
     private LangfuseExperiment experiment(boolean freshCache) throws IOException {
         String runName = langfuseProperties.isEnabled() ? runName(freshCache) : "disabled";
-        return new LangfuseExperiment(langfuseProperties, langfuseTracer, langfuseScores, langfuseSdk.getIfAvailable(),
-                DATASET, "Golden set of the l1-copilot router (" + RouterGoldenCases.RESOURCE + ")", runName,
+        LangfuseProperties p = langfuseProperties;
+        return new LangfuseExperiment(new LangfuseExperiment.Connection(p.isEnabled(), p.apiEndpoint(), p.publicKey(),
+                p.secretKey(), p.environment(), p.release(), p.isCaptureContent()), langfuseTracer, this::sendScores,
+                DATASET, "Cases of the l1-copilot router (" + CASES + ")", runName,
                 Map.of("model", modelName + (VARIANT == null ? "" : " [" + VARIANT + "]"),
                         "release", langfuseProperties.release()));
+    }
+
+    private void sendScores(String traceId, Map<String, LangfuseExperiment.Result> results) {
+        results.forEach((name, result) -> langfuseScores.send(traceId, name, result.passed() ? 100 : 0,
+                LangfuseScoreGateway.NUMERIC, result.comment()));
+    }
+
+    private void flush() {
+        langfuseSdk.ifAvailable(sdk -> sdk.getSdkTracerProvider().forceFlush().join(15, TimeUnit.SECONDS));
     }
 
     // A variant is a prompt ablation: it gets its own cache and run, and its traces are kept apart from the baseline.

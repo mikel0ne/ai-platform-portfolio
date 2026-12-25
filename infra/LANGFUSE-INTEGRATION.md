@@ -186,6 +186,18 @@ group as a whole set), the tags are `security`/`functional` and `heldout`/`origi
 the model. `ROUTER_EVAL_REPLAY=true` publishes the decisions already cached as a run, tagged `replay`, without
 calling the model: it spends no quota and skips the cases that have no cached decision.
 
+**RAG eval as an experiment.** `RagEvalTest` does the same in the project `autoops`, with the shared `LangfuseExperiment` of
+`platform-commons`: one dataset per set of questions (`autoops-rag-hard`, `autoops-rag-blind`...), one `rag.eval/<category>` trace
+per question with the whole search inside, and the scores `rag_retrieval`, `rag_evidence` and `rag_complete` for questions with an
+answer or `rag_abstention` for the rest. The run name holds the version, the model, the release and a hash of the prompts, so a run resumed the
+next day keeps filling the same experiment; the questions already uploaded are listed in `scripts/eval/out/rag/langfuse-*.json`
+and stay out. If Langfuse fails, both evaluations go on without uploading: their model calls spend a daily quota.
+
+**Measured cost.** `scripts/eval/measured_cost.py --since <date>` adds up the generations of those experiments per run, model and
+role. Gemini reports the thinking tokens only in `total`, although it bills them as output, so `LangfuseChatModelListener` sends
+them as `output_reasoning`, which Langfuse prices. Traces older than that change show a lower cost in the UI; the script corrects them.
+Langfuse has no price for `clef-2`; the script has it.
+
 **Saved results as experiments.** `scripts/eval/langfuse_push.py --send` sends the results already stored in
 `scripts/eval/results` without calling any model: one dataset per component (`eval-router`, `eval-safety`, `eval-rag-hard`...),
 one experiment per measured configuration and one `eval.<component>/<category>` trace per case, in the project of its

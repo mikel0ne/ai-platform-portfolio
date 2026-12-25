@@ -1,5 +1,6 @@
 package io.github.mikel0ne.autoops.observability.langfuse;
 
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseTraceAttributesProcessor;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.common.Attributes;
@@ -58,6 +59,7 @@ public class LangfuseTracingConfig {
         SdkTracerProvider tracerProvider = SdkTracerProvider.builder()
                 .setResource(resource)
                 .setSampler(Sampler.traceIdRatioBased(props.sampleRatio()))
+                .addSpanProcessor(new LangfuseTraceAttributesProcessor(props.environment()))
                 .addSpanProcessor(BatchSpanProcessor.builder(exporter).build())
                 .build();
 

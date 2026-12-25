@@ -1,6 +1,9 @@
 package io.github.mikel0ne.autoops.rag.eval;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import io.github.mikel0ne.autoops.chat.AnswerComposer;
+import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
+import io.github.mikel0ne.autoops.observability.langfuse.LangfuseScoreGateway;
 import io.github.mikel0ne.autoops.rag.Confidence;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
@@ -8,14 +11,20 @@ import io.github.mikel0ne.autoops.rag.RagResult;
 import io.github.mikel0ne.autoops.rag.RagService;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
+import io.github.mikel0ne.platform.commons.langfuse.LangfuseExperiment;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,13 +32,17 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 // Opt-in: needs an indexed Weaviate (port-forward), the reranker and GEMINI_API_KEY. See scripts/eval/README.md.
 // Runs what POST /search runs, answer included, and saves every case for the evaluation report.
-@SpringBootTest
+// The environment the official SDK uses for experiments keeps eval traces apart from the app's own.
+@SpringBootTest(properties = "autoops.langfuse.environment=sdk-experiment")
 @Import(RagEvalSupport.Models.class)
 @EnabledIfEnvironmentVariable(named = "RAG_EVAL", matches = "true")
 class RagEvalTest {
@@ -56,6 +69,22 @@ class RagEvalTest {
     @Autowired
     private Environment environment;
 
+    @Autowired
+    private LangfuseProperties langfuse;
+
+    @Autowired
+    private Tracer langfuseTracer;
+
+    @Autowired
+    private LangfuseScoreGateway langfuseScores;
+
+    @Autowired
+    private ObjectProvider<OpenTelemetrySdk> langfuseSdk;
+
+    private LangfuseExperiment experiment;
+    private Path uploadedFile;
+    private Set<String> uploaded;
+
     private record Searched(RagResult crag, String answer, long latencyMs) {
     }
 
@@ -79,12 +108,14 @@ class RagEvalTest {
         if (pinned != null) {
             models.pin(RagEvalSupport.reformulations(pinned));
         }
+        startExperiment(cases);
+        report.append(experiment.enabled() ? "Langfuse run: " + experiment.runName() + "\n" : "");
         List<String> pending = new ArrayList<>();
         for (GoldenCase c : cases) {
             Integer retrievalRank = c.retrieval() ? RetrievalMetrics.rank(c, RagEvalSupport.patient(() -> searchOnce(c.query()))) : null;
             Searched searched;
             try {
-                searched = search(c, retrievalRank, rows, evidence);
+                searched = traced(c, retrievalRank, rows, evidence);
             } catch (RuntimeException e) {
                 if (!RagEvalSupport.outOfQuota(e)) {
                     throw e;
@@ -139,6 +170,7 @@ class RagEvalTest {
         report.append("Failed cases (").append(failed.size()).append("):\n");
         failed.forEach(line -> report.append(line).append('\n'));
         pending.forEach(query -> report.append("  not measured, out of quota: ").append(query).append('\n'));
+        langfuseSdk.ifAvailable(sdk -> sdk.getSdkTracerProvider().forceFlush().join(15, TimeUnit.SECONDS));
         System.out.println(report);
 
         double min = Double.parseDouble(System.getenv().getOrDefault("RAG_EVAL_MIN_HIT",
@@ -157,6 +189,74 @@ class RagEvalTest {
     private List<DocChunk> searchOnce(String query) {
         return crag.rerankCandidates() > 0
                 ? retriever.rerank(query, retriever.candidates(query, crag.rerankCandidates()), K) : retriever.candidates(query, K);
+    }
+
+    // The name depends only on what is measured, so a run resumed another day keeps adding cases to the same experiment.
+    private void startExperiment(List<GoldenCase> cases) throws IOException {
+        String set = RagEvalSupport.setName();
+        String model = environment.getProperty("autoops.llm.chat-model-name");
+        String prompts = EvalModels.sha(RagEvalSupport.promptHashes().toString()).substring(0, 8);
+        String runName = RagEvalSupport.env("RAG_EVAL_ARM", "current") + ", " + model + ", " + langfuse.release() + ", prompts " + prompts;
+        experiment = new LangfuseExperiment(new LangfuseExperiment.Connection(langfuse.isEnabled(), langfuse.apiBaseUrl() + "/api/public",
+                langfuse.publicKey(), langfuse.secretKey(), langfuse.environment(), langfuse.release(), langfuse.isCaptureContent()),
+                langfuseTracer, this::sendScores, "autoops-rag-" + set, "Questions of the AutoOps RAG, set " + set, runName,
+                Map.of("model", model, "release", langfuse.release()));
+        for (GoldenCase c : cases) {
+            Map<String, Object> expected = new LinkedHashMap<>();
+            expected.put("source", c.source());
+            expected.put("sections", c.sections());
+            expected.put("maxConfidence", c.maxConfidence());
+            experiment.upsertItem(itemId(c), c.query(), expected, Map.of("category", String.valueOf(c.category()), "security", c.security()));
+        }
+        uploadedFile = RagEvalSupport.work().resolve("langfuse-" + EvalModels.sha(set + "|" + runName).substring(0, 12) + ".json");
+        uploaded = Files.exists(uploadedFile) ? RagEvalSupport.JSON.readValue(uploadedFile.toFile(), new TypeReference<TreeSet<String>>() {
+        }) : new TreeSet<>();
+    }
+
+    private static String itemId(GoldenCase golden) {
+        return "rag-" + EvalModels.sha(golden.query()).substring(0, 16);
+    }
+
+    private void sendScores(String traceId, Map<String, LangfuseExperiment.Result> results) {
+        langfuseScores.send(traceId, results.entrySet().stream().map(e -> new LangfuseScoreGateway.Score(e.getKey(),
+                e.getValue().passed() ? 100 : 0, LangfuseScoreGateway.NUMERIC, e.getValue().comment())).toList());
+    }
+
+    // A case of a resumed run is replayed from the cache: it is already in the experiment, and uploading it again would count it twice.
+    private Searched traced(GoldenCase golden, Integer retrievalRank, List<Map<String, Object>> rows,
+                            List<Map<String, Object>> evidence) throws IOException {
+        if (!experiment.enabled() || uploaded.contains(golden.query())) {
+            return search(golden, retrievalRank, rows, evidence);
+        }
+        LangfuseExperiment.CaseTrace trace = experiment.startCase(itemId(golden), "rag.eval/" + golden.category(),
+                List.of(RagEvalSupport.setName(), golden.retrieval() ? "answerable" : "unanswerable"), golden.query());
+        Searched searched = trace.within(() -> {
+            try {
+                return search(golden, retrievalRank, rows, evidence);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+        trace.complete(searched.answer(), Map.of("category", String.valueOf(golden.category()),
+                "confidence", searched.crag().confidence().code(), "iterations", String.valueOf(searched.crag().iterations())),
+                scores(golden, retrievalRank, searched.crag()));
+        uploaded.add(golden.query());
+        RagEvalSupport.write(uploadedFile, uploaded);
+        return searched;
+    }
+
+    private static Map<String, LangfuseExperiment.Result> scores(GoldenCase golden, Integer retrievalRank, RagResult found) {
+        if (!golden.retrieval()) {
+            return Map.of("rag_abstention", new LangfuseExperiment.Result(golden.withinCap(found.confidence()),
+                    "Confidence " + found.confidence().code() + ", at most " + golden.maxConfidence()));
+        }
+        int evidenceRank = RetrievalMetrics.rank(golden, found.evidence());
+        return Map.of("rag_retrieval", rank(retrievalRank), "rag_evidence", rank(evidenceRank), "rag_complete",
+                new LangfuseExperiment.Result(golden.complete(found.evidence(), found.evidence().size()), null));
+    }
+
+    private static LangfuseExperiment.Result rank(int rank) {
+        return new LangfuseExperiment.Result(rank > 0 && rank <= K, rank > 0 ? "Position " + rank : "Not found");
     }
 
     // What SearchController does for one question.

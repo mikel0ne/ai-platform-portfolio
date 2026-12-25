@@ -1,6 +1,5 @@
-package io.github.mikel0ne.l1copilot.observability;
+package io.github.mikel0ne.platform.commons.langfuse;
 
-import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.opentelemetry.api.baggage.Baggage;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.context.Context;
@@ -8,15 +7,15 @@ import io.opentelemetry.sdk.trace.ReadWriteSpan;
 import io.opentelemetry.sdk.trace.ReadableSpan;
 import io.opentelemetry.sdk.trace.SpanProcessor;
 
-final class LangfuseTraceAttributesProcessor implements SpanProcessor {
+public final class LangfuseTraceAttributesProcessor implements SpanProcessor {
 
-    static final String SESSION_BAGGAGE = "langfuse.session.id";
-    static final String USER_BAGGAGE = "langfuse.user.id";
+    public static final String SESSION_BAGGAGE = "langfuse.session.id";
+    public static final String USER_BAGGAGE = "langfuse.user.id";
     static final String EXPERIMENT_BAGGAGE_PREFIX = "langfuse.experiment.";
 
     private final String environment;
 
-    LangfuseTraceAttributesProcessor(String environment) {
+    public LangfuseTraceAttributesProcessor(String environment) {
         this.environment = environment;
     }
 
