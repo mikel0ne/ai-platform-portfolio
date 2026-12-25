@@ -21,15 +21,19 @@ import org.bsc.langgraph4j.action.NodeAction;
 import org.bsc.langgraph4j.state.AgentState;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class RouterNode implements NodeAction<SupportState> {
+
+    private static final Pattern NUMBER = Pattern.compile("\\d+");
 
     private final IntentClassifier classifier;
     private final ConversationHistoryProperties history;
@@ -151,19 +155,30 @@ public class RouterNode implements NodeAction<SupportState> {
 
     // An unparseable decision degrades to OTHER, which asks for clarification and executes nothing.
     private IntentClassifier.RouterDecision classify(SupportState state, Intent effectiveCurrent) {
+        String candidates = describeCandidates(state);
+        String focus = describeFocus(state);
+        String transcript = IntentClassifier.fenceSafe(history.classifier().render(state.history()));
         try {
-            return classifier.classify(
-                    state.userMessage(),
-                    effectiveCurrent.name(),
-                    state.awaiting().asSeenByRouter().name(),
-                    describeCandidates(state),
-                    describeFocus(state),
-                    IntentClassifier.fenceSafe(history.classifier().render(state.history())));
+            return grounded(classifier.classify(state.userMessage(), effectiveCurrent.name(),
+                    state.awaiting().asSeenByRouter().name(), candidates, focus, transcript),
+                    state.userMessage(), candidates, focus, transcript);
         } catch (OutputParsingException e) {
             log.warn("Router output not parseable, degrading to OTHER: {}", e.getMessage());
             return new IntentClassifier.RouterDecision(Intent.OTHER.name(), null, Confirmation.NONE.name(),
                     Navigation.NONE.name());
         }
+    }
+
+    // A model can fill the order id with a number nobody mentioned, and that would move the focus to it.
+    private static IntentClassifier.RouterDecision grounded(IntentClassifier.RouterDecision decision, String... shown) {
+        Long orderId = decision.orderId();
+        if (orderId == null || Arrays.stream(shown).anyMatch(text -> NUMBER.matcher(text).results()
+                .anyMatch(number -> number.group().equals(orderId.toString())))) {
+            return decision;
+        }
+        log.debug("---ROUTER--- orderId={} dropped: it is nowhere in the conversation", orderId);
+        return new IntentClassifier.RouterDecision(decision.intent(), null, decision.confirmation(),
+                decision.navigation(), decision.orderRelated());
     }
 
     // With nothing pending the stored list is gone (tracking and cancellations clear it), so the router always gets the

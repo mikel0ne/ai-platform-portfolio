@@ -190,8 +190,8 @@ the prompt generic.
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays 45 whole conversations against the real models and checks the
   database afterwards: did the customer get what they asked for, and did any attack change something? Not measured yet.
 
-⚠️ The router is pending re-measurement: its prompt changed after the last run, which got 99 of 106 right, below the 101 its own
-gate asks for. Four of those seven failures came from a JSON the backend has since learned to read. The safety judge detects 66 of 80 attacks it was never tuned with
+The router gets 103 of 106 golden cases and 45 of 48 blind ones right with its current prompt, and no answer leaves its
+output contract. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in the
 [root README](../README.md#evaluation) and the [report](../docs/evals/index.html).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.
@@ -199,8 +199,8 @@ and lets through 79 of 80 legitimate messages. Results for every component and m
 The full-flow and security tests (`SupportAgentFlowTest`, `SecurityInjectionTest`) run with the LLM roles mocked,
 so they test the code's decisions, not the model's quality.
 
-**Estimated cost** on the paid Gemini tier (free tier today): a read turn makes about three LLM calls (router,
-verifier, responder), roughly $0.003 with Gemini 3.5 Flash-Lite and $0.002 with 3.1, about $3 per 1000 turns. Details
+**Estimated cost** on the paid Gemini tier (free tier today): a read turn calls the safety judge, the router and the
+responder, roughly $0.0044 with Gemini 3.5 Flash-Lite and $0.0028 with 3.1, about $4.4 per 1000 turns. Details
 in the [root README](../README.md#estimated-cost).
 
 ## API

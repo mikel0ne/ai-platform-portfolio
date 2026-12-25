@@ -2,6 +2,9 @@ package io.github.mikel0ne.l1copilot.agent.router;
 
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.request.ResponseFormatType;
+import dev.langchain4j.model.chat.request.json.JsonAnyOfSchema;
+import dev.langchain4j.model.chat.request.json.JsonIntegerSchema;
+import dev.langchain4j.model.chat.request.json.JsonNullSchema;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import dev.langchain4j.model.chat.request.json.JsonSchema;
 import dev.langchain4j.service.output.OutputParsingException;
@@ -39,11 +42,11 @@ record RouterOutputContract(List<String> confirmations) {
                 .type(ResponseFormatType.JSON)
                 .jsonSchema(JsonSchema.builder().name("RouterDecision").rootElement(JsonObjectSchema.builder()
                         .addEnumProperty("intent", INTENTS)
-                        .addIntegerProperty("orderId")
+                        .addProperty("orderId", JsonAnyOfSchema.builder().anyOf(new JsonIntegerSchema(), new JsonNullSchema()).build())
                         .addEnumProperty("confirmation", confirmations)
                         .addEnumProperty("navigation", NAVIGATIONS)
                         .addBooleanProperty("orderRelated")
-                        .required("intent", "confirmation", "navigation", "orderRelated")
+                        .required("intent", "orderId", "confirmation", "navigation", "orderRelated")
                         .build()).build())
                 .build();
     }
@@ -65,7 +68,7 @@ record RouterOutputContract(List<String> confirmations) {
         }
         try {
             RouterDecision decision = MAPPER.readValue(json.substring(Math.max(0, json.indexOf('{')), json.lastIndexOf('}') + 1), RouterDecision.class);
-            // An integer schema leaves no way to write null, so some models say "no order" with a 0.
+            // Models that ignore the schema can still say "no order" with a 0.
             return decision.orderId() == null || decision.orderId() > 0 ? decision
                     : new RouterDecision(decision.intent(), null, decision.confirmation(), decision.navigation(), decision.orderRelated());
         } catch (JacksonException | StringIndexOutOfBoundsException e) {

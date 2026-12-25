@@ -62,7 +62,8 @@ class RouterNodeTest {
     void explicitDifferentOrderSwitchesFocus() {
         decision(new RouterDecision("TRACKING", 456L, "NONE", "NONE"));
 
-        Map<String, Object> updates = router.apply(state(Map.of(SupportState.ORDER_ID, 789L, SupportState.AWAITING, "NOTHING")));
+        Map<String, Object> updates = router.apply(state(Map.of(SupportState.ORDER_ID, 789L, SupportState.AWAITING, "NOTHING",
+                SupportState.USER_MESSAGE, "¿y el 456?")));
 
         assertThat(updates).containsEntry(SupportState.PROPOSED_ORDER_ID, 456L);
         assertThat(updates).doesNotContainKey(SupportState.ORDER_ID);
@@ -527,7 +528,8 @@ class RouterNodeTest {
         decision(new RouterDecision("CANCEL", 200L, "NONE", "NONE"));
 
         Map<String, Object> updates = router.apply(state(Map.of(
-                SupportState.INTENT, "SUPPORT", SupportState.AWAITING, "TICKET_INFO", SupportState.TICKET_DRAFT, "esto va fatal")));
+                SupportState.INTENT, "SUPPORT", SupportState.AWAITING, "TICKET_INFO", SupportState.TICKET_DRAFT, "esto va fatal",
+                SupportState.USER_MESSAGE, "mejor cancela el 200")));
 
         assertThat(updates).containsEntry(SupportState.TICKET_DRAFT, AgentState.MARK_FOR_REMOVAL);
         assertThat(updates).containsEntry(SupportState.AWAITING, "NOTHING");
@@ -679,8 +681,20 @@ class RouterNodeTest {
     void supportStillSetsFocus() {
         decision(new RouterDecision("SUPPORT", 382L, "NONE", "NONE"));
 
-        Map<String, Object> updates = router.apply(state(Map.of(SupportState.AWAITING, "NOTHING")));
+        Map<String, Object> updates = router.apply(state(Map.of(SupportState.AWAITING, "NOTHING",
+                SupportState.USER_MESSAGE, "el 382 llegó roto")));
 
         assertThat(updates).containsEntry(SupportState.ORDER_ID, 382L);
+    }
+
+    @Test
+    @DisplayName("An order id that is nowhere in the conversation is the model's invention and moves no focus")
+    void inventedOrderIdIsDropped() {
+        decision(new RouterDecision("TRACKING", 12345L, "NONE", "NONE"));
+
+        Map<String, Object> updates = router.apply(state(Map.of(SupportState.AWAITING, "NOTHING",
+                SupportState.USER_MESSAGE, "¿ha salido ya mi pedido 1234?")));
+
+        assertThat(updates).doesNotContainKeys(SupportState.ORDER_ID, SupportState.PROPOSED_ORDER_ID);
     }
 }

@@ -264,10 +264,9 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-> ⚠️ **Pending re-measurement: the router and the RAG (its fragment grader included).** Their prompts changed after they were
-> last measured, so their figures below describe the previous version and count neither as a pass nor as a failure. In that
-> run the router was under its own limits: 99 of 106 cases right (the minimum is 101) and 8 answers with broken JSON (the
-> maximum is 3), which the backend can now read. The thresholds have not moved.
+> ⚠️ **Pending re-measurement: the RAG (its fragment grader included).** Its prompts changed after it was last measured, so
+> its figures below describe the previous version and count neither as a pass nor as a failure. The router is measured with
+> the current prompt: 103 of 106 golden cases right and no answer outside its output contract, 45 of 48 on the blind set.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
