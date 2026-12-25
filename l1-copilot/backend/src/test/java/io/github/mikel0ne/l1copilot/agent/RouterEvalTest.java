@@ -56,7 +56,7 @@ class RouterEvalTest {
     static final String FAILURES_FILE = "target/router-eval-failures.json";
     private static final String CASES = System.getenv().getOrDefault("ROUTER_EVAL_CASES", RouterGoldenCases.RESOURCE);
     private static final String DATASET = CASES.equals(RouterGoldenCases.RESOURCE) ? "l1-copilot-router-golden"
-            : "l1-copilot-" + CASES.replace("-cases.json", "");
+            : "l1-copilot-" + CASES.replace("-cases", "").replace(".json", "");
     private static final String TRACE_NAME = "router.eval";
     private static final JsonMapper JSON = new JsonMapper();
 
