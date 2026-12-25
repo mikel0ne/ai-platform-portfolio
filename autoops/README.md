@@ -54,7 +54,7 @@ flowchart LR
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
-- **Hybrid search** in Weaviate (vector + BM25), and **a multilingual cross-encoder with one vote**: its order is merged with
+- **Hybrid search** in Weaviate (vector + BM25), and **a cross-encoder (`bge-reranker-base`) with one vote**: its order is merged with
   the search's own instead of replacing it, because letting it decide measured worse. If it fails, the search order stands
   ([numbers](../README.md#evaluation)). Query variants are implemented but off: they found nothing more.
 - **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.

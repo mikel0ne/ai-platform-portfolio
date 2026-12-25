@@ -10,7 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-/** Cross-encoder on Cloudflare Workers AI: multilingual, unlike the English one that runs next to Weaviate. */
+/** Cross-encoder on Cloudflare Workers AI: ranks these Spanish documents better than the one next to Weaviate. */
 public class CloudflareReranker implements Reranker {
 
     static final String URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/";

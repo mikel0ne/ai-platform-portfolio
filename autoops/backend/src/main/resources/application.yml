@@ -69,7 +69,7 @@ autoops:
     multi-query-n: 1       # query variants on the first pass; <= 1 searches only with the question, which measured the same
     retrieval-parallelism: 4  # concurrent variant retrievals; keep small, each one calls the embedding API (per-minute quota)
     rerank-candidates: 10     # results the cross-encoder reads; its order gets one vote next to the search's own. 0 skips it
-  # Cross-encoder for rerank-candidates. cloudflare: multilingual, hosted, about 0.4 s for 10 chunks; without credentials the search
+  # Cross-encoder for rerank-candidates. cloudflare: bge-reranker-base (Chinese and English), hosted, about 0.4 s for 10 chunks; without credentials the search
   # order stands. weaviate: the English model in the cluster, which ranks these Spanish docs worse than the search does.
   reranker:
     provider: cloudflare

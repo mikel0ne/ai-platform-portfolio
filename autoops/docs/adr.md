@@ -103,7 +103,7 @@ detail. The numbers match.
 - **Context.** The cross-encoder in the cluster only knows English and pushed the right section of these Spanish documents down.
   Separately, the writer copied a file name from the example in its own prompt as if it were the source.
 - **Decision.**
-  1. A multilingual cross-encoder (`bge-reranker-base`, hosted) scores the first ten results, and its order is merged with the
+  1. A cross-encoder (`bge-reranker-base`, hosted) scores the first ten results, and its order is merged with the
      order of the search by reciprocal rank fusion. It never has the last word, and when it fails the search order stands.
   2. Hybrid search weighs vectors a little more (`alpha` 0.65).
   3. The writer cites fragment numbers. Code turns each number into its document and drops the ones that do not exist.

@@ -4,7 +4,7 @@
   "arms": [
     {"id": "before", "label": "Antes", "search": "variants+rerank@5 (deployed)", "note": "Reordena 5 por búsqueda; la confianza mira las reformulaciones"},
     {"id": "after", "label": "Después", "search": "hybrid", "note": "Búsqueda híbrida sin reordenar; la confianza mira la pregunta; abstenerse lo decide el código"},
-    {"id": "voted", "label": "Ahora", "search": "vote", "note": "Lo de «Después», más peso a los vectores, el voto de un reordenador multilingüe y las citas puestas por código"}
+    {"id": "voted", "label": "Ahora", "search": "vote", "note": "Lo de «Después», más peso a los vectores, el voto de un segundo reordenador y las citas puestas por código"}
   ],
   "rankings": {
     "chosen": "bge-reranker-base, alpha 0.65: vote@10",
@@ -19,14 +19,14 @@
       "vote@10": "Modelo inglés: un voto, 10 candidatos",
       "rerank@20": "Modelo inglés: decide él, 20 candidatos",
       "vote@20": "Modelo inglés: un voto, 20 candidatos",
-      "bge-reranker-base: rerank@10": "Modelo multilingüe: decide él, 10 candidatos",
-      "bge-reranker-base: vote@10": "Modelo multilingüe: un voto, 10 candidatos",
-      "bge-reranker-base: rerank@20": "Modelo multilingüe: decide él, 20 candidatos",
-      "bge-reranker-base: vote@20": "Modelo multilingüe: un voto, 20 candidatos",
-      "bge-reranker-base, alpha 0.65: rerank@10": "65 % vectores y decide el multilingüe, 10 candidatos",
-      "bge-reranker-base, alpha 0.65: vote@10": "65 % vectores y un voto del multilingüe, 10 candidatos",
-      "bge-reranker-base, alpha 0.65: rerank@20": "65 % vectores y decide el multilingüe, 20 candidatos",
-      "bge-reranker-base, alpha 0.65: vote@20": "65 % vectores y un voto del multilingüe, 20 candidatos"
+      "bge-reranker-base: rerank@10": "bge-reranker-base: decide él, 10 candidatos",
+      "bge-reranker-base: vote@10": "bge-reranker-base: un voto, 10 candidatos",
+      "bge-reranker-base: rerank@20": "bge-reranker-base: decide él, 20 candidatos",
+      "bge-reranker-base: vote@20": "bge-reranker-base: un voto, 20 candidatos",
+      "bge-reranker-base, alpha 0.65: rerank@10": "65 % vectores y decide bge-reranker-base, 10 candidatos",
+      "bge-reranker-base, alpha 0.65: vote@10": "65 % vectores y un voto de bge-reranker-base, 10 candidatos",
+      "bge-reranker-base, alpha 0.65: rerank@20": "65 % vectores y decide bge-reranker-base, 20 candidatos",
+      "bge-reranker-base, alpha 0.65: vote@20": "65 % vectores y un voto de bge-reranker-base, 20 candidatos"
     }
   },
   "retrieval": {
@@ -46,8 +46,8 @@
       "context in vector: variants, no rerank": "Título en el vector: sin reordenar",
       "context in vector: variants@20+rerank once": "Título en el vector: reordena 20 una vez",
       "extra documents: variants@20+rerank once": "Reordena 20 una vez, con los ADR también en inglés",
-      "bge-reranker-base: hybrid+rerank@20": "Híbrida, reordena 20 con un modelo multilingüe",
-      "bge-reranker-base: variants@20+rerank once": "Con reformulaciones, reordena 20 con un modelo multilingüe",
+      "bge-reranker-base: hybrid+rerank@20": "Híbrida, reordena 20 con bge-reranker-base",
+      "bge-reranker-base: variants@20+rerank once": "Con reformulaciones, reordena 20 con bge-reranker-base",
       "context in text: hybrid": "Título en el texto: híbrida",
       "context in text: variants, no rerank": "Título en el texto: sin reordenar",
       "context in text: variants@20+rerank once": "Título en el texto: reordena 20 una vez"

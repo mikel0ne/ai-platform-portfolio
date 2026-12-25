@@ -27,7 +27,7 @@ trigger on its own, and tool access that is safe by construction.
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** in one Weaviate query (BM25 + vector, weighted towards the vector), and **a multilingual
+- **Hybrid search** in one Weaviate query (BM25 + vector, weighted towards the vector), and **a second
   cross-encoder with one vote**: its order is merged with the search's own instead of replacing it, because letting it
   decide [measured worse](#how-the-search-was-chosen). If it fails, the search order stands. Query variants with rank
   fusion are implemented but off: they found nothing more.
@@ -300,7 +300,7 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 | ...and its threshold was cautious | Lowered from 0.5 to 0.02 (p = .13); blocks 1 customer in 60 | 45 of 60 | 49 of 60 |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 42 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
-| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a multilingual reranker with one vote | Right section first: 72 of 238 (99 with no reranker) | 112 of 238 |
+| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a stronger reranker (`bge-reranker-base`) with one vote | Right section first: 72 of 238 (99 with no reranker) | 112 of 238 |
 
 ### Does the RAG find the right document, and does the answer stick to it?
 
@@ -344,9 +344,9 @@ needs Cloudflare credentials; without them the search order stands.
 | Vectors only | 111/238 | 186/238 | 0.59 |
 | Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
 | Hybrid, 75 % vectors | 113/238 | 192/238 | 0.61 |
-| Multilingual reranker decides | 96/238 | 175/238 | 0.53 |
-| **65 % vectors, multilingual reranker votes** (the default) | **112/238** | **192/238** | **0.60** |
-| Half and half, multilingual reranker reads section titles and votes over 20 | 120/238 | 180/238 | 0.60 |
+| `bge-reranker-base` decides | 96/238 | 175/238 | 0.53 |
+| **65 % vectors, `bge-reranker-base` votes** (the default) | **112/238** | **192/238** | **0.60** |
+| Half and half, `bge-reranker-base` reads section titles and votes over 20 | 120/238 | 180/238 | 0.60 |
 
 These are 8 of the 26 designs measured. The default was chosen for the top 5, where it ties for the best; it is not
 the best in first place. Against half and half it gains 17 questions and loses 2 in the top 5 (McNemar p < .001), and

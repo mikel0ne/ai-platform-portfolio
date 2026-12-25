@@ -57,7 +57,7 @@ en esta API/key). Si se cambia de modelo, recrear la clase y **re-ingestar** (`i
 
 ## 3. Reranking
 
-El reranker en uso **no es el de Weaviate**: es `bge-reranker-base`, multilingüe, en Cloudflare Workers AI
+El reranker en uso **no es el de Weaviate**: es `bge-reranker-base` (chino e inglés), en Cloudflare Workers AI
 (`autoops.reranker.provider: cloudflare`, con las claves `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`). El módulo
 `reranker-transformers` de este clúster lleva un modelo entrenado en inglés que empeora el orden de una documentación en español
 (cifras en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md)). Sigue en el manifiesto de §1 como alternativa sin nube

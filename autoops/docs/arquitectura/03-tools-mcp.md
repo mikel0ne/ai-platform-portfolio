@@ -157,8 +157,8 @@ documentos y 33 escritas a mano. Entre las 238, la sección correcta queda entre
 |---|---|---|
 | Híbrida, `alpha` 0,5 (la anterior) | 177 | |
 | Híbrida, `alpha` 0,65 | 190 | gana 16, pierde 3 (p = 0,004) |
-| **`alpha` 0,65 y un voto del reranker multilingüe (la actual)** | **192** | gana 17, pierde 2 (p < 0,001) |
-| Decide el reranker multilingüe, `alpha` 0,65 | 175 | peor que darle un voto |
+| **`alpha` 0,65 y un voto de `bge-reranker-base` (la actual)** | **192** | gana 17, pierde 2 (p < 0,001) |
+| Decide `bge-reranker-base`, `alpha` 0,65 | 175 | peor que darle un voto |
 | Decide el reranker inglés del clúster | 142 | mucho peor |
 
 Lo que mejora de verdad es el peso de los vectores. El voto del reranker, sobre ese mismo peso, gana 6 preguntas y pierde 4: no
@@ -169,7 +169,7 @@ Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
 2. **Reranking con un voto** — `RerankingRetriever` puntúa los `rerank-candidates` primeros resultados contra la pregunta
-   original con un cross-encoder multilingüe (`bge-reranker-base`, Cloudflare) y **fusiona** (RRF) su orden con el de la búsqueda.
+   original con un cross-encoder (`bge-reranker-base`, Cloudflare) y **fusiona** (RRF) su orden con el de la búsqueda.
    No tiene la última palabra. Si no contesta o no hay credenciales, queda el orden de la búsqueda.
 3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y

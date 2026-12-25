@@ -19,7 +19,7 @@
    "after": {"suite": "verifier", "run": "verifier-context-v1-v1ctx-gemini-flash-lite-latest", "scope": "tras elegir pedido"}},
   {"title": "Uno de cada cuatro documentos no salía en la búsqueda", "page": "rag",
    "problem": "La búsqueda daba el mismo peso a las palabras y al significado, y quien pregunta casi nunca usa las palabras del documento. El reordenador, que solo entendía inglés, lo empeoraba.",
-   "change": "Más peso a los vectores, y un reordenador multilingüe que da un voto en vez de decidir. Casi toda la mejora viene del peso; el voto no estorba.",
+   "change": "Más peso a los vectores, y un segundo reordenador que da un voto en vez de decidir. Casi toda la mejora viene del peso; el voto no estorba.",
    "metric": "Documento correcto entre los cinco primeros, preguntas generadas",
    "before": {"ranking": "synthetic", "arm": "hybrid", "metric": "hit5"},
    "after": {"ranking": "synthetic", "arm": "bge-reranker-base, alpha 0.65: vote@10", "metric": "hit5"}},
