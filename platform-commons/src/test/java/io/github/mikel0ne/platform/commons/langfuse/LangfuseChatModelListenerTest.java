@@ -8,6 +8,7 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.chat.request.DefaultChatRequestParameters;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.output.TokenUsage;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Scope;
 import io.opentelemetry.sdk.trace.data.SpanData;
@@ -62,6 +63,18 @@ class LangfuseChatModelListenerTest {
                 .isEqualTo("{\"input\":11,\"output\":7,\"total\":18}");
         assertThat(attribute(generation, LangfuseAttributes.OBSERVATION_INPUT)).contains("¿dónde está mi pedido?");
         assertThat(attribute(generation, LangfuseAttributes.OBSERVATION_OUTPUT)).isEqualTo(FakeChatModel.REPLY);
+    }
+
+    @Test
+    @DisplayName("Thinking tokens, which Gemini reports only in the total, travel on their own so that they are priced")
+    void thinkingTokensAreReportedApart() {
+        ChatModel model = new ChatModelWithUsage(new LangfuseChatModelListener(tracing.tracer(), "respuesta", true),
+                new TokenUsage(4400, 100, 5200));
+
+        model.chat(request("hola"));
+
+        assertThat(attribute(tracing.span("gemini.chat"), LangfuseAttributes.USAGE_DETAILS))
+                .isEqualTo("{\"input\":4400,\"output\":100,\"output_reasoning\":700,\"total\":5200}");
     }
 
     @Test
@@ -162,6 +175,21 @@ class LangfuseChatModelListenerTest {
                 .messages(UserMessage.from(message))
                 .parameters(PARAMETERS)
                 .build();
+    }
+
+    private static final class ChatModelWithUsage extends FakeChatModel {
+
+        private final TokenUsage usage;
+
+        ChatModelWithUsage(ChatModelListener listener, TokenUsage usage) {
+            super(listener);
+            this.usage = usage;
+        }
+
+        @Override
+        public ChatResponse doChat(ChatRequest request) {
+            return ChatResponse.builder().aiMessage(AiMessage.from(REPLY)).tokenUsage(usage).build();
+        }
     }
 
     private static final class ChatModelWithoutResponseName extends FakeChatModel {

@@ -95,10 +95,14 @@ public class LangfuseChatModelListener implements ChatModelListener {
         }
     }
 
+    // Gemini counts the thinking tokens only in the total, but bills them as output: without their own entry the cost falls short.
     private static String usageDetails(TokenUsage usage) {
-        return "{\"input\":" + zeroIfNull(usage.inputTokenCount())
-                + ",\"output\":" + zeroIfNull(usage.outputTokenCount())
-                + ",\"total\":" + zeroIfNull(usage.totalTokenCount()) + "}";
+        int input = zeroIfNull(usage.inputTokenCount());
+        int output = zeroIfNull(usage.outputTokenCount());
+        int total = zeroIfNull(usage.totalTokenCount());
+        int thinking = total - input - output;
+        return "{\"input\":" + input + ",\"output\":" + output
+                + (thinking > 0 ? ",\"output_reasoning\":" + thinking : "") + ",\"total\":" + total + "}";
     }
 
     private static int zeroIfNull(Integer value) {
