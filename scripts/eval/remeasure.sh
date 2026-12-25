@@ -4,19 +4,38 @@
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
 #   and python scripts/eval/rerank_proxy.py --env-file <file with CLOUDFLARE_*>
 #   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
+# With the Langfuse keys in ENV_FILE (infra/.env.local of the main checkout) and Langfuse up, the calls are also recorded there;
+# then measured_cost.py says what each one cost. LANGFUSE=off skips it.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 MODEL=gemini-3.5-flash-lite
 VARIANT=${VARIANT:-contract}
 RAG_ARM=voted
 : "${GEMINI_API_KEY:?missing}"
-export LANGFUSE_ENABLED=false COPILOT_LLMFALLBACK_ENABLED=false
+export COPILOT_LLMFALLBACK_ENABLED=false
+ENV_FILE=${ENV_FILE:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/infra/.env.local}
+LANGFUSE_HOST=${LANGFUSE_HOST:-http://langfuse.local}
+SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+key() { # value of a variable, from the environment or ENV_FILE
+  printenv "$1" || sed -n "s/^$1=//p" "$ENV_FILE" 2>/dev/null | tail -n 1 | tr -d "\r\"'"
+}
+
+langfuse=false
+if [ "${LANGFUSE:-on}" != off ] && [ -n "$(key LANGFUSE_L1COPILOT_SECRET_KEY)" ] && [ -n "$(key LANGFUSE_AUTOOPS_SECRET_KEY)" ] \
+  && curl -fsS -m 5 -o /dev/null "$LANGFUSE_HOST/api/public/health"; then
+  langfuse=true
+fi
+echo "Langfuse: $langfuse"
 steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=(router conversations rag judge)
 
 maven() { # module, test
-  local module=$1 test=$2
-  ./autoops/backend/mvnw -q -f pom.xml -pl "$module" -am -Dsurefire.failIfNoSpecifiedTests=false test -Dtest="$test"
+  local module=$1 test=$2 app=AUTOOPS prefix=AUTOOPS
+  [ "$module" = l1-copilot/backend ] && app=L1COPILOT prefix=COPILOT
+  LANGFUSE_PUBLIC_KEY=$(key "LANGFUSE_${app}_PUBLIC_KEY") LANGFUSE_SECRET_KEY=$(key "LANGFUSE_${app}_SECRET_KEY") \
+    env "${prefix}_LANGFUSE_ENABLED=$langfuse" "${prefix}_LANGFUSE_ENDPOINT=$LANGFUSE_HOST/api/public/otel" "${prefix}_LANGFUSE_ENVIRONMENT=conversation-eval" \
+    ./autoops/backend/mvnw -q -f pom.xml -pl "$module" -am -Dsurefire.failIfNoSpecifiedTests=false test -Dtest="$test"
 }
 
 router() { # cases file, variant, extra flags of router_result.py
@@ -45,4 +64,5 @@ for step in "${steps[@]}"; do
     *) echo "unknown step: $step" >&2; exit 2 ;;
   esac
 done
+[ "$langfuse" = true ] && python3 scripts/eval/measured_cost.py --since "$SINCE" --host "$LANGFUSE_HOST" --env-file "$ENV_FILE"
 python3 scripts/eval/eval_report.py --gate

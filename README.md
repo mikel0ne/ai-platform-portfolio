@@ -382,7 +382,8 @@ order and business rules in code.
   measurement misses its minimum. If a prompt in use changed after it was measured, its results become "pending
   re-measurement": a visible warning, neither a pass nor a failure. It reads saved results, so it needs no API key.
 - **Weekly in CI**: the router is measured again on its golden set, never on the blind sets, which are run once by hand.
-- **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces.
+- **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces. The router and
+  RAG evaluations can also upload themselves while they run, with every model call, its tokens and its cost.
 
 ### What these numbers do not prove
 
@@ -411,15 +412,17 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |
 |---|---|---|---|
-| L1 chat turn that only reads: safety judge 1100, router 4000/50, reply 4400/800 (4400/360 with 3.1) | ~9500 / 850 | ~$0.0049 | ~$0.0030 |
+| L1 chat turn that only reads: safety judge 1060, router 3090/120, reply 4460/650 (2320/210 and 4410/350 with 3.1) | ~8600 / 770 | ~$0.0044 | ~$0.0028 |
 | AutoOps `search_docs`: 1.5 gradings of 2000/190 and 0.5 rewrites of 155/30 | ~3000 / 300 | ~$0.0016 | ~$0.0012 |
 | AutoOps `/search` chat: the above plus the answer, 1130/85 | ~3900 / 370 | ~$0.0021 | ~$0.0015 |
 
-That is about **$5 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. Cancelling, returning or opening a ticket adds one
+That is about **$4.4 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. Cancelling, returning or opening a ticket adds one
 verifier call (under $0.0003). A confirmation button calls neither the safety judge nor the router. Query embeddings are negligible.
 
 The AutoOps tokens are averages of the 42 measured questions, corrective retries included and as the client library
-reports them; query variants are off. The cost of the reranker on Cloudflare is not included. The reply tokens come from the 16 confirmation cases. The judge and router tokens are estimates.
+reports them; query variants are off. The cost of the reranker on Cloudflare is not included. The L1 tokens are
+averages of the calls Langfuse recorded in the local cluster during December 2026 (92 of the judge, 145 of the router and 153
+replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints them per model and role.
 
 ## Running it
 
@@ -456,7 +459,7 @@ Each deploy bumps the last number of the version in the component's own `pom.xml
 ```
 autoops/        AutoOps MCP and the corrective RAG: backend (Spring Boot), frontend (Angular), docs, sample corpus
 l1-copilot/     L1 Support Copilot: backend (Spring Boot), frontend (Angular), docs, DB scripts
-platform-commons/  Spring-free library shared by both backends: LLM response cache, retries and Langfuse chat-model tracing
+platform-commons/  Spring-free library shared by both backends: LLM response cache, retries, Langfuse tracing and experiments
 infra/          Shared platform: generic Helm chart, values per app, Weaviate, Loki, RBAC, scripts
 docker/         Shared Dockerfiles (backend, frontend) and nginx config
 wiki/           Wiki.js content (an extra RAG source) and its seeding scripts

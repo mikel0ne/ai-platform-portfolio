@@ -123,6 +123,18 @@ python scripts/eval/langfuse_push.py --send --all --suite router        # todos 
 Cada medición es un experimento y cada caso una traza `eval.<tarea>/<categoría>` con sus puntuaciones: `eval_correct` (100 o 0), `eval_failure` (el tipo de fallo) y, en el RAG, una `rag_*` por fase.
 Se puede repetir sin duplicar. Los detalles están en [`infra/LANGFUSE-INTEGRATION.md`](../../infra/LANGFUSE-INTEGRATION.md).
 
+### Coste medido (`measured_cost.py`)
+
+`remeasure.sh` manda las llamadas a Langfuse mientras mide si encuentra sus claves (en `ENV_FILE`, por defecto `infra/.env.local` del checkout principal) y el servicio contesta; si no, mide igual y lo dice al empezar (`Langfuse: false`). `LANGFUSE=off` lo
+desactiva. No gasta más cuota. Al acabar enseña lo que ha costado cada modelo en cada papel, y se puede repetir:
+
+```powershell
+python scripts/eval/measured_cost.py --since 2026-12-25                      # evaluaciones: router, RAG y conversaciones
+python scripts/eval/measured_cost.py --since 2026-12-01 --environment k8s    # las aplicaciones desplegadas
+```
+
+Cuenta como salida los tokens de razonamiento, que Gemini factura pero solo suma en el total. Los vectores de búsqueda y el reranker no se trazan.
+
 ## Uso
 
 Credenciales (nunca se imprimen): `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` como variables de entorno o en el `.env` de ai-lab (`--env-file`,
