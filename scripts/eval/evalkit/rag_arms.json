@@ -1,13 +1,13 @@
 {
   "current": "after",
-  "deployed": "voted",
+  "deployed": "horizon",
   "arms": [
     {"id": "before", "label": "Antes", "search": "variants+rerank@5 (deployed)", "note": "Reordena 5 por búsqueda; la confianza mira las reformulaciones"},
     {"id": "after", "label": "Después", "search": "hybrid", "note": "Búsqueda híbrida sin reordenar; la confianza mira la pregunta; abstenerse lo decide el código"},
-    {"id": "voted", "label": "Ahora", "search": "vote", "note": "Lo de «Después», más peso a los vectores, el voto de un segundo reordenador y las citas puestas por código"}
+    {"id": "horizon", "label": "Ahora", "search": "rerank", "note": "Lo de «Después», más peso a los vectores, un reordenador que entiende español y decide, y las citas puestas por código"}
   ],
   "rankings": {
-    "chosen": "bge-reranker-base, alpha 0.65: vote@10",
+    "chosen": "horizon, alpha 0.65: rerank@10",
     "labels": {
       "keyword": "Solo palabras clave (BM25)",
       "vector": "Solo vectores",
@@ -26,7 +26,11 @@
       "bge-reranker-base, alpha 0.65: rerank@10": "65 % vectores y decide bge-reranker-base, 10 candidatos",
       "bge-reranker-base, alpha 0.65: vote@10": "65 % vectores y un voto de bge-reranker-base, 10 candidatos",
       "bge-reranker-base, alpha 0.65: rerank@20": "65 % vectores y decide bge-reranker-base, 20 candidatos",
-      "bge-reranker-base, alpha 0.65: vote@20": "65 % vectores y un voto de bge-reranker-base, 20 candidatos"
+      "bge-reranker-base, alpha 0.65: vote@20": "65 % vectores y un voto de bge-reranker-base, 20 candidatos",
+      "horizon, alpha 0.65: rerank@10": "65 % vectores y decide Horizon small, 10 candidatos",
+      "horizon, alpha 0.65: vote@10": "65 % vectores y un voto de Horizon small, 10 candidatos",
+      "horizon, alpha 0.65: rerank@20": "65 % vectores y decide Horizon small, 20 candidatos",
+      "horizon, alpha 0.65: vote@20": "65 % vectores y un voto de Horizon small, 20 candidatos"
     }
   },
   "retrieval": {

@@ -14,7 +14,7 @@ además, el sujeto que AutoOps diagnostica.
 |---|---|---|---|
 | `autoops-backend` | Spring Boot 4 · Spring AI MCP (Streamable HTTP) · LangChain4j · LangGraph4j · fabric8 | `autoops` | Ingress Traefik (`/search`, `/mcp`, `/actuator`, `/swagger-ui`) |
 | `autoops-frontend` | Angular 22 + nginx (chat de búsqueda) | `autoops` | Ingress Traefik (`/`) |
-| `weaviate` (+ `weaviate-reranker`) | Weaviate 1.27 · reranker-transformers | **`infra`** (compartido) | Solo interno (ClusterIP) |
+| `weaviate`, `reranker` | Weaviate 1.27 · Horizon small sobre ONNX Runtime | **`infra`** (compartido) | Solo interno (ClusterIP) |
 | Logs | Loki + Promtail + Grafana | `observability` | `grafana.local` |
 
 Backend y frontend son **dos imágenes/servicios** (no una UI dentro del jar). Weaviate es
@@ -30,7 +30,7 @@ flowchart LR
     T -->|/| F[autoops-frontend<br/>nginx]
     T -->|/search /mcp /actuator| A[autoops-backend<br/>Spring Boot :8080]
     A -->|gRPC/HTTP| W[(Weaviate · ns infra)]
-    W --> R[reranker-transformers]
+    A -->|HTTP| R[reranker · ns infra]
     A -->|HTTPS| LLM[Gemini · AI Studio]
     A -->|API K8s · RBAC read-only| K8S[Kubernetes API]
 ```
@@ -68,7 +68,7 @@ URLs: `http://autoops.local/` (chat) · `http://autoops.local/mcp` (MCP, exige l
 
 1. [01-prerrequisitos.md](01-prerrequisitos.md) — herramientas y clúster local.
 2. [02-topologia-kubernetes.md](02-topologia-kubernetes.md) — namespace, secret y **RBAC read-only**.
-3. [03-weaviate.md](03-weaviate.md) — base vectorial compartida (híbrido + reranking).
+3. [03-weaviate.md](03-weaviate.md) — base vectorial compartida y reranker.
 4. [04-dockerizacion.md](04-dockerizacion.md) — imágenes backend y frontend.
 5. [05-despliegue-servicios.md](05-despliegue-servicios.md) — Deployment, Service y probes.
 6. [06-ingress-acceso.md](06-ingress-acceso.md) — Traefik (sin buffering, streaming) y registro del MCP.

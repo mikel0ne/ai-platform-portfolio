@@ -207,7 +207,7 @@ kubectl get secret postgres-credentials -n infra -o jsonpath='{.data}' | base64 
   - `localhost:30500` (NodePort directo del Service, HTTP plano): alternativa; Docker trata `127.0.0.0/8` como inseguro sin configurar nada.
   - `http://registry.local` responde **404**: la IngressRoute lleva `tls`, así que solo casa con HTTPS. No se usa en ningún script.
 - **Almacenamiento**: PVC `registry-data` (10 Gi, StorageClass `local-path`), en `/var/lib/rancher/k3s/storage` del disco de datos de Rancher Desktop. Hasta 2026-12-11 era un `hostPath` en `/tmp/registry-data` del disco raíz de la distro.
-- **Imágenes**: solo las propias (apps, `weaviate-reranker-cpu` y, desde el 2026-12-14, `judge-zeroshot`, el juez de `ai-lab`, con la misma política: tag semver que no se reescribe; su tag vive en `ai-lab/judge/k8s/judge-zeroshot.yaml` y lo construye y empuja `ai-lab` solo si falta en el registry y en el nodo); las de terceros se bajan de su registro de origen. Retención: las 5 versiones más altas por repositorio (ver *Persistencia y limpieza*).
+- **Imágenes**: solo las propias (apps, `horizon-reranker` y, desde el 2026-12-14, `judge-zeroshot`, el juez de `ai-lab`, con la misma política: tag semver que no se reescribe; su tag vive en `ai-lab/judge/k8s/judge-zeroshot.yaml` y lo construye y empuja `ai-lab` solo si falta en el registry y en el nodo); las de terceros se bajan de su registro de origen. Retención: las 5 versiones más altas por repositorio (ver *Persistencia y limpieza*).
 - **Scripts**:
   - `scripts/02-setup-registry.sh` — PVC + Deployment (`strategy: Recreate`, el volumen es RWO) + Service NodePort
   - `scripts/05-setup-registry-ingress.sh` — IngressRoute Traefik, hosts de la distro, daemon.json, k3s registries.yaml
@@ -243,7 +243,7 @@ Medido el 2026-12-12 en la VM (`docker system df -v`, almacén de imágenes de c
 |---|---|---|
 | `ai-lab` (Ollama 8,6, LiteLLM 3,8, judge 3,0, Postgres 0,4) | 4 | 15,8 |
 | `langfuse` | 7 | 5,0 |
-| `infra` (Weaviate, reranker 2,3, Postgres) | 3 | 2,9 |
+| `infra` (Weaviate, el reranker de entonces 2,3, Postgres; el actual ocupa 1,0) | 3 | 2,9 |
 | `kube-system`, `cert-manager`, `clickhouse-operator`, sistema Rancher | 13 | 1,5 |
 | `observability`, `wiki`, `autoops`, `l1-copilot`, `registry` | 11 | 3,0 |
 
@@ -290,7 +290,7 @@ docker push registry.local/hello-world:test
 - **Sin auth** (`AUTHENTICATION_ANONYMOUS_ENABLED=true`) — solo local.
 - **Manifiesto**: `components/weaviate/weaviate.yaml` · **Script**: `scripts/06-setup-weaviate.sh`
 - **DNS interno**: `weaviate.infra.svc.cluster.local` (HTTP `8080`, gRPC `50051`)
-- **Reranker**: `components/weaviate/reranker.yaml`, imagen propia `registry.local/weaviate-reranker-cpu:1.0.0` (build solo CPU del `reranker-transformers` oficial a un commit fijo, modelo `cross-encoder/ms-marco-MiniLM-L-6-v2` dentro de la imagen; tag semver). Receta en `components/weaviate/reranker-cpu/`: `build.ps1 -Tag <semver> -Push` construye en moby y hace push a `https://registry.local`; `test.sh` (con `TAG=<semver>`) compara los scores con `cases.json`. La imagen **tiene que estar en el registry**: si falta, `06-setup-weaviate.sh` avisa y el pod queda en `ImagePullBackOff` en una instalación nueva.
+- **Reranker**: `components/reranker/reranker.yaml` (Service `reranker:8080`), imagen propia `registry.local/horizon-reranker:1.0.1` (FastAPI y ONNX Runtime, sin librerías de GPU, con el modelo `Horizon-Labs/multilingual-reranker-small` a una revisión fija dentro; tag semver). Receta en la misma carpeta: `build.ps1 -Tag <semver> -Push` construye en moby y hace push a `https://registry.local`; `test.sh` (con `TAG=<semver>`) compara las puntuaciones con `cases.json` y comprueba que rechaza peticiones con la cola llena. La imagen **tiene que estar en el registry**: si falta, `06-setup-weaviate.sh` avisa y el pod queda en `ImagePullBackOff` en una instalación nueva; mientras, AutoOps ordena con Gemini. Detalles en [`autoops/docs/infraestructura/03-weaviate.md`](../autoops/docs/infraestructura/03-weaviate.md#3-reranking).
 - **Modelo de uso**: cada proyecto crea **su propia clase** (no se comparte el índice). AutoOps → `AutoopsDocChunk` (la crea la app al arrancar, `WeaviateGateway`).
 
 ```bash
@@ -447,7 +447,8 @@ infra/
 ├── charts/
 │   └── generic-app/                        # Chart Helm reusable Deployment+Service+Ingress
 ├── components/
-│   ├── weaviate/                           # Weaviate compartido (ns infra): weaviate.yaml + reranker.yaml + reranker-cpu/ (receta de la imagen)
+│   ├── weaviate/                           # Weaviate compartido (ns infra): weaviate.yaml
+│   ├── reranker/                           # Cross-encoder de AutoOps (ns infra): reranker.yaml y la receta de su imagen
 │   └── langfuse/
 │       ├── langfuse-values.yaml            # Values del chart langfuse/langfuse (recursos recortados)
 │       └── langfuse-ingress.yaml           # Ingress de Traefik para langfuse.local

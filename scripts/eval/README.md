@@ -66,9 +66,9 @@ kubectl port-forward svc/weaviate 8088:8080 -n infra
 python scripts/eval/rag_corpus.py --ref main                                                  # congela los documentos en out/rag/corpus
 RAG_INDEX=true ./mvnw -pl autoops/backend -am test -Dtest=RagRetrievalEvalTest                # crea los índices de prueba
 RAG_RETRIEVAL_EVAL=true RAG_EVAL_SET=hard ./mvnw ... -Dtest=RagRetrievalEvalTest              # diseños de búsqueda, sin redactar respuestas
-python scripts/eval/rerank_proxy.py --env-file <fichero con CLOUDFLARE_*>                     # el reranker desplegado, en el 8090
-bash scripts/eval/remeasure.sh rag judge                                                      # lo desplegado (versión `voted`): respuesta completa de los conjuntos y juez
-python scripts/eval/rag_judge_eval.py --arm voted --set hard --judge clef-2                   # juez: ¿cada afirmación sale de los fragmentos?
+kubectl port-forward svc/reranker 8091:8080 -n infra                                          # el reranker desplegado
+bash scripts/eval/remeasure.sh rag judge                                                      # lo desplegado (versión `horizon`): respuesta completa de los conjuntos y juez
+python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge clef-2                   # juez: ¿cada afirmación sale de los fragmentos?
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
 python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
 python scripts/eval/rag_label.py                                                              # 30 respuestas reservadas para etiquetar a mano (S, N, D)
@@ -77,7 +77,7 @@ python scripts/eval/rag_label.py --doubts                                       
 
 Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
 Sin cuota de embeddings o de reranker el producto sigue contestando con una búsqueda peor; la medición no: se para, para no apuntar como buena una búsqueda distinta de la desplegada.
-El reranker inglés del clúster corre en CPU y se satura con varias peticiones a la vez: no lances dos mediciones en paralelo y usa `AUTOOPS_CRAG_RETRIEVALPARALLELISM=1`. Solo lo necesita la versión `before` (`kubectl port-forward` al 8089, o `RAG_RERANKER_URL`).
+Se mide el reranker del clúster (en el 8091, o donde diga `RAG_RERANKER_URL`) sin su respaldo de Gemini. Corre en CPU y atiende una petición cada vez: no lances dos mediciones en paralelo. Los rerankers anteriores ya no se sirven: al repetir la comparación de diseños se conservan sus resultados guardados, si el corpus y los embeddings son los mismos.
 
 **Etiquetar.** Hay dos ficheros, y no valen lo mismo:
 

@@ -28,7 +28,7 @@ class MultiQueryNodeTest {
     private static DocRetriever retriever() {
         return new DocRetriever() {
             @Override
-            public List<DocChunk> retrieve(String query, int k) {
+            public List<DocChunk> candidates(String query, int k) {
                 return List.of(CHUNK);
             }
 
@@ -47,7 +47,7 @@ class MultiQueryNodeTest {
     private static DocRetriever recording(List<String> searched, List<String> reranked) {
         return new DocRetriever() {
             @Override
-            public List<DocChunk> retrieve(String query, int k) {
+            public List<DocChunk> candidates(String query, int k) {
                 searched.add(query + " " + k);
                 return List.of(CHUNK);
             }

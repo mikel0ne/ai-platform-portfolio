@@ -4,12 +4,8 @@ import java.util.List;
 
 public interface DocRetriever {
 
-    List<DocChunk> retrieve(String query, int k);
-
-    // Search without the reranker, for callers that fuse several lists and rerank the result once.
-    default List<DocChunk> candidates(String query, int limit) {
-        return retrieve(query, limit);
-    }
+    // Search without the reranker: callers fuse several lists and rerank the result once.
+    List<DocChunk> candidates(String query, int limit);
 
     default List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
         return chunks.stream().limit(k).toList();

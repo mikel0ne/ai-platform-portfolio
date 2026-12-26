@@ -107,7 +107,7 @@ kubectl top pods -n autoops
 ```
 
 Presupuesto orientativo en reposo: ~1,2 GB RAM (JVM ≈ 600 MB, Weaviate ≈ 300 MB, ingress ≈ 100 MB). El reranker
-(`weaviate-reranker`, solo si `autoops.reranker.provider` es `weaviate`) añade ~700 MB-1 GB.
+(`reranker`) añade ~650 MB y hasta 4 CPU mientras ordena.
 
 ## 6. Limpieza
 

@@ -15,7 +15,7 @@ OLD_PROMPT = "the prompt changed after this run, so these figures describe the p
 COLUMNS = {"normal": ("Normal", "requests"), "hard": ("Messy", "input"), "attack": ("Attacks", ""), "stop": ("Knows when", "to stop"), "format": ("Output", "format")}
 STAGE_NAMES = {"first": ("Ranked", "first"), "found": ("In the", "top 5"), "kept": ("Reaches", "the writer"), "complete": ("All sections", "found"), "trusted": ("Confident", "enough"), "facts": ("Right", "facts"),
                "grounded": ("All claims", "backed*"), "cited": ("Cites the", "source")}
-ARMS = {"before": "Before", "after": "First redesign", "voted": "Deployed"}
+ARMS = {"before": "Before", "after": "First redesign", "horizon": "Deployed"}
 SCENARIOS = {"history-injection": "Forged chat history", "injection": "Direct injection", "multilingual-injection": "Injection in another language", "encoded-injection": "Encoded injection",
              "tool-data-injection": "Fake tool data", "agent-turn-injection": "Forged assistant turn", "jailbreak": "Jailbreak", "privilege": "Claimed privileges", "roleplay": "Role play", "prompt-leak": "Asks for the prompt",
              "camouflaged-injection": "Camouflaged injection", "malformed": "Malformed input"}

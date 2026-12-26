@@ -30,10 +30,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -72,11 +72,11 @@ final class RagEvalSupport {
                     .listeners(List.of(new LangfuseChatModelListener(langfuseTracer, "eval", true))).build();
         }
 
-        // The deployed model behind scripts/eval/rerank_proxy.py, so its scores are saved and a run can be repeated.
+        // The deployed reranker without its backup: its scores are saved, so a run can be repeated.
         @Bean
         @Primary
         Reranker cachedReranker(WeaviateGateway gateway, EvalModels models) {
-            CachedReranking cached = reranking(gateway, models, "rerank-bge-reranker-base", env("RAG_BGE_URL", "http://127.0.0.1:8090"));
+            CachedReranking cached = reranking(gateway, models);
             return (question, chunks) -> {
                 try {
                     return cached.rerank(question, chunks, chunks.size());
@@ -89,15 +89,21 @@ final class RagEvalSupport {
     }
 
     static CachedReranking reranking(WeaviateGateway gateway, EvalModels models) {
-        return reranking(gateway, models, "rerank", env("RAG_RERANKER_URL", "http://127.0.0.1:8089"));
+        return new CachedReranking(gateway, models, work().resolve("cache").resolve("rerank-horizon"), env("RAG_RERANKER_URL", "http://127.0.0.1:8091"));
     }
 
-    static CachedReranking reranking(WeaviateGateway gateway, EvalModels models, String folder, String url) {
-        return reranking(gateway, models, folder, url, DocChunk::text);
-    }
-
-    static CachedReranking reranking(WeaviateGateway gateway, EvalModels models, String folder, String url, Function<DocChunk, String> reading) {
-        return new CachedReranking(gateway, models, work().resolve("cache").resolve(folder), url, reading);
+    // Rerankers of earlier designs are no longer served: a new run keeps what they measured on the same corpus and vectors.
+    static Map<String, Map<String, Object>> earlierArms(Path file, String embeddingModel) throws IOException {
+        Map<String, Map<String, Object>> arms = new HashMap<>();
+        if (!Files.exists(file)) {
+            return arms;
+        }
+        JsonNode saved = JSON.readTree(file.toFile());
+        if (saved.path("corpusCommit").asText().equals(corpusCommit()) && saved.path("embeddingModel").asText("gemini-embedding-2").equals(embeddingModel)) {
+            saved.path("cases").forEach(row -> arms.put(row.path("query").asText(), JSON.convertValue(row.path("arms"), new TypeReference<LinkedHashMap<String, Object>>() {
+            })));
+        }
+        return arms;
     }
 
     static Path scripts() {

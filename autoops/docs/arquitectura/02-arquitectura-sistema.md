@@ -25,7 +25,7 @@ El cerebro de recuperación, compartido por la tool `search_docs` y por el chat:
   el `Chunker` los trocea (heading + recursivo; cada chunk almacena su núcleo + `sectionChars`) → embeddings →
   Weaviate (ver ADR-010/011).
 - **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **bucle correctivo
-  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). El reranker `bge-reranker-base` da un voto sobre el orden; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
+  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, reformula/expande la consulta y reintenta). Un cross-encoder propio (Horizon small) decide el orden, con Gemini de respaldo; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
   con **LangGraph4j** (ver [03-tools-mcp.md](03-tools-mcp.md) §3).
 
 ### Servicio Kubernetes (read-only, fabric8)
@@ -58,7 +58,7 @@ memoria (`autoops.search.max-requests-per-minute`, 30 por defecto; 429 al supera
 
 ### Weaviate
 
-Base vectorial única para el RAG (embeddings + búsqueda híbrida + reranking). Sustituye a PostgreSQL/pgvector
+Base vectorial única para el RAG (embeddings + búsqueda híbrida). Sustituye a PostgreSQL/pgvector
 del diseño anterior. DDL/esquema en [05-contratos-api-datos.md](05-contratos-api-datos.md) §3 y despliegue en la
 guía de infraestructura `03-weaviate.md`.
 
@@ -132,10 +132,9 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
 - **Decisión:** los embeddings y la búsqueda viven en **Weaviate**, no en PostgreSQL/pgvector. El acceso
   (`WeaviateGateway`) usa el **cliente Java oficial `io.weaviate:client`** (traído transitivamente por la
   dependencia `langchain4j-weaviate`), no el `WeaviateEmbeddingStore` de LangChain4j.
-- **Razones:** Weaviate ofrece **búsqueda híbrida (BM25 + vector)** y **reranking** de fábrica, justo lo que
-  exige el "RAG avanzado" — pero `WeaviateEmbeddingStore` **no expone** ni híbrido ni reranking nativo, solo
-  búsqueda vectorial simple. Para pedir `hybrid` + `rerank(...)` en la misma query GraphQL hace falta el
-  cliente raw. Al no haber gateway, tampoco hay historial relacional que justifique PostgreSQL.
+- **Razones:** Weaviate ofrece **búsqueda híbrida (BM25 + vector)** de fábrica, justo lo que exige el "RAG
+  avanzado" — pero `WeaviateEmbeddingStore` **no la expone**, solo búsqueda vectorial simple: hace falta el
+  cliente raw. Su módulo de reranking se usó al principio y se quitó (doc 03 §3). Al no haber gateway, tampoco hay historial relacional que justifique PostgreSQL.
 - **Consecuencias:** una pieza de infraestructura nueva (Weaviate) en lugar de PostgreSQL; el código de acceso
   (`WeaviateGateway`) es más manual (construye la query GraphQL a mano) a cambio de usar las capacidades
   avanzadas reales de Weaviate.

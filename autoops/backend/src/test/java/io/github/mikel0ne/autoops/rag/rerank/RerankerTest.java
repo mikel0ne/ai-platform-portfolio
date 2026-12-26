@@ -1,17 +1,27 @@
 package io.github.mikel0ne.autoops.rag.rerank;
 
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.SystemMessage;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.exception.RateLimitException;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
 import io.opentelemetry.api.trace.Span;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-import java.time.Duration;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -20,61 +30,117 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class RerankerTest {
 
-    private static final RerankerProperties PROPERTIES = new RerankerProperties(RerankerProperties.Provider.CLOUDFLARE, "acc", "tok",
-            "@cf/baai/bge-reranker-base", Duration.ofSeconds(3));
-
     private final RestClient.Builder builder = RestClient.builder();
-    private final MockRestServiceServer cloudflare = MockRestServiceServer.bindTo(builder).build();
+    private final MockRestServiceServer horizon = MockRestServiceServer.bindTo(builder).build();
+    private final ChatModel gemini = mock(ChatModel.class);
 
     @Test
-    void cloudflare_scores_become_an_order() {
-        cloudflare.expect(requestTo("https://api.cloudflare.com/client/v4/accounts/acc/ai/run/@cf/baai/bge-reranker-base"))
-                .andExpect(method(HttpMethod.POST)).andExpect(header("Authorization", "Bearer tok"))
-                .andExpect(jsonPath("$.query").value("puerto")).andExpect(jsonPath("$.contexts[1].text").value("b"))
-                .andRespond(withSuccess("{\"result\":{\"response\":[{\"id\":1,\"score\":0.9},{\"id\":0,\"score\":0.1}]},\"success\":true}",
-                        MediaType.APPLICATION_JSON));
+    void horizon_reads_title_section_and_text_and_its_scores_become_the_order() {
+        horizon.expect(requestTo("http://reranker:8080/rerank")).andExpect(method(HttpMethod.POST))
+                .andExpect(jsonPath("$.query").value("puerto")).andExpect(jsonPath("$.documents[1]").value("T\nS\nb"))
+                .andRespond(withSuccess("{\"scores\":[-2.5,1.5,0.1]}", MediaType.APPLICATION_JSON));
 
-        assertThat(texts(new CloudflareReranker(PROPERTIES, builder).rank("puerto", chunks("a", "b")))).containsExactly("b", "a");
+        assertThat(texts(horizon().rank("puerto", chunks("a", "b", "c")))).containsExactly("b", "c", "a");
     }
 
     @Test
-    void a_partial_answer_is_not_an_order() {
-        cloudflare.expect(method(HttpMethod.POST)).andRespond(withSuccess("{\"result\":{\"response\":[{\"id\":1,\"score\":0.9}]}}", MediaType.APPLICATION_JSON));
+    void a_partial_answer_of_horizon_is_not_an_order() {
+        horizon.expect(method(HttpMethod.POST)).andRespond(withSuccess("{\"scores\":[1.5]}", MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> new CloudflareReranker(PROPERTIES, builder).rank("puerto", chunks("a", "b")))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> horizon().rank("puerto", chunks("a", "b"))).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void the_reranker_votes_but_does_not_decide_alone() {
-        // It ranks the last result of the search first and the first one second.
-        DocRetriever voting = retriever((question, found) -> List.of(found.get(3), found.get(0), found.get(1), found.get(2)));
+    void gemini_sees_numbered_passages_and_what_it_leaves_out_goes_last_in_search_order() {
+        answers("{\"ranking\":[3,9,3,1]}");
 
-        assertThat(texts(voting.rerank("puerto", chunks("a", "b", "c", "d"), 2))).containsExactly("a", "d");
+        assertThat(texts(gemini().rank("puerto", chunks("a", "b", "c", "d")))).containsExactly("c", "a", "b", "d");
+        ArgumentCaptor<ChatRequest> request = ArgumentCaptor.forClass(ChatRequest.class);
+        verify(gemini).chat(request.capture());
+        assertThat(request.getValue().messages()).containsExactly(SystemMessage.from("rules"), UserMessage.from("""
+                Question: puerto
+
+                <passage number="1">
+                T | S
+                a
+                </passage>
+
+                <passage number="2">
+                T | S
+                b
+                </passage>
+
+                <passage number="3">
+                T | S
+                c
+                </passage>
+
+                <passage number="4">
+                T | S
+                d
+                </passage>"""));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"ranking\":[]}", "{\"ranking\":[7]}", "sorry", "{}"})
+    void an_answer_of_gemini_without_a_ranking_is_not_an_order(String answer) {
+        answers(answer);
+
+        assertThatThrownBy(() -> gemini().rank("puerto", chunks("a", "b"))).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
-    void the_search_order_stands_without_a_reranker_or_when_it_fails() {
-        cloudflare.expect(method(HttpMethod.POST)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+    void the_reranker_decides_the_order_and_the_backup_is_not_asked() {
+        horizon.expect(method(HttpMethod.POST)).andRespond(withSuccess("{\"scores\":[1,2,4,3]}", MediaType.APPLICATION_JSON));
 
-        assertThat(texts(retriever(null).rerank("puerto", chunks("a", "b", "c"), 2))).containsExactly("a", "b");
-        assertThat(texts(retriever(new CloudflareReranker(PROPERTIES, builder)).rerank("puerto", chunks("a", "b", "c"), 2))).containsExactly("a", "b");
+        assertThat(texts(retriever(horizon(), gemini()).rerank("puerto", chunks("a", "b", "c", "d"), 2))).containsExactly("c", "d");
+        verifyNoInteractions(gemini);
     }
 
-    private static DocRetriever retriever(Reranker reranker) {
+    @Test
+    void gemini_decides_when_horizon_fails() {
+        horizon.expect(method(HttpMethod.POST)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        answers("{\"ranking\":[2,1,3]}");
+
+        assertThat(texts(retriever(horizon(), gemini()).rerank("puerto", chunks("a", "b", "c"), 2))).containsExactly("b", "a");
+    }
+
+    @Test
+    void the_search_order_stands_when_every_reranker_fails() {
+        horizon.expect(method(HttpMethod.POST)).andRespond(withException(new IOException("connection refused")));
+        when(gemini.chat(any(ChatRequest.class))).thenThrow(new RateLimitException("429"));
+
+        assertThat(texts(retriever(horizon(), gemini()).rerank("puerto", chunks("a", "b", "c"), 2))).containsExactly("a", "b");
+    }
+
+    private Reranker horizon() {
+        return new HorizonReranker("http://reranker:8080", builder);
+    }
+
+    private Reranker gemini() {
+        return new GeminiReranker(gemini, "rules");
+    }
+
+    private void answers(String text) {
+        when(gemini.chat(any(ChatRequest.class))).thenReturn(ChatResponse.builder().aiMessage(AiMessage.from(text)).build());
+    }
+
+    private static DocRetriever retriever(Reranker... rerankers) {
         LangfuseTracing tracing = mock(LangfuseTracing.class);
         when(tracing.child(any(), any())).thenReturn(Span.getInvalid());
-        return new RerankingRetriever(mock(DocRetriever.class), reranker, tracing);
+        return new RerankingRetriever(mock(DocRetriever.class), new FallbackReranker(List.of(rerankers)), tracing);
     }
 
     private static List<DocChunk> chunks(String... texts) {

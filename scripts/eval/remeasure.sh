@@ -2,7 +2,7 @@
 # Measures what is deployed with the production model, in order of importance, until the daily quota runs out. Every step resumes
 # where it stopped, so the same command the next day finishes the job. About 480 of the 500 requests a day of the free tier.
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
-#   and python scripts/eval/rerank_proxy.py --env-file <file with CLOUDFLARE_*>
+#   and kubectl port-forward svc/reranker 8091:8080 -n infra
 #   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
 #   bash scripts/eval/remeasure.sh blind2    the second blind sets, measured once: another day, they do not fit in the same quota
 # With the Langfuse keys in ENV_FILE (infra/.env.local of the main checkout) and Langfuse up, the calls are also recorded there;
@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 MODEL=gemini-3.5-flash-lite
 VARIANT=${VARIANT:-contract}
-RAG_ARM=voted
+RAG_ARM=horizon
 : "${GEMINI_API_KEY:?missing}"
 export COPILOT_LLMFALLBACK_ENABLED=false
 ENV_FILE=${ENV_FILE:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/infra/.env.local}
@@ -47,6 +47,8 @@ router() { # cases file, variant, set of router_result.py
 
 rag() { # sets
   local set
+  curl -fsS -m 5 -o /dev/null http://127.0.0.1:8088/v1/.well-known/ready && curl -fsS -m 5 -o /dev/null "${RAG_RERANKER_URL:-http://127.0.0.1:8091}/ready" \
+    || { echo "rag not measured: a port-forward is missing (see the top of this script)" >&2; return 1; }
   for set in $1; do
     RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
       AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' || break

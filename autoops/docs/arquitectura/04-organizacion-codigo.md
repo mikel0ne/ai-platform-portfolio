@@ -20,7 +20,8 @@ backend (servidor MCP) es **una sola aplicación Spring Boot** en `autoops/backe
 ├── l1-copilot/                      # otro proyecto del portfolio (mismo monorepo, plataforma compartida)
 ├── infra/                           # despliegue, COMPARTIDO entre proyectos
 │   ├── charts/generic-app/          # chart Helm genérico reutilizable
-│   ├── components/weaviate/         # Weaviate compartido (ns infra) + reranker-transformers
+│   ├── components/weaviate/         # Weaviate compartido (ns infra)
+│   ├── components/reranker/         # cross-encoder del RAG (ns infra): imagen, manifiesto y test
 │   ├── observability/               # Loki + Promtail + Grafana (ns observability)
 │   ├── projects/<proyecto>.env      # descriptor por proyecto (namespace, imágenes, paths) que consume deploy.sh
 │   ├── values-autoops-{backend,frontend}.yaml
@@ -130,8 +131,9 @@ io.github.mikel0ne.autoops
 │   │   ├── GitHubMarkdownSource.java# repositorio de GitHub leído por su API (GitHubGateway, sin clonar)
 │   │   └── WikiJsSource.java        # páginas de Wiki.js (wiki self-hosted) vía su API GraphQL (wikijs/)
 │   ├── WeaviateConfig.java          # bean WeaviateClient (cliente raw, ver ADR-005)
-│   ├── WeaviateGateway.java         # esquema + ingesta + retrieve (híbrido+rerank, query GraphQL a mano)
+│   ├── WeaviateGateway.java         # esquema + ingesta + búsqueda híbrida (query GraphQL a mano)
 │   ├── WeaviateProperties.java
+│   ├── rerank/                      # RerankingRetriever + FallbackReranker: Horizon (clúster) y, si falla, Gemini
 │   └── crag/                        # bucle correctivo (LangGraph4j)
 │       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax/multiQueryN/retrievalParallelism
 │       ├── ChunkVerdict.java  Coverage.java
@@ -175,6 +177,7 @@ src/main/resources/
     ├── crag_multiquery.txt          # variantes de la consulta (primera vuelta)
     ├── crag_rewrite.txt             # reformular/expandir consulta
     ├── crag_grade.txt               # calificar relevancia (GradeNode, siempre vía LLM)
+    ├── rerank.txt                   # ordenar los resultados con Gemini cuando Horizon no contesta
     └── chat_answer.txt              # redacción del chat
 
 frontend/src/app/

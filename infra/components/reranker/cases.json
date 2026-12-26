@@ -1,0 +1,14 @@
+{
+  "tolerance": 0.05,
+  "cases": [
+    {
+      "query": "¿cómo restablezco mi contraseña?",
+      "documents": [
+        {"text": "Para restablecer la contraseña abre Ajustes y pulsa «He olvidado mi contraseña».", "expected": 4.565},
+        {"text": "To reset your password open Settings and click Forgot password.", "expected": 2.427},
+        {"text": "Las contraseñas deben tener doce caracteres y un símbolo.", "expected": -2.286},
+        {"text": "La cafetería abre a las ocho entre semana.", "expected": -6.2}
+      ]
+    }
+  ]
+}

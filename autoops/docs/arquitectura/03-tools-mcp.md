@@ -150,27 +150,31 @@ flowchart TB
     expand --> END((END))
 ```
 
-La configuración sale de medirla el 24-12-2026 (`scripts/eval/README.md`) con 238 preguntas generadas a partir de los
-documentos y 33 escritas a mano. Entre las 238, la sección correcta queda entre las cinco primeras en:
+La configuración sale de medirla el 24 y el 26-12-2026 (`scripts/eval/README.md`) con 238 preguntas generadas a partir de los
+documentos y 33 escritas a mano. Entre las 238, la sección correcta queda la primera, o entre las cinco primeras, en:
 
-| Orden de los resultados | Entre 5 | Frente a la búsqueda anterior |
+| Orden de los resultados | Primera | Entre 5 |
 |---|---|---|
-| Híbrida, `alpha` 0,5 (la anterior) | 177 | |
-| Híbrida, `alpha` 0,65 | 190 | gana 16, pierde 3 (p = 0,004) |
-| **`alpha` 0,65 y un voto de `bge-reranker-base` (la actual)** | **192** | gana 17, pierde 2 (p < 0,001) |
-| Decide `bge-reranker-base`, `alpha` 0,65 | 175 | peor que darle un voto |
-| Decide el reranker inglés del clúster | 142 | mucho peor |
+| Híbrida, `alpha` 0,5 | 99 | 177 |
+| Híbrida, `alpha` 0,65 | 109 | 190 |
+| Híbrida, `alpha` 0,5, y decide el reranker inglés que hubo en el clúster | 72 | 142 |
+| `alpha` 0,65 y un voto de `bge-reranker-base` (la anterior) | 112 | 192 |
+| `alpha` 0,65 y un voto de Horizon small | 120 | 196 |
+| **`alpha` 0,65 y decide Horizon small (la actual)** | **132** | **193** |
 
-Lo que mejora de verdad es el peso de los vectores. El voto del reranker, sobre ese mismo peso, gana 6 preguntas y pierde 4: no
-se distingue del azar, pero tampoco estorba, y cuesta unos 0,4 s. Las reformulaciones (`autoops.crag.multi-query-n`) siguen
-apagadas: no encontraban más y costaban una llamada.
+El peso de los vectores mete más secciones entre las cinco primeras; Horizon las pone la primera: frente a la misma búsqueda sin él
+gana 42 preguntas y pierde 19 (p = 0,004). Entre las cinco primeras no se distingue del azar (gana 14, pierde 11). En las 33 difíciles
+tampoco hay diferencia clara: 28 primeras en vez de 25, y 30 entre cinco en vez de 32. Las reformulaciones
+(`autoops.crag.multi-query-n`) siguen apagadas: no encontraban más y costaban una llamada.
 
 Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
-2. **Reranking con un voto** — `RerankingRetriever` puntúa los `rerank-candidates` primeros resultados contra la pregunta
-   original con un cross-encoder (`bge-reranker-base`, Cloudflare) y **fusiona** (RRF) su orden con el de la búsqueda.
-   No tiene la última palabra. Si no contesta o no hay credenciales, queda el orden de la búsqueda.
+2. **Reranking** — `RerankingRetriever` da los `rerank-candidates` primeros resultados (título, sección y texto) y la pregunta
+   original a un reranker, y su orden es el definitivo. `FallbackReranker` prueba dos: **Horizon small**, un cross-encoder
+   desplegado en el clúster (`infra/components/reranker`), y **Gemini** (`gemini-3.1-flash-lite`, prompt `rerank.txt`) si el primero está
+   caído, da error, tiene la cola llena o tarda más de 15 s. Si fallan los dos, queda el orden de la búsqueda. Hay una llamada por
+   vuelta del bucle, nunca varias en paralelo dentro de una consulta.
 3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y
    las fusiona con *Reciprocal Rank Fusion* antes de `topK`/`grade` (§3.2bis). No se reabre en los
@@ -194,7 +198,7 @@ Estrategias, por orden de retorno:
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero
-> `DocRetriever.retrieve(query, k)` (y `WeaviateGateway` por debajo) usan la misma cadena `query` para
+> `DocRetriever.candidates(query, k)` (y `WeaviateGateway` por debajo) usan la misma cadena `query` para
 > ambos. Forzarlo habría significado tocar esa pieza central solo para esta exploración de coste/beneficio
 > incierto sobre este corpus; se documenta el hallazgo y no se implementa.
 

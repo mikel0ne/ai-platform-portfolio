@@ -12,11 +12,16 @@ public final class RestClients {
     }
 
     public static RestClient.Builder builder(HttpClientProperties props) {
-        return RestClient.builder().requestFactory(requestFactory(props));
+        return RestClient.builder().requestFactory(requestFactory(props, HttpClient.Version.HTTP_2));
     }
 
-    static ClientHttpRequestFactory requestFactory(HttpClientProperties props) {
-        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(props.connectTimeout()).build();
+    /** For servers that log a warning on every attempt to upgrade to HTTP/2. */
+    public static RestClient.Builder http1Builder(HttpClientProperties props) {
+        return RestClient.builder().requestFactory(requestFactory(props, HttpClient.Version.HTTP_1_1));
+    }
+
+    private static ClientHttpRequestFactory requestFactory(HttpClientProperties props, HttpClient.Version version) {
+        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(props.connectTimeout()).version(version).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
         factory.setReadTimeout(props.readTimeout());
         return factory;

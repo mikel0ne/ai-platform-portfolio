@@ -27,10 +27,10 @@ trigger on its own, and tool access that is safe by construction.
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** in one Weaviate query (BM25 + vector, weighted towards the vector), and **a second
-  cross-encoder with one vote**: its order is merged with the search's own instead of replacing it, because letting it
-  decide [measured worse](#how-the-search-was-chosen). If it fails, the search order stands. Query variants with rank
-  fusion are implemented but off: they found nothing more.
+- **Hybrid search** in one Weaviate query (BM25 + vector, weighted towards the vector), and **a self-hosted
+  cross-encoder** that decides the order of the first ten results ([how it was chosen](#how-the-search-was-chosen)). It
+  runs on CPU in the cluster; if it is down or slow, Gemini orders them, and if that fails too, the search order stands.
+  Query variants with rank fusion are implemented but off: they found nothing more.
 - **Bounded retries**: when the evidence falls short, one rewritten query with a wider `k`.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
   "answered" by covering half of it. A search score is never used as a proxy for relevance. The iteration
@@ -48,7 +48,7 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker vote]
+    start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
@@ -237,7 +237,8 @@ flowchart LR
         end
         subgraph infra[ns infra]
             pg[(PostgreSQL)]
-            wv[(Weaviate + reranker)]
+            wv[(Weaviate)]
+            rr[Reranker<br/>Horizon small]
         end
         subgraph obs[ns observability]
             loki[(Loki)] --- graf[Grafana]
@@ -249,7 +250,7 @@ flowchart LR
     cc -- MCP Streamable HTTP --> traefik
     browser --> traefik
     traefik --> amcp & afe & lbe & lfe
-    amcp --> wv
+    amcp --> wv & rr
     amcp -- read-only --> k8sapi[[Kubernetes API]]
     amcp --> loki
     amcp --> wiki
@@ -300,7 +301,7 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 | ...and its threshold was cautious | Lowered from 0.5 to 0.02 (p = .13); blocks 1 customer in 60 | 45 of 60 | 49 of 60 |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 42 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
-| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a stronger reranker (`bge-reranker-base`) with one vote | Right section first: 72 of 238 (99 with no reranker) | 112 of 238 |
+| An English reranker ranked Spanish documents worse than no reranker | 65 % vectors, and a self-hosted reranker trained on Spanish too (Horizon small) that decides | Right section first: 72 of 238 (99 with no reranker) | 132 of 238 |
 
 ### Does the RAG find the right document, and does the answer stick to it?
 
@@ -313,7 +314,7 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
 
 "Before" and "After" are the change that switched query variants and the old reranker off: a third fewer calls, and
 **no measurable improvement in the answers** (over the 32 questions both share, it gains one and loses none). The
-current code adds the reranker vote and coded citations, and has not yet been measured end to end. The design
+current code adds a new reranker and coded citations, and has not yet been measured end to end. The design
 was picked with these same questions; a blind set, written once it was closed, is waiting to be run once.
 
 Direct search against the corrective loop, same run ("After"), 32 questions with an answer in the documents:
@@ -323,7 +324,7 @@ Direct search against the corrective loop, same run ("After"), 32 questions with
 | | Right section first | In the top 5 | MRR | LLM calls per question | Latency p50 / p95 |
 |---|---|---|---|---|---|
 | Hybrid search alone | 22/32 | 31/32 | 0.81 | 1 (the answer) | not measured |
-| With the corrective loop (CRAG) | **25/32** | 30/32 | **0.86** | 2.8 | 3.5 s / 9.2 s (without the reranker vote) |
+| With the corrective loop (CRAG) | **25/32** | 30/32 | **0.86** | 2.8 | 3.5 s / 9.2 s (without a reranker) |
 
 The loop's gain is not in ranking, which this sample is too small to separate. It is that it can say "I don't know"
 and that it grades what reaches the writer.
@@ -331,8 +332,8 @@ and that it grades what reaches the writer.
 ### How the search was chosen
 
 238 questions generated over the repository's documents, each with one right section; the comparison measures the
-search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker
-needs Cloudflare credentials; without them the search order stands.
+search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker is
+measured without its Gemini backup.
 
 <!-- refresh after the RAG changes: results/ranking-synthetic.json -->
 
@@ -345,13 +346,14 @@ needs Cloudflare credentials; without them the search order stands.
 | Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
 | Hybrid, 75 % vectors | 113/238 | 192/238 | 0.61 |
 | `bge-reranker-base` decides | 96/238 | 175/238 | 0.53 |
-| **65 % vectors, `bge-reranker-base` votes** (the default) | **112/238** | **192/238** | **0.60** |
-| Half and half, `bge-reranker-base` reads section titles and votes over 20 | 120/238 | 180/238 | 0.60 |
+| 65 % vectors, `bge-reranker-base` votes (the previous default) | 112/238 | 192/238 | 0.60 |
+| 65 % vectors, Horizon small votes | 120/238 | 196/238 | 0.64 |
+| **65 % vectors, Horizon small decides** (the default) | **132/238** | **193/238** | **0.66** |
 
-These are 8 of the 26 designs measured. The default was chosen for the top 5, where it ties for the best; it is not
-the best in first place. Against half and half it gains 17 questions and loses 2 in the top 5 (McNemar p < .001), and
-gains 31 and loses 18 in first place (p = .085). Most of that is the weight: the vote on top of it is not demonstrated
-(+21 / -18 in first place and +6 / -4 in the top 5, p = .75 for both).
+These are 10 of the 30 designs measured. What [Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small)
+adds is first place: against the same search without it, it gains 42 questions and loses 19 (McNemar p = .004). In the top 5 it
+gains 14 and loses 11, which is no measurable difference: that improvement comes from the weight. On the 33 hard questions
+written by hand it puts 28 first instead of 25 and leaves 30 in the top 5 instead of 32, too few to tell.
 
 ### Two layers against attacks
 
@@ -419,7 +421,7 @@ That is about **$4.4 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. 
 verifier call (under $0.0003). A confirmation button calls neither the safety judge nor the router. Query embeddings are negligible.
 
 The AutoOps tokens are averages of the 42 measured questions, corrective retries included and as the client library
-reports them; query variants are off. The cost of the reranker on Cloudflare is not included. The L1 tokens are
+reports them; query variants are off. The reranker runs in the cluster and has no price per call. The L1 tokens are
 averages of the calls Langfuse recorded in the local cluster during December 2026 (92 of the judge, 145 of the router and 153
 replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints them per model and role.
 

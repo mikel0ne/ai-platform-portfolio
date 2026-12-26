@@ -50,6 +50,7 @@ configmap:
     AUTOOPS_WEAVIATE_HOST: "weaviate.infra.svc.cluster.local"
     AUTOOPS_WEAVIATE_PORT: "8080"
     AUTOOPS_WEAVIATE_CLASS_NAME: "AutoopsDocChunk"
+    AUTOOPS_RERANKER_URL: "http://reranker.infra.svc.cluster.local:8080"
     # GitHub is the only ingestion source (local corpus disabled).
     # AUTOOPS_INGESTION_CORPUS_PATH: "/app/corpus"
     # Wiki.js: extra RAG source (WikiJsSource). Internal URL of the `wikijs` release
@@ -84,13 +85,6 @@ secretEnv:
   - name: AUTOOPS_MCP_TOKEN
     secretName: autoops-mcp-token
     secretKey: AUTOOPS_MCP_TOKEN
-  # Reranker of the RAG (Cloudflare Workers AI); empty values leave the search order as it is.
-  - name: CLOUDFLARE_ACCOUNT_ID
-    secretName: cloudflare-workers-ai
-    secretKey: CLOUDFLARE_ACCOUNT_ID
-  - name: CLOUDFLARE_API_TOKEN
-    secretName: cloudflare-workers-ai
-    secretKey: CLOUDFLARE_API_TOKEN
   # Keys of the "autoops" Langfuse project. The Secret key name is set by deploy.sh (one per
   # infra/.env.local variable); the pod variable name is the chart's choice.
   - name: LANGFUSE_PUBLIC_KEY

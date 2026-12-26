@@ -54,9 +54,9 @@ flowchart LR
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
-- **Hybrid search** in Weaviate (vector + BM25), and **a cross-encoder (`bge-reranker-base`) with one vote**: its order is merged with
-  the search's own instead of replacing it, because letting it decide measured worse. If it fails, the search order stands
-  ([numbers](../README.md#evaluation)). Query variants are implemented but off: they found nothing more.
+- **Hybrid search** in Weaviate (vector + BM25), and **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
+  CPU only) that decides the order of the first ten results. If it is down or slow, Gemini orders them; if that fails too, the search
+  order stands ([numbers](../README.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
 - **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
@@ -87,7 +87,7 @@ data. What this does and does not solve is in the [threat model](docs/threat-mod
 ## Stack
 
 Java 17 · Spring Boot 4.1 · **Spring AI 2.0 MCP Server** (Streamable HTTP) · **LangChain4j 1.23** (Gemini chat
-and embeddings) · **LangGraph4j 1.8** (CRAG subgraph) · Weaviate 1.27 · bge-reranker-base on Cloudflare Workers AI · fabric8 Kubernetes
+and embeddings) · **LangGraph4j 1.8** (CRAG subgraph) · Weaviate 1.27 · Horizon small reranker on ONNX Runtime · fabric8 Kubernetes
 client · Loki · Angular 22 · Helm on k3s (Rancher Desktop).
 
 ## Running it
@@ -165,13 +165,14 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 | 002 | One application with two fronts (MCP tool and search chat) over a shared RAG core. |
 | 003 | LLM and embedding provider behind an abstraction; Gemini free tier by default. |
 | 004 | Spring AI for the MCP protocol, LangChain4j for the RAG. |
-| 005 | Weaviate instead of pgvector, through the raw client to get hybrid search and native reranking. |
+| 005 | Weaviate instead of pgvector, through the raw client to get hybrid search. |
 | 006 | Read-only access to the cluster, enforced by RBAC. |
 | 007 | Corrective RAG as a LangGraph4j subgraph with the iteration cap on the edge. |
 | 008 | Streamable HTTP transport inside the cluster. |
 | 009 | Aggregated logs through Loki to complement the live pod log. |
 | 010-011 | Multi-source ingestion (GitHub, Wiki.js) with hybrid chunking, and query-time section auto-merging instead of a stored neighbour window. |
-| 012 | The reranker votes instead of deciding, and code writes the citations. |
+| 012 | Search weighs vectors more, and code writes the citations. |
+| 013 | A self-hosted reranker decides the order, with Gemini as its backup. |
 
 ## Security notes
 

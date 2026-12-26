@@ -183,16 +183,15 @@ infraestructura `03-weaviate.md`):
     { "name": "hash",    "dataType": ["text"], "tokenization": "field" },
     { "name": "order",   "dataType": ["int"] },
     { "name": "sectionChars", "dataType": ["int"] }
-  ],
-  "moduleConfig": { "reranker-transformers": {} }   // reranking nativo
+  ]
 }
 ```
 
 - La **dimensión del vector** la fija el modelo de embeddings configurado (`gemini-embedding-2`, el free
   tier real — `text-embedding-004` no está disponible). Si se cambia de modelo de embeddings, hay que recrear
   la clase con la nueva dimensión y **re-ingestar** el corpus (ver doc 06).
-- La **búsqueda híbrida** (vector + BM25 sobre `text`) y el **reranking** se piden en la query, no cambian el
-  esquema.
+- La **búsqueda híbrida** (vector + BM25 sobre `text`) se pide en la query y el **reranking** se hace fuera de Weaviate: ninguno
+  cambia el esquema.
 - **Se embebe y se almacena el mismo texto (el núcleo)**: ya no se hornea la ventana de vecinos (ADR-010 quedó
   superseded por ADR-011, doc 02). El contexto extra lo resuelve el bucle CRAG en consulta vía auto-merging de
   sección (`expand`, doc 03 §3.2), usando `sectionChars` para decidir sin consultar.

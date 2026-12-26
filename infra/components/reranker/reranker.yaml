@@ -1,0 +1,76 @@
+# =============================================================================
+# reranker.yaml: cross-encoder that orders the search results of AutoOps (namespace `infra`)
+# =============================================================================
+# Horizon small (Horizon-Labs/multilingual-reranker-small, Apache-2.0) on ONNX Runtime,
+# CPU only. POST /rerank {query, documents} -> {scores}, one per document. It answers one
+# request at a time: the others queue, and past MAX_WAITING they get a 503. When it does not
+# answer, AutoOps asks Gemini (autoops.reranker in application.yml).
+#
+# Applied by infra/scripts/06-setup-weaviate.sh together with weaviate.yaml.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reranker
+  namespace: infra
+  labels:
+    app: reranker
+    app.kubernetes.io/part-of: infra
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: reranker
+  template:
+    metadata:
+      labels:
+        app: reranker
+        app.kubernetes.io/part-of: infra
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: reranker
+          # Own image with the model inside. Build and push with `build.ps1 -Tag <semver> -Push`
+          # (verify with test.sh). kubelet runs on the Rancher Desktop dockerd, so IfNotPresent
+          # uses the copy already in that image store and pulls only when it is missing.
+          image: registry.local/horizon-reranker:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { containerPort: 8080, name: http }
+          env:
+            # Same as the CPU limit: more threads than that would only wait for each other.
+            - { name: THREADS, value: "4" }
+            - { name: MAX_WAITING, value: "2" }
+          resources:
+            requests: { cpu: "1", memory: 768Mi }
+            limits:   { cpu: "4", memory: 1536Mi }
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /ready, port: http }
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reranker
+  namespace: infra
+  labels:
+    app: reranker
+    app.kubernetes.io/part-of: infra
+spec:
+  selector:
+    app: reranker
+  ports:
+    - { port: 8080, targetPort: http, name: http }

@@ -57,8 +57,6 @@ spec:
             - { name: AUTHENTICATION_ANONYMOUS_ENABLED, value: "true" }   # local only: no auth
             - { name: QUERY_DEFAULTS_LIMIT, value: "25" }
             - { name: DEFAULT_VECTORIZER_MODULE, value: "none" }          # apps bring their vectors
-            - { name: ENABLE_MODULES, value: "reranker-transformers" }    # native rerank (used by AutoOps)
-            - { name: RERANKER_INFERENCE_API, value: "http://weaviate-reranker.infra.svc.cluster.local:8080" }
             - { name: CLUSTER_HOSTNAME, value: "node1" }
           volumeMounts:
             - { name: data, mountPath: /var/lib/weaviate }

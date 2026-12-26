@@ -4,17 +4,14 @@ import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
-import io.github.mikel0ne.autoops.rag.crag.nodes.RrfFusion;
 import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.context.Scope;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
-/**
- * Gives the cross-encoder one vote next to the order of the search instead of the last word: on 238 questions, letting it decide
- * was worse than the search alone, and the vote is not. Without a reranker the search order stands.
- */
+/** The reranker decides the order of what the search found. When it fails, the order of the search stands. */
 @Slf4j
 @RequiredArgsConstructor
 public class RerankingRetriever implements DocRetriever {
@@ -24,27 +21,22 @@ public class RerankingRetriever implements DocRetriever {
     private final LangfuseTracing tracing;
 
     @Override
-    public List<DocChunk> retrieve(String query, int k) {
-        return search.retrieve(query, k);
-    }
-
-    @Override
     public List<DocChunk> candidates(String query, int limit) {
         return search.candidates(query, limit);
     }
 
     @Override
     public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
-        if (reranker == null || chunks.size() < 2) {
+        if (chunks.size() < 2) {
             return first(chunks, k);
         }
         Span span = tracing.child("rerank", LangfuseAttributes.TYPE_RETRIEVER);
-        try {
-            List<DocChunk> voted = first(RrfFusion.merge(List.of(chunks, reranker.rank(question, chunks))), k);
-            tracing.output(span, voted.stream().map(DocChunk::section).toList().toString());
-            return voted;
+        try (Scope ignored = span.makeCurrent()) {
+            List<DocChunk> ranked = first(reranker.rank(question, chunks), k);
+            tracing.output(span, ranked.stream().map(DocChunk::section).toList().toString());
+            return ranked;
         } catch (RuntimeException e) {
-            log.warn("Reranker unavailable, keeping the order of the search: {}", e.getClass().getSimpleName());
+            log.warn("No reranker available, keeping the order of the search: {}", e.getClass().getSimpleName());
             tracing.fail(span, e);
             return first(chunks, k);
         } finally {

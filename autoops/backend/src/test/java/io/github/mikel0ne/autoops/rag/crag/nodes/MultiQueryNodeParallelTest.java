@@ -44,7 +44,7 @@ class MultiQueryNodeParallelTest {
     private static DocRetriever retriever(RetrieveFn fn) {
         return new DocRetriever() {
             @Override
-            public List<DocChunk> retrieve(String query, int k) {
+            public List<DocChunk> candidates(String query, int k) {
                 return fn.apply(query);
             }
 

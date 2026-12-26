@@ -34,7 +34,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -87,7 +86,6 @@ public class WeaviateGateway implements DocRetriever {
                 .className(props.className())
                 .description("Internal documentation chunks indexed by AutoOps")
                 .vectorizer("none")
-                .moduleConfig(Map.of("reranker-transformers", Map.of()))
                 .properties(List.of(
                         textProperty(TEXT, null),
                         textProperty(TITLE, null),
@@ -255,11 +253,7 @@ public class WeaviateGateway implements DocRetriever {
     }
 
     static String objectId(String className, Chunk c) {
-        return objectId(className, c.docId(), c.order());
-    }
-
-    private static String objectId(String className, String docId, int order) {
-        return UUID.nameUUIDFromBytes((className + "|" + docId + "|" + order)
+        return UUID.nameUUIDFromBytes((className + "|" + c.docId() + "|" + c.order())
                 .getBytes(StandardCharsets.UTF_8)).toString();
     }
 
@@ -270,17 +264,6 @@ public class WeaviateGateway implements DocRetriever {
             }
         }
         return false;
-    }
-
-    @Override
-    public List<DocChunk> retrieve(String query, int k) {
-        return traced("weaviate.retrieve",
-                "{\"query\":\"" + jsonEscape(query) + "\",\"k\":" + k + ",\"alpha\":" + crag.alpha() + "}",
-                () -> doRetrieve(query, k));
-    }
-
-    private List<DocChunk> doRetrieve(String query, int k) {
-        return hybridSearch(query, k, searchFields(query));
     }
 
     // Without quota the keyword search answers at once: retrying a 429 only makes the user wait for the same result.
@@ -315,12 +298,12 @@ public class WeaviateGateway implements DocRetriever {
         }
     }
 
-    private List<DocChunk> hybridSearch(String query, int limit, Field[] fields) {
+    private List<DocChunk> hybridSearch(String query, int limit) {
         Result<GraphQLResponse> result = client.graphQL().get()
                 .withClassName(props.className())
                 .withHybrid(hybridArgument(query))
                 .withLimit(limit)
-                .withFields(fields)
+                .withFields(searchFields())
                 .run();
         failOnError("searching Weaviate", result);
 
@@ -331,34 +314,7 @@ public class WeaviateGateway implements DocRetriever {
     public List<DocChunk> candidates(String query, int limit) {
         return traced("weaviate.candidates",
                 "{\"query\":\"" + jsonEscape(query) + "\",\"limit\":" + limit + ",\"alpha\":" + crag.alpha() + "}",
-                () -> hybridSearch(query, limit, scoreFields()));
-    }
-
-    // Weaviate only reranks inside a query, so the fused chunks are fetched again by id with the question attached.
-    @Override
-    public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
-        if (chunks.isEmpty()) {
-            return chunks;
-        }
-        return traced("weaviate.rerank",
-                "{\"question\":\"" + jsonEscape(question) + "\",\"candidates\":" + chunks.size() + ",\"k\":" + k + "}",
-                () -> doRerank(question, chunks, k));
-    }
-
-    private List<DocChunk> doRerank(String question, List<DocChunk> chunks, int k) {
-        String[] ids = chunks.stream().map(c -> objectId(props.className(), c.docId(), c.order())).toArray(String[]::new);
-        Result<GraphQLResponse> result = client.graphQL().get()
-                .withClassName(props.className())
-                .withWhere(WhereArgument.builder().filter(WhereFilter.builder()
-                        .path("id").operator(Operator.ContainsAny).valueText(ids).build()).build())
-                .withLimit(ids.length)
-                .withFields(searchFields(question))
-                .run();
-        failOnError("reranking", result);
-        return parse(result.getResult()).stream()
-                .sorted(Comparator.comparingDouble(DocChunk::score).reversed())
-                .limit(k)
-                .toList();
+                () -> hybridSearch(query, limit));
     }
 
     @Override
@@ -461,24 +417,11 @@ public class WeaviateGateway implements DocRetriever {
         return RESULT_PROPERTIES.stream().map(name -> Field.builder().name(name).build()).toArray(Field[]::new);
     }
 
-    static Field[] searchFields(String query) {
-        return withAdditional(Field.builder().name("score").build(),
-                Field.builder().name(rerankExpression(query)).build());
-    }
-
-    private static Field[] scoreFields() {
-        return withAdditional(Field.builder().name("score").build());
-    }
-
-    private static Field[] withAdditional(Field... metadata) {
-        Field additional = Field.builder().name("_additional").fields(metadata).build();
+    static Field[] searchFields() {
+        Field additional = Field.builder().name("_additional").fields(new Field[]{Field.builder().name("score").build()}).build();
         Field[] fields = Arrays.copyOf(resultFields(), RESULT_PROPERTIES.size() + 1);
         fields[RESULT_PROPERTIES.size()] = additional;
         return fields;
-    }
-
-    static String rerankExpression(String query) {
-        return "rerank(property: \"" + TEXT + "\" query: \"" + escape(query) + "\") { score }";
     }
 
     @SuppressWarnings("unchecked")
@@ -515,20 +458,8 @@ public class WeaviateGateway implements DocRetriever {
         return chunks;
     }
 
-    @SuppressWarnings("unchecked")
     private static double scoreOf(Map<String, Object> additional) {
-        if (additional == null) {
-            return 0.0;
-        }
-        Object rerank = additional.get("rerank");
-        if (rerank instanceof List<?> rerankList && !rerankList.isEmpty()
-                && rerankList.get(0) instanceof Map<?, ?> first) {
-            Double s = toDouble(first.get("score"));
-            if (s != null) {
-                return s;
-            }
-        }
-        Double hybrid = toDouble(additional.get("score"));
+        Double hybrid = additional == null ? null : toDouble(additional.get("score"));
         return hybrid == null ? 0.0 : hybrid;
     }
 
@@ -571,10 +502,6 @@ public class WeaviateGateway implements DocRetriever {
             }
         }
         return null;
-    }
-
-    private static String escape(String s) {
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replaceAll("\\s+", " ");
     }
 
     private static void failOnError(String action, Result<?> result) {

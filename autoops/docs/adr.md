@@ -37,8 +37,8 @@ detail. The numbers match.
 
 - **Decision.** Embeddings and search live in Weaviate, not in PostgreSQL with pgvector. `WeaviateGateway` uses the official
   `io.weaviate:client`, not LangChain4j's `WeaviateEmbeddingStore`.
-- **Why.** Weaviate has hybrid search (BM25 + vector) and reranking built in, but `WeaviateEmbeddingStore` exposes neither: only
-  plain vector search. Asking for both in one GraphQL query needs the raw client.
+- **Why.** Weaviate has hybrid search (BM25 + vector) built in, but `WeaviateEmbeddingStore` does not expose it: only
+  plain vector search. Asking for it needs the raw client.
 - **Consequences.** One more piece of infrastructure and a hand-built query, in exchange for the features the design
   depends on.
 
@@ -100,6 +100,8 @@ detail. The numbers match.
 
 ## ADR-012: the reranker votes, and code writes the citations
 
+*The vote of the reranker is superseded by ADR-013; the weight and the citations stand.*
+
 - **Context.** The cross-encoder in the cluster only knows English and pushed the right section of these Spanish documents down.
   Separately, the writer copied a file name from the example in its own prompt as if it were the source.
 - **Decision.**
@@ -111,3 +113,16 @@ detail. The numbers match.
   (17 gained, 2 lost). Almost all of it comes from the new weight: on top of it, the vote gains 6 and loses 4, which is no
   measurable difference. Letting the reranker decide is worse (175).
 - **Consequences.** About 0.4 s and one more external call per search.
+
+## ADR-013: a self-hosted reranker decides, with Gemini behind it
+
+- **Context.** The vote of `bge-reranker-base` had no measurable effect, that model is not trained for Spanish, and it depended on
+  the daily quota of a hosted service.
+- **Decision.**
+  1. Horizon small, an open cross-encoder of 141 million parameters whose training languages include Spanish, runs in the cluster on
+     CPU, reads title, section and text of the first ten results, and its order is final.
+  2. If it is down, fails, is too busy or takes more than 15 seconds, Gemini orders them. If that fails too, the search order stands.
+- **Evidence.** On the same 238 questions the right section comes first in 132 instead of 109 (42 gained, 19 lost, p = .004). In the top
+  five there is no measurable difference (193 instead of 190). Giving it a vote measured 120 and 196.
+- **Consequences.** Ordering takes about 2.6 s per search on the laptop (p95 3.8 s), 650 MB of memory and up to four cores while it works. It answers one
+  request at a time, so under load some searches are ordered by Gemini and spend its quota.

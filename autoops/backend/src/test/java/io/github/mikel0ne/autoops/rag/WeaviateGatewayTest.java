@@ -38,18 +38,6 @@ import static org.mockito.Mockito.when;
 class WeaviateGatewayTest {
 
     @Test
-    void reranks_on_the_indexed_text_property() {
-        assertThat(WeaviateGateway.rerankExpression("probes"))
-                .isEqualTo("rerank(property: \"" + WeaviateGateway.TEXT + "\" query: \"probes\") { score }");
-    }
-
-    @Test
-    void escapes_quotes_and_flattens_line_breaks_in_the_rerank_query() {
-        assertThat(WeaviateGateway.rerankExpression("say \"hi\"\nnow"))
-                .contains("query: \"say \\\"hi\\\" now\"");
-    }
-
-    @Test
     void recognises_a_rate_limit_anywhere_in_the_cause_chain() {
         var wrapped = new IllegalStateException("embedding failed", new RateLimitException("429"));
 
@@ -69,8 +57,8 @@ class WeaviateGatewayTest {
     }
 
     @Test
-    void search_fields_request_the_text_and_the_scores() {
-        Field[] fields = WeaviateGateway.searchFields("q");
+    void search_fields_request_the_text_and_the_score() {
+        Field[] fields = WeaviateGateway.searchFields();
 
         assertThat(Arrays.stream(fields).map(Field::getName))
                 .contains(WeaviateGateway.TEXT, "_additional");

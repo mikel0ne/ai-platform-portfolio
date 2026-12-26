@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # 06-setup-weaviate.sh
-# Deploys a SHARED Weaviate in the 'infra' namespace of k3s.
+# Deploys a SHARED Weaviate in the 'infra' namespace of k3s, and the reranker of AutoOps next to it.
 #
 # Same approach as 03-setup-postgres.sh: ONE instance for the whole portfolio;
 # each project creates its own class (AutoOps -> AutoopsDocChunk). No auth (local)
@@ -22,7 +22,7 @@ NS="infra"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPONENT_DIR="${SCRIPT_DIR}/../components/weaviate"
 MANIFEST="${COMPONENT_DIR}/weaviate.yaml"
-RERANKER_MANIFEST="${COMPONENT_DIR}/reranker.yaml"
+RERANKER_MANIFEST="${SCRIPT_DIR}/../components/reranker/reranker.yaml"
 
 step()  { echo -e "\n==> $*"; }
 ok()    { echo "    [ok] $*"; }
@@ -52,12 +52,12 @@ fi
 # =============================================================================
 # 2. Apply Weaviate (PVC + StatefulSet + Service)
 # =============================================================================
-step "Applying reranker-transformers (used by the AutoOps RAG)..."
-# Own CPU-only image, not published anywhere: it must be built and pushed first (see reranker.yaml).
+step "Applying the reranker (used by the AutoOps RAG)..."
+# Own image, not published anywhere: it must be built and pushed first (see reranker.yaml).
 reranker_image=$(grep -m1 'image:' "$RERANKER_MANIFEST" | awk '{print $2}')
 reranker_repo="${reranker_image#registry.local/}"
 if ! curl -sk "https://registry.local/v2/${reranker_repo%%:*}/tags/list" | grep -q "\"${reranker_image##*:}\""; then
-  warn "${reranker_image} is not in registry.local: the reranker pod will stay in ImagePullBackOff until it is pushed. Build and push it from Windows with: infra/components/weaviate/reranker-cpu/build.ps1 -Tag ${reranker_image##*:} -Push"
+  warn "${reranker_image} is not in registry.local: the reranker pod will stay in ImagePullBackOff until it is pushed. Build and push it from Windows with: infra/components/reranker/build.ps1 -Tag ${reranker_image##*:} -Push"
 fi
 kubectl apply -f "$RERANKER_MANIFEST"
 ok "Reranker applied"
@@ -69,9 +69,9 @@ ok "Manifest applied"
 # =============================================================================
 # 3. Wait until Ready
 # =============================================================================
-step "Waiting for the reranker (model baked into the image; the first pull of ~2 GB is the slow part, max. 300 s)..."
-kubectl rollout status deployment/weaviate-reranker -n "$NS" --timeout=300s || \
-  warn "The reranker is not ready yet; Weaviate starts anyway and will retry."
+step "Waiting for the reranker (model baked into the image; the first pull of ~1 GB is the slow part, max. 300 s)..."
+kubectl rollout status deployment/reranker -n "$NS" --timeout=300s || \
+  warn "The reranker is not ready yet; meanwhile AutoOps orders the results with Gemini."
 
 step "Waiting for Weaviate to be ready (max. 180 s)..."
 kubectl rollout status statefulset/weaviate -n "$NS" --timeout=180s

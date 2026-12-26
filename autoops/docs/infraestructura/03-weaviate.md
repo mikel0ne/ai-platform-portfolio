@@ -1,7 +1,7 @@
 # 03 — Weaviate (base vectorial del RAG)
 
 AutoOps usa **Weaviate** como almacén de embeddings y motor de búsqueda del RAG. Se elige sobre pgvector porque
-ofrece **búsqueda híbrida (BM25 + vector)** en una sola consulta, y **reranking** si hace falta (ver `docs/arquitectura/02` ADR-005). Los **embeddings los calcula AutoOps** (LangChain4j con Gemini),
+ofrece **búsqueda híbrida (BM25 + vector)** en una sola consulta (ver `docs/arquitectura/02` ADR-005). Los **embeddings los calcula AutoOps** (LangChain4j con Gemini),
 así que Weaviate corre **sin módulo vectorizador** (`vectorizer: none`).
 
 ## 1. Weaviate es COMPARTIDO (namespace `infra`)
@@ -10,8 +10,8 @@ Igual que el Postgres del portfolio, hay **una sola instancia de Weaviate** para
 namespace `infra`. Cada proyecto crea **su propia clase** (AutoOps → `AutoopsDocChunk`); no se comparte el
 índice. El manifiesto y el script viven en la plataforma compartida, no en este proyecto:
 
-- Manifiesto: `infra/components/weaviate/weaviate.yaml` (StatefulSet + Service + PVC, `ENABLE_MODULES=reranker-transformers`).
-- Reranker: `infra/components/weaviate/reranker.yaml` (cross-encoder MiniLM).
+- Manifiesto: `infra/components/weaviate/weaviate.yaml` (StatefulSet + Service + PVC, sin módulos).
+- Reranker: `infra/components/reranker/reranker.yaml` (cross-encoder Horizon small, §3).
 - Script idempotente: `infra/scripts/06-setup-weaviate.sh` (despliega ambos y espera a Ready).
 
 ```bash
@@ -29,7 +29,6 @@ mano. Forma lógica:
 {
   "class": "AutoopsDocChunk",
   "vectorizer": "none",
-  "moduleConfig": { "reranker-transformers": {} },
   "properties": [
     { "name": "text",    "dataType": ["text"] },
     { "name": "title",   "dataType": ["text"] },
@@ -57,11 +56,26 @@ en esta API/key). Si se cambia de modelo, recrear la clase y **re-ingestar** (`i
 
 ## 3. Reranking
 
-El reranker en uso **no es el de Weaviate**: es `bge-reranker-base` (chino e inglés), en Cloudflare Workers AI
-(`autoops.reranker.provider: cloudflare`, con las claves `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`). El módulo
-`reranker-transformers` de este clúster lleva un modelo entrenado en inglés que empeora el orden de una documentación en español
-(cifras en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md)). Sigue en el manifiesto de §1 como alternativa sin nube
-(`provider: weaviate`) y para poder volver a medirlo; mientras no se use, su Deployment puede quedarse a cero réplicas.
+Weaviate busca y **otro servicio ordena**: `reranker` (ns `infra`), con el modelo Horizon small
+([`Horizon-Labs/multilingual-reranker-small`](https://huggingface.co/Horizon-Labs/multilingual-reranker-small), Apache-2.0, entrenado
+en más de 40 idiomas, español incluido) sobre ONNX Runtime y solo CPU. Revisión del modelo, dependencias y sumas de los ficheros
+están fijadas en `infra/components/reranker/`.
+
+- `POST /rerank {query, documents}` devuelve `{scores}`. Atiende **una petición cada vez** con 4 hilos: varias a la vez se repartirían
+  los mismos núcleos y todas llegarían tarde. Deja dos en espera (`MAX_WAITING`) y a las demás les contesta 503 al momento.
+- Ordenar 10 fragmentos en el portátil: p50 2,6 s y p95 3,8 s; ocupa unos 650 MB de RAM. Los pares ya puntuados se recuerdan, así que otra vuelta del
+  bucle correctivo solo paga los fragmentos nuevos.
+- Si está caído, falla, tiene la cola llena o tarda más de 15 s (`autoops.reranker.timeout`), ordena Gemini con la misma clave de AutoOps; si
+  tampoco contesta, queda el orden de la búsqueda. El log del backend dice quién ordenó (`HorizonReranker ordered 10 chunks in ...`).
+- En local: `kubectl port-forward svc/reranker 8091:8080 -n infra`.
+
+```powershell
+infra\components\reranker\build.ps1 -Tag <semver> -Push   # construir y subir la imagen
+wsl -d rancher-desktop -e env TAG=<semver> sh /mnt/c/<repo>/infra/components/reranker/test.sh   # puntuaciones y cola
+```
+
+Las cifras de calidad están en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md). Las clases creadas antes conservan
+`moduleConfig: reranker-transformers`, que Weaviate ignora sin ese módulo.
 
 ## 4. Conexión desde AutoOps
 
@@ -71,6 +85,7 @@ El backend recibe la conexión por el ConfigMap del chart (`infra/values-autoops
 AUTOOPS_WEAVIATE_HOST=weaviate.infra.svc.cluster.local
 AUTOOPS_WEAVIATE_PORT=8080
 AUTOOPS_WEAVIATE_CLASS_NAME=AutoopsDocChunk
+AUTOOPS_RERANKER_URL=http://reranker.infra.svc.cluster.local:8080
 ```
 
 ## 5. Acceso local (debug) y reset

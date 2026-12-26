@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
+import io.github.mikel0ne.autoops.rag.rerank.HorizonReranker;
 import lombok.RequiredArgsConstructor;
 
 import java.io.IOException;
@@ -19,9 +20,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
-// The same cross-encoder Weaviate calls, asked directly: it scores each (question, chunk) pair on its own, so a pair
+// The reranker of the cluster, asked directly: it scores each (question, chunk) pair on its own, so a pair
 // that several designs share is scored once. On CPU each one takes about a second.
 @RequiredArgsConstructor
 final class CachedReranking implements DocRetriever {
@@ -36,19 +36,12 @@ final class CachedReranking implements DocRetriever {
     private final EvalModels models;
     private final Path cache;
     private final String url;
-    // Whether the cross-encoder reads "section + text", as a person would, or the bare text.
-    private final Function<DocChunk, String> reading;
     private int scored;
 
     int takeScored() {
         int count = scored;
         scored = 0;
         return count;
-    }
-
-    @Override
-    public List<DocChunk> retrieve(String query, int k) {
-        return rerank(query, candidates(query, k), k);
     }
 
     @Override
@@ -71,7 +64,7 @@ final class CachedReranking implements DocRetriever {
         scored += chunks.size();
         List<Score> scores = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i += BATCH) {
-            scores.addAll(scores(question, chunks.subList(i, Math.min(i + BATCH, chunks.size())).stream().map(reading).toList()));
+            scores.addAll(scores(question, chunks.subList(i, Math.min(i + BATCH, chunks.size())).stream().map(HorizonReranker::passage).toList()));
         }
         List<Map.Entry<DocChunk, Score>> pairs = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {
@@ -92,7 +85,7 @@ final class CachedReranking implements DocRetriever {
                 Files.createDirectories(cache);
                 for (int i = 0; i < missing.size(); i++) {
                     Files.writeString(file(question, missing.get(i)), JSON.writeValueAsString(Map.of(
-                            "score", answer.path("scores").path(i).path("score").asDouble(), "ms", measured / missing.size())));
+                            "score", answer.path("scores").path(i).asDouble(), "ms", measured / missing.size())));
                 }
             }
             List<Score> scores = new ArrayList<>();
@@ -115,7 +108,7 @@ final class CachedReranking implements DocRetriever {
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(Map.of("query", question, "documents", texts))))
                 .build();
         try {
-            HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build().send(request, HttpResponse.BodyHandlers.ofString());
             JsonNode body = JSON.readTree(response.body());
             if (response.statusCode() != 200 || body.path("scores").size() != texts.size()) {
                 throw new IOException("reranker answered HTTP " + response.statusCode());
