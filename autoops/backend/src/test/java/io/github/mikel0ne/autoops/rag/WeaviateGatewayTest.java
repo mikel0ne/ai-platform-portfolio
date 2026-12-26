@@ -142,6 +142,17 @@ class WeaviateGatewayTest {
     }
 
     @Test
+    void an_ingestion_stops_at_once_when_the_daily_quota_is_exhausted() {
+        EmbeddingModel exhausted = mock(EmbeddingModel.class);
+        when(exhausted.embedAll(anyList())).thenThrow(new RateLimitException("quotaId: EmbedContentRequestsPerDayPerProject"));
+
+        assertThatThrownBy(() -> searchGateway(exhausted).ingest(List.of(chunk("a", 0)), "local", null))
+                .isInstanceOf(RateLimitException.class);
+
+        verify(exhausted, times(1)).embedAll(anyList());
+    }
+
+    @Test
     void searches_with_the_query_vector_and_the_configured_weight() {
         EmbeddingModel embedder = mock(EmbeddingModel.class);
         when(embedder.embed("probes")).thenReturn(Response.from(Embedding.from(new float[]{1f})));

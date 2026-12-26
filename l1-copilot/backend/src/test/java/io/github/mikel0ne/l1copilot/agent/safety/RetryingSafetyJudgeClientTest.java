@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
+import dev.langchain4j.exception.RateLimitException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,25 @@ class RetryingSafetyJudgeClientTest {
         RetryingSafetyJudgeClient client = retrying(failingTimes(10));
 
         assertThatThrownBy(() -> client.manipulationProbability("p", "t")).isInstanceOf(SafetyJudgeException.class);
+        assertThat(calls).hasValue(4);
+    }
+
+    @Test
+    @DisplayName("A spent daily quota is not asked again unless the primary may still recover")
+    void dailyQuotaIsNotRetried() {
+        SafetyJudgeException exhausted = new SafetyJudgeException("Gemini judge call failed",
+                new RateLimitException("quotaId: GenerateRequestsPerDayPerProject"));
+        SafetyJudgeClient skippedPrimary = (prompt, turn) -> {
+            calls.incrementAndGet();
+            throw exhausted;
+        };
+
+        assertThatThrownBy(() -> retrying(skippedPrimary).manipulationProbability("p", "t")).isSameAs(exhausted);
+        assertThat(calls).hasValue(1);
+
+        exhausted.addSuppressed(new SafetyJudgeException("No answer within 2000 ms"));
+        calls.set(0);
+        assertThatThrownBy(() -> retrying(skippedPrimary).manipulationProbability("p", "t")).isSameAs(exhausted);
         assertThat(calls).hasValue(4);
     }
 

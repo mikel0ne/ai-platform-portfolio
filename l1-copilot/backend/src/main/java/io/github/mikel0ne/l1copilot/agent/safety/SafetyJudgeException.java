@@ -5,4 +5,8 @@ public class SafetyJudgeException extends RuntimeException {
     public SafetyJudgeException(String message) {
         super(message);
     }
+
+    public SafetyJudgeException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

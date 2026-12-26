@@ -4,6 +4,7 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.exception.LangChain4jException;
 import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
@@ -201,7 +202,7 @@ public class WeaviateGateway implements DocRetriever {
             try {
                 return embedder.embedAll(segments).content();
             } catch (RuntimeException e) {
-                if (!isRateLimited(e) || attempt > MAX_RATE_LIMIT_RETRIES) {
+                if (!isRateLimited(e) || GoogleAiFailureClassifier.isDailyQuota(e) || attempt > MAX_RATE_LIMIT_RETRIES) {
                     throw e;
                 }
                 log.warn("429 on embedding (Gemini rate limit), retry {}/{} in {}s",

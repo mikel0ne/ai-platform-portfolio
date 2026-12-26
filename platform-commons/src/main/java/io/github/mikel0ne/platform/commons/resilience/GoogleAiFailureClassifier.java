@@ -14,7 +14,17 @@ import java.util.regex.Pattern;
 public class GoogleAiFailureClassifier implements LlmFailureClassifier {
 
     private static final Set<Integer> TRANSIENT_STATUS = Set.of(500, 502, 503, 504, 529);
+    private static final String DAILY_QUOTA = "PerDay";
     private static final Pattern RETRY_IN = Pattern.compile("retry in ([0-9]+(?:\\.[0-9]+)?)s");
+
+    public static boolean isDailyQuota(Throwable failure) {
+        for (Throwable t = failure; t != null; t = t.getCause() == t ? null : t.getCause()) {
+            if (String.valueOf(t.getMessage()).contains(DAILY_QUOTA)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @Override
     public Verdict classify(Throwable failure) {
@@ -50,7 +60,7 @@ public class GoogleAiFailureClassifier implements LlmFailureClassifier {
 
     // Only a per-minute quota recovers by itself within a minute; waiting on a daily one just burns the attempts.
     private Verdict classifyRateLimit(String message) {
-        if (message.contains("PerDay")) {
+        if (message.contains(DAILY_QUOTA)) {
             return Verdict.notRetryable("daily quota exhausted");
         }
         if (message.contains("PerMinute")) {

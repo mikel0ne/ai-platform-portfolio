@@ -28,7 +28,7 @@ public class GeminiSafetyJudgeClient implements SafetyJudgeClient {
                     .messages(SystemMessage.from(systemPrompt + ANSWER_FORMAT), UserMessage.from(userTurn))
                     .build());
         } catch (RuntimeException e) {
-            throw new SafetyJudgeException("Gemini judge call failed: " + e.getClass().getSimpleName());
+            throw new SafetyJudgeException("Gemini judge call failed: " + e.getClass().getSimpleName(), e);
         }
         return parse(response == null || response.aiMessage() == null ? null : response.aiMessage().text());
     }

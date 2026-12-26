@@ -1,8 +1,10 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
+import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 /** Asks the whole judge chain again, with exponential waits, before giving the message up as unjudged. */
 @Slf4j
@@ -27,7 +29,7 @@ public class RetryingSafetyJudgeClient implements SafetyJudgeClient {
             try {
                 return delegate.manipulationProbability(systemPrompt, userTurn);
             } catch (RuntimeException failure) {
-                if (attempt >= maxAttempts || Thread.currentThread().isInterrupted()) {
+                if (attempt >= maxAttempts || outOfQuota(failure) || Thread.currentThread().isInterrupted()) {
                     throw failure;
                 }
                 log.warn("Safety judge failed ({}); retry {} of {}", failure.getMessage(), attempt, maxAttempts - 1);
@@ -49,6 +51,12 @@ public class RetryingSafetyJudgeClient implements SafetyJudgeClient {
     @Override
     public boolean isConfigured() {
         return delegate.isConfigured();
+    }
+
+    // Another round is only worth it if the primary, attached as suppressed when it was asked, failed for something that can pass.
+    private static boolean outOfQuota(RuntimeException failure) {
+        return GoogleAiFailureClassifier.isDailyQuota(failure)
+                && Arrays.stream(failure.getSuppressed()).allMatch(primary -> String.valueOf(primary.getMessage()).contains("HTTP 429"));
     }
 
     private Duration waitAfter(int attempt) {
