@@ -1,0 +1,22 @@
+name: reranker
+
+# Apart from ci.yml so the image, with its model download, is only built when the component changes.
+on:
+  push:
+    branches: [main]
+    paths: ['infra/components/reranker/**', '.github/workflows/reranker.yml']
+  pull_request:
+    paths: ['infra/components/reranker/**', '.github/workflows/reranker.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh infra/components/reranker/build.sh
+      - run: sh infra/components/reranker/test.sh

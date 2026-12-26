@@ -74,6 +74,8 @@ infra\components\reranker\build.ps1 -Tag <semver> -Push   # construir y subir la
 wsl -d rancher-desktop -e env TAG=<semver> sh /mnt/c/<repo>/infra/components/reranker/test.sh   # puntuaciones y cola
 ```
 
+GitHub Actions construye la imagen y pasa la misma prueba cuando cambia el componente (`.github/workflows/reranker.yml`).
+
 Las cifras de calidad están en [`03-tools-mcp.md`](../arquitectura/03-tools-mcp.md). Las clases creadas antes conservan
 `moduleConfig: reranker-transformers`, que Weaviate ignora sin ese módulo.
 
