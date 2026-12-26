@@ -2,6 +2,7 @@ package io.github.mikel0ne.l1copilot.service;
 
 import dev.langchain4j.exception.LangChain4jException;
 import io.github.mikel0ne.l1copilot.agent.Awaiting;
+import io.github.mikel0ne.l1copilot.agent.SupportAgentGraph;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Treatment;
 import io.github.mikel0ne.l1copilot.agent.Turn;
@@ -95,6 +96,7 @@ public class ConversationService {
             throw e;
         } catch (RuntimeException e) {
             trace.fail(e);
+            retractUnjudgedMessage(config);
             if (causedByLlm(e)) {
                 log.error("Model failure in conversation {}", conversationId, e);
                 throw new LlmUnavailableException(e);
@@ -126,6 +128,17 @@ public class ConversationService {
 
         return new ChatResult(reply, intent,
                 state.resolved(), orders, ordersSelectable, tickets, returns, confirm);
+    }
+
+    // The router failed before applying the judge's verdict, and the checkpoint already holds the message.
+    private void retractUnjudgedMessage(RunnableConfig config) {
+        try {
+            if (SupportAgentGraph.ROUTER.equals(supportAgent.getState(config).next())) {
+                supportAgent.updateState(config, Map.of(SupportState.HISTORY, List.of(Turn.retractLastUser())));
+            }
+        } catch (Exception e) {
+            log.error("Could not retract the message of the failed turn", e);
+        }
     }
 
     private static String mode(SupportState state) {

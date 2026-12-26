@@ -67,8 +67,19 @@ public final class AssentGuard {
                             "retournez", "tornar", "devolució", "devolva", "devolução", "itzuli",
                             "itzulketa")));
 
+    private static final Set<String> HANDLING_WORDS = normalizedSet(
+            "tramítalo", "tramítala", "tramítelo", "tramítela", "tramita", "tramite", "tramitar",
+            "iníciala", "iníciela", "inicia", "inicie", "iniciar", "start");
+
     /** Imperatives that name their object confirm alone; the other words of the action only next to an assent. */
     private record ActionWords(Set<String> confirming, Set<String> related) {
+
+        // Naming the action twice can ask to undo it ("anula la cancelación"); handling it cannot ("tramita la devolución").
+        boolean namedTwice(List<String> words) {
+            return words.stream().filter(w -> confirming.contains(w) || related.contains(w))
+                    .filter(w -> !HANDLING_WORDS.contains(w))
+                    .count() > 1;
+        }
     }
 
     private static final Set<String> FILLER_WORDS = normalizedSet(
@@ -121,7 +132,8 @@ public final class AssentGuard {
             return false;
         }
         List<String> words = words(message);
-        return words.stream().allMatch(w -> ASSENT_WORDS.contains(w) || FILLER_WORDS.contains(w)
+        return !action.namedTwice(words)
+                && words.stream().allMatch(w -> ASSENT_WORDS.contains(w) || FILLER_WORDS.contains(w)
                         || REQUEST_WORDS.contains(w) || action.confirming().contains(w) || action.related().contains(w)
                         || w.equals(String.valueOf(orderId)))
                 && words.stream().anyMatch(w -> ASSENT_WORDS.contains(w) || action.confirming().contains(w));

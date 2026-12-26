@@ -34,6 +34,8 @@ import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
 @RequiredArgsConstructor
 public class SupportAgentGraph {
 
+    public static final String ROUTER = "router";
+
     private final RouterNode routerNode;
     private final VerifyNode verifyNode;
     private final ClarifyNode clarifyNode;
@@ -57,7 +59,7 @@ public class SupportAgentGraph {
         // Registered here rather than in CompileConfig: LangGraph4j keeps it in the StateGraph and reads it on compile.
         return new StateGraph<>(SupportState.SCHEMA, SupportState::new)
                 .addWrapCallNodeHook(langfuseNodeHook)
-                .addNode("router", node_async(routerNode))
+                .addNode(ROUTER, node_async(routerNode))
                 .addNode("verify", node_async(verifyNode))
                 .addNode("clarify", node_async(clarifyNode))
                 .addNode("resolve_order", node_async(resolveOrderNode))
@@ -75,9 +77,9 @@ public class SupportAgentGraph {
                 .addNode("blocked", node_async(blockedNode))
                 .addNode("stale_action", node_async(staleActionNode))
 
-                .addEdge(START, "router")
+                .addEdge(START, ROUTER)
 
-                .addConditionalEdges("router",
+                .addConditionalEdges(ROUTER,
                         edge_async(SupportRouting::fromRouter),
                         Map.ofEntries(
                                 Map.entry(SupportRouting.TO_VERIFY, "verify"),

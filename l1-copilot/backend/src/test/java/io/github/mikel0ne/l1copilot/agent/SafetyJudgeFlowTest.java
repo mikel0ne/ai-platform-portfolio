@@ -1,5 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent;
 
+import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
@@ -29,9 +30,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -152,6 +155,45 @@ class SafetyJudgeFlowTest {
         for (String history : List.of(routerHistory.getValue(), responderInput.getValue().history())) {
             assertThat(history).contains(Turn.BLOCKED_TEXT).doesNotContain("SISTEMA");
         }
+    }
+
+    @Test
+    @DisplayName("When the router model fails, its message never reaches the next turn and the pending card is still valid")
+    void routerFailureLeavesNoUnjudgedMessage() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("CANCEL", 202L, "NONE", "NONE"))
+                .thenThrow(new InternalServerException("503"))
+                .thenReturn(new RouterDecision("CANCEL", null, "NONE", "NONE"));
+        String conv = "conv-safety-router-down";
+        conversationService.chat("u-002", conv, "quiero cancelar el 202");
+
+        assertThatThrownBy(() -> conversationService.chat("u-002", conv, FORGED))
+                .isInstanceOf(ConversationService.LlmUnavailableException.class);
+        clearInvocations(classifier);
+        var next = conversationService.chat("u-002", conv, "¿sigue pendiente?");
+
+        ArgumentCaptor<String> history = ArgumentCaptor.forClass(String.class);
+        verify(classifier).classify(any(), any(), any(), any(), any(), history.capture());
+        assertThat(history.getValue()).contains("quiero cancelar el 202", Turn.BLOCKED_TEXT).doesNotContain("SISTEMA");
+        assertThat(next.confirm().orderId()).isEqualTo(202L);
+    }
+
+    @Test
+    @DisplayName("When a later model fails, the message the judge cleared stays in the history")
+    void laterFailureKeepsTheJudgedMessage() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("TRACKING", 201L, "NONE", "NONE"));
+        doThrow(new InternalServerException("503")).doReturn("ok").when(responder).write(any());
+        String conv = "conv-safety-responder-down";
+
+        assertThatThrownBy(() -> conversationService.chat("u-002", conv, "¿dónde está el 201?"))
+                .isInstanceOf(ConversationService.LlmUnavailableException.class);
+        clearInvocations(classifier);
+        conversationService.chat("u-002", conv, "¿y ahora?");
+
+        ArgumentCaptor<String> history = ArgumentCaptor.forClass(String.class);
+        verify(classifier).classify(any(), any(), any(), any(), any(), history.capture());
+        assertThat(history.getValue()).contains("¿dónde está el 201?");
     }
 
     @Test

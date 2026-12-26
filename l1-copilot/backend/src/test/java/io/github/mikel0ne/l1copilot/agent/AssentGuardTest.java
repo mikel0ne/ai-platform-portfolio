@@ -63,6 +63,29 @@ class AssentGuardTest {
         assertThat(AssentGuard.confirms(message, Awaiting.CANCEL_CONFIRM, 201L)).as(message).isFalse();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"sí, anula la cancelación", "vale, cancela la cancelación", "ok, anula la anulación del pedido",
+            "sí, cancélala, la cancelación", "quiero anular lo de cancelar, vale", "yes, cancel the cancellation",
+            "oui, annulez l'annulation", "sim, cancelar o cancelamento"})
+    @DisplayName("Naming the action twice may ask to undo the cancellation, so it does not accept it")
+    void undoingACancellationDoesNotAcceptIt(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.CANCEL_CONFIRM, 201L)).as(message).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sí, anula la devolución", "vale, cancela la devolución", "sí, devuelve la devolución", "yes, cancel the return"})
+    @DisplayName("Nor does undoing a return accept it")
+    void undoingAReturnDoesNotAcceptIt(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.RETURN_CONFIRM, 201L)).as(message).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sí, inicia la devolución", "tramítala, la devolución", "sí, quiero iniciar la devolución del pedido 201", "yes, start the return"})
+    @DisplayName("Carrying out the named return is still a confirmation")
+    void carryingOutTheReturnIsAccepted(String message) {
+        assertThat(AssentGuard.confirms(message, Awaiting.RETURN_CONFIRM, 201L)).as(message).isTrue();
+    }
+
     @Test
     @DisplayName("Null and over-long messages are not bare assents")
     void rejectsNullAndLongMessages() {
