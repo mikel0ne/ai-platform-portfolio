@@ -5,8 +5,8 @@
 # infra/charts/generic-app (not through deploy.sh: public image requarks/wiki:2,
 # no build/push of its own, a single component; see infra/values-wikijs.yaml).
 #
-# Run wiki/scripts/setup-wiki-db.sh first: it creates the empty `wiki` database in
-# the shared Postgres of the `infra` namespace; Wiki.js migrates its own schema
+# Run wiki/scripts/setup-wiki-db.sh first: it creates the empty `wiki` database and
+# its role in the shared Postgres of the `infra` namespace; Wiki.js migrates its own schema
 # on startup.
 #
 # Afterwards: open http://wiki.local, finish the setup wizard (admin user) and, in
@@ -28,6 +28,13 @@ VALUES="${INFRA_DIR}/values-wikijs.yaml"
 RELEASE="wikijs"
 DEPLOYMENT="${RELEASE}-generic-app"
 
+ENV_FILE="${INFRA_DIR}/.env.local"
+if [[ -f "$ENV_FILE" ]]; then
+  set -a; source "$ENV_FILE"; set +a
+fi
+: "${WIKI_DB_USER:?Define WIKI_DB_USER in infra/.env.local (see infra/.env.local.example)}"
+: "${WIKI_DB_PASSWORD:?Define WIKI_DB_PASSWORD in infra/.env.local (see infra/.env.local.example)}"
+
 step()  { echo -e "\n==> $*"; }
 ok()    { echo "    [ok] $*"; }
 warn()  { echo "    [!]  $*"; }
@@ -41,8 +48,6 @@ command -v kubectl &>/dev/null || fail "'kubectl' not found on PATH."
 command -v helm &>/dev/null || fail "'helm' not found on PATH."
 kubectl cluster-info &>/dev/null || fail "k3s no responde. Abre Rancher Desktop."
 [[ -f "$VALUES" ]] || fail "Values file not found: $VALUES"
-kubectl get secret postgres-credentials -n "$INFRA_NS" &>/dev/null || \
-  fail "Secret 'postgres-credentials' not found in '$INFRA_NS'. Run infra/scripts/03-setup-postgres.sh first."
 ok "kubectl, helm and k3s available"
 
 # =============================================================================
@@ -53,20 +58,17 @@ kubectl apply -f "${INFRA_DIR}/namespace-wiki.yaml" >/dev/null
 ok "Namespace '$NS' ready"
 
 # =============================================================================
-# 2. postgres-credentials Secret (copied from the infra namespace, same appuser)
+# 2. wiki-db Secret (the role of the `wiki` database)
 # =============================================================================
-step "Syncing Secret 'postgres-credentials' into '$NS' (from '$INFRA_NS')..."
-# Copied as a manifest with the encoded data, so the values are never decoded onto a command line.
-kubectl get secret postgres-credentials -n "$INFRA_NS" -o go-template="apiVersion: v1
-kind: Secret
-type: Opaque
-metadata:
-  name: postgres-credentials
-  namespace: ${NS}
-data:
-  POSTGRES_USER: {{ .data.POSTGRES_USER }}
-  POSTGRES_PASSWORD: {{ .data.POSTGRES_PASSWORD }}
-" | kubectl apply -f - >/dev/null
+step "Syncing Secret 'wiki-db' into '$NS'..."
+# Through a private temp file: a --from-literal value would show up in the process list.
+creds_file="$(mktemp)"
+trap 'rm -f "$creds_file"' EXIT
+chmod 600 "$creds_file"
+printf 'WIKI_DB_USER=%s\nWIKI_DB_PASSWORD=%s\n' "$WIKI_DB_USER" "$WIKI_DB_PASSWORD" > "$creds_file"
+kubectl create secret generic wiki-db --namespace "$NS" --from-env-file="$creds_file" \
+  --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+rm -f "$creds_file"
 ok "Secret synced"
 
 # =============================================================================

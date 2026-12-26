@@ -98,12 +98,13 @@ común está en `common.ps1`.
 | Parámetro | Valor |
 |-----------|-------|
 | Base de datos | `appdb` |
-| Usuario | `appuser` |
+| Usuario | `appuser` (superusuario: solo para administrar) |
 | Contraseña | `<POSTGRES_PASSWORD>` |
 | Puerto interno | `5432` |
 | Puerto externo (NodePort) | `15432` |
 
 > ⚠️ Las credenciales se almacenan en el Secret `postgres-credentials` del namespace `infra`.  
+> Ninguna aplicación usa este usuario: cada proyecto tiene un rol dueño solo de su BD, creado por `scripts/setup-project-db.sh`.  
 > En producción rotar la contraseña y usar un gestor de secretos (Vault, Sealed Secrets, etc.).
 
 #### Cadenas de conexión
@@ -290,7 +291,7 @@ docker push registry.local/hello-world:test
 - **Sin auth** (`AUTHENTICATION_ANONYMOUS_ENABLED=true`) — solo local.
 - **Manifiesto**: `components/weaviate/weaviate.yaml` · **Script**: `scripts/06-setup-weaviate.sh`
 - **DNS interno**: `weaviate.infra.svc.cluster.local` (HTTP `8080`, gRPC `50051`)
-- **Reranker**: `components/reranker/reranker.yaml` (Service `reranker:8080`), imagen propia `registry.local/horizon-reranker:1.0.1` (FastAPI y ONNX Runtime, sin librerías de GPU, con el modelo `Horizon-Labs/multilingual-reranker-small` a una revisión fija dentro; tag semver). Receta en la misma carpeta: `build.ps1 -Tag <semver> -Push` construye en moby y hace push a `https://registry.local`; `test.sh` (con `TAG=<semver>`) compara las puntuaciones con `cases.json` y comprueba que rechaza peticiones con la cola llena. La imagen **tiene que estar en el registry**: si falta, `06-setup-weaviate.sh` avisa y el pod queda en `ImagePullBackOff` en una instalación nueva; mientras, AutoOps ordena con Gemini. Detalles en [`autoops/docs/infraestructura/03-weaviate.md`](../autoops/docs/infraestructura/03-weaviate.md#3-reranking).
+- **Reranker**: `components/reranker/reranker.yaml` (Service `reranker:8080`), imagen propia `registry.local/horizon-reranker:1.0.1` (FastAPI y ONNX Runtime, sin librerías de GPU, con el modelo `Horizon-Labs/multilingual-reranker-small` a una revisión fija dentro; tag semver). Receta en la misma carpeta: la versión se cambia solo en `reranker.yaml` y los scripts la leen de ahí; `build.ps1 -Push` construye en moby y hace push a `https://registry.local`; `test.sh` compara las puntuaciones con `cases.json` y comprueba que rechaza peticiones con la cola llena. La imagen **tiene que estar en el registry**: si falta, `06-setup-weaviate.sh` avisa y el pod queda en `ImagePullBackOff` en una instalación nueva; mientras, AutoOps ordena con Gemini. Detalles en [`autoops/docs/infraestructura/03-weaviate.md`](../autoops/docs/infraestructura/03-weaviate.md#3-reranking).
 - **Modelo de uso**: cada proyecto crea **su propia clase** (no se comparte el índice). AutoOps → `AutoopsDocChunk` (la crea la app al arrancar, `WeaviateGateway`).
 
 ```bash
@@ -325,10 +326,10 @@ bash infra/scripts/07-setup-observability.sh
 
 - **Imagen**: `requarks/wiki:2` (Node.js, AGPL-3.0)
 - **Namespace**: `wiki` (proyecto propio, no `infra`: no es un backing service que otros consuman programáticamente)
-- **BD**: `wiki`, dentro del Postgres compartido del namespace `infra` (mismo `appuser`) — sin PVC propio, sin esquema manual: Wiki.js migra el suyo al arrancar.
+- **BD**: `wiki`, dentro del Postgres compartido del namespace `infra`, con su propio rol `wiki` (`WIKI_DB_USER`/`WIKI_DB_PASSWORD`, Secret `wiki-db`) — sin PVC propio, sin esquema manual: Wiki.js migra el suyo al arrancar.
 - **Instalación**: NO usa `deploy.sh` (pensado para build+push propio + backend/frontend); usa el chart `generic-app` directamente vía Helm, con un script dedicado:
   ```bash
-  bash wiki/scripts/setup-wiki-db.sh      # crea la BD vacía
+  bash wiki/scripts/setup-wiki-db.sh      # crea la BD vacía y su rol
   bash infra/scripts/08-setup-wikijs.sh   # namespace + secret + helm upgrade --install
   infra/scripts/add-wiki-host.ps1         # (Admin) hosts: wiki.local
   ```
@@ -484,9 +485,9 @@ infra/
 ```
 
 > Scripts propios de cada proyecto (monorepo):
-> - `l1-copilot/scripts/setup-l1-copilot-db.sh` crea la BD `l1_copilot` vacía en el Postgres compartido; el backend migra el esquema al arrancar (Flyway).
+> - `l1-copilot/scripts/setup-l1-copilot-db.sh` crea la BD `l1_copilot` vacía y su rol en el Postgres compartido (con `infra/scripts/setup-project-db.sh`); el backend migra el esquema al arrancar (Flyway).
 > - `l1-copilot/scripts/seed-l1-copilot-db.sh` recarga sólo el seed (idempotente). Vía psql nativo de Windows.
-> - `wiki/scripts/setup-wiki-db.sh` crea la BD `wiki` vacía (sin schema: lo migra Wiki.js al arrancar).
+> - `wiki/scripts/setup-wiki-db.sh` crea la BD `wiki` vacía y su rol (sin schema: lo migra Wiki.js al arrancar).
 > - `wiki/scripts/seed-wiki-content.sh` publica/actualiza en Wiki.js las páginas versionadas en `wiki/content/*.txt`, vía la API GraphQL.
 > - `scripts/start.sh` / `stop.sh` (raíz, `.bat` incluidos) — scripts generales de arranque local.
 
@@ -587,7 +588,7 @@ Dos ficheros en `infra/` (más la plantilla versionada `.env.local.example`):
 
 | Fichero | Commiteado | Contenido |
 |---------|------------|-----------|
-| `.env.local` | ❌ No (gitignored por patrón `.env.*`) | todos los secretos locales (`GEMINI_API_KEY`, `POSTGRES_*`, `GRAFANA_ADMIN_PASSWORD`, `GITHUB_TOKEN`, `WIKIJS_API_KEY`, `AUTOOPS_ADMIN_TOKEN`, `AUTOOPS_MCP_TOKEN`, `LANGFUSE_*`, `COPILOT_AUTH_TOKEN_SECRET`) — **una sola vez, compartidos por TODOS los proyectos** |
+| `.env.local` | ❌ No (gitignored por patrón `.env.*`) | todos los secretos locales (`GEMINI_API_KEY`, `POSTGRES_*`, `L1_COPILOT_DB_*`, `WIKI_DB_*`, `GRAFANA_ADMIN_PASSWORD`, `GITHUB_TOKEN`, `WIKIJS_API_KEY`, `AUTOOPS_ADMIN_TOKEN`, `AUTOOPS_MCP_TOKEN`, `LANGFUSE_*`, `COPILOT_AUTH_TOKEN_SECRET`) — **una sola vez, compartidos por TODOS los proyectos** |
 | `.env.<p>.local` | ❌ No (gitignored por patrón `.env.*`) | override puntual de UN proyecto (p.ej. rotar Postgres solo en local para l1-copilot); normalmente no hace falta |
 
 **Bootstrap inicial** (una vez, sirve para todos los proyectos):
@@ -629,7 +630,7 @@ Mapping configurado en el **descriptor del proyecto** (`infra/projects/<p>.env`)
 # infra/projects/l1-copilot.env
 declare -gA SECRETS_BACKEND=(
   [gemini-api-key]="GEMINI_API_KEY"
-  [postgres-credentials]="POSTGRES_USER POSTGRES_PASSWORD"
+  [l1-copilot-db]="L1_COPILOT_DB_USER L1_COPILOT_DB_PASSWORD"
   [langfuse-api-keys]="LANGFUSE_L1COPILOT_PUBLIC_KEY LANGFUSE_L1COPILOT_SECRET_KEY"
   [copilot-auth-token]="COPILOT_AUTH_TOKEN_SECRET"          # opcional (OPTIONAL_SECRET_VARS)
 )

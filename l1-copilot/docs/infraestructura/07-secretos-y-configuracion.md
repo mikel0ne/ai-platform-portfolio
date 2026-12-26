@@ -10,7 +10,8 @@ el repo jamás.**
 | `GEMINI_API_KEY` | 🔴 sí | Secret `gemini-api-key` en `l1-copilot` (lo sincroniza `deploy.sh` desde `infra/.env.local`) | backend |
 | `COPILOT_AUTH_TOKEN_SECRET` | 🔴 sí, opcional | Secret `copilot-auth-token` en `l1-copilot` (lo sincroniza `deploy.sh` desde `infra/.env.local`) | backend (firma de los tokens demo) |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` | 🔴 sí | Secret `langfuse-api-keys` en `l1-copilot` (← `LANGFUSE_L1COPILOT_*` de `infra/.env.local`) | backend (trazas Langfuse) |
-| Password de Postgres compartido | 🔴 sí | Secret `postgres-credentials` en `infra` (lo crea [`03-setup-postgres.sh`](../../../infra/scripts/03-setup-postgres.sh)) + Secret `postgres-credentials` en `l1-copilot` (lo sincroniza `deploy.sh`) | postgres / backend |
+| Password de Postgres compartido | 🔴 sí | Secret `postgres-credentials` en `infra` (lo crea [`03-setup-postgres.sh`](../../../infra/scripts/03-setup-postgres.sh)) | postgres (superusuario: ninguna aplicación lo usa) |
+| `L1_COPILOT_DB_USER` / `L1_COPILOT_DB_PASSWORD` | 🔴 sí | Secret `l1-copilot-db` en `l1-copilot` (lo sincroniza `deploy.sh` desde `infra/.env.local`) | backend |
 | Perfil Spring, URL JDBC, opciones JVM (incluye `-Dfile.encoding=UTF-8`), flags de Langfuse | no | ConfigMap (lo crea el chart a partir de `configmap.data` en `values-l1-copilot-backend.yaml`) | backend |
 | Migraciones y seed SQL del proyecto | no | `l1-copilot/backend/src/main/resources/db/migration/` y `data-postgresql.sql` (en repo) | [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) |
 | Values del chart (recursos, host, probes…) | no | `infra/values-l1-copilot-*.yaml` (en repo) | helm install/upgrade |
@@ -19,11 +20,9 @@ el repo jamás.**
 Criterio: **si rotarlo duele, es Secret; si se puede leer en un PR sin problema, es
 values/ConfigMap/yml.**
 
-> **Secrets entre namespaces:** los Secrets son por-namespace. El script
-> `03-setup-postgres.sh` guarda el password en el namespace `infra`; el backend lo
-> necesita en `l1-copilot`, así que se materializa ahí (`postgres-credentials`) con
-> el mismo valor. Si en algún momento desincronizan: regenerar el de la app
-> (regla 4 aplicada a este Secret).
+> **Un rol de Postgres por proyecto:** `l1_copilot` solo es dueño de su BD y no puede conectarse a
+> las demás. Para rotar su password: cambiarlo en `infra/.env.local`, ejecutar
+> `l1-copilot/scripts/setup-l1-copilot-db.sh` (lo aplica en Postgres) y redesplegar el backend.
 
 ## Reglas
 
@@ -57,7 +56,7 @@ values/ConfigMap/yml.**
 Fuente de verdad única de los Secrets (centralizada, cross-project — ver
 [`infra/INFRA.md`](../../../infra/INFRA.md)):
 
-- `infra/.env.local` — `GEMINI_API_KEY`, `POSTGRES_USER`/`POSTGRES_PASSWORD`, claves Langfuse y, opcional, `COPILOT_AUTH_TOKEN_SECRET` **reales**,
+- `infra/.env.local` — `GEMINI_API_KEY`, `L1_COPILOT_DB_USER`/`L1_COPILOT_DB_PASSWORD`, claves Langfuse y, opcional, `COPILOT_AUTH_TOKEN_SECRET` **reales**,
   git-ignored, **compartidos por todos los proyectos del portfolio** (plantilla:
   `infra/.env.local.example`).
 - `infra/.env.l1-copilot.local` — override puntual de ESTE proyecto (git-ignored,
@@ -70,8 +69,8 @@ GEMINI_API_KEY=AIza...
 ```
 
 Qué clave va a qué Secret lo declara `infra/projects/l1-copilot.env` (`SECRETS_BACKEND`):
-`gemini-api-key` ← `GEMINI_API_KEY`; `postgres-credentials` ← `POSTGRES_USER`
-`POSTGRES_PASSWORD`; `langfuse-api-keys` ← `LANGFUSE_L1COPILOT_PUBLIC_KEY`/`SECRET_KEY`; `copilot-auth-token` ← `COPILOT_AUTH_TOKEN_SECRET`. **`deploy.sh` materializa los Secrets automáticamente** (`sync_secrets`)
+`gemini-api-key` ← `GEMINI_API_KEY`; `l1-copilot-db` ← `L1_COPILOT_DB_USER`
+`L1_COPILOT_DB_PASSWORD`; `langfuse-api-keys` ← `LANGFUSE_L1COPILOT_PUBLIC_KEY`/`SECRET_KEY`; `copilot-auth-token` ← `COPILOT_AUTH_TOKEN_SECRET`. **`deploy.sh` materializa los Secrets automáticamente** (`sync_secrets`)
 en cada despliegue; no hay que crearlos a mano.
 
 `COPILOT_AUTH_TOKEN_SECRET` es opcional (`OPTIONAL_SECRET_VARS`): si falta o está vacía,

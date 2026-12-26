@@ -12,15 +12,14 @@
 #     default, NodePort of the Postgres in the `infra` namespace).
 #   - psql on PATH (PostgreSQL for Windows or the WSL package).
 #
-# Credentials come from infra/.env.local when present: POSTGRES_USER and
-# POSTGRES_PASSWORD (the Spring/Kubernetes names) are mapped to PGUSER and
-# PGPASSWORD, which is what psql/libpq understands.
+# Credentials come from infra/.env.local when present: the role of the project,
+# L1_COPILOT_DB_USER and L1_COPILOT_DB_PASSWORD, is mapped to PGUSER and PGPASSWORD.
 #
 # Environment variables (with defaults):
 #   PGHOST      (default: postgres.local)
 #   PGPORT      (default: 15432)
-#   PGUSER      (default: POSTGRES_USER from infra/.env.local)
-#   PGPASSWORD  (default: POSTGRES_PASSWORD from infra/.env.local, required)
+#   PGUSER      (default: L1_COPILOT_DB_USER from infra/.env.local)
+#   PGPASSWORD  (default: L1_COPILOT_DB_PASSWORD from infra/.env.local, required)
 #   PGDATABASE  (default: l1_copilot)
 # =============================================================================
 
@@ -31,9 +30,8 @@ if [ -f "$ENV_FILE" ]; then
   set -a; source "$ENV_FILE"; set +a
 fi
 
-# Map POSTGRES_* (Spring/Kubernetes) to PG* (psql) unless PG* are already set
-: "${PGUSER:=${POSTGRES_USER:?Define POSTGRES_USER in infra/.env.local}}"
-: "${PGPASSWORD:=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD in infra/.env.local}}"
+: "${PGUSER:=${L1_COPILOT_DB_USER:?Define L1_COPILOT_DB_USER in infra/.env.local}}"
+: "${PGPASSWORD:=${L1_COPILOT_DB_PASSWORD:?Define L1_COPILOT_DB_PASSWORD in infra/.env.local}}"
 : "${PGHOST:=postgres.local}"
 : "${PGPORT:=15432}"
 : "${PGDATABASE:=l1_copilot}"

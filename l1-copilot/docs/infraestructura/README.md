@@ -27,7 +27,7 @@ graph TB
             ING -->|/api| BE[backend<br/>Spring Boot + LangGraph4j]
         end
         BE --> PG
-        SEC[Secrets: gemini-api-key,<br/>postgres-credentials,<br/>langfuse-api-keys, copilot-auth-token] -.-> BE
+        SEC[Secrets: gemini-api-key,<br/>l1-copilot-db,<br/>langfuse-api-keys, copilot-auth-token] -.-> BE
     end
     BE -->|HTTPS| GEM[Gemini — Google AI Studio]
     DEV[infra/scripts/deploy.sh<br/>build + push + helm] --> REG

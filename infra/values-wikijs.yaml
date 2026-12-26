@@ -6,7 +6,7 @@
 # public image requarks/wiki:2 (no build/push of its own) and is a single
 # component, not backend+frontend. infra/scripts/08-setup-wikijs.sh installs it:
 #   kubectl apply -f infra/namespace-wiki.yaml
-#   kubectl create secret generic postgres-credentials -n wiki --from-literal=...
+#   Secret wiki-db <- WIKI_DB_USER, WIKI_DB_PASSWORD (infra/.env.local)
 #   helm upgrade --install wikijs infra/charts/generic-app -n wiki -f infra/values-wikijs.yaml
 #
 # State lives entirely in the shared Postgres (database `wiki`, created by
@@ -43,15 +43,15 @@ env:
   - name: DB_NAME
     value: "wiki"
 
-# Shared Postgres credentials, copied into the `wiki` namespace by
-# 08-setup-wikijs.sh (the chart never creates the Secret).
+# Role that only owns the `wiki` database; 08-setup-wikijs.sh syncs the Secret from
+# infra/.env.local (the chart never creates it).
 secretEnv:
   - name: DB_USER
-    secretName: postgres-credentials
-    secretKey: POSTGRES_USER
+    secretName: wiki-db
+    secretKey: WIKI_DB_USER
   - name: DB_PASS
-    secretName: postgres-credentials
-    secretKey: POSTGRES_PASSWORD
+    secretName: wiki-db
+    secretKey: WIKI_DB_PASSWORD
 
 probes:
   readiness:

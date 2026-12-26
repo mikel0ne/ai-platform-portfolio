@@ -46,10 +46,10 @@ infra por DNS entre namespaces (`postgres.infra.svc.cluster.local`).
 El Postgres compartido se levanta vacío (solo crea `appdb`/`appuser`). Cada proyecto
 crea **su BD** con un script propio: en este repo,
 [`l1-copilot/scripts/setup-l1-copilot-db.sh`](../../scripts/setup-l1-copilot-db.sh) crea la
-BD `l1_copilot` vacía. Las tablas las crea y actualiza el backend al arrancar, con las migraciones de
+BD `l1_copilot` vacía y el rol que es su dueño, sin acceso a las demás BD. Las tablas las crea y actualiza el backend al arrancar, con las migraciones de
 Flyway de `db/migration`; los datos de demo se cargan aparte.
 
-- En un entorno real: las mismas migraciones con un usuario de BD propio, distinto del que usa la aplicación.
+- En un entorno real: las mismas migraciones con un segundo usuario de BD, distinto del que usa la aplicación.
 
 ### D-5: Traefik único con host `l1-copilot.local`
 Un solo host sirve la SPA (`/`) y la API (`/api`): el frontend usa rutas relativas, no
@@ -127,7 +127,7 @@ infra/                                      # FUENTE DE VERDAD de la infraestruc
 └── values-l1-copilot-frontend.yaml         # values del frontend (release l1-copilot-frontend)
 
 l1-copilot/scripts/                         # scripts ESPECÍFICOS del proyecto
-├── setup-l1-copilot-db.sh                  # crea la BD l1_copilot vacía
+├── setup-l1-copilot-db.sh                  # crea la BD l1_copilot vacía y su rol
 └── seed-l1-copilot-db.sh                   # recarga solo el seed (TRUNCATE + INSERT)
 
 docker/

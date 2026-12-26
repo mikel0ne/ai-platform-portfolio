@@ -34,7 +34,7 @@ El contenedor es el mismo para cualquier entorno; todo lo variable entra por ent
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | ConfigMap (del chart) | `prod` |
 | `SPRING_DATASOURCE_URL` | ConfigMap | `jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot` |
-| `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Secret `postgres-credentials` (ns `l1-copilot`) | `appuser` / `<POSTGRES_PASSWORD>` |
+| `SPRING_DATASOURCE_USERNAME` / `PASSWORD` | Secret `l1-copilot-db` | `l1_copilot`, rol dueño solo de su BD / `<L1_COPILOT_DB_PASSWORD>` |
 | `GEMINI_API_KEY` | Secret `gemini-api-key` | — |
 | `LANGCHAIN4J_GEMINI_MODEL_NAME` | ConfigMap (sobrescribe `langchain4j.gemini.model-name` de `application.yml`) | `gemini-3.5-flash-lite` |
 | `JAVA_TOOL_OPTIONS` | ConfigMap | `-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8` (el backend no arranca si el charset por defecto no es UTF-8: `CharsetGuard`) |
@@ -45,7 +45,7 @@ El contenedor es el mismo para cualquier entorno; todo lo variable entra por ent
 Los Secrets los sincroniza `deploy.sh` automáticamente desde `infra/.env.local`
 (git-ignored, compartido por todos los proyectos del portfolio),
 según el mapeo `SECRETS_BACKEND` de `infra/projects/l1-copilot.env` (`gemini-api-key` ←
-`GEMINI_API_KEY`, `postgres-credentials` ← `POSTGRES_USER`/`POSTGRES_PASSWORD`, `langfuse-api-keys` ← `LANGFUSE_L1COPILOT_*`, `copilot-auth-token` ← `COPILOT_AUTH_TOKEN_SECRET`, este último opcional). Solo hay que rellenar el `.env.local` una vez
+`GEMINI_API_KEY`, `l1-copilot-db` ← `L1_COPILOT_DB_USER`/`L1_COPILOT_DB_PASSWORD`, `langfuse-api-keys` ← `LANGFUSE_L1COPILOT_*`, `copilot-auth-token` ← `COPILOT_AUTH_TOKEN_SECRET`, este último opcional). Solo hay que rellenar el `.env.local` una vez
 (key gratuita de Gemini en
 [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)). Ver guía 07.
 
@@ -57,13 +57,13 @@ kubectl apply -f infra/namespace-l1-copilot.yaml      # crea el namespace l1-cop
 kubectl create secret generic gemini-api-key -n l1-copilot \
   --from-literal=GEMINI_API_KEY=<TU_API_KEY>
 
-kubectl create secret generic postgres-credentials -n l1-copilot \
-  --from-literal=POSTGRES_USER=appuser \
-  --from-literal=POSTGRES_PASSWORD=<POSTGRES_PASSWORD>
+kubectl create secret generic l1-copilot-db -n l1-copilot \
+  --from-literal=L1_COPILOT_DB_USER=l1_copilot \
+  --from-literal=L1_COPILOT_DB_PASSWORD=<L1_COPILOT_DB_PASSWORD>
 ```
 
-> El password debe coincidir con el del Postgres compartido (lo fija
-> `03-setup-postgres.sh`; valor por defecto `<POSTGRES_PASSWORD>`).
+> El password debe coincidir con el del rol en Postgres (lo fija
+> `l1-copilot/scripts/setup-l1-copilot-db.sh`).
 
 ## 3. Desplegar
 
@@ -100,7 +100,7 @@ Puntos clave del values
 - **Ingress**: `ingress.enabled: false` en el values — el Ingress lo aplica el script
   genérico `infra/scripts/setup-app-ingress.sh --project l1-copilot` con `kubectl` (guía 06).
 - **`secretEnv`**: declara las referencias a los Secrets `gemini-api-key`,
-  `postgres-credentials`, `langfuse-api-keys` y `copilot-auth-token`; **el chart NO crea esos Secrets** (los sincroniza `deploy.sh`).
+  `l1-copilot-db`, `langfuse-api-keys` y `copilot-auth-token`; **el chart NO crea esos Secrets** (los sincroniza `deploy.sh`).
 - **Modelo Gemini**: `application.yml` fija `gemini-3.1-flash-lite` (dev/local); en el clúster el ConfigMap
   lo sobrescribe con `gemini-3.5-flash-lite`. La versión va fijada: el alias `gemini-flash-lite-latest` cambiaría el modelo
   medido sin que cambie el repositorio.

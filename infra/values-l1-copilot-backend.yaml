@@ -50,11 +50,11 @@ secretEnv:
     secretName: gemini-api-key
     secretKey: GEMINI_API_KEY
   - name: SPRING_DATASOURCE_USERNAME
-    secretName: postgres-credentials
-    secretKey: POSTGRES_USER
+    secretName: l1-copilot-db
+    secretKey: L1_COPILOT_DB_USER
   - name: SPRING_DATASOURCE_PASSWORD
-    secretName: postgres-credentials
-    secretKey: POSTGRES_PASSWORD
+    secretName: l1-copilot-db
+    secretKey: L1_COPILOT_DB_PASSWORD
   - name: LANGFUSE_PUBLIC_KEY
     secretName: langfuse-api-keys
     secretKey: LANGFUSE_L1COPILOT_PUBLIC_KEY
