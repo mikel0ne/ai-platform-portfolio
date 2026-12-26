@@ -8,4 +8,8 @@ import java.util.List;
 public interface Reranker {
 
     List<DocChunk> rank(String question, List<DocChunk> chunks);
+
+    default String name() {
+        return getClass().getSimpleName();
+    }
 }

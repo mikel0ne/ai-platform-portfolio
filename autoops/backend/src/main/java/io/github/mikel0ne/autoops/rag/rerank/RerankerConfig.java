@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.util.StringUtils;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,14 +32,16 @@ class RerankerConfig {
     @Bean
     Reranker reranker(RerankerProperties properties, LlmProperties llm, PromptLoader prompts, Tracer langfuseTracer, LangfuseProperties langfuse) {
         List<Reranker> rerankers = new ArrayList<>();
-        rerankers.add(new HorizonReranker(properties.url(), RestClients.http1Builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.timeout()))));
+        Reranker horizon = new HorizonReranker(properties.url(), RestClients.http1Builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.timeout())));
+        rerankers.add(new CircuitBreakerReranker(horizon, properties.failureThreshold(), properties.cooldown(), Clock.systemUTC()));
         if (StringUtils.hasText(llm.apiKey())) {
-            rerankers.add(new GeminiReranker(GoogleAiGeminiChatModel.builder()
+            Reranker gemini = new GeminiReranker(GoogleAiGeminiChatModel.builder()
                     .apiKey(llm.apiKey()).modelName(properties.backupModel()).temperature(0.0).maxOutputTokens(1024)
                     .thinkingConfig(GeminiThinkingConfig.builder().thinkingLevel(GeminiThinkingLevel.MINIMAL).build())
                     .timeout(properties.backupTimeout()).maxRetries(0)
                     .listeners(List.of(new LangfuseChatModelListener(langfuseTracer, "internal", langfuse.isCaptureContent())))
-                    .build(), prompts.load("rerank.txt")));
+                    .build(), prompts.load("rerank.txt"));
+            rerankers.add(new DailyCapReranker(gemini, properties.backupDailyCap(), Clock.systemUTC()));
         }
         return new FallbackReranker(rerankers);
     }

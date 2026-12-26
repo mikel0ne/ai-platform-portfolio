@@ -76,6 +76,9 @@ autoops:
     timeout: 15s
     backup-model: gemini-3.1-flash-lite   # its daily quota is also the one of the L1 fallback model
     backup-timeout: 10s
+    failure-threshold: 5   # failures in a row (timeout, connection, 5xx; not a 503 "queue full") before Horizon is skipped
+    cooldown: 30s          # how long it is skipped before one call tries it again
+    backup-daily-cap: 100  # Gemini calls a day (Pacific time, per replica, reset on restart); 0 never calls it
   # /search runs several LLM calls per query and has no authentication.
   search:
     max-requests-per-minute: 30

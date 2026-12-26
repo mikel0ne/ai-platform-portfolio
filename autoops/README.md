@@ -56,7 +56,7 @@ flowchart LR
 
 - **Hybrid search** in Weaviate (vector + BM25), and **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) that decides the order of the first ten results. If it is down or slow, Gemini orders them; if that fails too, the search
-  order stands ([numbers](../docs/evaluation.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
+  order stands. A Horizon that keeps failing is skipped for a while and the Gemini calls have a daily cap ([numbers](../docs/evaluation.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
 - **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.

@@ -19,7 +19,7 @@ class FallbackReranker implements Reranker {
     public List<DocChunk> rank(String question, List<DocChunk> chunks) {
         RuntimeException failure = new IllegalStateException("no reranker");
         for (Reranker reranker : rerankers) {
-            String name = reranker.getClass().getSimpleName();
+            String name = reranker.name();
             long start = System.nanoTime();
             try {
                 List<DocChunk> ranked = reranker.rank(question, chunks);

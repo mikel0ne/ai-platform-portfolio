@@ -173,7 +173,10 @@ Estrategias, por orden de retorno:
 2. **Reranking** — `RerankingRetriever` da los `rerank-candidates` primeros resultados (título, sección y texto) y la pregunta
    original a un reranker, y su orden es el definitivo. `FallbackReranker` prueba dos: **Horizon small**, un cross-encoder
    desplegado en el clúster (`infra/components/reranker`), y **Gemini** (`gemini-3.1-flash-lite`, prompt `rerank.txt`) si el primero está
-   caído, da error, tiene la cola llena o tarda más de 15 s. Si fallan los dos, queda el orden de la búsqueda. Hay una llamada por
+   caído, da error, tiene la cola llena o tarda más de 15 s. Tras 5 fallos seguidos (tiempo agotado, conexión o 5xx; la cola llena, un 503, no
+   cuenta, y cualquier respuesta reinicia la cuenta) Horizon se salta durante 30 s y luego una sola llamada lo prueba
+   (`autoops.reranker.failure-threshold` y `cooldown`). El respaldo tiene un tope de 100 llamadas al día (`backup-daily-cap`, hora del
+   Pacífico, en memoria). Si fallan los dos o se agota el tope, queda el orden de la búsqueda. Hay una llamada por
    vuelta del bucle, nunca varias en paralelo dentro de una consulta.
 3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y
