@@ -2,31 +2,26 @@
 
 ## Contexto
 
-El Postgres compartido (namespace `infra`) lo usan todos los proyectos del portfolio con el mismo usuario `appuser`. Al ser un único usuario compartido, una rotación de contraseña afecta a todos los proyectos a la vez: hay que coordinarla, no se puede rotar "solo para uno".
+El Postgres compartido (namespace `infra`) lo usan varios proyectos del portfolio. Cada uno tiene su propia base de datos y su propio usuario, sin permisos de administrador y sin acceso a las demás bases, así que su contraseña se puede rotar sin afectar al resto. El usuario administrador `appuser` solo lo usan el propio Postgres y los scripts de instalación.
 
 ## Política
 
-La rotación de la contraseña de `appuser` se hace **cada 90 días**. El responsable de ejecutarla es el equipo de Plataforma (alias interno **PLAT**), que es quien mantiene el Postgres compartido y el resto de infraestructura de base (Weaviate, registry, observabilidad).
+La rotación de las contraseñas, la de `appuser` y la de cada proyecto, se hace **cada 90 días**. El responsable de ejecutarla es el equipo de Plataforma (alias interno **PLAT**), que es quien mantiene el Postgres compartido y el resto de infraestructura de base (Weaviate, registry, observabilidad).
 
-## Procedimiento
+## Rotar la contraseña de un proyecto
 
 1. Generar la contraseña nueva (no reutilizar ninguna de las 3 anteriores).
-2. Actualizar el Secret en el namespace `infra`:
-   ```
-   kubectl create secret generic postgres-credentials -n infra \
-     --dry-run=client -o yaml \
-     --from-literal=POSTGRES_USER=appuser \
-     --from-literal=POSTGRES_PASSWORD=<password-nueva> \
-   | kubectl apply -f -
-   ```
-3. Propagar el Secret a **cada namespace de proyecto** que tenga su propia copia (`autoops`, `l1-copilot`, `wiki`...) — no se actualiza solo, cada namespace tiene su propio objeto Secret aunque apunten al mismo usuario.
-4. Reiniciar los pods que leen la credencial como variable de entorno (un Secret actualizado no se repropaga solo a un pod ya arrancado): `kubectl rollout restart deployment/<nombre> -n <namespace>` para cada backend afectado.
-5. Verificar conexión: `psql -h postgres.local -p 15432 -U appuser -d appdb -c '\conninfo'` con la contraseña nueva.
+2. Cambiarla en `infra/.env.local`: `L1_COPILOT_DB_PASSWORD` o `WIKI_DB_PASSWORD`.
+3. Aplicarla en Postgres: `bash l1-copilot/scripts/setup-l1-copilot-db.sh` o `bash wiki/scripts/setup-wiki-db.sh`. No borra datos.
+4. Actualizar el Secret del proyecto: desplegar el backend de L1 (`infra/scripts/deploy.sh`) o ejecutar `bash infra/scripts/08-setup-wikijs.sh`.
+5. Reiniciar el pod: `kubectl rollout restart deployment/<nombre> -n <namespace>`.
 
-## Por qué importa el orden
+## Rotar la contraseña del administrador
 
-Si se reinicia un pod ANTES de actualizar su Secret local, el pod arranca con la contraseña vieja y falla la conexión. El orden correcto es siempre: Secret en `infra` → Secret en cada namespace de proyecto → reinicio de pods, namespace por namespace.
+1. Cambiarla en Postgres con `\password appuser` desde `psql`, que la pide sin mostrarla. Cambiar solo el Secret no sirve: Postgres lee esa variable únicamente al crear la base de datos.
+2. Cambiar `POSTGRES_PASSWORD` en `infra/.env.local`.
+3. Actualizar el Secret `postgres-credentials` del namespace `infra` con `bash infra/scripts/03-setup-postgres.sh`. No se copia a los namespaces de los proyectos.
 
 ## Verificación
 
-Tras la rotación, ningún pod debe quedar en `CrashLoopBackOff` por fallo de autenticación contra Postgres. Revisar `kubectl logs` de cada backend buscando `password authentication failed` como señal de que algún namespace quedó con el Secret antiguo.
+Tras la rotación, ningún pod debe quedar en `CrashLoopBackOff` por fallo de autenticación contra Postgres. Revisar `kubectl logs` de cada backend buscando `password authentication failed` como señal de que algún Secret quedó con la contraseña antigua.
