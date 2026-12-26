@@ -86,10 +86,11 @@ data. What this does and does not solve is in the [threat model](docs/threat-mod
 
 ### A real session
 
-![Claude Code with Opus asks why payments-api keeps failing, calls five AutoOps tools, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](../docs/img/autoops-diagnose-session.png)
+![Claude Code with Opus asks why payments-api keeps failing, calls six AutoOps tools including diagnose_pod, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](../docs/img/autoops-diagnose-session.gif)
 
 A rendered transcript of a real Claude Code session, not a screen capture: the question, the tool calls and the
-answer are as recorded, and the tool results are collapsed
+answer are as recorded, the `diagnose_pod` result is trimmed to the fields that matter and the other
+results are collapsed
 ([`render-transcript.py`](../scripts/readme-media/render-transcript.py)). The failing app is a stub that exits
 because a variable is missing ([`demo-broken.yaml`](../scripts/readme-media/demo-broken.yaml)). The session had
 the cluster and log tools only; `search_docs` was left out.

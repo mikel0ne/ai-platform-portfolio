@@ -147,9 +147,9 @@ ships a [`.mcp.json`](.mcp.json) for Claude Code.
 - **Log lines are untrusted input**: a namespace allowlist in code, credentials redacted, and logs returned marked as data. The
   [threat model](autoops/docs/threat-model.md) says what that solves and what it does not.
 
-![Claude Code with Opus asks why payments-api keeps failing, calls five AutoOps tools, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](docs/img/autoops-diagnose-session.png)
+![Claude Code with Opus asks why payments-api keeps failing, calls six AutoOps tools including diagnose_pod, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](docs/img/autoops-diagnose-session.gif)
 
-A real Claude Code session, [rendered from its transcript](autoops/README.md#a-real-session) with the tool results collapsed.
+A real Claude Code session, [rendered from its transcript](autoops/README.md#a-real-session) with only the `diagnose_pod` result shown, trimmed.
 
 **What to look at**: [`rbac-autoops.yaml`](infra/rbac-autoops.yaml) (with the `kubectl auth can-i` checks that must answer no),
 [`KubernetesTools.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/tools/KubernetesTools.java),
