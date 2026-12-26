@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-26",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "96a89c03ef0c",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9919,
+   "figures": [],
+   "ms": 270
+  },
+  "What is the memory limit of the L1 Copilot backend?": {
+   "sha": "4a6e924b6fab",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6945,
+   "figures": [],
+   "ms": 214
+  },
+  "¿Qué límite de memoria tiene el backend de L1?": {
+   "sha": "647b2e41a993",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.948,
+   "figures": [],
+   "ms": 172
+  },
+  "¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "b8e337b713a8",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9932,
+   "figures": [],
+   "ms": 205
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "02d72e50bcee",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.985,
+   "figures": [],
+   "ms": 167
+  },
+  "How many versions of each image are kept in the local registry?": {
+   "sha": "5d85f08c30c9",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9922,
+   "figures": [],
+   "ms": 205
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "3a5616ac97e3",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9945,
+   "figures": [],
+   "ms": 184
+  },
+  "Which Redis version does the AutoOps backend use as a cache?": {
+   "sha": "2121eff3abcd",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8625,
+   "figures": [],
+   "ms": 180
+  }
+ }
+}

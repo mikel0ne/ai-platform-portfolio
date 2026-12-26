@@ -1,0 +1,460 @@
+{
+  "date" : "2026-12-26",
+  "set" : "parts",
+  "arm" : "horizon",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_multiquery.txt" : "f44d485d1a35",
+    "crag_grade.txt" : "c5ca9085feee",
+    "crag_rewrite.txt" : "3252a33dee7f",
+    "chat_answer.txt" : "056b10fc3c47"
+  },
+  "cases" : [ {
+    "query" : "¿Qué endpoint debe usar la readiness probe y quién está de guardia esta semana?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`" ],
+    "answer" : "El endpoint recomendado para servicios Spring Boot en la readiness probe es `GET /actuator/health/readiness` ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)). \n\nLa documentación interna no cubre quién está de guardia esta semana ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe), [autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#get-actuatorhealth)).",
+    "latencyMs" : 20679,
+    "calls" : [ {
+      "ms" : 1697,
+      "out" : 181,
+      "in" : 1272,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué endpoint debe usar la readiness probe?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Quién está de guardia esta semana?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 4576,
+      "out" : 22,
+      "in" : 165,
+      "role" : "rewrite",
+      "output" : "manual de operaciones procedimiento de guardia rotación de SRE equipo de soporte contacto de guardia guardia actual operaciones de infraestructura"
+    }, {
+      "ms" : 917,
+      "out" : 287,
+      "in" : 1521,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué endpoint debe usar la readiness probe?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Quién está de guardia esta semana?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 4169,
+      "out" : 34,
+      "in" : 171,
+      "role" : "rewrite",
+      "output" : "calendario de guardias rotación de SRE equipo de soporte contacto actual de guardia operaciones de infraestructura operaciones de guardia semanal responsable técnico de guardia SLA escalado de incidencias"
+    }, {
+      "ms" : 1079,
+      "out" : 367,
+      "in" : 2102,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué endpoint debe usar la readiness probe?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Quién está de guardia esta semana?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 2582,
+      "out" : 44,
+      "in" : 594,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Cuántos días tengo para devolver un pedido y qué descuento hacéis a estudiantes?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 3. Devolución — transaccional (`RETURN`)", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Promociones y cupones" ],
+    "answer" : "Dispones de **30 días naturales** desde la entrega para devolver cualquier artículo ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos)). \n\nLa documentación interna no cubre la parte correspondiente a los descuentos para estudiantes.",
+    "latencyMs" : 20190,
+    "calls" : [ {
+      "ms" : 2764,
+      "out" : 215,
+      "in" : 2141,
+      "role" : "grade",
+      "output" : "```json\n{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuántos días tengo para devolver un pedido?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué descuento hacéis a estudiantes?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}\n```"
+    }, {
+      "ms" : 5040,
+      "out" : 14,
+      "in" : 167,
+      "role" : "rewrite",
+      "output" : "política descuentos estudiantes rebajas educación tarifas especiales programa académico verificación student discount"
+    }, {
+      "ms" : 1501,
+      "out" : 288,
+      "in" : 2478,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántos días tengo para devolver un pedido?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Qué descuento hacéis a estudiantes?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 926,
+      "out" : 23,
+      "in" : 163,
+      "role" : "rewrite",
+      "output" : "política descuentos estudiantes rebajas educación tarifas especiales programa académico verificación student discount porcentaje descuento beneficio educativo rebaja precio campus universitario"
+    }, {
+      "ms" : 3133,
+      "out" : 367,
+      "in" : 2775,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántos días tengo para devolver un pedido?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Qué descuento hacéis a estudiantes?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 436,
+      "out" : 36,
+      "in" : 1146,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué memoria se recomienda para una API Java estándar y qué versión de Kafka tenemos instalada?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "answer" : "La API Java estándar tiene unos valores de referencia de `requests` y `limits` de 512Mi de memoria ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio)).\n\nLa documentación interna no cubre qué versión de Kafka tenemos instalada.",
+    "latencyMs" : 15166,
+    "calls" : [ {
+      "ms" : 1925,
+      "out" : 184,
+      "in" : 1471,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué memoria se recomienda para una API Java estándar?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Qué versión de Kafka tenemos instalada?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 1823,
+      "out" : 17,
+      "in" : 172,
+      "role" : "rewrite",
+      "output" : "versión de Apache Kafka desplegada infraestructura brokers plataforma eventos mensajería streaming configuración actual"
+    }, {
+      "ms" : 817,
+      "out" : 290,
+      "in" : 2073,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué memoria se recomienda para una API Java estándar?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Qué versión de Kafka tenemos instalada?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 476,
+      "out" : 27,
+      "in" : 169,
+      "role" : "rewrite",
+      "output" : "versión Apache Kafka desplegada infraestructura brokers plataforma eventos mensajería streaming clúster producción especificaciones técnicas versión exacta software sistema colas"
+    }, {
+      "ms" : 1731,
+      "out" : 318,
+      "in" : 2897,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué memoria se recomienda para una API Java estándar?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Qué versión de Kafka tenemos instalada?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 2720,
+      "out" : 42,
+      "in" : 568,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Cuántas versiones de cada imagen guarda el registry local y en qué región de AWS está?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "answer" : "El registry local guarda las 5 versiones más altas de cada repositorio (orden semver, no de subida) ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza)).\n\nLa documentación interna no cubre la región de AWS en la que está (este dato pertenece al proyecto de infraestructura local y no menciona nada sobre AWS) ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local), [infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza)).",
+    "latencyMs" : 26189,
+    "calls" : [ {
+      "ms" : 890,
+      "out" : 212,
+      "in" : 3045,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántas versiones de cada imagen guarda el registry local?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿En qué región de AWS está?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 1328,
+      "out" : 21,
+      "in" : 183,
+      "role" : "rewrite",
+      "output" : "política retención imágenes container registry local número máximo versiones tag AWS región infraestructura cloud almacenamiento artifactory repositorio"
+    }, {
+      "ms" : 4904,
+      "out" : 248,
+      "in" : 4045,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuántas versiones de cada imagen guarda el registry local?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿En qué región de AWS está?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 826,
+      "out" : 29,
+      "in" : 172,
+      "role" : "rewrite",
+      "output" : "ubicación geográfica región infraestructura AWS del container registry local y política de retención número máximo de versiones de imágenes por tag repositorio artifactory cloud storage"
+    }, {
+      "ms" : 7578,
+      "out" : 318,
+      "in" : 4900,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuántas versiones de cada imagen guarda el registry local?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿En qué región de AWS está?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 596,
+      "out" : 61,
+      "in" : 1318,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Cuántos años de garantía tienen los productos y cuántos empleados tiene la tienda?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "low",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "answer" : "AVISO: La información no se ha catalogado como buena y debe tomarse con cautela.\n\nTodos los productos cuentan con una garantía legal de 3 años desde la fecha de entrega para defectos de fabricación ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#garantía-y-productos-defectuosos)). \n\nLa documentación interna no cubre esto sobre cuántos empleados tiene la tienda (el fragmento disponible pertenece al proyecto l1-copilot, componente backend) ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#garantía-y-productos-defectuosos)).\n\nAVISO: La información no se ha catalogado como buena y debe tomarse con cautela.",
+    "latencyMs" : 17979,
+    "calls" : [ {
+      "ms" : 3223,
+      "out" : 183,
+      "in" : 1712,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuántos años de garantía tienen los productos?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Cuántos empleados tiene la tienda?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 588,
+      "out" : 20,
+      "in" : 167,
+      "role" : "rewrite",
+      "output" : "plantilla personal empleados dotación de personal headcount número de trabajadores tienda sucursal organización interna recursos humanos"
+    }, {
+      "ms" : 3854,
+      "out" : 249,
+      "in" : 2077,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuántos años de garantía tienen los productos?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Cuántos empleados tiene la tienda?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 2359,
+      "out" : 23,
+      "in" : 169,
+      "role" : "rewrite",
+      "output" : "headcount dotación de personal número de trabajadores plantilla total empleados activos sucursal tienda recursos humanos organización interna de personal"
+    }, {
+      "ms" : 1896,
+      "out" : 369,
+      "in" : 2545,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántos años de garantía tienen los productos?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Cuántos empleados tiene la tienda?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 1047,
+      "out" : 101,
+      "in" : 482,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Resiliencia", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos" ],
+    "answer" : "Un cortacircuitos (circuit breaker) sirve para aislar dependencias inestables y degradar con elegancia en lugar de propagar fallos ([autoops/corpus/estandar-microservicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#resiliencia)).\n\nLa documentación interna no cubre esto último, por lo que no he podido confirmar el presupuesto anual del equipo de plataforma.",
+    "latencyMs" : 18736,
+    "calls" : [ {
+      "ms" : 830,
+      "out" : 177,
+      "in" : 2203,
+      "role" : "grade",
+      "output" : "{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Para qué sirve un circuit breaker\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"qué presupuesto anual tiene el equipo de plataforma?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}"
+    }, {
+      "ms" : 2016,
+      "out" : 17,
+      "in" : 168,
+      "role" : "rewrite",
+      "output" : "costes de infraestructura presupuesto anual recursos financieros del equipo de plataforma asignación económica plataforma cloud"
+    }, {
+      "ms" : 2488,
+      "out" : 292,
+      "in" : 2597,
+      "role" : "grade",
+      "output" : "```json\n{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Para qué sirve un circuit breaker?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué presupuesto anual tiene el equipo de plataforma?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}\n```"
+    }, {
+      "ms" : 706,
+      "out" : 20,
+      "in" : 168,
+      "role" : "rewrite",
+      "output" : "presupuesto anual recursos financieros OPEX CAPEX costes asignación económica equipo de plataforma cloud infraestructura IT"
+    }, {
+      "ms" : 1916,
+      "out" : 316,
+      "in" : 2818,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Para qué sirve un circuit breaker?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Qué presupuesto anual tiene el equipo de plataforma?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 3694,
+      "out" : 58,
+      "in" : 956,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué endpoint usa la liveness probe y cuál usa la readiness?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Liveness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`" ],
+    "answer" : "Para los servicios Spring Boot, el endpoint recomendado para la liveness probe es `GET /actuator/health/liveness` ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#liveness-probe)) y para la readiness probe es `GET /actuator/health/readiness` ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)).",
+    "latencyMs" : 7870,
+    "calls" : [ {
+      "ms" : 2683,
+      "out" : 175,
+      "in" : 1307,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué endpoint usa la liveness probe?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Cuál usa la readiness?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 3795,
+      "out" : 49,
+      "in" : 814,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Cuánta memoria y cuánta CPU pide una API Java estándar?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de CPU" ],
+    "answer" : "Una API Java estándar pide `requests` de 512Mi de memoria y 250m de CPU, y `limits` de 512Mi de memoria (sin límite de CPU) ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio)).",
+    "latencyMs" : 8656,
+    "calls" : [ {
+      "ms" : 3669,
+      "out" : 159,
+      "in" : 1254,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánta memoria y cuánta CPU pide una API Java estándar?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 3738,
+      "out" : 46,
+      "in" : 622,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine)", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "answer" : "Postgres utiliza el puerto `5432` dentro del clúster (en la DNS interna `postgres.infra.svc.cluster.local:5432`) ([l1-copilot/docs/infraestructura/03-infra-compartida.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#2-postgresql-compartido), [l1-copilot/docs/infraestructura/03-infra-compartida.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#03--infra-compartida-registry--postgresql-y-bd-del-proyecto)).\n\nEl registry local guarda las 5 versiones más altas por repositorio ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local), [infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza)).",
+    "latencyMs" : 8452,
+    "calls" : [ {
+      "ms" : 971,
+      "out" : 210,
+      "in" : 2486,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"SUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué puerto usa Postgres dentro del clúster?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Cuántas versiones de cada imagen guarda el registry local?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 5009,
+      "out" : 60,
+      "in" : 2113,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 3. Devolución — transaccional (`RETURN`)", "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`" ],
+    "answer" : "Dispones de **30 días naturales** desde la entrega para devolver cualquier artículo ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos)). El reembolso se emite en un plazo de **5-7 días laborables** desde que se recibe el paquete en el almacén, y el cargo en el banco puede tardar entre 2 y 3 días adicionales en reflejarse ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos)).",
+    "latencyMs" : 3375,
+    "calls" : [ {
+      "ms" : 978,
+      "out" : 177,
+      "in" : 1954,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"Qué plazo hay para devolver un producto\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"Cuánto tarda después el reembolso\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 699,
+      "out" : 72,
+      "in" : 1566,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío es gratuito a partir de 39€ de compra ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)). Por debajo de ese importe, el envío express cuesta 6,95€ ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).",
+    "latencyMs" : 7077,
+    "calls" : [ {
+      "ms" : 5011,
+      "out" : 214,
+      "in" : 1734,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿A partir de qué importe es gratis el envío?\",\n    \"coverage\": \"COVERED\"\n  },\n  {\n    \"part\": \"¿Cuánto cuesta el envío express por debajo de ese importe?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "ms" : 582,
+      "out" : 35,
+      "in" : 535,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Cuánto tarda el envío estándar en península?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío estándar en península tarda entre 2 y 4 días laborables ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).",
+    "latencyMs" : 2545,
+    "calls" : [ {
+      "ms" : 827,
+      "out" : 157,
+      "in" : 1768,
+      "role" : "grade",
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánto tarda el envío estándar en península?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "ms" : 386,
+      "out" : 19,
+      "in" : 523,
+      "role" : "answer"
+    } ]
+  } ]
+}

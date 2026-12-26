@@ -1,0 +1,477 @@
+{
+ "date": "2026-12-26",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿Cuánto cuesta el envío express de una compra de 20 euros?": {
+   "sha": "79a4d61d56e3",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9961,
+   "figures": [],
+   "ms": 201
+  },
+  "Vivo en Canarias, ¿cuánto puede tardar un envío normal?": {
+   "sha": "4dc3e06e55bd",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 157
+  },
+  "¿Hasta qué hora puedo pedir para que me llegue con el envío express?": {
+   "sha": "abb75aecceba",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9921,
+   "figures": [],
+   "ms": 152
+  },
+  "¿Se pueden pagar a plazos 80 euros?": {
+   "sha": "ae749fac3274",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 186
+  },
+  "¿Me cobran al hacer el pedido o cuando sale del almacén?": {
+   "sha": "2d673ca6740c",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 165
+  },
+  "El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?": {
+   "sha": "d50145195f2f",
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.5666,
+   "figures": [],
+   "ms": 158
+  },
+  "¿Me cambiáis una camiseta por otra talla?": {
+   "sha": "5ac23d8c8b20",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.996,
+   "figures": [],
+   "ms": 163
+  },
+  "¿Puedo devolver unos auriculares de botón que ya he abierto?": {
+   "sha": "4ac261f871a0",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.5203,
+   "figures": [],
+   "ms": 186
+  },
+  "Necesito la factura a nombre de mi empresa y ya he comprado": {
+   "sha": "3555ffe4de91",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9935,
+   "figures": [],
+   "ms": 164
+  },
+  "¿Puedo juntar dos cupones en la misma compra?": {
+   "sha": "61170398bce4",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9972,
+   "figures": [],
+   "ms": 170
+  },
+  "¿Atendéis por persona los sábados por la tarde?": {
+   "sha": "0f88add9c222",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9864,
+   "figures": [],
+   "ms": 155
+  },
+  "El seguimiento lleva dos días sin moverse": {
+   "sha": "2433f8d691fc",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9922,
+   "figures": [],
+   "ms": 153
+  },
+  "¿Qué puerto gRPC usa Weaviate?": {
+   "sha": "7793338458ef",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 177
+  },
+  "He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?": {
+   "sha": "aebd746a8a76",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9852,
+   "figures": [],
+   "ms": 158
+  },
+  "¿Quién calcula los embeddings, Weaviate o la aplicación?": {
+   "sha": "62ddc2a8da15",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 171
+  },
+  "¿Con qué ServiceAccount corre el backend de AutoOps?": {
+   "sha": "e87aea263842",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9984,
+   "figures": [],
+   "ms": 191
+  },
+  "¿Qué límite de memoria tiene el contenedor del backend de AutoOps?": {
+   "sha": "541e78af618d",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9962,
+   "figures": [],
+   "ms": 202
+  },
+  "list_pods no me devuelve nada cuando filtro por app=autoops-backend": {
+   "sha": "126c2c447312",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9875,
+   "figures": [],
+   "ms": 191
+  },
+  "¿La readiness de AutoOps falla si se cae Weaviate?": {
+   "sha": "f1048d381bdb",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "figures": [],
+   "ms": 141
+  },
+  "¿Qué cabecera hay que mandar para llamar al endpoint MCP?": {
+   "sha": "c36472f1c9ba",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 180
+  },
+  "El cliente MCP me da 401": {
+   "sha": "8894f29eae8d",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9971,
+   "figures": [],
+   "ms": 214
+  },
+  "¿Cómo genero el token del MCP?": {
+   "sha": "dea35edd8fd3",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9979,
+   "figures": [],
+   "ms": 219
+  },
+  "¿Está Weaviate accesible desde fuera por el Ingress de AutoOps?": {
+   "sha": "5301dd32a4a6",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9964,
+   "figures": [],
+   "ms": 189
+  },
+  "¿Qué longitud máxima puede tener la pregunta que se manda a /search?": {
+   "sha": "98630cb94b1a",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.977,
+   "figures": [],
+   "ms": 199
+  },
+  "¿Qué responde /search cuando el modelo se queda sin cuota?": {
+   "sha": "6df549298b97",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 180
+  },
+  "¿Puedo lanzar la ingesta desde fuera, a través del Ingress?": {
+   "sha": "7b3d5732b87c",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9974,
+   "figures": [],
+   "ms": 146
+  },
+  "¿Qué valores puede tener la confianza de una respuesta de search_docs?": {
+   "sha": "f341a3ab4194",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9983,
+   "figures": [],
+   "ms": 156
+  },
+  "Al refrescar /chat en el navegador sale un 404": {
+   "sha": "fac366ad0fef",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 161
+  },
+  "¿Cuánta memoria tiene como máximo el contenedor del frontend de L1 Copilot?": {
+   "sha": "00cbf035d323",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9939,
+   "figures": [],
+   "ms": 167
+  },
+  "¿Quién manda las llamadas de /api al backend en el clúster, nginx?": {
+   "sha": "df4a51d55d80",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9816,
+   "figures": [],
+   "ms": 203
+  },
+  "¿Cuánto tiempo guarda el navegador los ficheros estáticos de L1 Copilot?": {
+   "sha": "943e44a3f621",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 186
+  },
+  "Cada vez que reinicio el backend de L1 me caduca la sesión": {
+   "sha": "1154cce197fa",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9639,
+   "figures": [],
+   "ms": 159
+  },
+  "¿Por qué la cadena de conexión JDBC está en un ConfigMap y no en un Secret?": {
+   "sha": "cbce587aef61",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9918,
+   "figures": [],
+   "ms": 195
+  },
+  "¿Cómo compruebo que un Secret tiene sus claves sin ver los valores?": {
+   "sha": "1152b75f4754",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.996,
+   "figures": [],
+   "ms": 174
+  },
+  "¿Con qué periodo y cuántos fallos trabaja por defecto la readiness, y qué pasa al agotarlos?": {
+   "sha": "84a9aa034cb5",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9974,
+   "figures": [],
+   "ms": 135
+  },
+  "wat hapens if startup probe is mising in a slow servise": {
+   "sha": "ad9f3e2101ca",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9939,
+   "figures": [],
+   "ms": 181
+  },
+  "¿Qué memoria pide un worker de procesamiento y en qué se diferencia de una API Java?": {
+   "sha": "fd3a8b06a05e",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9936,
+   "figures": [],
+   "ms": 191
+  },
+  "¿Puedo escribir los logs en un fichero dentro del contenedor?": {
+   "sha": "e2231356a8f5",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9896,
+   "figures": [],
+   "ms": 166
+  },
+  "¿Hago las alertas sobre la causa o sobre lo que nota el usuario?": {
+   "sha": "636c9b4550da",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9798,
+   "figures": [],
+   "ms": 152
+  },
+  "¿Qué hago para darme de baja de la tienda y que borréis mis datos?": {
+   "sha": "4c572adbde59",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9821,
+   "figures": [],
+   "ms": 143
+  },
+  "¿Tenéis aplicación para el móvil?": {
+   "sha": "1f658095e179",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8899,
+   "figures": [],
+   "ms": 156
+  },
+  "¿Cuánto se tarda en reponer un producto agotado?": {
+   "sha": "0941dad47102",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9568,
+   "figures": [],
+   "ms": 142
+  },
+  "¿Qué política de retención tienen las trazas de Tempo?": {
+   "sha": "02b027bc1d20",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8921,
+   "figures": [],
+   "ms": 137
+  },
+  "¿Qué dirección IP pública tiene el clúster?": {
+   "sha": "f9f6bd5eeec8",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6917,
+   "figures": [],
+   "ms": 133
+  },
+  "¿Cómo se hace el failover de Weaviate a otra región?": {
+   "sha": "923817f908ae",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9698,
+   "figures": [],
+   "ms": 143
+  },
+  "¿Cuántos nodos tiene el clúster de producción en AWS?": {
+   "sha": "ef6e3f577583",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9466,
+   "figures": [],
+   "ms": 150
+  },
+  "¿Qué herramienta usamos para las pruebas de carga?": {
+   "sha": "ed55c7e286f0",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.7359,
+   "figures": [],
+   "ms": 165
+  }
+ }
+}

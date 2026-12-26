@@ -1,0 +1,1363 @@
+{
+  "date" : "2026-12-26",
+  "set" : "blind",
+  "arm" : "horizon",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_multiquery.txt" : "f44d485d1a35",
+    "crag_grade.txt" : "c5ca9085feee",
+    "crag_rewrite.txt" : "3252a33dee7f",
+    "chat_answer.txt" : "056b10fc3c47"
+  },
+  "cases" : [ {
+    "query" : "¿Cuánto cuesta el envío express de una compra de 20 euros?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío express de una compra por debajo de 39€ (como una de 20 euros) cuesta 6,95€ ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).",
+    "latencyMs" : 4220,
+    "calls" : [ {
+      "in" : 1727,
+      "role" : "grade",
+      "ms" : 1034,
+      "out" : 162,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánto cuesta el envío express de una compra de 20 euros?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 528,
+      "role" : "answer",
+      "ms" : 990,
+      "out" : 32
+    } ]
+  }, {
+    "query" : "Vivo en Canarias, ¿cuánto puede tardar un envío normal?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "Para los envíos a Canarias, el plazo del envío estándar (normal) puede extenderse a 5-8 días laborables debido a los trámites aduaneros ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).",
+    "latencyMs" : 2739,
+    "calls" : [ {
+      "in" : 1772,
+      "role" : "grade",
+      "ms" : 680,
+      "out" : 182,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuánto puede tardar un envío normal a Canarias?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 527,
+      "role" : "answer",
+      "ms" : 674,
+      "out" : 37
+    } ]
+  }, {
+    "query" : "¿Hasta qué hora puedo pedir para que me llegue con el envío express?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "Puedes realizar el pedido antes de las 14:00 (días laborables) para que esté disponible con el envío express ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).",
+    "latencyMs" : 3122,
+    "calls" : [ {
+      "in" : 1754,
+      "role" : "grade",
+      "ms" : 700,
+      "out" : 186,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Hasta qué hora puedo pedir para que me llegue con el envío express?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 528,
+      "role" : "answer",
+      "ms" : 1051,
+      "out" : 30
+    } ]
+  }, {
+    "query" : "¿Se pueden pagar a plazos 80 euros?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "answer" : "No, la financiación en 3 o 6 plazos sin intereses solo está disponible para pedidos superiores a 100€ ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago)).",
+    "latencyMs" : 3483,
+    "calls" : [ {
+      "in" : 1826,
+      "role" : "grade",
+      "ms" : 1699,
+      "out" : 159,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Se pueden pagar a plazos 80 euros?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 406,
+      "role" : "answer",
+      "ms" : 411,
+      "out" : 29
+    } ]
+  }, {
+    "query" : "¿Me cobran al hacer el pedido o cuando sale del almacén?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 4,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "answer" : "El cargo se realiza en el momento de confirmar el pedido, no al enviarlo ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago)).",
+    "latencyMs" : 4694,
+    "calls" : [ {
+      "in" : 1599,
+      "role" : "grade",
+      "ms" : 859,
+      "out" : 185,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Me cobran al hacer el pedido o cuando sale del almacén?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 408,
+      "role" : "answer",
+      "ms" : 2339,
+      "out" : 19
+    } ]
+  }, {
+    "query" : "El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "La documentación interna no cubre esto ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago)).",
+    "latencyMs" : 3080,
+    "calls" : [ {
+      "in" : 1878,
+      "role" : "grade",
+      "ms" : 667,
+      "out" : 166,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 812,
+      "role" : "answer",
+      "ms" : 375,
+      "out" : 9
+    } ]
+  }, {
+    "query" : "¿Me cambiáis una camiseta por otra talla?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "Los cambios de talla o color se gestionan como una devolución más un nuevo pedido, ya que no existe un cambio directo automático, aunque el equipo de atención al cliente puede priorizar el nuevo envío si el producto sigue disponible ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos)).",
+    "latencyMs" : 3352,
+    "calls" : [ {
+      "in" : 2282,
+      "role" : "grade",
+      "ms" : 728,
+      "out" : 181,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Me cambiáis una camiseta por otra talla?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 650,
+      "role" : "answer",
+      "ms" : 455,
+      "out" : 47
+    } ]
+  }, {
+    "query" : "¿Puedo devolver unos auriculares de botón que ya he abierto?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 3,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 3. Devolución — transaccional (`RETURN`)", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "La documentación interna no cubre esto.",
+    "latencyMs" : 3857,
+    "calls" : [ {
+      "in" : 2348,
+      "role" : "grade",
+      "ms" : 754,
+      "out" : 153,
+      "output" : "{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Puedo devolver unos auriculares de botón que ya he abierto?\",\n\"coverage\": \"COVERED\"\n}\n]\n}"
+    }, {
+      "in" : 1600,
+      "role" : "answer",
+      "ms" : 473,
+      "out" : 7
+    } ]
+  }, {
+    "query" : "Necesito la factura a nombre de mi empresa y ya he comprado",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Facturación" ],
+    "answer" : "No es posible modificar una factura ya emitida, pero se puede emitir una factura rectificativa si hay un error ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#facturación)). Para futuras compras, debes añadir los datos de empresa (CIF, razón social) *antes* de finalizar la compra ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#facturación)).",
+    "latencyMs" : 2713,
+    "calls" : [ {
+      "in" : 1739,
+      "role" : "grade",
+      "ms" : 616,
+      "out" : 162,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"Necesito la factura a nombre de mi empresa y ya he comprado\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 372,
+      "role" : "answer",
+      "ms" : 535,
+      "out" : 52
+    } ]
+  }, {
+    "query" : "¿Puedo juntar dos cupones en la misma compra?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Promociones y cupones" ],
+    "answer" : "No, los cupones de descuento no son acumulables entre sí salvo que la promoción lo indique expresamente ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#promociones-y-cupones)).",
+    "latencyMs" : 3538,
+    "calls" : [ {
+      "in" : 2050,
+      "role" : "grade",
+      "ms" : 794,
+      "out" : 161,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Puedo juntar dos cupones en la misma compra?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 427,
+      "role" : "answer",
+      "ms" : 679,
+      "out" : 25
+    } ]
+  }, {
+    "query" : "¿Atendéis por persona los sábados por la tarde?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "answer" : "La documentación interna indica que el horario de atención humana es de lunes a viernes de 9:00 a 19:00 y sábados de 10:00 a 14:00 (hora peninsular española) ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#atención-al-cliente)). Por lo tanto, no se atiende los sábados por la tarde.",
+    "latencyMs" : 3145,
+    "calls" : [ {
+      "in" : 1440,
+      "role" : "grade",
+      "ms" : 922,
+      "out" : 184,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Atendéis por persona los sábados por la tarde?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 428,
+      "role" : "answer",
+      "ms" : 666,
+      "out" : 69
+    } ]
+  }, {
+    "query" : "El seguimiento lleva dos días sin moverse",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)" ],
+    "answer" : "Si el seguimiento no se actualiza durante más de 48 horas, puede deberse a un retraso en el transportista; se recomienda esperar un día laborable más antes de contactar, ya que la información puede tardar en sincronizarse ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#seguimiento-del-pedido)).",
+    "latencyMs" : 9825,
+    "calls" : [ {
+      "in" : 1664,
+      "role" : "grade",
+      "ms" : 5061,
+      "out" : 154,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"El seguimiento lleva dos días sin moverse\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 824,
+      "role" : "answer",
+      "ms" : 2446,
+      "out" : 53
+    } ]
+  }, {
+    "query" : "¿Qué puerto gRPC usa Weaviate?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 1. Weaviate es COMPARTIDO (namespace `infra`)" ],
+    "answer" : "El puerto gRPC que usa Weaviate es el `50051` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#5-weaviate-base-vectorial-compartida), [autoops/docs/infraestructura/03-weaviate.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#1-weaviate-es-compartido-namespace-infra)).",
+    "latencyMs" : 5284,
+    "calls" : [ {
+      "in" : 2167,
+      "role" : "grade",
+      "ms" : 2078,
+      "out" : 156,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué puerto gRPC usa Weaviate?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 1098,
+      "role" : "answer",
+      "ms" : 1323,
+      "out" : 23
+    } ]
+  }, {
+    "query" : "He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 5,
+    "evidenceRank" : 3,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 5. Acceso local (debug) y reset" ],
+    "answer" : "Si cambias el modelo de embeddings, es obligatorio recrear la clase `AutoopsDocChunk` de Weaviate con la nueva dimensión (ya que cambia la dimensión del vector) y re-ingestar todo el corpus desde cero ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#3-ingesta-del-corpus-poblar-el-rag), [autoops/docs/arquitectura/06-abstraccion-llm.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/06-abstraccion-llm.md#4-añadir-un-proveedor-nuevo-receta)). \n\nPara hacer esto, puedes ejecutar el script de ingesta con la opción `--reset` ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#3-ingesta-del-corpus-poblar-el-rag), [autoops/docs/infraestructura/03-weaviate.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#5-acceso-local-debug-y-reset)):\n```bash\nbash infra/scripts/ingest-autoops.sh --reset\n```",
+    "latencyMs" : 5943,
+    "calls" : [ {
+      "in" : 2537,
+      "role" : "grade",
+      "ms" : 2946,
+      "out" : 162,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"SUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 1479,
+      "role" : "answer",
+      "ms" : 611,
+      "out" : 96
+    } ]
+  }, {
+    "query" : "¿Quién calcula los embeddings, Weaviate o la aplicación?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-005 — Weaviate como vector store (no pgvector), con cliente raw en vez de `WeaviateEmbeddingStore`", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)" ],
+    "answer" : "Los embeddings los calcula AutoOps ([autoops/docs/infraestructura/03-weaviate.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#03--weaviate-base-vectorial-del-rag), [infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#5-weaviate-base-vectorial-compartida)). Weaviate corre sin módulo vectorizador (`vectorizer: none`), por lo que cada aplicación trae sus propios vectores ([autoops/docs/infraestructura/03-weaviate.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#03--weaviate-base-vectorial-del-rag), [infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#5-weaviate-base-vectorial-compartida)).",
+    "latencyMs" : 9421,
+    "calls" : [ {
+      "in" : 1906,
+      "role" : "grade",
+      "ms" : 6099,
+      "out" : 180,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Quién calcula los embeddings, Weaviate o la aplicación?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2029,
+      "role" : "answer",
+      "ms" : 1363,
+      "out" : 39
+    } ]
+  }, {
+    "query" : "¿Con qué ServiceAccount corre el backend de AutoOps?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 3. RBAC de AutoOps (lectura del clúster)", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Topología", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 4. Verificación" ],
+    "answer" : "El backend de AutoOps corre con el ServiceAccount `autoops-mcp` ([autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos)).",
+    "latencyMs" : 5214,
+    "calls" : [ {
+      "in" : 2326,
+      "role" : "grade",
+      "ms" : 772,
+      "out" : 180,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Con qué ServiceAccount corre el backend de AutoOps?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2400,
+      "role" : "answer",
+      "ms" : 1449,
+      "out" : 20
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el contenedor del backend de AutoOps?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 5,
+    "evidenceRank" : 5,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 3. Decisiones de diseño", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 5. Consumo de recursos", "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Clúster local", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos" ],
+    "answer" : "El límite de memoria del contenedor del backend es de **1 Gi** (`limits.memory: 1Gi`) ([autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#3-decisiones-de-diseño), [autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos)).",
+    "latencyMs" : 4453,
+    "calls" : [ {
+      "in" : 2197,
+      "role" : "grade",
+      "ms" : 1877,
+      "out" : 181,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"SUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué límite de memoria tiene el contenedor del backend de AutoOps?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2219,
+      "role" : "answer",
+      "ms" : 689,
+      "out" : 28
+    } ]
+  }, {
+    "query" : "list_pods no me devuelve nada cuando filtro por app=autoops-backend",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 4. Verificación", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 1. Comandos del día a día", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos" ],
+    "answer" : "Para filtrar con `-l`/`--selector` (a mano o desde la tool `list_pods`), debes usar `instance` en lugar de `app=` o `name`, ya que el chart genérico fija el label `app.kubernetes.io/name` como `generic-app` para todos los servicios ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#4-verificación), [autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#1-comandos-del-día-a-día)). \n\nUtiliza `app.kubernetes.io/instance=autoops-backend` para realizar el filtrado correctamente ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#4-verificación), [autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#1-comandos-del-día-a-día)).",
+    "latencyMs" : 5704,
+    "calls" : [ {
+      "in" : 2765,
+      "role" : "grade",
+      "ms" : 815,
+      "out" : 187,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"list_pods no me devuelve nada cuando filtro por app=autoops-backend\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2009,
+      "role" : "answer",
+      "ms" : 2168,
+      "out" : 99
+    } ]
+  }, {
+    "query" : "¿La readiness de AutoOps falla si se cae Weaviate?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 4. Conexión desde AutoOps" ],
+    "answer" : "Sí, la readiness incluye la *reachability* (conectividad) de Weaviate ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#get-actuatorhealth)).",
+    "latencyMs" : 3924,
+    "calls" : [ {
+      "in" : 1546,
+      "role" : "grade",
+      "ms" : 643,
+      "out" : 159,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿La readiness de AutoOps falla si se cae Weaviate?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 649,
+      "role" : "answer",
+      "ms" : 1230,
+      "out" : 21
+    } ]
+  }, {
+    "query" : "¿Qué cabecera hay que mandar para llamar al endpoint MCP?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 4. Registrar AutoOps en el cliente MCP", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 2. Implementación de una tool (Spring AI)", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `query_logs`", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "answer" : "Hay que mandar la cabecera `X-MCP-Token` ([autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#4-registrar-autoops-en-el-cliente-mcp), [autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#query_logs), [autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#capa-mcp-spring-ai-mcp-server), [autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#2-despliegue-y-verificación)).",
+    "latencyMs" : 3564,
+    "calls" : [ {
+      "in" : 2142,
+      "role" : "grade",
+      "ms" : 619,
+      "out" : 157,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"SUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué cabecera hay que mandar para llamar al endpoint MCP?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 2225,
+      "role" : "answer",
+      "ms" : 656,
+      "out" : 23
+    } ]
+  }, {
+    "query" : "El cliente MCP me da 401",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 2. Fallos típicos y diagnóstico", "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 4. Registrar AutoOps en el cliente MCP", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-008 — Transporte MCP Streamable HTTP" ],
+    "answer" : "Si el cliente MCP recibe un error 401 en `/mcp`, se debe a que falta o no coincide la cabecera `X-MCP-Token` ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#2-fallos-típicos-y-diagnóstico), [autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#4-registrar-autoops-en-el-cliente-mcp)). Para solucionarlo, asegúrate de que la variable de entorno `AUTOOPS_MCP_TOKEN` del cliente sea igual a la definida en `infra/.env.local` y reinicia el cliente ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#2-fallos-típicos-y-diagnóstico), [autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#4-registrar-autoops-en-el-cliente-mcp)).",
+    "latencyMs" : 4584,
+    "calls" : [ {
+      "in" : 2482,
+      "role" : "grade",
+      "ms" : 1102,
+      "out" : 179,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"El cliente MCP me da 401\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2242,
+      "role" : "answer",
+      "ms" : 808,
+      "out" : 86
+    } ]
+  }, {
+    "query" : "¿Cómo genero el token del MCP?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 4. Registrar AutoOps en el cliente MCP", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 2. Implementación de una tool (Spring AI)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-008 — Transporte MCP Streamable HTTP" ],
+    "answer" : "El secreto `AUTOOPS_MCP_TOKEN` (necesario para el endpoint `/mcp`) se genera con `openssl rand -hex 32` ([autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#4-registrar-autoops-en-el-cliente-mcp)).",
+    "latencyMs" : 3844,
+    "calls" : [ {
+      "in" : 2355,
+      "role" : "grade",
+      "ms" : 780,
+      "out" : 176,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cómo genero el token del MCP?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1931,
+      "role" : "answer",
+      "ms" : 590,
+      "out" : 38
+    } ]
+  }, {
+    "query" : "¿Está Weaviate accesible desde fuera por el Ingress de AutoOps?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 4. Conexión desde AutoOps", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Componentes" ],
+    "answer" : "No, Weaviate no se expone a través del Ingress de AutoOps ([autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#06--ingress-y-acceso-traefik), [autoops/docs/infraestructura/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#componentes)). Es un componente interno (ClusterIP) ubicado en el namespace `infra` ([autoops/docs/infraestructura/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#componentes)).",
+    "latencyMs" : 7818,
+    "calls" : [ {
+      "in" : 2150,
+      "role" : "grade",
+      "ms" : 3926,
+      "out" : 184,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"SUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Está Weaviate accesible desde fuera por el Ingress de AutoOps?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1546,
+      "role" : "answer",
+      "ms" : 1641,
+      "out" : 40
+    } ]
+  }, {
+    "query" : "¿Qué longitud máxima puede tener la pregunta que se manda a /search?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "none",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Contrato de API", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario)", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > POST `/search`" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 10316,
+    "calls" : [ {
+      "in" : 1721,
+      "role" : "grade",
+      "ms" : 1104,
+      "out" : 165,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué longitud máxima puede tener la pregunta que se manda a /search?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 170,
+      "role" : "rewrite",
+      "ms" : 565,
+      "out" : 25,
+      "output" : "límite tamaño payload longitud máxima caracteres query parámetro pregunta endpoint /search estándares validación request body API REST microservicios backend"
+    }, {
+      "in" : 2540,
+      "role" : "grade",
+      "ms" : 835,
+      "out" : 231,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué longitud máxima puede tener la pregunta que se manda a /search?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 178,
+      "role" : "rewrite",
+      "ms" : 508,
+      "out" : 29,
+      "output" : "longitud máxima caracteres query parámetro pregunta endpoint /search payload limit validación request body API REST microservicios backend estándar técnico restricciones tamaño entrada GET POST"
+    }, {
+      "in" : 2818,
+      "role" : "grade",
+      "ms" : 1023,
+      "out" : 347,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué longitud máxima puede tener la pregunta que se manda a /search?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Qué responde /search cuando el modelo se queda sin cuota?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 2. Fallos típicos y diagnóstico", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Chat de búsqueda (front secundario)" ],
+    "answer" : "Cuando el modelo falla o agota su cuota, `/search` responde `503` (`application/problem+json`) y no `500` ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#2-fallos-típicos-y-diagnóstico), [autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#2-api-del-chat-de-búsqueda-front-secundario)).",
+    "latencyMs" : 9375,
+    "calls" : [ {
+      "in" : 2154,
+      "role" : "grade",
+      "ms" : 6273,
+      "out" : 154,
+      "output" : "{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué responde /search cuando el modelo se queda sin cuota?\",\n\"coverage\": \"COVERED\"\n}\n]\n}"
+    }, {
+      "in" : 1569,
+      "role" : "answer",
+      "ms" : 725,
+      "out" : 39
+    } ]
+  }, {
+    "query" : "¿Puedo lanzar la ingesta desde fuera, a través del Ingress?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > Endpoints de administración" ],
+    "answer" : "No, el Ingress no enruta los endpoints de ingesta ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#endpoints-de-administración)).",
+    "latencyMs" : 7576,
+    "calls" : [ {
+      "in" : 2006,
+      "role" : "grade",
+      "ms" : 5305,
+      "out" : 187,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Puedo lanzar la ingesta desde fuera, a través del Ingress?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 407,
+      "role" : "answer",
+      "ms" : 364,
+      "out" : 16
+    } ]
+  }, {
+    "query" : "¿Qué valores puede tener la confianza de una respuesta de search_docs?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `search_docs`", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.1 Documentación", "autoops/frontend/README.md · AutoOps search chat (frontend) > Contract", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > POST `/search`" ],
+    "answer" : "La confianza (`confidence`) de una respuesta de `search_docs` puede tener los valores `high`, `medium`, `low` o `none` ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#search_docs), [autoops/docs/arquitectura/03-tools-mcp.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/03-tools-mcp.md#11-documentación)).",
+    "latencyMs" : 4233,
+    "calls" : [ {
+      "in" : 1691,
+      "role" : "grade",
+      "ms" : 971,
+      "out" : 183,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"SUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué valores puede tener la confianza de una respuesta de search_docs?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1012,
+      "role" : "answer",
+      "ms" : 767,
+      "out" : 36
+    } ]
+  }, {
+    "query" : "Al refrescar /chat en el navegador sale un 404",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > Troubleshooting", "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Estructura" ],
+    "answer" : "El 404 al refrescar `/chat` en el navegador se debe a la falta del SPA fallback ([l1-copilot/docs/infraestructura/05-frontend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#troubleshooting)). Para solucionarlo, se debe revisar que `frontend-nginx.conf` se haya copiado a `/etc/nginx/conf.d/default.conf` ([l1-copilot/docs/infraestructura/05-frontend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#troubleshooting)).",
+    "latencyMs" : 3721,
+    "calls" : [ {
+      "in" : 2067,
+      "role" : "grade",
+      "ms" : 975,
+      "out" : 186,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"Al refrescar /chat en el navegador sale un 404\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 987,
+      "role" : "answer",
+      "ms" : 759,
+      "out" : 61
+    } ]
+  }, {
+    "query" : "¿Cuánta memoria tiene como máximo el contenedor del frontend de L1 Copilot?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "answer" : "El contenedor del frontend de L1 Copilot tiene un límite máximo de memoria (limits) de 64Mi ([l1-copilot/docs/infraestructura/05-frontend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#2-desplegar)).",
+    "latencyMs" : 3120,
+    "calls" : [ {
+      "in" : 1643,
+      "role" : "grade",
+      "ms" : 680,
+      "out" : 188,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuánta memoria tiene como máximo el contenedor del frontend de L1 Copilot?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 651,
+      "role" : "answer",
+      "ms" : 543,
+      "out" : 26
+    } ]
+  }, {
+    "query" : "¿Quién manda las llamadas de /api al backend en el clúster, nginx?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 1. Imagen", "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Build de producción", "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Routing `/api` → backend, `/` → frontend (mismo host)", "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > Troubleshooting", "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx)" ],
+    "answer" : "No, nginx no manda las llamadas de `/api` al backend. En el clúster, el enrutado de `/api` hacia el backend lo realiza el Ingress de Traefik ([l1-copilot/docs/infraestructura/05-frontend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#1-imagen), [l1-copilot/docs/arquitectura/08-frontend-angular.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/08-frontend-angular.md#build-de-producción)).",
+    "latencyMs" : 4552,
+    "calls" : [ {
+      "in" : 1987,
+      "role" : "grade",
+      "ms" : 1548,
+      "out" : 185,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Quién manda las llamadas de /api al backend en el clúster, nginx?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1615,
+      "role" : "answer",
+      "ms" : 886,
+      "out" : 45
+    } ]
+  }, {
+    "query" : "¿Cuánto tiempo guarda el navegador los ficheros estáticos de L1 Copilot?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 1. Imagen", "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Build de producción" ],
+    "answer" : "Los ficheros estáticos con hash se guardan cacheados durante 1 año, mientras que el fichero `index.html` no tiene caché ([l1-copilot/docs/infraestructura/05-frontend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#1-imagen)).",
+    "latencyMs" : 8069,
+    "calls" : [ {
+      "in" : 1923,
+      "role" : "grade",
+      "ms" : 1021,
+      "out" : 167,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánto tiempo guarda el navegador los ficheros estáticos de L1 Copilot?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 176,
+      "role" : "rewrite",
+      "ms" : 458,
+      "out" : 30,
+      "output" : "política de caché navegador tiempo de retención max-age cache-control ficheros estáticos assets L1 Copilot CDN headers de respuesta almacenamiento web"
+    }, {
+      "in" : 2716,
+      "role" : "grade",
+      "ms" : 1515,
+      "out" : 229,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánto tiempo guarda el navegador los ficheros estáticos de L1 Copilot?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 860,
+      "role" : "answer",
+      "ms" : 456,
+      "out" : 33
+    } ]
+  }, {
+    "query" : "Cada vez que reinicio el backend de L1 me caduca la sesión",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > Ciclo de actualización", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno" ],
+    "answer" : "Esto ocurre porque `COPILOT_AUTH_TOKEN_SECRET` falta o está vacío, lo que provoca que el backend genere un secreto aleatorio en cada arranque y los tokens no sobrevivan a un reinicio ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#2-configuración-por-entorno)). \n\nPara solucionarlo, debes configurar dicho secreto (opcional) en el fichero `infra/.env.local` para que `deploy.sh` lo sincronice correctamente, o bien crearlo manualmente ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#2-configuración-por-entorno)).",
+    "latencyMs" : 3986,
+    "calls" : [ {
+      "in" : 1983,
+      "role" : "grade",
+      "ms" : 1247,
+      "out" : 187,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"Cada vez que reinicio el backend de L1 me caduca la sesión\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1345,
+      "role" : "answer",
+      "ms" : 750,
+      "out" : 90
+    } ]
+  }, {
+    "query" : "¿Por qué la cadena de conexión JDBC está en un ConfigMap y no en un Secret?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Mapa de configuración", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno" ],
+    "answer" : "Porque `jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot` solo tiene sentido dentro del clúster (gracias al DNS interno) y no contiene credenciales, ya que estas van por variables separadas (`SPRING_DATASOURCE_USERNAME`/`PASSWORD`). Mantener la URL en un ConfigMap permite cambiar de base de datos sin necesidad de reconstruir la imagen ([l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md#por-qué-la-url-jdbc-no-es-secreta)).",
+    "latencyMs" : 3809,
+    "calls" : [ {
+      "in" : 2775,
+      "role" : "grade",
+      "ms" : 993,
+      "out" : 188,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Por qué la cadena de conexión JDBC está en un ConfigMap y no en un Secret?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 2017,
+      "role" : "answer",
+      "ms" : 710,
+      "out" : 91
+    } ]
+  }, {
+    "query" : "¿Cómo compruebo que un Secret tiene sus claves sin ver los valores?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Reglas" ],
+    "answer" : "Para comprobar de forma rápida que un Secret existe y tiene las keys correctas sin imprimir sus valores, puedes utilizar el siguiente comando:\n\n```bash\nkubectl get secret gemini-api-key -n l1-copilot -o jsonpath=\"{.data}\" | jq 'keys'\n```\n([l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md#reglas))",
+    "latencyMs" : 9848,
+    "calls" : [ {
+      "in" : 2244,
+      "role" : "grade",
+      "ms" : 741,
+      "out" : 163,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cómo compruebo que un Secret tiene sus claves sin ver los valores?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 734,
+      "role" : "answer",
+      "ms" : 6169,
+      "out" : 65
+    } ]
+  }, {
+    "query" : "¿Con qué periodo y cuántos fallos trabaja por defecto la readiness, y qué pasa al agotarlos?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe" ],
+    "answer" : "La readiness trabaja por defecto con un periodo (`periodSeconds`) de 10 y un umbral de fallos (`failureThreshold`) de 3 ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)). Al agotarlos, el pod se reporta como no Ready para salir del balanceo, pero la sonda no reinicia el contenedor ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)).",
+    "latencyMs" : 3790,
+    "calls" : [ {
+      "in" : 1863,
+      "role" : "grade",
+      "ms" : 1239,
+      "out" : 185,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Con qué periodo y cuántos fallos trabaja por defecto la readiness?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿Qué pasa al agotarlos?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 446,
+      "role" : "answer",
+      "ms" : 952,
+      "out" : 62
+    } ]
+  }, {
+    "query" : "wat hapens if startup probe is mising in a slow servise",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Startup probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Errores frecuentes", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)" ],
+    "answer" : "Si a un servicio con arranque lento le falta la startup probe, se produce un error de **CrashLoopBackOff al arrancar**: la sonda de liveness (liveness probe) reinicia el pod antes de que este termine de arrancar ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#errores-frecuentes)).",
+    "latencyMs" : 6432,
+    "calls" : [ {
+      "in" : 1310,
+      "role" : "grade",
+      "ms" : 4317,
+      "out" : 182,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"what happens if startup probe is missing in a slow service\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 607,
+      "role" : "answer",
+      "ms" : 885,
+      "out" : 52
+    } ]
+  }, {
+    "query" : "¿Qué memoria pide un worker de procesamiento y en qué se diferencia de una API Java?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "answer" : "Un worker de procesamiento pide unos `requests` de 1Gi y unos `limits` de 1Gi de memoria ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio)). En cambio, una API Java estándar tiene unos `requests` de 512Mi y unos `limits` de 512Mi de memoria ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio)). Además, para la JVM en la API Java, `requests.memory` debe ser igual a `limits.memory` para asegurar memoria garantizada y evitar que el OOM killer mate el pod ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#requests-y-limits-de-memoria)).",
+    "latencyMs" : 2753,
+    "calls" : [ {
+      "in" : 1390,
+      "role" : "grade",
+      "ms" : 736,
+      "out" : 181,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué memoria pide un worker de procesamiento?\",\n\"coverage\": \"COVERED\"\n},\n{\n\"part\": \"¿En qué se diferencia de una API Java?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 524,
+      "role" : "answer",
+      "ms" : 705,
+      "out" : 103
+    } ]
+  }, {
+    "query" : "¿Puedo escribir los logs en un fichero dentro del contenedor?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Logging" ],
+    "answer" : "No, no puedes escribir a ficheros dentro del pod; los logs deben ir a `stdout/stderr` en formato JSON estructurado para que Kubernetes y el agregador de logs se encarguen de la recolección ([autoops/corpus/observabilidad-logging.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/observabilidad-logging.md#logging)).",
+    "latencyMs" : 3578,
+    "calls" : [ {
+      "in" : 2068,
+      "role" : "grade",
+      "ms" : 789,
+      "out" : 160,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Puedo escribir los logs en un fichero dentro del contenedor?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 434,
+      "role" : "answer",
+      "ms" : 975,
+      "out" : 47
+    } ]
+  }, {
+    "query" : "¿Hago las alertas sobre la causa o sobre lo que nota el usuario?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Métricas", "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Correlación en un incidente" ],
+    "answer" : "Las alertas deben definirse sobre síntomas (lo que nota el usuario, como la latencia p99 o la tasa de error) y no sobre causas ([autoops/corpus/observabilidad-logging.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/observabilidad-logging.md#métricas)).",
+    "latencyMs" : 3359,
+    "calls" : [ {
+      "in" : 1577,
+      "role" : "grade",
+      "ms" : 825,
+      "out" : 162,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Hago las alertas sobre la causa o sobre lo que nota el usuario?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 505,
+      "role" : "answer",
+      "ms" : 585,
+      "out" : 34
+    } ]
+  }, {
+    "query" : "¿Qué hago para darme de baja de la tienda y que borréis mis datos?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "low",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "answer" : "AVISO: La información no se ha catalogado como buena y debe tomarse con cautela.\n\nPara casos que requieran la gestión de datos personales, el asistente puede abrir una incidencia que será atendida por el equipo de soporte en un plazo máximo de 24-48h laborables ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#atención-al-cliente)).\n\nAVISO: La información no se ha catalogado como buena y debe tomarse con cautela.",
+    "latencyMs" : 15475,
+    "calls" : [ {
+      "in" : 1649,
+      "role" : "grade",
+      "ms" : 4060,
+      "out" : 163,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"AMBIGUOUS\"\n}\n],\n\"parts\": [\n{\n\"part\": \"darme de baja de la tienda y que borréis mis datos\",\n\"coverage\": \"PARTIAL\"\n}\n]\n}\n```"
+    }, {
+      "in" : 177,
+      "role" : "rewrite",
+      "ms" : 414,
+      "out" : 38,
+      "output" : "procedimiento de baja de usuario cancelación de cuenta eliminación de datos personales política de retención de datos GDPR derecho al olvido remoción de registros de cliente baja en la plataforma de comercio electrónico"
+    }, {
+      "in" : 2290,
+      "role" : "grade",
+      "ms" : 957,
+      "out" : 234,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué hago para darme de baja de la tienda y que borréis mis datos?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 199,
+      "role" : "rewrite",
+      "ms" : 574,
+      "out" : 45,
+      "output" : "estándares de microservicios baja de usuario política de retención de datos GDPR derecho al olvido eliminación de datos personales en plataforma de comercio electrónico procedimiento técnico de baja y purga de registros de cliente en base de datos"
+    }, {
+      "in" : 2542,
+      "role" : "grade",
+      "ms" : 3318,
+      "out" : 300,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué hago para darme de baja de la tienda y que borréis mis datos?\",\n\"coverage\": \"PARTIAL\"\n}\n]\n}\n```"
+    }, {
+      "in" : 489,
+      "role" : "answer",
+      "ms" : 532,
+      "out" : 85
+    } ]
+  }, {
+    "query" : "¿Tenéis aplicación para el móvil?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Contrato de API", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Estructura y configuración", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 10658,
+    "calls" : [ {
+      "in" : 1391,
+      "role" : "grade",
+      "ms" : 764,
+      "out" : 182,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Tenéis aplicación para el móvil?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 149,
+      "role" : "rewrite",
+      "ms" : 620,
+      "out" : 21,
+      "output" : "desarrollo app móvil nativa iOS Android APK IPA SDK cliente móvil arquitectura API gateway backend microservicios"
+    }, {
+      "in" : 1828,
+      "role" : "grade",
+      "ms" : 1447,
+      "out" : 224,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Tenéis aplicación para el móvil?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 160,
+      "role" : "rewrite",
+      "ms" : 2194,
+      "out" : 40,
+      "output" : "desarrollo aplicacion movil nativa iOS Android APK IPA SDK cliente movil arquitectura API gateway backend microservicios guia politicas estandares integracion plataforma movil dispositivos oficiales documentacion tecnica"
+    }, {
+      "in" : 2089,
+      "role" : "grade",
+      "ms" : 879,
+      "out" : 292,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Tenéis aplicación para el móvil?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Cuánto se tarda en reponer un producto agotado?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Estructura y configuración" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 11083,
+    "calls" : [ {
+      "in" : 1886,
+      "role" : "grade",
+      "ms" : 818,
+      "out" : 186,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuánto se tarda en reponer un producto agotado?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 161,
+      "role" : "rewrite",
+      "ms" : 812,
+      "out" : 33,
+      "output" : "SLA de reposición de stock inventario logruf almacén tiempo de entrega abastecimiento de productos agotados microservicio de gestión de inventarios y cadena de suministro"
+    }, {
+      "in" : 2271,
+      "role" : "grade",
+      "ms" : 824,
+      "out" : 223,
+      "output" : "{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuánto se tarda en reponer un producto agotado?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}"
+    }, {
+      "in" : 181,
+      "role" : "rewrite",
+      "ms" : 652,
+      "out" : 47,
+      "output" : "SLA tiempo de entrega lead time reposición de stock inventario logruf almacén abastecimiento de productos agotados microservicio de gestión de inventarios y cadena de suministro endpoint métrica de tiempo máximo de reposición de artículos sin stock"
+    }, {
+      "in" : 2721,
+      "role" : "grade",
+      "ms" : 2449,
+      "out" : 344,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuánto se tarda en reponer un producto agotado?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Qué política de retención tienen las trazas de Tempo?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 7. L1 Copilot", "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Trazas", "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 2. OTLP endpoint and attributes" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 12293,
+    "calls" : [ {
+      "in" : 1530,
+      "role" : "grade",
+      "ms" : 574,
+      "out" : 163,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué política de retención tienen las trazas de Tempo?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 164,
+      "role" : "rewrite",
+      "ms" : 459,
+      "out" : 17,
+      "output" : "Grafana Tempo trace retention policy storage duration limits TTL log metrics telemetry span configuration cleanup time"
+    }, {
+      "in" : 2415,
+      "role" : "grade",
+      "ms" : 880,
+      "out" : 265,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué política de retención tienen las trazas de Tempo?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 168,
+      "role" : "rewrite",
+      "ms" : 540,
+      "out" : 28,
+      "output" : "Grafana Tempo trace retention policy storage duration limits TTL time-to-live configuration cleanup window metrics spans backend block persistence deletion rules internal telemetry standards"
+    }, {
+      "in" : 3017,
+      "role" : "grade",
+      "ms" : 2579,
+      "out" : 297,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué política de retención tienen las trazas de Tempo?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Qué dirección IP pública tiene el clúster?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik", "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > 2. Aplicar el Ingress" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 17040,
+    "calls" : [ {
+      "in" : 1649,
+      "role" : "grade",
+      "ms" : 801,
+      "out" : 161,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué dirección IP pública tiene el clúster?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 158,
+      "role" : "rewrite",
+      "ms" : 1966,
+      "out" : 28,
+      "output" : "dirección IP pública IP externa LoadBalancer Ingress Controller del clúster de Kubernetes endpoints de red acceso externo infraestructura de nube políticas de red"
+    }, {
+      "in" : 2302,
+      "role" : "grade",
+      "ms" : 917,
+      "out" : 258,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"AMBIGUOUS\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué dirección IP pública tiene el clúster?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 174,
+      "role" : "rewrite",
+      "ms" : 577,
+      "out" : 50,
+      "output" : "dirección IP pública IP externa LoadBalancer Ingress Controller del clúster de Kubernetes endpoints de red acceso externo infraestructura de nube políticas de red dirección IP externa de acceso al clúster IP pública del balanceador de carga ingress endpoint público de la infraestructura"
+    }, {
+      "in" : 2821,
+      "role" : "grade",
+      "ms" : 6245,
+      "out" : 341,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué dirección IP pública tiene el clúster?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Cómo se hace el failover de Weaviate a otra región?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 1. Weaviate es COMPARTIDO (namespace `infra`)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Weaviate" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 14312,
+    "calls" : [ {
+      "in" : 2233,
+      "role" : "grade",
+      "ms" : 871,
+      "out" : 165,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cómo se hace el failover de Weaviate a otra región?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 170,
+      "role" : "rewrite",
+      "ms" : 724,
+      "out" : 46,
+      "output" : "procedimiento de conmutación por error failover disaster recovery replicación multi-región alta disponibilidad high availability migración de clústeres Weaviate en Kubernetes políticas de respaldo y recuperación de bases de datos vectoriales"
+    }, {
+      "in" : 2614,
+      "role" : "grade",
+      "ms" : 932,
+      "out" : 267,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cómo se hace el failover de Weaviate a otra región?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 199,
+      "role" : "rewrite",
+      "ms" : 4293,
+      "out" : 51,
+      "output" : "procedimiento paso a paso conmutación por error failover multi-región disaster recovery replicación cross-region alta disponibilidad Weaviate Kubernetes configuración DNS routing conmutación de tráfico base de datos vectorial sincronización de estado y recuperación ante desastres"
+    }, {
+      "in" : 3226,
+      "role" : "grade",
+      "ms" : 1010,
+      "out" : 299,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cómo se hace el failover de Weaviate a otra región?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Cuántos nodos tiene el clúster de producción en AWS?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits)", "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Clúster local", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Síntomas y diagnóstico" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 20440,
+    "calls" : [ {
+      "in" : 1872,
+      "role" : "grade",
+      "ms" : 6922,
+      "out" : 188,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántos nodos tiene el clúster de producción en AWS?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 167,
+      "role" : "rewrite",
+      "ms" : 792,
+      "out" : 27,
+      "output" : "capacidad infraestructura AWS clúster producción número nodos instancias EC2 límites recursos arquitectura cloud computing inventario servidores grupo autoescalado ASG"
+    }, {
+      "in" : 2179,
+      "role" : "grade",
+      "ms" : 5147,
+      "out" : 266,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Cuántos nodos tiene el clúster de producción en AWS?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 179,
+      "role" : "rewrite",
+      "ms" : 679,
+      "out" : 34,
+      "output" : "número total de nodos actuales instancias EC2 activas clúster de producción AWS inventario infraestructura cloud computing grupo autoescalado ASG capacidad operativa actual servidores en ejecución"
+    }, {
+      "in" : 3267,
+      "role" : "grade",
+      "ms" : 936,
+      "out" : 298,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Cuántos nodos tiene el clúster de producción en AWS?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    } ]
+  }, {
+    "query" : "¿Qué herramienta usamos para las pruebas de carga?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 5. Testing", "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "latencyMs" : 14894,
+    "calls" : [ {
+      "in" : 1814,
+      "role" : "grade",
+      "ms" : 888,
+      "out" : 160,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué herramienta usamos para las pruebas de carga?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 155,
+      "role" : "rewrite",
+      "ms" : 2467,
+      "out" : 26,
+      "output" : "herramienta de pruebas de carga performance testing stress testing k6 jmeter gatloc locust benchmark microservicios estándares técnicos stack tecnológico"
+    }, {
+      "in" : 2117,
+      "role" : "grade",
+      "ms" : 827,
+      "out" : 262,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué herramienta usamos para las pruebas de carga?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 169,
+      "role" : "rewrite",
+      "ms" : 485,
+      "out" : 35,
+      "output" : "herramienta oficial de pruebas de carga performance testing stress testing k6 jmeter gatling locust benchmark stack tecnológico estándar arquitectura microservicios homologada pruebas de rendimiento plataforma corporativa"
+    }, {
+      "in" : 2474,
+      "role" : "grade",
+      "ms" : 4551,
+      "out" : 342,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 6,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 7,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 8,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 9,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 10,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 11,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué herramienta usamos para las pruebas de carga?\",\n    \"coverage\": \"NOT_COVERED\"\n  }\n]\n}\n```"
+    } ]
+  } ]
+}

@@ -265,9 +265,9 @@ flowchart LR
 A single pass rate hides what matters, so every LLM component is measured on its own, by kind of input and by what
 each failure would cause. Every number below comes from a saved run in [`scripts/eval/results`](scripts/eval/results).
 
-> ⚠️ **Pending re-measurement: the RAG (its fragment grader included).** Its prompts changed after it was last measured, so
-> its figures below describe the previous version and count neither as a pass nor as a failure. The router is measured with
-> the current prompt: 102 of 106 golden cases right and no answer outside its output contract, 45 of 48 on the blind set.
+> The router and the RAG are measured with the prompts and the code in use. The router gets 102 of 106 golden cases right,
+> with no answer outside its output contract, and 45 of 48 on the blind set. Pending: the RAG's fragment grader measured
+> on its own, after its prompt changed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">
@@ -314,20 +314,22 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
 
 "Before" and "After" are the change that switched query variants and the old reranker off: a third fewer calls, and
 **no measurable improvement in the answers** (over the 32 questions both share, it gains one and loses none). The
-current code adds a new reranker and coded citations, and has not yet been measured end to end. The design
-was picked with these same questions; a blind set, written once it was closed, is waiting to be run once.
+current code adds the self-hosted reranker and coded citations, and has been measured end to end, including a blind set
+written after the design was closed.
 
-Direct search against the corrective loop, same run ("After"), 32 questions with an answer in the documents:
+Direct search against the corrective loop, current code, on the questions that have an answer in the documents:
 
-<!-- refresh after the next RAG run: results/rag-after-hard.json -->
+<!-- refresh after the next RAG run: results/rag-horizon-*.json -->
 
 | | Right section first | In the top 5 | MRR | LLM calls per question | Latency p50 / p95 |
 |---|---|---|---|---|---|
-| Hybrid search alone | 22/32 | 31/32 | 0.81 | 1 (the answer) | not measured |
-| With the corrective loop (CRAG) | **25/32** | 30/32 | **0.86** | 2.8 | 3.5 s / 9.2 s (without a reranker) |
+| Blind set, hybrid search alone | 27/39 | 35/39 | 0.76 | 1 (the answer) | not measured |
+| Blind set, with the corrective loop (CRAG) | **30/39** | 36/39 | **0.83** | 2.6 | 4.6 s / 15.5 s |
+| Hard set, hybrid search alone | 28/33 | 30/33 | 0.86 | 1 (the answer) | not measured |
+| Hard set, with the corrective loop (CRAG) | 28/33 | 30/33 | 0.87 | 2.9 | 7.4 s / 24.3 s |
 
-The loop's gain is not in ranking, which this sample is too small to separate. It is that it can say "I don't know"
-and that it grades what reaches the writer.
+The latencies are from the evaluation on a laptop, with the reranker on the same CPU. These samples are too small to
+separate the two rankings. What the loop adds is that it can say "I don't know" and that it grades what reaches the writer.
 
 ### How the search was chosen
 
