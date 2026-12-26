@@ -11,6 +11,7 @@ import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -54,9 +55,9 @@ public class LokiGateway {
     }
 
     static TimeWindow resolveWindow(String from, String to, Integer windowMinutes) {
-        Instant fin = (to != null && !to.isBlank()) ? Instant.parse(to) : Instant.now();
+        Instant fin = (to != null && !to.isBlank()) ? instant("to", to) : Instant.now();
         Instant start = (from != null && !from.isBlank())
-                ? Instant.parse(from)
+                ? instant("from", from)
                 : fin.minus(Duration.ofMinutes(clamp(windowMinutes, DEFAULT_WINDOW_MINUTES, MAX_WINDOW_MINUTES)));
         if (start.isAfter(fin)) {
             throw new InvalidRequestException("'from' (" + start + ") is after 'to' (" + fin + ")");
@@ -67,6 +68,15 @@ public class LokiGateway {
                     + MAX_WINDOW_MINUTES + " minutes; pass a 'to' closer to 'from' and query it in parts");
         }
         return new TimeWindow(start, fin);
+    }
+
+    private static Instant instant(String name, String value) {
+        try {
+            return Instant.parse(value.strip());
+        } catch (DateTimeParseException e) {
+            throw new InvalidRequestException("'" + name + "' is not an ISO-8601 instant with a zone, "
+                    + "such as 2026-06-26T14:32:07.123Z: " + value);
+        }
     }
 
     private static int clamp(Integer value, int defaultValue, int max) {

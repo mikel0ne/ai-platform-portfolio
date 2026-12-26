@@ -89,6 +89,14 @@ class LokiGatewayTest {
     }
 
     @Test
+    void resolveWindow_tells_the_caller_which_date_it_cannot_read() {
+        assertThatThrownBy(() -> LokiGateway.resolveWindow("2026-06-01 10:00", null, null))
+                .isInstanceOf(InvalidRequestException.class).hasMessageContaining("'from'").hasMessageContaining("2026-06-01 10:00");
+        assertThatThrownBy(() -> LokiGateway.resolveWindow(null, "2026-06-01T10:00:00", null))
+                .isInstanceOf(InvalidRequestException.class).hasMessageContaining("'to'");
+    }
+
+    @Test
     void resolveWindow_rejects_a_reversed_range() {
         assertThatThrownBy(() -> LokiGateway.resolveWindow("2026-06-02T00:00:00Z", "2026-06-01T00:00:00Z", null))
                 .isInstanceOf(InvalidRequestException.class).hasMessageContaining("after");
