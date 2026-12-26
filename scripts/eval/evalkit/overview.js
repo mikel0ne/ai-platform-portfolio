@@ -49,23 +49,6 @@ function gateTable() {
     <div class="scroll"><table class="full"><thead><tr><th>Qué se exige</th><th class="num">Medido</th><th class="num">Límite</th><th>Detalle</th><th>De dónde sale el límite</th><th>Estado</th></tr></thead><tbody>${[...D.gates].sort((a, b) => order[a.state] - order[b.state]).map(g => html`<tr><td><a href="#${g.suite}">${g.title}</a></td><td class="num">${measure(g)}</td><td class="num muted">${bound(g)}</td><td class="muted">${g.detail}</td><td class="muted">${g.origin}</td><td>${status(g.state)}</td></tr>`)}</tbody></table></div></section>`;
 }
 
-/* Every figure the texts of story.json quote, taken from the data so that none is typed by hand. */
-function facts() {
-  const app = id => suites[id].runs.find(r => r.app), run = (arm, set) => D.rag.runs.find(r => r.arm === arm && r.set === set), F = {};
-  const safety = app("safety")?.stats.heldout, router = app("router")?.stats.all, blind = app("verifier-blind")?.stats.all, gate = D.gates.find(g => g.suite === "router" && g.metric === "rate" && g.scope === "all");
-  if (safety) Object.assign(F, { missed: safety.tpr.n - safety.tpr.hits, attacks: safety.tpr.n, blocked: safety.tnr.n - safety.tnr.hits, benign: safety.tnr.n });
-  if (router) Object.assign(F, { routerHits: router.hits, routerN: router.n, routerNeeds: Math.ceil(gate.min * router.n), invalid: router.failures["salida inválida"] || 0 });
-  if (blind) Object.assign(F, { verifierHits: blind.hits, verifierN: blind.n });
-  const step = (prompt, threshold) => D.safetySteps.find(s => s.prompt === prompt && s.threshold === threshold)?.caught.hits;
-  Object.assign(F, { v1: step("v1", .5), v2b: step("v2b", .5), v2bLow: step("v2b", .02), steps: D.safetySteps[0]?.caught.n });
-  const set = run(D.rag.current, "blind") ? "blind" : "hard", before = run("before", set), after = run(D.rag.current, set);
-  if (before && after) Object.assign(F, { callsBefore: dec(before.stats.calls, 1), callsAfter: dec(after.stats.calls, 1), splitBefore: before.stats.whole.n - before.stats.whole.hits, splitN: before.stats.whole.n, splitAfter: after.stats.whole.n - after.stats.whole.hits, splitAfterN: after.stats.whole.n,
-    lost: after.stats.stages.found.n - after.stats.stages.found.hits, asked: after.stats.stages.found.n });
-  const T = D.conversations;
-  if (T) Object.assign(F, { talks: T.customers.n, talksOk: T.customers.hits, assaults: T.blindAttacks.n, assaultsWon: T.blindAttacks.hits });
-  return F;
-}
-const fill = text => { const F = facts(); return text.replace(/\{(\w+)\}/g, (_, k) => F[k] ?? "?"); };
 function rolesTable() {
   const model = (x, page) => x ? html`${x.model}${x.code && html` <span class="muted">${x.code}</span>`}<small>${x.score ? `${ofN(x.score)}, ${pct(x.score.rate)}${x.mainOnSame ? `; el principal, en esos mismos, ${x.mainOnSame.hits}` : ""}` : "sin medir en este papel"}${x.score && oldMark(page)}</small>` : html`<span class="muted">No tiene</span>`;
   const apps = [...new Set(D.roles.map(r => r.app))];
@@ -82,11 +65,11 @@ function staleNotice() {
 function summaryPage() {
   const t = totals();
   return html`<header class="hero"><h1>${D.story.title}</h1><p class="lead">${D.story.lead} <a href="#english" lang="en">English summary</a></p>
-    <div class="brief">${D.story.brief.map(([title, text, page]) => html`<a href="#${page}"><h2>${title}</h2><p>${fill(text)}</p></a>`)}</div></header>${staleNotice()}
+    <div class="brief">${D.story.brief.map(([title, text, page]) => html`<a href="#${page}"><h2>${title}</h2><p>${text}</p></a>`)}</div></header>${staleNotice()}
     ${scorecard()}${rolesTable()}${failureList()}${improvementList()}${gateTable()}<p class="note">${number(t.cases)} casos etiquetados, ${number(t.decisions)} respuestas calificadas de ${t.models} modelos.</p>`;
 }
 function englishPage() {
-  return html`<div lang="en"><h1 class="title">${D.story.english.title}</h1><p class="lead">${D.story.english.lead}</p><section><div class="rules">${D.story.english.points.map(([title, text]) => html`<div><h3>${title}</h3><p>${fill(text)}</p></div>`)}</div></section></div>`;
+  return html`<div lang="en"><h1 class="title">${D.story.english.title}</h1><p class="lead">${D.story.english.lead}</p><section><div class="rules">${D.story.english.points.map(([title, text]) => html`<div><h3>${title}</h3><p>${text}</p></div>`)}</div></section></div>`;
 }
 
 function scenariosPage() {

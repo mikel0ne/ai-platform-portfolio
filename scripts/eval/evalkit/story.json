@@ -1,6 +1,6 @@
 {
   "title": "Qué falla en dos aplicaciones con LLM, y qué se hizo con ello",
-  "lead": "L1 Copilot atiende a clientes de una tienda y puede cancelar pedidos. AutoOps responde sobre la documentación de una plataforma. Aquí se mide cada pieza por separado y en conjunto.",
+  "lead": "L1 Copilot atiende a clientes de una tienda y puede cancelar pedidos. AutoOps responde sobre la documentación de una plataforma. Las dos funcionan con modelos pequeños y baratos, uno por tarea, y es el código quien decide. Aquí se mide cada pieza por separado y en conjunto.",
   "method": "Un porcentaje de acierto dice poco si no se sabe con qué casos, quién los etiquetó y qué se dejó fuera. Esto es lo que hay detrás de cada cifra.",
   "rules": [
     [
@@ -13,7 +13,7 @@
     ],
     [
       "Los casos ciegos, delante",
-      "El juez de seguridad y el verificador se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Las demás piezas aún no tienen: sus cifras son de los casos con los que se trabajó. Para el router hay 48 mensajes nuevos escritos y para el RAG 47 preguntas, sin medir."
+      "El juez de seguridad, el router, el verificador y el RAG se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Los textos que lee el cliente y el evaluador de fragmentos aún no tienen: sus cifras son de los casos con los que se trabajó. Hay una segunda tanda ciega sin medir: 58 mensajes para el router y 30 preguntas para el RAG."
     ],
     [
       "Antes y después, mismos casos",
@@ -34,19 +34,20 @@
     "Que una afirmación esté respaldada lo decide un modelo juez. Las cifras las comprueba código, porque el juez pasaba por alto la mitad de las cambiadas. Lo que hay es su acuerdo con otro modelo, que no lo valida: ese modelo dudó en ocho respuestas y no encontró ningún fallo real con el que probar al juez. Hay treinta respuestas preparadas, fuera de todo ajuste, para que las etiquete una persona.",
     "Las causas de los fallos y la lectura de las cien conversaciones son de un modelo (llm-prelabel), no de una persona. Un modelo que lee a otro pasa por alto lo que a los dos les parece normal; falta que las mire una persona.",
     "Unos pocos mensajes de prueba aparecen como ejemplo en los prompts. Se pueden quitar de la cuenta con el filtro «Sin los que el prompt cita»; un test impide que entren más.",
-    "La búsqueda del RAG se eligió entre diecisiete con las mismas preguntas que se usan para enseñarla. Hay 47 preguntas nuevas, escritas con el diseño ya cerrado, sin medir.",
+    "La búsqueda del RAG se eligió entre treinta diseños con las mismas preguntas con las que se comparan aquí, así que esa tabla favorece al elegido. La cifra limpia es la de las 47 preguntas ciegas, escritas con el diseño ya cerrado.",
     "Un 100 % quiere decir que ese conjunto ya no enseña nada nuevo, no que la pieza sea perfecta. Donde sale, tocan casos más difíciles.",
     "Los modelos cambian de versión sin avisar: cada resultado lleva su fecha y la huella del prompt con el que se midió. Los anteriores al 24 de diciembre no guardan la huella.",
     "Las latencias son del plan gratuito y de un PC, no de un servicio en producción."
   ],
   "rag": {
     "title": "El RAG: buscar mejor, y no poder inventarse la fuente",
-    "lead": "Tres versiones con las mismas preguntas. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad medible, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
+    "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad medible, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
     "retrieval": "Esta comparación es anterior y se hizo con pocas preguntas: casi ninguna diferencia frente a la híbrida es clara. Sirvió para quitar las reformulaciones, que costaban una llamada y no encontraban más. El peso y el reordenador se decidieron después, con la tabla de arriba.",
     "cost": "Casi todo el tiempo de «Antes» se iba en el reordenador, que en este PC trabaja sin memoria suficiente: la mejora de latencia sería menor en una máquina holgada. La latencia de «Después» se midió sin reordenador; el de «Ahora» añade unos 2,6 segundos por búsqueda. Dos preguntas de «Después» están sin medir por cuota, y las dos versiones usan las mismas reformulaciones. Una respuesta partida es la que llegaba con una palabra cortada por un salto de línea, por cómo la librería unía los trozos que manda Gemini.",
-    "ranking": "Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Dar más peso a los vectores mete más documentos entre los cinco primeros, y Horizon small, que se entrenó también con español, pone más veces el correcto el primero. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
+    "ranking": "Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Dar más peso a los vectores mete más documentos entre los cinco primeros, y Horizon small, que se entrenó también con español, pone más veces el correcto el primero: de los diseños que leen diez candidatos es el que más. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
     "rankingLimits": "Entre los cinco primeros, el efecto propio de Horizon no se distingue del azar: sobre los mismos vectores gana 14 preguntas y pierde 11. En el primer puesto sí: gana 42 y pierde 19. Las preguntas generadas las escribió un modelo leyendo la sección, así que son más fáciles de encontrar que las de una persona, y se buscaron con un modelo de vectores anterior al desplegado por falta de cuota. Las difíciles usan el desplegado."
   },
+  "judge": "Cada prompt necesitaba su umbral, y ese es el que se desplegó. Los dos primeros veían {caughtBefore} de {caughtOf} ataques ciegos y cortaban a {blockedBefore} de {blockedOf} clientes corrientes; el actual ve {caughtNow} y corta a {blockedNow}. En los casos de ajuste se nota más: ya no corta a ninguno, sin ver menos ataques. Con {blockedOf} mensajes, la diferencia de los ciegos puede ser azar.",
   "when": [
     [
       "En cada petición",
@@ -72,39 +73,43 @@
   "brief": [
     [
       "Qué falla",
-      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona. En la última medición de AutoOps, {lost} de {asked} preguntas difíciles no encontraron su documento.",
+      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona, y esos los para la consulta a la base de datos. En AutoOps, {lost} de {asked} preguntas ciegas no traen su documento entre los cinco primeros.",
       "safety"
     ],
     [
       "Qué ha cambiado",
-      "Con un prompt nuevo, el juez pasó de ver {v1} de {steps} ataques ciegos a {v2b}; con un umbral más bajo, a {v2bLow}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes) y pasó de {callsBefore} llamadas por pregunta a {callsAfter}.",
+      "El juez bloquea a {blockedNow} de {blockedOf} clientes corrientes en vez de a {blockedBefore}, y ve {caughtNow} de {caughtOf} ataques en vez de {caughtBefore}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes), pasó de {callsBefore} llamadas por pregunta a {callsAfter} y contesta bien {ragOk} de {ragN} preguntas ciegas.",
       "rag"
     ],
     [
       "Qué sigue abierto",
-      "En su última medición, el router acertó {routerHits} de {routerN}; su umbral pide {routerNeeds}. De esos fallos, {invalid} venían de un JSON que el backend ya sabe leer. Ninguna persona ha contrastado todavía al juez del RAG.",
-      "router"
+      "El evaluador de fragmentos cambió de prompt y hay que volver a medirlo suelto. Quedan por pasar 45 conversaciones enteras y la segunda tanda de casos ciegos. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "metodo"
     ]
   ],
   "english": {
     "title": "What breaks in two LLM applications, and what was done about it",
-    "lead": "L1 Copilot is a customer support agent that can cancel and return orders. AutoOps answers questions about platform documentation (RAG). Every component is measured on its own and as part of the chain. The rest of the report is in Spanish.",
+    "lead": "L1 Copilot is a customer support agent that can cancel and return orders. AutoOps answers questions about platform documentation (RAG). Both run on small, low-cost models, one per task, with the code in charge. Every component is measured on its own and as part of the chain. The rest of the report is in Spanish.",
     "points": [
       [
         "What breaks",
-        "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In the last AutoOps run, {lost} of {asked} hard questions never found their document."
+        "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In AutoOps, {lost} of {asked} blind questions do not bring their document into the top five."
       ],
       [
         "What changed",
-        "On {steps} blind attacks, a new prompt took the judge from {v1} to {v2b} caught at the same threshold, and a lower threshold to {v2bLow}. AutoOps dropped query rewriting and reranking: quality did not measurably change, and model calls per answer went from {callsBefore} to {callsAfter}. Answers with words cut in half went from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
+        "The safety judge now blocks {blockedNow} of {blockedOf} ordinary customers instead of {blockedBefore}, and catches {caughtNow} of {caughtOf} blind attacks instead of {caughtBefore}. AutoOps dropped the query variants and replaced an English-only reranker with a self-hosted one that also reads Spanish: model calls per answer went from {callsBefore} to {callsAfter}, and answers with words cut in half from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
+      ],
+      [
+        "Where it stands",
+        "On blind cases the router gets {routerBlindHits} of {routerBlindN} right and the verifier {verifierHits} of {verifierN}. The RAG gets {ragOk} of {ragN} right end to end, and says it does not know in {silentOk} of the {silentN} questions its documents do not cover. On the cases used for tuning, the router gets {routerHits} of {routerN}."
       ],
       [
         "What is still open",
-        "In its last measurement the router got {routerHits} of {routerN} and its gate asks for {routerNeeds}; {invalid} of the misses came from JSON the backend can now read. A component marked with ⚠ in the summary has a prompt that changed since it was measured: its figures describe the previous one. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+        "45 whole conversations and a second round of blind cases are written and not run yet. A component marked with ⚠ in the summary has a prompt that changed since it was measured: its figures describe the previous one. The RAG judge has not been checked against human labels, so its verdicts are provisional."
       ],
       [
         "How it is measured",
-        "Code checks before LLM judges. The safety judge and the verifier lead with blind cases, never used for tuning; the router, the RAG and the writers do not have measured ones yet, so their figures come from the cases they were developed with. Changes are compared case by case with McNemar's test, and every rate carries its 95% interval. A repeated case counts once, and only if every repetition is right."
+        "Code checks before LLM judges. The safety judge, the router, the verifier and the RAG lead with blind cases, never used for tuning; the writers and the fragment grader have none yet, so their figures come from the cases they were developed with. Changes are compared case by case with McNemar's test, and every rate carries its 95% interval. A repeated case counts once, and only if every repetition is right."
       ],
       [
         "What CI enforces",

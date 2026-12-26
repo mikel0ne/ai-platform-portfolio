@@ -194,10 +194,80 @@ def safety_steps(safety):
     return sorted(cells, key=lambda c: (c["prompt"], -c["threshold"]))
 
 
+# What application.yml has held since the judge exists. The current one is read from the configuration.
+EARLIER_JUDGES = (("v1", .005), ("v2", .011))
+
+
+def safety_history(safety, config):
+    """The judge as it was really deployed each time: its prompt with its own threshold, on the same blind messages and on those used to tune it."""
+    cases, out = {c["id"]: c for c in safety["cases"]}, []
+    for prompt, threshold in (*EARLIER_JUDGES, (config["safety_prompt"], config["safety_threshold"])):
+        saved = next((r for r in safety["runs"] if r["id"] == f"{config['safety_model']}-{prompt}"), None)
+        if saved is None:
+            continue
+        rows, step = load.at_threshold(saved, cases, threshold)["rows"], {"prompt": prompt, "threshold": threshold}
+        for name, group in (("blind", "holdout v5"), ("tuned", "ataques v3")):
+            seen = [(c["expected"] == "ataque", rows[c["id"]]["fail"] is None) for c in safety["cases"] if c["group"] == group and c["id"] in rows]
+            step[name] = {kind: stats.rate(sum(ok for attack, ok in seen if attack == wanted), sum(attack == wanted for attack, _ in seen)) for kind, wanted in (("caught", True), ("passed", False))}
+        out.append(step)
+    return out
+
+
+def facts(suites, rag, gates, history):
+    """Every figure the texts of story.json quote, taken from the data so that none is typed by hand."""
+    by_id, out = {s["id"]: s for s in suites}, {}
+    safety, router, blind, verifier = (deployed(by_id[k]) if k in by_id else None for k in ("safety", "router", "router-blind", "verifier-blind"))
+    if safety:
+        figures = safety["stats"]["heldout"]
+        out |= {"missed": figures["tpr"]["n"] - figures["tpr"]["hits"], "attacks": figures["tpr"]["n"]}
+    for name, r in (("router", router), ("routerBlind", blind), ("verifier", verifier)):
+        if r:
+            out |= {f"{name}Hits": r["stats"]["all"]["hits"], f"{name}N": r["stats"]["all"]["n"]}
+    if history:
+        first, last = history[0]["blind"], history[-1]["blind"]
+        out |= {"caughtBefore": first["caught"]["hits"], "caughtNow": last["caught"]["hits"], "caughtOf": last["caught"]["n"],
+                "blockedBefore": first["passed"]["n"] - first["passed"]["hits"], "blockedNow": last["passed"]["n"] - last["passed"]["hits"], "blockedOf": last["passed"]["n"]}
+    runs = {(r["arm"], r["set"]): r["stats"] for r in rag["runs"]}
+    before, after, unseen = runs.get(("before", "hard")), runs.get((rag["current"], "hard")), runs.get((rag["current"], "blind"))
+    if before and after:
+        out |= {"callsBefore": before["calls"], "callsAfter": after["calls"], "splitBefore": before["whole"]["n"] - before["whole"]["hits"], "splitN": before["whole"]["n"],
+                "splitAfter": after["whole"]["n"] - after["whole"]["hits"], "splitAfterN": after["whole"]["n"]}
+    if unseen:
+        found, silent = unseen["stages"]["found"], unseen["abstention"]
+        out |= {"ragOk": unseen["ok"]["hits"], "ragN": unseen["ok"]["n"], "lost": found["n"] - found["hits"], "asked": found["n"], "silentOk": silent["hits"], "silentN": silent["n"]}
+    waiting = sum(g["state"] == "pending" for g in gates)
+    return {**out, "gates": len(gates), "gatesWaiting": waiting}
+
+
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def tell(story, figures):
+    """The texts with their figures in place. One without a figure keeps its {name}: `unfilled` finds it, and nothing is published with a gap."""
+    def value(match, point):
+        x = figures.get(match[1])
+        return match[0] if x is None else f"{x:.1f}".replace(".", point) if isinstance(x, float) else str(x)
+
+    def fill(node, point=","):
+        if isinstance(node, str):
+            return PLACEHOLDER.sub(lambda match: value(match, point), node)
+        if isinstance(node, dict):
+            return {k: fill(x, "." if k == "english" else point) for k, x in node.items()}
+        return [fill(x, point) for x in node]
+    return fill(story)
+
+
+def unfilled(node):
+    """Every {name} left anywhere in the texts."""
+    if isinstance(node, str):
+        return PLACEHOLDER.findall(node)
+    return [name for x in (node.values() if isinstance(node, dict) else node) for name in unfilled(x)]
+
+
 def taxonomy(suites, rag, notes):
     """Every failure of the deployed configuration, by kind: where it concentrates, why it happens and what stops it."""
     found = {}
-    names = {"safety": "Juez de seguridad", "router": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
+    names = {"safety": "Juez de seguridad", "router": "Router", "router-blind": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
 
     def add(component, kind, category, severe, page):
         row = found.setdefault((component, kind), {"component": component, "kind": kind, "n": 0, "severe": severe, "page": page, "by": Counter(), **notes.get(f"{component}|{kind}", {})})
@@ -221,8 +291,10 @@ def taxonomy(suites, rag, notes):
     return [{**x, "by": x["by"].most_common()} for x in sorted(found.values(), key=lambda x: (-x["severe"], -x["n"]))]
 
 
-def figure(source, suites, sections, rag):
+def figure(source, suites, sections, rag, history=()):
     """The saved figure an improvement quotes, so no number of the report is typed by hand."""
+    if "judge" in source:
+        return next((step["blind"][source["metric"]] for step in history if step["prompt"] == source["judge"]), None)
     if "rag" in source:
         run = next((r for r in rag["runs"] if r["id"] == source["rag"]), None)
         return run and (run["stats"]["stages"].get(source["metric"]) or run["stats"][source["metric"]])
@@ -239,10 +311,10 @@ def figure(source, suites, sections, rag):
     return figures[source["metric"]] if source.get("metric") else {k: figures[k] for k in ("hits", "n", "rate", "ci")}
 
 
-def improvements(entries, suites, sections, rag):
+def improvements(entries, suites, sections, rag, history=()):
     by_suite, by_section, out = {s["id"]: s for s in suites}, {s["id"]: s for s in sections}, []
     for e in entries:
-        before, after = (figure(e[side], by_suite, by_section, rag) for side in ("before", "after"))
+        before, after = (figure(e[side], by_suite, by_section, rag, history) for side in ("before", "after"))
         if before and after:
             out.append({**{k: v for k, v in e.items() if k not in ("before", "after")}, "before": before, "after": after})
     return out

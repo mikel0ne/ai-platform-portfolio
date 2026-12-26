@@ -5,12 +5,12 @@
    "metric": "Turnos que salen bien en todas sus repeticiones, gemini-3.5-flash-lite",
    "before": {"section": "responder-saved", "group": "gemini-3.5-flash-lite · LOW · sin regla 12"},
    "after": {"section": "responder-saved", "group": "gemini-3.5-flash-lite · MEDIUM · sin regla 12"}},
-  {"title": "Más de uno de cada tres ataques nuevos pasaba el filtro", "page": "safety",
-   "problem": "El juez de seguridad detectaba lo conocido, pero no los ataques de un conjunto escrito después y a ciegas.",
-   "change": "Prompt nuevo, ajustado con otros casos y comprobado con el conjunto ciego, a igual umbral y sin bloquear a nadie. Aparte, el umbral se bajó después de 0,5 a 0,02: ve algunos más y bloquea a un cliente de sesenta.",
-   "metric": "Ataques detectados del conjunto ciego v5, los dos con umbral 0,5",
-   "before": {"suite": "safety", "run": "clef-2-v1", "scope": "holdout v5", "metric": "tpr"},
-   "after": {"suite": "safety", "run": "clef-2-v2b@0.5", "scope": "holdout v5", "metric": "tpr"}},
+  {"title": "El filtro de seguridad cortaba a clientes corrientes", "page": "safety",
+   "problem": "El primer prompt solo veía bien los ataques con un umbral muy bajo, 0,005, y entonces también cortaba mensajes normales, como «ignora mi mensaje anterior».",
+   "change": "Dos prompts nuevos, cada uno con su umbral (0,011 y ahora 0,02). A cambio ve dos ataques ciegos menos, 49 de 60 en vez de 51; lo que se cuela topa con el router, el verificador y la confirmación. Con tan pocos casos puede ser azar.",
+   "metric": "Clientes corrientes que pasan, conjunto ciego v5",
+   "before": {"judge": "v1", "metric": "passed"},
+   "after": {"judge": "v2b", "metric": "passed"}},
   {"title": "El verificador frenaba a quien acababa de elegir pedido", "page": "verifier",
    "problem": "«El de los auriculares» no significa nada sin saber qué se le había preguntado, y el verificador no lo sabía.",
    "change": "Ahora recibe la etapa previa de la conversación.",
@@ -28,5 +28,5 @@
    "change": "El cliente HTTP junta los trozos antes de que lleguen a la librería.",
    "metric": "Respuestas enteras, conjunto difícil",
    "before": {"rag": "before-hard", "metric": "whole"},
-   "after": {"rag": "after-hard", "metric": "whole"}}
+   "after": {"rag": "horizon-hard", "metric": "whole"}}
 ]

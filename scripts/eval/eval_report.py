@@ -13,7 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from evalkit import build, figures, load
+from evalkit import build, figures, load, overview
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "docs"
@@ -78,6 +78,9 @@ def main():
     if args.gate:
         sys.exit(report_gates(data["gates"]))
     data["generated"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+    gaps = overview.unfilled(data["story"])
+    if gaps:
+        sys.exit(f"figures missing from the texts of the report: {', '.join(gaps)}")
     if args.publish:
         args.out = DOCS / "evals/index.html"
         for name, svg in figures.draw(data).items():

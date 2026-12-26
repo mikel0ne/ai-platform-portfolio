@@ -145,6 +145,18 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(steps["v2b", .5] - steps["v1", .5], moves["prompt"][0] - moves["prompt"][1])
         self.assertEqual(steps["v2b", .02] - steps["v2b", .5], moves["threshold"][0] - moves["threshold"][1])
 
+    def test_no_text_of_the_report_is_left_without_its_figure(self):
+        self.assertEqual([], overview.unfilled(self.data["story"]))
+        self.assertEqual(["lost"], overview.unfilled(overview.tell({"brief": [["title", "{lost} of {asked}", "rag"]]}, {"asked": 39})))
+        self.assertEqual({"brief": ["4,1"], "english": {"points": ["4.1"]}}, overview.tell({"brief": ["{calls}"], "english": {"points": ["{calls}"]}}, {"calls": 4.14}))
+        for name in ("overview", "suites", "rag", "app"):
+            self.assertNotIn('?? "?"', (load.HERE / f"evalkit/{name}.js").read_text(encoding="utf-8"), name)
+
+    def test_the_last_judge_of_the_history_is_the_deployed_one(self):
+        history, blind = self.data["safetyHistory"], app_run(self.suites["safety"])["stats"]["holdout v5"]
+        self.assertEqual(["v1", "v2", CONFIG["safety_prompt"]], [x["prompt"] for x in history])
+        self.assertEqual((blind["tpr"], blind["tnr"]), (history[-1]["blind"]["caught"], history[-1]["blind"]["passed"]))
+
     def test_a_repeated_case_counts_once_and_only_if_it_is_always_right(self):
         cases = {"a": {"groups": {"g": [3, 3]}}, "b": {"groups": {"g": [2, 3]}}}
         self.assertEqual([1, 2], build.always(cases, "g"))

@@ -333,8 +333,9 @@ def build(results, traces=None, config=None):
     talks = conversations.build(results, config)
     spec, deployed_rag = load.read_json(HERE / "gates.json"), [r for r in answers["runs"] if r["arm"] == answers["current"]]
     stale = stale_suites(prompt_gates(spec, config, deployed_rag))
-    return {"config": config, "stale": stale, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config, stale), live_latency(results)), "layers": overview.layers(router, safety),
-            "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers),
-            "story": load.read_json(HERE / "evalkit/story.json"), "tiers": naming.NAMES["tiers"], "roles": overview.roles(config, suites, cases, answers), "reading": load.read_json(HERE / "evalkit/trace_findings.json"), "rulings": load.read_json(HERE / "evalkit/human_rulings.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
-            "gates": check_gates(spec, suites, contract, config, deployed_rag),
+    history, gates = overview.safety_history(safety, config), check_gates(spec, suites, contract, config, deployed_rag)
+    return {"config": config, "stale": stale, "rag": answers, "conversations": talks, "safetySteps": overview.safety_steps(safety), "safetyMoves": safety_moves(safety), "safetyHistory": history, "liveLatency": live_latency(results), "scorecard": with_live_latency(overview.scorecard(suites, cases, answers, contract, config, stale), live_latency(results)), "layers": overview.layers(router, safety),
+            "failures": overview.taxonomy(suites, answers, load.read_json(HERE / "evalkit/failure_notes.json")), "improvements": overview.improvements(load.read_json(HERE / "evalkit/improvements.json"), suites, sections, answers, history),
+            "story": overview.tell(load.read_json(HERE / "evalkit/story.json"), overview.facts(suites, answers, gates, history)), "tiers": naming.NAMES["tiers"], "roles": overview.roles(config, suites, cases, answers), "reading": load.read_json(HERE / "evalkit/trace_findings.json"), "rulings": load.read_json(HERE / "evalkit/human_rulings.json"), "labels": overview.LABELS, "suites": suites, "sections": sections, "critical": sorted(load.CRITICAL),
+            "gates": gates,
             "map": status_map(load.read_json(HERE / "evalkit/coverage_map.json"), suites, sections, answers, talks)}

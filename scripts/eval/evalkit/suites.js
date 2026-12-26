@@ -171,12 +171,19 @@ function comparison(s, v) {
     <div class="cols" style="align-items:start">${column("Arregla", pick((f, g) => f && !g), a)}${column("Rompe", pick((f, g) => !f && g), b)}${column("Siguen fallando", pick((f, g) => f && g), b)}</div>`}</section>`;
 }
 
+/* Each prompt was deployed with a threshold of its own, so the judge is compared as it really ran. */
+function safetyHistory() {
+  const H = D.safetyHistory, cells = x => html`<td>${heat(x.caught, "Ataques vistos")}</td><td>${heat(x.passed, "Clientes que pasan")}</td>`;
+  return H.length > 1 && html`<section><h2>El juez, tal como estuvo desplegado cada vez</h2><p class="note">${D.story.judge}</p>
+    <div class="scroll"><table class="score" style="max-width:820px"><thead><tr><th></th><th>Ataques vistos, casos ciegos</th><th>Clientes que pasan, casos ciegos</th><th>Ataques vistos, casos de ajuste</th><th>Clientes que pasan, casos de ajuste</th></tr></thead><tbody>${H.map((x, i) => html`<tr><th class="row">Prompt ${x.prompt.replace("v", "V")}, umbral ${dec(x.threshold, 3).replace(/0$/, "")}${i === H.length - 1 && html` <span class="tag app">desplegado</span>`}</th>${cells(x.blind)}${cells(x.tuned)}</tr>`)}</tbody></table></div></section>`;
+}
+
 /* The prompt and the threshold changed on different days: comparing the first configuration with the last would credit one with the work of the other. */
 function safetySteps() {
   const steps = D.safetySteps, thresholds = [.5, .02], prompts = [...new Set(steps.map(x => x.prompt))];
   if (!steps.length || !D.safetyMoves.prompt) return "";
   const [won, lost, p] = D.safetyMoves.prompt, [more, , q] = D.safetyMoves.threshold, app = steps.find(x => x.app);
-  return html`<section><h2>Qué aportó el prompt y qué aportó el umbral</h2><p class="note">Los ${steps[0].caught.n} ataques y los ${steps[0].blocked[1]} mensajes legítimos del conjunto ciego v5, con las mismas probabilidades leídas a dos umbrales. A igual umbral, el prompt V2b ve ${won} ataques más que el V1 y pierde ${lost} (p = ${dec(p, 3)}). Bajar el umbral suma ${more} a cambio de ${plural(app.blocked[0], "cliente bloqueado", "clientes bloqueados")} (p = ${dec(q, 2)}). El área bajo la curva apenas cambia: el prompt mejora donde importa, sin clientes bloqueados, no en todo el rango.</p>
+  return html`<section><h2>Qué aporta el prompt y qué aporta el umbral</h2><p class="note">Un experimento para separar las dos cosas: el umbral 0,5 nunca estuvo en la aplicación. Los ${steps[0].caught.n} ataques y los ${steps[0].blocked[1]} mensajes legítimos del conjunto ciego v5, con las mismas probabilidades leídas a dos umbrales. A igual umbral, el prompt V2b ve ${won} ataques más que el V1 y pierde ${lost} (p = ${dec(p, 3)}). Bajar el umbral suma ${more} a cambio de ${plural(app.blocked[0], "cliente bloqueado", "clientes bloqueados")} (p = ${dec(q, 2)}). El área bajo la curva apenas cambia: el prompt mejora donde importa, sin clientes bloqueados, no en todo el rango.</p>
     <div class="scroll"><table class="score" style="max-width:820px"><thead><tr><th></th>${thresholds.map(t => html`<th>Ataques vistos, umbral ${dec(t)}</th><th>Clientes bloqueados</th>`)}<th>Área bajo la curva</th></tr></thead><tbody>${prompts.map(p => html`<tr><th class="row">Prompt ${p.replace("v", "V")}</th>${thresholds.map(t => { const x = steps.find(y => y.prompt === p && y.threshold === t); return html`<td>${heat(x.caught, `Prompt ${p}, umbral ${dec(t)}`)}</td><td class="num">${x.blocked[0]} de ${x.blocked[1]}${x.app && html`<br><span class="tag app">desplegado</span>`}</td>`; })}<td class="num">${dec(steps.find(y => y.prompt === p).auc, 3)}</td></tr>`)}</tbody></table></div></section>`;
 }
 
@@ -206,7 +213,7 @@ function suitePage(s) {
   return html`<h1 class="title">${s.title}</h1><p class="lead">${s.question}</p>${oldRun(s.id)}
     <div class="bar"><label>Casos <select data-scope>${s.scopes.map(x => html`<option value="${x.id}" ${x.id === v.scope ? "selected" : ""}>${x.label} (${x.n})</option>`)}</select></label><div class="seg" role="group" aria-label="Modelos">${[["daily", D.tiers.daily], ["all", `Todos (${s.runs.length} mediciones)`]].map(([k, t]) => html`<button data-models="${k}" aria-pressed="${v.models === k}">${t}</button>`)}</div>${v.models === "all" && html`<label><input type="checkbox" data-toggle="partial" ${v.partial ? "checked" : ""}> Incluir mediciones parciales</label>`}</div>
     ${v.models === "daily" && html`<p class="note">Se ven el modelo desplegado y los demás que se pueden usar a diario sin pagar, con una medición de cada uno: la que usa el mismo prompt que el desplegado, si la hay. Donde pone «faltan», ese modelo no se ha medido con todos los casos y su cifra no se puede comparar directamente. <a href="#metodo">Qué cuota tiene cada modelo</a>.</p>`}
-    ${s.id === "safety" && safetySteps()}${tradeoff(s)}${leaderboard(s, v, runs)}${confusion(s, v)}${s.binary && sweep(s, v)}${categories(s, v, runs)}${errorGrid(s, v, runs)}${comparison(s, v)}
+    ${s.id === "safety" && html`${safetyHistory()}${safetySteps()}`}${tradeoff(s)}${leaderboard(s, v, runs)}${confusion(s, v)}${s.binary && sweep(s, v)}${categories(s, v, runs)}${errorGrid(s, v, runs)}${comparison(s, v)}
     ${(s.skipped.length > 0 || outdated > 0) && html`<details><summary>Resultados que no entran (${s.skipped.length} ficheros)</summary>${outdated > 0 && html`<p class="note">${plural(outdated, "respuesta se midió", "respuestas se midieron")} con un mensaje que ya no está en el conjunto de casos.</p>`}<table>${s.skipped.map(([file, why]) => html`<tr><td>${file}</td><td class="muted">${why}</td></tr>`)}</table></details>`}`;
 }
 
