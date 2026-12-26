@@ -32,8 +32,8 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: reranker
-          # Own image with the model inside. Build and push with `build.ps1 -Tag <semver> -Push`
-          # (verify with test.sh). kubelet runs on the Rancher Desktop dockerd, so IfNotPresent
+          # Own image with the model inside. This tag is the only place for its version: bump it here, then
+          # `build.ps1 -Push` and test.sh take it from this line (-Tag / TAG override it). kubelet runs on the Rancher Desktop dockerd, so IfNotPresent
           # uses the copy already in that image store and pulls only when it is missing.
           image: registry.local/horizon-reranker:1.0.1
           imagePullPolicy: IfNotPresent

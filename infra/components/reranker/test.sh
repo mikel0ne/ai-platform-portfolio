@@ -3,7 +3,8 @@
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 mkdir -p /tmp/dc; echo '{}' > /tmp/dc/config.json; export DOCKER_CONFIG=/tmp/dc
 cd "$(dirname "$0")"
-IMAGE="${IMAGE:-registry.local/horizon-reranker:${TAG:-1.0.0}}"
+DEPLOYED="$(sed -n 's/^ *image: *//p' reranker.yaml | tr -d '\r')"
+IMAGE="${IMAGE:-${DEPLOYED%:*}:${TAG:-${DEPLOYED##*:}}}"
 NAME="rr-test-$$"
 trap 'docker rm -f "$NAME" >/dev/null 2>&1' EXIT
 docker run -d --name "$NAME" "$IMAGE" >/dev/null || exit 1
