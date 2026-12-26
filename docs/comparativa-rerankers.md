@@ -1,0 +1,120 @@
+# Comparativa de rerankers para el RAG de AutoOps
+
+Medida el 25 y 26 de diciembre de 2026. Responde a tres preguntas: si un reranker mejora la búsqueda híbrida de AutoOps,
+cuál, y a qué coste. Mide solo el **orden de los fragmentos recuperados**, no la calidad de la respuesta final.
+
+## Decisión
+
+- **Horizon small** (`Horizon-Labs/multilingual-reranker-small`), desplegado en el clúster, lee **10 candidatos** y su
+  orden decide.
+- **Gemini** (`gemini-3.1-flash-lite`) de respaldo si Horizon no responde a tiempo. Si fallan los dos, se mantiene el orden
+  de la búsqueda.
+- Se retiran el reranker inglés que había en el clúster (`ms-marco-MiniLM-L-6-v2`) y el alojado en Cloudflare
+  (`bge-reranker-base`).
+
+Gemini acierta más que Horizon, pero gasta una petición por búsqueda de una cuota compartida. Ordenar pasajes es una tarea
+muy específica para la que hay modelos pequeños: se prefiere uno propio, sin cuota, y Gemini queda para cuando falle.
+
+## Comprobación del diseño desplegado
+
+Sobre las 238 preguntas sintéticas publicadas, con otro modelo de embeddings (`gemini-embedding-001`, no el de la
+aplicación), así que las cifras no son comparables con las de más abajo:
+
+| Diseño | 1.ª | Entre las 5 |
+|---|---|---|
+| Búsqueda sin reranker | 109 | 190 |
+| Horizon vota | 120 | 196 |
+| **Horizon decide (desplegado)** | **132** | **193** |
+
+La mejora del primer puesto es clara (p = 0,004); entre las 5 no se distingue del azar (p = 0,69). En el clúster, Horizon
+ordena 10 pasajes en 2,6 s de mediana (p95 3,8 s) y ocupa unos 650 MB. Atiende una petición cada vez y deja dos en cola; si
+tarda más de 15 s o no responde, ordena Gemini, con 10 s de límite.
+
+La imagen lleva solo ONNX Runtime para CPU con el modelo int8, sin PyTorch ni librerías de GPU: 1 GB.
+
+## Método
+
+- 236 preguntas sintéticas (generadas con un modelo de NVIDIA, no con Gemini), cada una con una única sección correcta, y
+  33 preguntas difíciles escritas a mano.
+- Candidatos: la búsqueda híbrida real (`gemini-embedding-2`, alpha 0,65) sobre la documentación indexada, en su mayoría en
+  español.
+- **Decide**: el orden es el del reranker. **Vota**: se funde con el de la búsqueda por RRF (k=60).
+- El pasaje enviado es título + sección + texto, salvo donde pone «solo texto».
+- Significación: test de McNemar exacto y pareado frente a la búsqueda.
+
+## Calidad: preguntas sintéticas
+
+En cuántas de las 236 la sección correcta queda 1.ª, entre las 3 o entre las 5 (la aplicación pasa 5 al modelo).
+
+### 10 candidatos (techo: 195)
+
+| Opción | 1.ª | 3 | 5 | MRR |
+|---|---|---|---|---|
+| Búsqueda sin reranker | 97 | 154 | 176 | 0,549 |
+| Cloudflare, solo texto, vota (lo desplegado hasta ahora) | 96 | 157 | 178 | 0,555 |
+| Cloudflare, con título, vota | 112 | 166 | 181 | 0,597 |
+| mMARCO, decide | 110 | 163 | 182 | 0,594 |
+| mMARCO, vota | 116 | 171 | 179 | 0,614 |
+| **Horizon, decide (elegido)** | **125** | **174** | **187** | **0,642** |
+| Horizon int8, decide | 126 | 174 | 186 | 0,644 |
+| Horizon, solo texto, decide | 117 | 168 | 186 | 0,614 |
+| Horizon, vota | 108 | 169 | 184 | 0,596 |
+| BGE v2 m3, decide | 127 | 168 | 187 | 0,641 |
+| Gemini, decide\* | 135 | 177 | 190 | 0,671 |
+
+\* No es una llamada con 10 pasajes: es la de 20 filtrada a los 10 primeros.
+
+### 20 candidatos (techo: 213)
+
+| Opción | 1.ª | 3 | 5 | MRR |
+|---|---|---|---|---|
+| Búsqueda sin reranker | 97 | 154 | 176 | 0,554 |
+| Cloudflare, con título, vota | 114 | 164 | 181 | 0,608 |
+| mMARCO, vota | 117 | 172 | 188 | 0,626 |
+| Horizon, decide | 127 | 176 | 190 | 0,658 |
+| BGE v2 m3, decide | 126 | 166 | 186 | 0,645 |
+| BGE v2 m3, vota | 121 | 167 | 191 | 0,634 |
+| Gemini, decide | 135 | 186 | 202 | 0,693 |
+| Gemini, vota | 113 | 175 | 190 | 0,624 |
+
+### El reranker inglés antiguo
+
+Solo quedaban puntuaciones completas de 17 preguntas con 10 candidatos: la búsqueda acertaba 9 / 13 / 16 (1.ª / 3 / 5) y
+él, 6 / 9 / 12 con solo texto y 7 / 12 / 15 con sección y texto. La muestra es pequeña, pero va en la misma dirección que
+la observación que motivó cambiarlo: ordenaba estos documentos peor que la búsqueda.
+
+## Las 33 preguntas difíciles
+
+No separan ninguna opción: la búsqueda sola ya acierta 25 / 31 / 32. Con 10 candidatos, Horizon da 27 / 28 / 30, BGE v2 m3
+27 / 30 / 30, mMARCO 26 / 29 / 30 y Gemini 29 / 30 / 32. Ninguna diferencia es significativa.
+
+## Latencia, tamaño y memoria
+
+Portátil con Core Ultra 5 125U, 8 hilos, un modelo cada vez, p50 / p95. El clúster seguía encendido durante la medición.
+
+| Modelo | 10 pasajes | 20 pasajes | Pesos | Memoria |
+|---|---|---|---|---|
+| mMARCO PyTorch | 2,1 / 2,4 s | 4,0 / 4,4 s | 471 MB | ~1,4 GB |
+| mMARCO ONNX | 1,6 / 1,9 s | 3,3 / 3,8 s | 471 MB | ~2,5 GB |
+| mMARCO int8 | 1,4 / 1,7 s | 2,9 / 3,3 s | 119 MB | 2,0 GB |
+| Horizon PyTorch | 3,8 / 4,7 s | 7,1 / 7,8 s | 563 MB | ~1,3 GB |
+| Horizon ONNX | 3,1 / 3,6 s | 7,0 / 8,1 s | 563 MB | ~1,7 GB |
+| Horizon int8 | 3,2 / 4,4 s | 6,4 / 7,0 s | 268 MB | 1,7 GB |
+| BGE v2 m3 PyTorch | 20,4 / 22,3 s | 40,0 / 41,7 s | 2,3 GB | 3,3 GB |
+| Cloudflare (alojado) | 0,29 / 0,45 s | sin medir | — | — |
+| Gemini (alojado) | sin medir | 1,0 / 5,2 s | — | — |
+
+El antiguo, medido dentro del clúster por HTTP (otro arnés, no comparable al detalle): 2,2 s con 10 pasajes y 4,4 s con 20,
+con unos 1,9 GB de memoria. Las búsquedas completas de unos 48 s que se le atribuyeron en su día no salen de una sola
+llamada; la explicación probable, sin verificar, es que varios reordenados simultáneos competían por la CPU.
+
+Gemini: 5.524 tokens de entrada de mediana (máximo 9.833) y 102 de salida; 23 de 269 ordenaciones omitieron algún pasaje,
+que se añade al final en el orden de la búsqueda.
+
+## Límites
+
+- La mejora solo se ve en preguntas sintéticas, y cada una admite una sola sección: otro pasaje válido cuenta como fallo.
+- Se probaron muchas variantes y la mejor se eligió sobre los mismos datos: los p entre 0,01 y 0,05 son orientativos.
+- Gemini recibió los candidatos en el orden de la búsqueda, así que su resultado incluye esa pista.
+- Los modelos locales truncan a 512 tokens; Horizon se entrenó con 384.
+- No se probaron GPU ni la versión «base» de Horizon.
