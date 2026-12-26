@@ -68,6 +68,7 @@ if kubectl get secret postgres-credentials -n "$NS" &>/dev/null; then
 else
   # Through a private temp file: a --from-literal value would show up in the process list.
   creds_file="$(mktemp)"
+  trap 'rm -f "$creds_file"' EXIT
   chmod 600 "$creds_file"
   printf 'POSTGRES_USER=%s\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=%s\n' "$PG_USER" "$PG_PASSWORD" "$PG_DB" > "$creds_file"
   kubectl create secret generic postgres-credentials \

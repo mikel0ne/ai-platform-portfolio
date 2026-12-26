@@ -40,10 +40,10 @@ if (-not (Get-Command kubectl -ErrorAction SilentlyContinue)) {
 }
 
 # ── Read .env ─────────────────────────────────────────────────────────────────
-$literals = [System.Collections.Generic.List[string]]::new()
+$data = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::Ordinal)
 
 $lineNumber = 0
-foreach ($line in Get-Content $EnvFile) {
+foreach ($line in Get-Content $EnvFile -Encoding UTF8) {
     $lineNumber++
     # Skip blank lines and comments
     if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith("#")) {
@@ -58,11 +58,15 @@ foreach ($line in Get-Content $EnvFile) {
     $key   = $Matches[1]
     $value = $Matches[2].Trim('"').Trim("'")
 
-    $literals.Add("--from-literal=${key}=${value}")
+    if ($data.Contains($key)) {
+        Write-Error "Line $lineNumber repeats the key '$key'."
+        exit 1
+    }
+    $data[$key] = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($value))
     Write-Host "  + $key" -ForegroundColor DarkGray
 }
 
-if ($literals.Count -eq 0) {
+if ($data.Count -eq 0) {
     Write-Error "File '$EnvFile' contains no valid variable."
     exit 1
 }
@@ -76,31 +80,23 @@ if (-not $nsExists) {
     }
 }
 
-# ── Build and run the kubectl command ─────────────────────────────────────────
-$kubectlArgs = @(
-    "create", "secret", "generic", $SecretName,
-    "-n", $Namespace,
-    "--save-config",
-    "--dry-run=client",   # renders the YAML only
-    "-o", "yaml"
-) + $literals
-
+# ── Apply the Secret ──────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "Creating/updating Secret '$SecretName' in namespace '$Namespace'..." -ForegroundColor Cyan
 
-if ($DryRun) {
-    Write-Host "[DRY-RUN] Would have run:" -ForegroundColor Yellow
-    $masked = $kubectlArgs | ForEach-Object { $_ -replace '^(--from-literal=[^=]+)=.*$', '$1=***' }
-    Write-Host "  kubectl $($masked -join ' ')" -ForegroundColor DarkGray
-} else {
-    # Renders the YAML and pipes it to kubectl apply (idempotent)
-    $yaml = kubectl @kubectlArgs
-    if ($LASTEXITCODE -ne 0) {
-        Write-Error "Could not render the Secret."
-        exit 1
-    }
+# Sent on stdin: as arguments the values would show up in the process list.
+$manifest = [ordered]@{
+    apiVersion = "v1"
+    kind       = "Secret"
+    metadata   = [ordered]@{ name = $SecretName; namespace = $Namespace }
+    type       = "Opaque"
+    data       = $data
+} | ConvertTo-Json -Depth 3
 
-    $yaml | kubectl apply -f -
+if ($DryRun) {
+    Write-Host "[DRY-RUN] Would apply Secret '$SecretName' with keys: $($data.Keys -join ', ')" -ForegroundColor Yellow
+} else {
+    $manifest | kubectl apply -f -
     if ($LASTEXITCODE -ne 0) {
         Write-Error "Could not apply the Secret."
         exit 1
