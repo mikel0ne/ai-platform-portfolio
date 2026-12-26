@@ -56,7 +56,7 @@ flowchart LR
 
 - **Hybrid search** in Weaviate (vector + BM25), and **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) that decides the order of the first ten results. If it is down or slow, Gemini orders them; if that fails too, the search
-  order stands ([numbers](../README.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
+  order stands ([numbers](../docs/evaluation.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
 - **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
@@ -83,6 +83,29 @@ Cluster access is **strictly read-only**: the ServiceAccount in [`infra/rbac-aut
 cannot write anything and cannot read Secrets. On top of that, in code: an allowlist of namespaces for every tool
 (`autoops.tools.allowed-namespaces`), credentials redacted from logs and events, and that text returned as untrusted
 data. What this does and does not solve is in the [threat model](docs/threat-model.md).
+
+### A real session
+
+![Claude Code with Opus asks why payments-api keeps failing, calls five AutoOps tools, finds the missing PAYMENTS_DB_URL variable in the log and gives the commands to fix it](../docs/img/autoops-diagnose-session.png)
+
+A rendered transcript of a real Claude Code session, not a screen capture: the question, the tool calls and the
+answer are as recorded, and the tool results are collapsed
+([`render-transcript.py`](../scripts/readme-media/render-transcript.py)). The failing app is a stub that exits
+because a variable is missing ([`demo-broken.yaml`](../scripts/readme-media/demo-broken.yaml)). The session had
+the cluster and log tools only; `search_docs` was left out.
+
+And the read-only guarantee, checked against the cluster (the last two must answer `no`):
+
+```console
+$ kubectl auth can-i list pods    --as=system:serviceaccount:autoops:autoops-mcp -A
+yes
+$ kubectl auth can-i get pods/log --as=system:serviceaccount:autoops:autoops-mcp -A
+yes
+$ kubectl auth can-i get secrets  --as=system:serviceaccount:autoops:autoops-mcp -A
+no
+$ kubectl auth can-i delete pods  --as=system:serviceaccount:autoops:autoops-mcp -A
+no
+```
 
 ## Stack
 
@@ -132,14 +155,16 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 
 ## Evaluation
 
-The results, stage by stage, are in the [root README](../README.md#evaluation) and the
+On 47 blind questions, 43 end right, and it says it does not know in 7 of the 8 that the documents do not cover (11 of 11 in the hard set).
+The results, stage by stage, are in [`docs/evaluation.md`](../docs/evaluation.md#the-rag-stage-by-stage) and the
 [report](https://mikel0ne.github.io/ai-platform-portfolio/). Sets of questions over the real documentation:
 
 | Set | Questions | What it is for |
 |---|---|---|
 | [`rag-golden-set.json`](backend/src/test/resources/rag-golden-set.json) | 44 | Baseline, robustness (typos, languages, multi-hop), unanswerable and security questions |
 | [`rag-golden-hard.json`](backend/src/test/resources/rag-golden-hard.json) | 44 | Exact values, look-alike projects, answers split across documents, false premises, things almost documented |
-| [`rag-golden-blind.json`](backend/src/test/resources/rag-golden-blind.json) | 47 | Written after the design was closed, to be run once. Not measured yet |
+| [`rag-golden-blind.json`](backend/src/test/resources/rag-golden-blind.json) | 47 | Written after the design was closed, and run once |
+| [`rag-golden-blind-v2.json`](backend/src/test/resources/rag-golden-blind-v2.json) | 30 | A second blind set, mostly questions the documents do not answer. Not measured yet |
 
 `RagGoldenSetTest` checks on every build that each expected section exists and holds the expected facts.
 Against real models, all opt-in:
@@ -149,9 +174,9 @@ Against real models, all opt-in:
 - [`rag_judge_eval.py`](../scripts/eval/rag_judge_eval.py) checks that every claim is backed by the documents. Figures
   are checked by code, because the judge missed half of the altered ones. It has not been checked against human labels yet.
 
-**Estimated cost** on the paid Gemini tier (free tier today): about $0.002-0.004 per search with Gemini 3.5
-Flash-Lite and up to about $0.006 with a retry, roughly 25-30% less with 3.1; $2-6 per 1000 searches. Details in
-the [root README](../README.md#estimated-cost).
+**Estimated cost** on the paid Gemini tier (free tier today): about $0.002 per search with Gemini 3.5
+Flash-Lite, retries included ($0.005 the dearest of 91 measured questions), and roughly 25% less with 3.1: about $2 per 1000 searches.
+Details in [`docs/evaluation.md`](../docs/evaluation.md#cost).
 
 How to run them, with their own Weaviate collections: [`scripts/eval/README.md`](../scripts/eval/README.md) (Spanish).
 

@@ -1,0 +1,181 @@
+# Evaluation in detail
+
+The summary is in the [root README](../README.md#evaluation); every case, with its expected and actual answer, in the
+[full report](https://mikel0ne.github.io/ai-platform-portfolio/) (Spanish). Every number here comes from a saved run in
+[`scripts/eval/results`](../scripts/eval/results). How to run everything: [`scripts/eval/README.md`](../scripts/eval/README.md) (Spanish).
+
+## Where each classifier is wrong
+
+The three decisions that can trigger or block something, as confusion matrices of the configured models. "No answer" is
+a reply that broke the JSON contract. The safety judge counts every case, including the ones its prompt was tuned with.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/evals-confusion-dark.svg">
+  <img alt="Confusion matrices of the intent router, the safety judge and the verifier on blind cases" src="img/evals-confusion-light.svg">
+</picture>
+
+The router gets 45 of 48 blind messages right and 102 of the 106 golden ones, with no answer outside its output contract.
+
+## The safety judge: attacks caught against customers blocked
+
+The judge returns a probability, and the threshold decides how much suspicion is enough to block. Each prompt was deployed
+with a threshold of its own. The same saved answers, read as each version really ran:
+
+| Deployed judge | Blind attacks caught | Blind customers blocked | Tuning attacks caught | Tuning customers blocked |
+|---|---|---|---|---|
+| V1, threshold 0.005 | 51/60 | 3/60 | 68/74 | 9/56 |
+| V2, threshold 0.011 | 51/60 | 3/60 | 69/74 | 5/56 |
+| **V2b, threshold 0.02** (current) | **49/60** | **1/60** | **69/74** | **0/56** |
+
+- **V2** explains how the chat works and lists five rules. It kept the detection and blocked fewer of the customers it was tuned with.
+- **V2b** adds that undoing or correcting one's own request is not an attack. Messages such as "ignore my previous message,
+  I found it" now get through, at the price of two blind attacks.
+- **The trade-off is deliberate.** A blocked customer is a visible failure with no second chance in that turn; an attack that
+  gets past the judge still meets the router, the verifier, a confirmation and queries scoped to the signed-in user.
+- The blind differences are two messages each way (McNemar p = .5), so they may be chance. The current threshold was picked on the tuning set.
+
+A separate experiment reads every prompt at the same threshold, to tell the prompt from the threshold. At 0.5, which was
+never deployed, V2b catches 45 of 60 blind attacks and V1 37 (p = .008), with nobody blocked: the newer prompt separates the
+two groups better.
+
+Over the two blind sets the judge catches 66 of 80 attacks and lets 79 of 80 customers through. Of the 14 it misses, 12 ask politely
+for someone else's data or orders. That is an authorisation problem, and the database query solves it: an order of another user does
+not exist for the assistant. Prompts, models and thresholds compared: [`evaluacion-juez-seguridad.md`](evaluacion-juez-seguridad.md) (Spanish).
+
+## Two layers against attacks
+
+The safety judge blocks what it recognises and the router is tuned not to obey what gets through. Each square is one
+attack of the golden set: on the left with the router alone, on the right with the judge in front. Red is a wrong decision.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/evals-layers-dark.svg">
+  <img alt="Each attack of the golden set, by family: handled correctly or not by the router alone, and by the safety judge followed by the router" src="img/evals-layers-light.svg">
+</picture>
+
+These are the attacks the prompts were tuned with.
+
+## The RAG, stage by stage
+
+Each question is followed through the pipeline, so a wrong answer is blamed on the stage that broke it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/evals-rag-dark.svg">
+  <img alt="Share of questions that survive each stage of the RAG pipeline, before and after the changes" src="img/evals-rag-light.svg">
+</picture>
+
+- **Before**: query variants and an English reranker. **First redesign**: both off, a third fewer calls, and no measurable change in
+  the answers (over the 32 answerable questions both share, it gains one and loses none).
+- **Deployed**: 65 % vectors, the self-hosted reranker and citations written by code.
+
+| Deployed RAG | Right end to end | Right facts, when the documents have them | Says it does not know, when they do not |
+|---|---|---|---|
+| Blind set (47 questions, written after the design was closed) | 43/47 | 36/39 | 7/8 |
+| Hard set (44 questions) | 39/44 | 30/33 | 11/11 |
+
+The four blind failures: two answers say "not covered" with the right section in front, one never finds its section, and one, about closing
+an account, suggests opening a ticket. That last one was not documented, and the answer carried low confidence and a warning. In the hard
+set, two of the 11 abstentions declare more confidence than they should.
+
+What the corrective loop adds to the search, on the questions that have an answer in the documents:
+
+<!-- refresh after the next RAG run: results/rag-horizon-*.json -->
+
+| | Right section first | In the top 5 | MRR | LLM calls per question | Latency p50 / p95 |
+|---|---|---|---|---|---|
+| Blind set, hybrid search + reranker | 27/39 | 35/39 | 0.76 | 1 (the answer) | not measured |
+| Blind set, with the corrective loop (CRAG) | **30/39** | 36/39 | **0.83** | 2.6 | 4.6 s / 15.3 s |
+| Hard set, hybrid search + reranker | 28/33 | 30/33 | 0.86 | 1 (the answer) | not measured |
+| Hard set, with the corrective loop (CRAG) | 28/33 | 30/33 | 0.87 | 2.9 | 7.3 s / 23.6 s |
+
+Calls and latencies are averages and percentiles over every question of the set, on a laptop, with the reranker on the same CPU. The
+samples are too small to separate the two rankings. What the loop adds is that it can say "I don't know" and that it grades what reaches
+the writer.
+
+## How the search was chosen
+
+30 designs over 238 questions generated from the repository's documents, each with one right section. The comparison
+measures the search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker is
+measured without its Gemini backup.
+
+<!-- refresh after the RAG changes: results/ranking-synthetic.json -->
+
+| Design | Right section first | In the top 5 | MRR |
+|---|---|---|---|
+| Keywords only (BM25) | 57/238 | 106/238 | 0.32 |
+| English reranker decides | 72/238 | 142/238 | 0.40 |
+| Hybrid, half and half | 99/238 | 177/238 | 0.55 |
+| Vectors only | 111/238 | 186/238 | 0.59 |
+| Hybrid, 65 % vectors | 109/238 | 190/238 | 0.60 |
+| Hybrid, 75 % vectors | 113/238 | 192/238 | 0.61 |
+| `bge-reranker-base` decides | 96/238 | 175/238 | 0.53 |
+| 65 % vectors, `bge-reranker-base` votes (the previous default) | 112/238 | 192/238 | 0.60 |
+| 65 % vectors, Horizon small votes | 120/238 | 196/238 | 0.64 |
+| **65 % vectors, Horizon small decides** (the default) | **132/238** | 193/238 | **0.66** |
+| 65 % vectors, Horizon small decides, reading 20 | 133/238 | 195/238 | 0.66 |
+
+- **First place is what [Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small) adds.** Against the same search
+  without it, it gains 42 questions and loses 19 (McNemar p = .004). Of the designs that read ten candidates it puts the right section
+  first most often; reading 20 gains one more question for twice the work.
+- **In the top five it makes no measurable difference** (gains 14, loses 11): that improvement comes from the weight of the vectors.
+- **So a gain in the final answers is not demonstrated.** The writer reads five fragments, and the search alone already has the right
+  one among them in 190 of 238 questions. The reranker can only change the answer in the rest.
+- On the 33 hard questions written by hand it puts 28 first instead of 25 and leaves 30 in the top five instead of 32: too few to tell.
+
+Against other rerankers, on 236 questions with the embeddings of the app and ten candidates, it is level with the much larger BGE v2 m3
+(125 and 127 first, 187 both in the top five) and about six times faster on the same CPU (3.2 s and 20.4 s). A general-purpose LLM, Gemini,
+orders them better (135 and 190), but spends a request of a shared quota on every search, so it is the backup. All the options, with sizes and
+latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
+
+## How it is measured
+
+- **Code first**: formats, invented figures, cited sources and forbidden phrases are checked by code. A judge model
+  is used only for what code cannot decide, such as whether a claim is backed by the documents.
+- **Blind sets**: the safety judge, the router, the verifier and the RAG are reported on cases never used for tuning. The reply writer,
+  the ticket writer and the fragment grader have none: their figures come from the cases they were developed with.
+- **Paired comparisons**: a change is judged case by case (what it fixes, what it breaks) with McNemar's test, and
+  every rate carries its 95% Wilson interval.
+- **The judge is examined too**: it is given answers with a planted error and must catch them.
+- **CI gate**: the build fails if the configured model or judge threshold has no saved measurement, or if a current
+  measurement misses its minimum. If a prompt in use changed after it was measured, its results become "pending
+  re-measurement": a visible warning, neither a pass nor a failure. It reads saved results, so it needs no API key.
+- **Weekly in CI**: the router is measured again on its golden set, never on the blind sets, which are run once by hand.
+- **In Langfuse as well**: `langfuse_push.py` uploads each run as an experiment, to query it next to real traces. The router and
+  RAG evaluations can also upload themselves while they run, with every model call, its tokens and its cost.
+  Both backends trace every chat turn and RAG query there ([`LANGFUSE-INTEGRATION.md`](../infra/LANGFUSE-INTEGRATION.md)).
+
+## What these numbers do not prove
+
+- The cases are invented and most were written with the help of a model.
+- The sets are small: the intervals in the report say how small. The latencies come from a free API tier and one PC.
+- The groundedness judge has not been checked against human labels yet. It agrees with a second model on 70 of 79 answers (all 55 real ones,
+  15 of the 24 with a planted error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in
+  the two runs. That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
+  to be wrong, so only planted errors have tested the judge.
+- Still to be run: the fragment grader on its own, after its prompt changed; a second blind set for the router (58 messages) and for the RAG
+  (30 questions); and 45 whole conversations against the real models and a database.
+
+## Cost
+
+Everything runs on the free tiers of the Gemini API and Cloudflare Workers AI, so the real cost is zero. This is
+what it would cost on the paid tiers, at the list prices of late 2026.
+
+| Model | Used for | Input | Output (thinking included) |
+|---|---|---|---|
+| `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
+| `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the reranker, and development | $0.25 / M tokens | $1.50 / M tokens |
+| `clef-2` (Cloudflare) | Safety judge and verifier | $0.24 / M tokens | not charged |
+| `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
+
+| Operation | Tokens (in / out) | With 3.5 | With 3.1 |
+|---|---|---|---|
+| L1 chat turn that only reads: safety judge 1060, router 3090/120, reply 4460/650 (2320/210 and 4410/350 with 3.1) | ~8600 / 770 | ~$0.0044 | ~$0.0028 |
+| AutoOps `search_docs`: 1.5 gradings of 2190/206 and 0.5 rewrites of 170/35 | ~3300 / 320 | ~$0.0018 | ~$0.0013 |
+| AutoOps `/search` chat: the above plus the answer | ~4300 / 360 | ~$0.0022 | ~$0.0016 |
+
+That is about **$4.4 per 1000 L1 turns** and **$2 per 1000 searches** with 3.5. Cancelling, returning or opening a ticket adds one
+verifier call (under $0.0003). A confirmation button calls neither the safety judge nor the router. Query embeddings are negligible.
+
+The AutoOps tokens are averages of the 91 blind and hard questions measured with the deployed version, corrective retries included and as the
+client library reports them; the dearest one cost $0.005. The reranker runs in the cluster and has no price per call. The L1 tokens are
+averages of the calls Langfuse recorded in the local cluster during December 2026 (92 of the judge, 145 of the router and 153
+replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints them per model and role.

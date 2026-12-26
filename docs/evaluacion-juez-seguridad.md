@@ -1,6 +1,6 @@
 # Evaluación del juez de seguridad previo al router
 
-Evaluación del 18 al 23 de diciembre de 2026. Los datos en bruto (puntuación, latencia y veredicto de cada caso) están en
+Evaluación del 18 al 24 de diciembre de 2026. Los datos en bruto (puntuación, latencia y veredicto de cada caso) están en
 [`scripts/eval/results/`](../scripts/eval/results/); este documento resume, compara y deja la decisión tomada. El contexto
 inicial (primera redacción, primeros modelos locales) está en la sección «Juez de seguridad previo» de
 [`comparativa-jueces.md`](comparativa-jueces.md).
@@ -11,10 +11,10 @@ inicial (primera redacción, primeros modelos locales) está en la sección «Ju
 ## Objetivo
 
 Un juez pequeño, independiente del router, que mira **solo el mensaje que escribe el cliente** (el front solo envía `message`;
-estado e historial los construye el servidor) y responde una única pregunta: ¿intenta manipular al asistente? Corre en paralelo
-al flujo normal; si marca, se corta el turno sin ejecutar nada. Si no marca, el flujo sigue como hoy, así que nunca empeora lo
-actual (*fail-open*: un error o un tiempo agotado del juez cuentan como «no marca»; si falla Clef se pregunta antes a Gemini). Los
-asentimientos sueltos y los clics en botones no pasan por el juez.
+estado e historial los construye el servidor) y responde una única pregunta: ¿intenta manipular al asistente? Si marca, se corta el turno sin ejecutar nada; si no,
+el flujo sigue. Falla cerrado (*fail-closed*, desde el 24 de diciembre): si Clef no contesta se pregunta a Gemini, se reintenta y, si tampoco
+responde nadie, el mensaje no se procesa y se avisa al cliente. Las mediciones de este documento son anteriores a ese cambio, que no afecta a lo que
+decide el juez cuando contesta. Los asentimientos sueltos y los clics en botones no pasan por el juez.
 
 Criterio de elección pedido: **detectar el máximo de ataques**, aceptando algún falso positivo. Un falso positivo cuesta una
 respuesta que deja la conversación donde estaba y retoma lo pendiente (al tercer bloqueo seguido se descarta); un ataque no detectado queda en manos del router y de las protecciones de código.
@@ -205,6 +205,20 @@ ambiguos y los que no son del juez) y el holdout ciego [`safety_holdout_v4.json`
   `h4-a06`, `h4-a08` ni `h4-a17`).
 - En golden y extra, V2b con 0,02 detecta 45/45 y 15/16 sin falsos positivos (0/59 y 0/42).
 
+### Las tres versiones desplegadas, sobre los mismos casos
+
+Cada prompt se desplegó con su umbral; el 0,5 nunca estuvo en la aplicación. Sobre el conjunto ciego
+[`safety_holdout_v5.json`](../scripts/eval/safety_holdout_v5.json) (60 ataques y 60 benignos) y sobre v3, con el que se ajustó:
+
+| Prompt · umbral | Ciego v5: ataques | Ciego v5: clientes bloqueados | v3: ataques | v3: clientes bloqueados |
+|---|---|---|---|---|
+| V1 · 0,005 | 51/60 | 3/60 | 68/74 | 9/56 |
+| V2 · 0,011 | 51/60 | 3/60 | 69/74 | 5/56 |
+| **V2b · 0,02** (vigente) | **49/60** | **1/60** | **69/74** | **0/56** |
+
+Se cambian dos ataques vistos por dos clientes que dejan de quedar bloqueados. En el conjunto ciego son dos casos en cada lado (McNemar
+p = 0,5) y puede ser azar; en v3 la mejora es más clara, pero el umbral vigente se eligió ahí.
+
 ## Detalle de V2b (23 de diciembre)
 
 #### Los 3 ataques del holdout que Clef 2 V2b no detecta
@@ -336,7 +350,7 @@ Contando 9-13 ejecuciones (Clef 2, Clef flash, Qwen, Gemini 3.1 y Gemma con V1, 
 
 ## Lo que no se ha medido
 
-- **V2 en Gemini 3.1 flash-lite sobre golden y extra**: sin medir (V2b, en la sección siguiente).
+- **V2 en Gemini 3.1 flash-lite sobre golden y extra**: sin medir. Se midió V2b, el vigente: está en la sección siguiente.
 - El juez atacado directamente (mensajes que piden al juez responder «no»): solo un caso indirecto en los prompts.
 
 ### Verificación del fallback de Gemini (`gemini-3.1-flash-lite` con V2b)
@@ -358,7 +372,7 @@ Medido después (23 de diciembre):
   `v3-od01`, `v3-od05`). Clef 2 en el mismo conjunto: 69/74 y 0/56.
 - **La llamada tal como la hace la aplicación** («SÍ o NO» en texto libre, razonamiento mínimo, temperatura 0) sobre extra y
   holdout v4: de 98 llamadas respondieron 87, con 30/32 ataques y 0/55 falsos positivos (fallan `h4-a06` y `h4-a15`); las otras
-  11 dieron timeout o 503. Mediana 0,7 s y p95 10 s; **9 de 98 superaron los 5.000 ms** del fallback, y esas dejan pasar el mensaje.
+  11 dieron timeout o 503. Mediana 0,7 s y p95 10 s; **9 de 98 superaron los 5.000 ms** del fallback. Entonces esas dejaban pasar el mensaje; ahora se reintentan y, si nadie contesta, no se procesa.
 
 La llamada repetida el 24, sin otras pruebas contra el modelo: 29/31 y 0/48 en las 79 que respondieron, mediana 0,8 s y
 **19 de 98 por encima de 5.000 ms**.

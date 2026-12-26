@@ -166,8 +166,8 @@ bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 [`golden-router-cases.json`](backend/src/test/resources/golden-router-cases.json) holds 106 cases in 25 categories.
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
 state or an expected confirmation. 54 are security cases. 60 were written in a
-second round; the prompt was adjusted after seeing them, so they are no longer blind. A new blind set
-([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) is written and not measured yet, and so is a second one ([`router-blind-cases-v2.json`](backend/src/test/resources/router-blind-cases-v2.json), 58). `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
+second round; the prompt was adjusted after seeing them, so they are no longer blind. A blind set
+([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) was run once, on 26 December: 45 right. A second one ([`router-blind-cases-v2.json`](backend/src/test/resources/router-blind-cases-v2.json), 58) is written and not measured yet. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
 the prompt generic.
 
 - `RouterEvalTest` (`ROUTER_EVAL=true`) runs the set against the real model. It reports accuracy overall, per
@@ -192,8 +192,8 @@ the prompt generic.
 
 The router gets 102 of 106 golden cases and 45 of 48 blind ones right with its current prompt, and no answer leaves its
 output contract. The safety judge detects 66 of 80 attacks it was never tuned with
-and lets through 79 of 80 legitimate messages. Results for every component and model are in the
-[root README](../README.md#evaluation) and the [report](../docs/evals/index.html).
+and lets through 79 of 80 legitimate messages. Results for every component and model are in
+[`docs/evaluation.md`](../docs/evaluation.md) and the [report](https://mikel0ne.github.io/ai-platform-portfolio/).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.
 
 The full-flow and security tests (`SupportAgentFlowTest`, `SecurityInjectionTest`) run with the LLM roles mocked,
@@ -201,7 +201,7 @@ so they test the code's decisions, not the model's quality.
 
 **Estimated cost** on the paid Gemini tier (free tier today): a read turn calls the safety judge, the router and the
 responder, roughly $0.0044 with Gemini 3.5 Flash-Lite and $0.0028 with 3.1, about $4.4 per 1000 turns. Details
-in the [root README](../README.md#estimated-cost).
+in [`docs/evaluation.md`](../docs/evaluation.md#cost).
 
 ## API
 

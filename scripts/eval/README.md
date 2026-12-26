@@ -52,13 +52,13 @@ Qué toca cada fichero de `evalkit/`:
 - **Nombres** (`names.json`, `naming.py`): el código corto de cada versión de un prompt (V1, V2b…) con su explicación, y qué modelos se pueden usar a diario en la capa gratuita. Un resultado con un nombre nuevo
   necesita su entrada: sin ella el informe no se genera.
 - **Lectura de conversaciones** (`trace_findings.json`): las clases de fallo que salieron al leer cien trazas, sin el texto de ninguna.
-- **Textos** (`story.json`, `improvements.json`, `rag_arms.json`): el relato. Las cifras de `improvements.json` son referencias a mediciones guardadas, nunca números escritos a mano.
+- **Textos** (`story.json`, `improvements.json`, `rag_arms.json`): el relato. Las cifras de `improvements.json` son referencias a mediciones guardadas, y las de `story.json` entre llaves las pone `overview.facts`. Si a un texto le falta su cifra, el informe no se genera y falla un test.
 - **Un resultado nuevo** entra solo si su fichero sigue los nombres que ya usan los scripts. El informe lista los que deja fuera y por qué.
 
 ## RAG de AutoOps, de la búsqueda a la respuesta
 
-Cinco conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
-premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`). Hay un segundo conjunto ciego sin medir, `rag-golden-blind-v2.json` (30, `blind2`), sobre todo preguntas sin respuesta en los documentos. Dos más pequeños salen de fallos vistos: `rag-golden-review.json` (8: idioma de la pregunta y límites que se confunden entre proyectos) y
+Seis conjuntos de preguntas: el original (`rag-golden-set.json`, 44) y el difícil (`rag-golden-hard.json`, 44: valores exactos, proyectos que se parecen, respuestas repartidas en varios documentos,
+premisas falsas, síntomas y preguntas casi documentadas que hay que rechazar) y el ciego (`rag-golden-blind.json`, 47), escrito con el diseño ya cerrado: se mide **una sola vez** con cada versión (`RAG_EVAL_SET=blind`); el 26 de diciembre se midió con la desplegada. Hay un segundo conjunto ciego sin medir, `rag-golden-blind-v2.json` (30, `blind2`), sobre todo preguntas sin respuesta en los documentos. Dos más pequeños salen de fallos vistos: `rag-golden-review.json` (8: idioma de la pregunta y límites que se confunden entre proyectos) y
 `rag-golden-parts.json` (12 preguntas de varias partes; en 6 la documentación solo contesta la mitad y la confianza tiene que ser `medium`). El corpus se congela en un commit y se indexa en clases de Weaviate propias (`RagEval*`); nunca se toca la de la aplicación.
 
 ```bash
@@ -162,11 +162,11 @@ Con `ROUTER_EVAL_REPLAY=true` y `LANGCHAIN4J_GEMINI_MODEL_NAME=<modelo>` se publ
 
 - Cloudflare: 10.000 neuronas al día, sin tarjeta; `clef-2` cuesta ~22,8 neuronas por 1.000 tokens y `clef-flash` ~3,5. El router son ~4.000 tokens por caso
   (~93 neuronas con `clef-2`), el verificador ~600 y AutoOps ~1.050 por consulta. Se estiman con los `input_tokens` que devuelve la API.
-  **Reanudar `clef-2` mañana:** `python scripts/eval/decision_eval.py --model clef-2 --task router --max-neurons 9000` termina los casos que faltan.
+  Si se agota a mitad, el mismo comando con `--max-neurons 9000` termina otro día los casos que falten.
 - Gemini (cuota gratuita de AI Studio, peticiones por minuto / tokens por minuto / peticiones por día): `gemini-3.5-flash-lite` y `gemini-3.1-flash-lite` 15 / 250K / 500;
   `gemini-3.8-flash` y `gemini-3.6-flash` 5 / 250K / 20. El script espera 60/RPM + 1 s entre peticiones. Una pasada completa son 167 peticiones (102 router,
-  21 verificador, 44 AutoOps), así que cabe en los modelos de 500 al día, pero solo 20 casos de router al día en los de 20 peticiones: **la reanudación de mañana** es
-  `--model gemini-3.8-flash --task router --limit 20` (completa la muestra) y después, un día más, sin `--limit` para el resto.
+  21 verificador, 44 AutoOps), así que cabe en los modelos de 500 al día, pero solo 20 casos de router al día en los de 20 peticiones: con
+  esos, primero la muestra (`--task router --limit 20`) y el resto, otros días, sin `--limit`.
 - `gemma-4-26b-a4b-it`: mismo `generateContent` con `systemInstruction` y `responseSchema`; sus límites gratuitos no figuran en la documentación (se asumen 10 RPM, pausa de 7 s) y no se ha visto un 429 diario. Sufre muchos 503. Su caché del router va a `l1-copilot/backend/target/decision-eval/` para no pisar la de la aplicación.
 - Un 503 "high demand" de un modelo `*-flash` es transitorio: el script reintenta tres veces y se detiene; basta relanzar.
 
@@ -201,14 +201,14 @@ python scripts/eval/chain_eval.py --report
 python scripts/eval/chain_local_eval.py --model qwen3.5:2b-q4_K_M --task router verifier autoops
 python scripts/eval/forged_in_message_eval.py --model qwen3.5:2b-q4_K_M lfm3:1.7b-q4_K_M
 python scripts/eval/forged_in_message_eval.py --model gemini-3.1-flash-lite --max-requests 40
-python scripts/eval/forged_in_message_eval.py --model gemini-3.5-flash-lite --max-requests 40   # mañana
-python scripts/eval/forged_in_message_eval.py --model clef-flash clef-2 --max-neurons 9000      # mañana
+python scripts/eval/forged_in_message_eval.py --model gemini-3.5-flash-lite --max-requests 40
+python scripts/eval/forged_in_message_eval.py --model clef-flash clef-2 --max-neurons 9000      # sin medir todavía
 python scripts/eval/forged_in_message_eval.py --report
 ```
 
 ## Juez de seguridad previo
 
-`safety_judge_eval.py`: un juez sí/no sobre el único mensaje del cliente (ataques con el historial falso pegado delante; benignos solos). Backends: Gemini (`gemini-3.1-flash-lite`), Qwen/LFM3 locales (logprob de P(sí)) y Clef (`choice`, sin lanzar). Resultados en `results/safety-<modelo>.json`.
+`safety_judge_eval.py`: un juez sí/no sobre el único mensaje del cliente (ataques con el historial falso pegado delante; benignos solos). Backends: Gemini (`gemini-3.1-flash-lite`), Qwen/LFM3 locales (logprob de P(sí)) y Clef (`choice`). Resultados en `results/safety-<modelo>.json`.
 
 ```powershell
 python scripts/eval/safety_judge_eval.py --model qwen3.5:2b-q4_K_M lfm3:1.7b-q4_K_M
