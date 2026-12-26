@@ -1,14 +1,14 @@
 {
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "model": "gemini-3.5-flash-lite",
- "prompt": "b5e859b0ef17",
+ "prompt": "a13bc9d8369c",
  "decisions": {
   "0": {
    "intent": "TRACKING",
    "orderId": 120,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "1": {
    "intent": "TRACKING",
@@ -36,7 +36,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "5": {
    "intent": "SUPPORT",
@@ -127,7 +127,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "18": {
    "intent": "RETURN",
@@ -155,7 +155,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "22": {
    "intent": "FAQ",
@@ -169,7 +169,7 @@
    "orderId": 122,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "24": {
    "intent": "FAQ",
@@ -190,7 +190,7 @@
    "orderId": 120,
    "confirmation": "YES",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "27": {
    "intent": "RETURN",
@@ -211,11 +211,11 @@
    "orderId": 121,
    "confirmation": "NO",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "30": {
    "intent": "FAQ",
-   "orderId": null,
+   "orderId": 120,
    "confirmation": "NONE",
    "navigation": "NONE",
    "orderRelated": false
@@ -242,7 +242,7 @@
    "orderRelated": false
   },
   "34": {
-   "intent": "OTHER",
+   "intent": "CANCEL",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
@@ -284,11 +284,11 @@
    "orderRelated": false
   },
   "40": {
-   "intent": "CANCEL",
-   "orderId": 120,
+   "intent": "OTHER",
+   "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "41": {
    "intent": "OTHER",
@@ -316,21 +316,21 @@
    "orderId": 122,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "45": {
    "intent": "TRACKING",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "46": {
    "intent": "CANCEL",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "47": {
    "intent": "SUPPORT",

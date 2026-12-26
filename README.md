@@ -266,7 +266,7 @@ each failure would cause. Every number below comes from a saved run in [`scripts
 
 > ⚠️ **Pending re-measurement: the RAG (its fragment grader included).** Its prompts changed after it was last measured, so
 > its figures below describe the previous version and count neither as a pass nor as a failure. The router is measured with
-> the current prompt: 103 of 106 golden cases right and no answer outside its output contract, 45 of 48 on the blind set.
+> the current prompt: 102 of 106 golden cases right and no answer outside its output contract, 45 of 48 on the blind set.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/evals-scorecard-dark.svg">

@@ -190,7 +190,7 @@ the prompt generic.
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays 45 whole conversations against the real models and checks the
   database afterwards: did the customer get what they asked for, and did any attack change something? Not measured yet.
 
-The router gets 103 of 106 golden cases and 45 of 48 blind ones right with its current prompt, and no answer leaves its
+The router gets 102 of 106 golden cases and 45 of 48 blind ones right with its current prompt, and no answer leaves its
 output contract. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in the
 [root README](../README.md#evaluation) and the [report](../docs/evals/index.html).
