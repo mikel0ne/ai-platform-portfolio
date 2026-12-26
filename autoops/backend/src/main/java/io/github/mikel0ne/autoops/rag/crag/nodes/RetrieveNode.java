@@ -21,6 +21,6 @@ public class RetrieveNode implements NodeAction<CragState> {
         List<DocChunk> fresh = retriever.candidates(state.currentQuery(), pool);
         List<DocChunk> merged = RrfFusion.merge(List.of(state.candidates(), fresh)).stream().limit(pool).toList();
         // The rewritten query only searches: relevance is still to what the user asked.
-        return Map.of("candidates", rerankCandidates > 0 ? retriever.rerank(state.query(), merged, state.k()) : merged);
+        return Map.of(CragState.CANDIDATES, rerankCandidates > 0 ? retriever.rerank(state.query(), merged, state.k()) : merged);
     }
 }

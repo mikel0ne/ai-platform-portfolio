@@ -28,9 +28,9 @@ public class RewriteNode implements NodeAction<CragState> {
         String rewritten = rewrite(prompt, state.currentQuery());
         int widenedK = Math.min(state.k() + kStep, kMax);
         return Map.of(
-                "currentQuery", rewritten,
-                "k", widenedK,
-                "iterations", state.iterations() + 1);
+                CragState.CURRENT_QUERY, rewritten,
+                CragState.K, widenedK,
+                CragState.ITERATIONS, state.iterations() + 1);
     }
 
     private String rewrite(String prompt, String current) {

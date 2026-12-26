@@ -38,7 +38,7 @@ public class ExpandNode implements NodeAction<CragState> {
         for (List<DocChunk> group : bySection.values()) {
             output.addAll(expandGroup(group));
         }
-        return Map.of("candidates", DocChunkDedup.merge(List.of(), output));
+        return Map.of(CragState.CANDIDATES, DocChunkDedup.merge(List.of(), output));
     }
 
     private List<DocChunk> expandGroup(List<DocChunk> group) {

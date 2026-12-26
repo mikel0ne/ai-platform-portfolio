@@ -13,6 +13,6 @@ public class TopKNode implements NodeAction<CragState> {
     @Override
     public Map<String, Object> apply(CragState state) {
         List<DocChunk> trimmed = state.candidates().stream().limit(state.k()).toList();
-        return Map.of("candidates", trimmed, "rawCandidates", trimmed);
+        return Map.of(CragState.CANDIDATES, trimmed, CragState.RAW_CANDIDATES, trimmed);
     }
 }

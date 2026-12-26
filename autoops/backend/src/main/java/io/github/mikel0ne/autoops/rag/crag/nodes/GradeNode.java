@@ -32,9 +32,9 @@ public class GradeNode implements NodeAction<CragState> {
         double best = candidates.stream().mapToDouble(DocChunk::score).max().orElse(0.0);
 
         if (candidates.isEmpty()) {
-            return Map.of("bestScore", best, "sufficient", false,
-                    "candidates", List.of(),
-                    "coverage", List.of(Coverage.NOT_COVERED), "missingParts", List.of(state.query()));
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false,
+                    CragState.CANDIDATES, List.of(),
+                    CragState.COVERAGE, List.of(Coverage.NOT_COVERED), CragState.MISSING_PARTS, List.of(state.query()));
         }
 
         // Relevance is always judged by the LLM: a high hybrid/rerank score is not a reliable proxy for it.
@@ -44,14 +44,15 @@ public class GradeNode implements NodeAction<CragState> {
         } catch (LangChain4jException e) {
             log.warn("Grading model unavailable, returning the search results unjudged: {}", e.getClass().getSimpleName());
             List<DocChunk> found = state.judged() ? state.judgedCandidates() : candidates;
-            return Map.of("bestScore", best, "sufficient", false, "ungraded", true, "candidates", found,
-                    "coverage", state.judged() ? state.judgedCoverage() : List.of(Coverage.PARTIAL));
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.UNGRADED, true,
+                    CragState.CANDIDATES, found,
+                    CragState.COVERAGE, state.judged() ? state.judgedCoverage() : List.of(Coverage.PARTIAL));
         }
         // An answer that cannot be read says nothing about the documents, so it must not undo what an earlier round judged.
         if (result == GradeResult.UNGRADED && state.judged()) {
             boolean last = state.iterations() >= maxIterations;
-            return Map.of("bestScore", best, "sufficient", false,
-                    "candidates", last ? state.judgedCandidates() : candidates, "coverage", state.judgedCoverage());
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false,
+                    CragState.CANDIDATES, last ? state.judgedCandidates() : candidates, CragState.COVERAGE, state.judgedCoverage());
         }
         Map<Integer, ChunkVerdict> verdicts = new HashMap<>();
         nonNull(result.chunks()).forEach(c -> verdicts.putIfAbsent(c.index(), c.verdict()));
@@ -84,11 +85,11 @@ public class GradeNode implements NodeAction<CragState> {
         boolean terminal = sufficient || state.iterations() >= maxIterations;
         List<DocChunk> outputCandidates = terminal ? kept : candidates;
 
-        Map<String, Object> update = new HashMap<>(Map.of("bestScore", best, "sufficient", sufficient,
-                "candidates", outputCandidates, "coverage", coverage, "missingParts", missing));
+        Map<String, Object> update = new HashMap<>(Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, sufficient,
+                CragState.CANDIDATES, outputCandidates, CragState.COVERAGE, coverage, CragState.MISSING_PARTS, missing));
         if (result != GradeResult.UNGRADED) {
-            update.put("judgedCandidates", kept);
-            update.put("judgedCoverage", coverage);
+            update.put(CragState.JUDGED_CANDIDATES, kept);
+            update.put(CragState.JUDGED_COVERAGE, coverage);
         }
         return update;
     }

@@ -34,9 +34,9 @@ public class RagService {
     public RagResult search(String query, int k) {
         int effectiveK = k > 0 ? Math.min(k, props.kMax()) : props.k();
         Map<String, Object> input = new HashMap<>();
-        input.put("query", query);
-        input.put("currentQuery", query);
-        input.put("k", effectiveK);
+        input.put(CragState.QUERY, query);
+        input.put(CragState.CURRENT_QUERY, query);
+        input.put(CragState.K, effectiveK);
 
         CragState state = invokeGraph(input, query);
 

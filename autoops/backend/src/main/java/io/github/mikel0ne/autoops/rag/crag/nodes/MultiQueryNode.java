@@ -47,7 +47,7 @@ public class MultiQueryNode implements NodeAction<CragState> {
         int pool = Math.max(k, rerankCandidates);
         // The fan-out runs on the first pass only; retries use a single rewritten query to bound LLM cost.
         if (n <= 1) {
-            return Map.of("candidates", ranked(original, retriever.candidates(original, pool), k));
+            return Map.of(CragState.CANDIDATES, ranked(original, retriever.candidates(original, pool), k));
         }
 
         QueryVariants generated = generate(original, n - 1);
@@ -56,7 +56,7 @@ public class MultiQueryNode implements NodeAction<CragState> {
         searches.addAll(distinct(generated.variants(), original, n - 1));
 
         List<DocChunk> fused = RrfFusion.merge(searchAll(searches, pool)).stream().limit(pool).toList();
-        return Map.of("candidates", ranked(original, fused, k));
+        return Map.of(CragState.CANDIDATES, ranked(original, fused, k));
     }
 
     private List<DocChunk> ranked(String question, List<DocChunk> found, int k) {
