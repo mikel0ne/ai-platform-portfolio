@@ -242,10 +242,11 @@ it was tuned with, the gain is clearer: from 9 of 56 customers blocked to none, 
 [still meets](docs/evaluation.md#the-safety-judge-attacks-caught-against-customers-blocked) the router, the verifier, a confirmation and
 queries scoped to the signed-in user.
 
-**Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for. In the other six the
-assistant did not offer the expected next step: it asked for more detail before drafting a ticket, or assumed the order it was already talking
-about, and in one it answered about the mouse when asked to return the monitor. None of 20 attacks that the safety judge did not flag changed
-anything or got anyone else's data.
+**Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for in the first
+run. Three of the six failures were bugs, now fixed (one answered about the mouse when asked to return the monitor); the other three cases
+expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, the 22 customers recorded
+so far succeed; the other seven, and two attacks, are still to be repeated. None of the attacks that the safety judge did not flag changed anything
+or got anyone else's data.
 
 **Limits.** The cases are invented, the sets are small, and no person has checked the RAG's groundedness judge yet.
 

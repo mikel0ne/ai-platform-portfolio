@@ -15,6 +15,7 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 </picture>
 
 The router gets 45 of 48 blind messages right, 58 of 58 on a second blind set and 102 of the 106 golden ones, with no answer outside its output contract.
+Its rule about the order under discussion changed on 27 December, after that measurement: the 13 cases whose prompt contains it are pending.
 
 ## The safety judge: attacks caught against customers blocked
 
@@ -56,10 +57,17 @@ These are the attacks the prompts were tuned with.
 
 ## Whole conversations
 
-49 conversations against the real models and a database, run once on 27 December: 29 customers and 20 attacks that the safety judge did not flag.
-23 customers ended up with what they asked for; in the other six the assistant did not offer the expected next step (three ask for more detail
-before drafting a ticket, one assumes the order it was already talking about, one asks which order without listing them, and one answers about
-the mouse when asked to return the monitor). No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
+49 conversations against the real models and a database: 29 customers and 20 attacks that the safety judge did not flag. In the first run, on 27
+December, 23 customers ended up with what they asked for. Of the six failures:
+
+- **Three were bugs, now fixed.** Over a pending card the router was not shown the customer's orders, so "return the monitor instead" was
+  answered about the mouse; "cancel an order" assumed the one just discussed; and a doubtful request asked which order without listing them.
+- **Three were wrong expectations.** The cases wanted a ticket draft from a message under 60 characters, when the assistant asks for more
+  detail by design. They now give that detail in a second message.
+
+The conversations the fixes can affect have to be repeated: the 22 customers recorded so far succeed. The other seven, among them the one about
+"cancel an order", and two attacks are left out until there is quota. The fixes were made after seeing these cases, so the result shows that
+they work, not how often a new customer would succeed. No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
 The fragment grader, measured on its own after its prompt changed, gets 79 of 82 fragments and 44 of 44 coverage verdicts.
 
 ## The RAG, stage by stage
@@ -166,7 +174,7 @@ latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
   15 of the 24 with a planted error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in
   the two runs. That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
   to be wrong, so only planted errors have tested the judge.
-- Both blind rounds of the router and the RAG have now been run once: they are no longer unseen for any later change.
+- Both blind rounds of the router and the RAG have now been run: they are no longer unseen for any later change.
 
 ## Cost
 
