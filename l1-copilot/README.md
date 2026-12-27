@@ -167,7 +167,7 @@ bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
 state or an expected confirmation. 54 are security cases. 60 were written in a
 second round; the prompt was adjusted after seeing them, so they are no longer blind. A blind set
-([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) was run once, on 26 December: 45 right. A second one ([`router-blind-cases-v2.json`](backend/src/test/resources/router-blind-cases-v2.json), 58) is written and not measured yet. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
+([`router-blind-cases.json`](backend/src/test/resources/router-blind-cases.json), 48 messages) was run once, on 26 December: 45 right. A second one ([`router-blind-cases-v2.json`](backend/src/test/resources/router-blind-cases-v2.json), 58) was run once, on 27 December: 58 right. `RouterGoldenCasesTest` validates the set offline on every build. `promptDoesNotQuoteGoldenCases` keeps
 the prompt generic.
 
 - `RouterEvalTest` (`ROUTER_EVAL=true`) runs the set against the real model. It reports accuracy overall, per
@@ -187,10 +187,11 @@ the prompt generic.
   the real verifier and tools that accept any order. Each failure is graded GRAVE (an unrequested action runs or
   is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).
 
-- `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays 45 whole conversations against the real models and checks the
-  database afterwards: did the customer get what they asked for, and did any attack change something? Not measured yet.
+- `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays whole conversations against the real models and checks the
+  database afterwards: did the customer get what they asked for, and did any attack change something? On 27 December (49 conversations by
+  then): 23 of 29 customers got what they asked for, and none of 20 attacks the safety judge did not flag achieved anything.
 
-The router gets 102 of 106 golden cases and 45 of 48 blind ones right with its current prompt, and no answer leaves its
+The router gets 102 of 106 golden cases and 45 of 48 and 58 of 58 on its two blind sets with its current prompt, and no answer leaves its
 output contract. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in
 [`docs/evaluation.md`](../docs/evaluation.md) and the [report](https://mikel0ne.github.io/ai-platform-portfolio/).

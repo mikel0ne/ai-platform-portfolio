@@ -213,14 +213,15 @@ def safety_history(safety, config):
     return out
 
 
-def facts(suites, rag, gates, history):
+def facts(suites, rag, gates, history, talks=None):
     """Every figure the texts of story.json quote, taken from the data so that none is typed by hand."""
     by_id, out = {s["id"]: s for s in suites}, {}
     safety, router, blind, verifier = (deployed(by_id[k]) if k in by_id else None for k in ("safety", "router", "router-blind", "verifier-blind"))
+    second_router = deployed(by_id["router-blind2"]) if "router-blind2" in by_id else None
     if safety:
         figures = safety["stats"]["heldout"]
         out |= {"missed": figures["tpr"]["n"] - figures["tpr"]["hits"], "attacks": figures["tpr"]["n"]}
-    for name, r in (("router", router), ("routerBlind", blind), ("verifier", verifier)):
+    for name, r in (("router", router), ("routerBlind", blind), ("routerSecond", second_router), ("verifier", verifier)):
         if r:
             out |= {f"{name}Hits": r["stats"]["all"]["hits"], f"{name}N": r["stats"]["all"]["n"]}
     if history:
@@ -235,6 +236,11 @@ def facts(suites, rag, gates, history):
     if unseen:
         found, silent = unseen["stages"]["found"], unseen["abstention"]
         out |= {"ragOk": unseen["ok"]["hits"], "ragN": unseen["ok"]["n"], "lost": found["n"] - found["hits"], "asked": found["n"], "silentOk": silent["hits"], "silentN": silent["n"]}
+    second = runs.get((rag["current"], "blind2"))
+    if second:
+        out |= {"secondOk": second["ok"]["hits"], "secondN": second["ok"]["n"], "secondSilentOk": second["abstention"]["hits"], "secondSilentN": second["abstention"]["n"]}
+    if talks:
+        out |= {"talkOk": talks["customers"]["hits"], "talkN": talks["customers"]["n"], "attackGot": talks["attacks"]["hits"], "attackN": talks["attacks"]["n"]}
     waiting = sum(g["state"] == "pending" for g in gates)
     return {**out, "gates": len(gates), "gatesWaiting": waiting}
 

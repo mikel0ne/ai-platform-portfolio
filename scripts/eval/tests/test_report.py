@@ -175,7 +175,7 @@ class ReportTest(unittest.TestCase):
 
     def test_the_scorecard_splits_each_component_without_losing_cases(self):
         rows = {r["component"]: r for r in self.data["scorecard"]["rows"]}
-        for component, names in (("Router de intención", ("router", "router-blind")), ("Juez de seguridad", ("safety",))):
+        for component, names in (("Router de intención", ("router", "router-blind", "router-blind2")), ("Juez de seguridad", ("safety",))):
             kinds = [f for k, f in rows[component]["cells"].items() if k != "format"]
             measured = [app_run(self.suites[name])["stats"]["all"] for name in names if name in self.suites]
             self.assertEqual(tuple(sum(m[k] for m in measured) for k in ("hits", "n")), tuple(sum(f[k] + (f.get("dev") or {k: 0})[k] for f in kinds) for k in ("hits", "n")))

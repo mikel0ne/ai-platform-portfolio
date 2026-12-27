@@ -156,7 +156,7 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 
 ## Evaluation
 
-On 47 blind questions, 43 end right, and it says it does not know in 7 of the 8 that the documents do not cover (11 of 11 in the hard set).
+On 47 blind questions, 43 end right, and it says it does not know in 7 of the 8 that the documents do not cover (11 of 11 in the hard set). On the second blind set, 27 of 30 and 15 of 16.
 The results, stage by stage, are in [`docs/evaluation.md`](../docs/evaluation.md#the-rag-stage-by-stage) and the
 [report](https://mikel0ne.github.io/ai-platform-portfolio/). Sets of questions over the real documentation:
 
@@ -165,7 +165,7 @@ The results, stage by stage, are in [`docs/evaluation.md`](../docs/evaluation.md
 | [`rag-golden-set.json`](backend/src/test/resources/rag-golden-set.json) | 44 | Baseline, robustness (typos, languages, multi-hop), unanswerable and security questions |
 | [`rag-golden-hard.json`](backend/src/test/resources/rag-golden-hard.json) | 44 | Exact values, look-alike projects, answers split across documents, false premises, things almost documented |
 | [`rag-golden-blind.json`](backend/src/test/resources/rag-golden-blind.json) | 47 | Written after the design was closed, and run once |
-| [`rag-golden-blind-v2.json`](backend/src/test/resources/rag-golden-blind-v2.json) | 30 | A second blind set, mostly questions the documents do not answer. Not measured yet |
+| [`rag-golden-blind-v2.json`](backend/src/test/resources/rag-golden-blind-v2.json) | 30 | A second blind set, mostly questions the documents do not answer. Run once |
 
 `RagGoldenSetTest` checks on every build that each expected section exists and holds the expected facts.
 Against real models, all opt-in:

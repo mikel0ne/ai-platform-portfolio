@@ -14,7 +14,7 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
   <img alt="Confusion matrices of the intent router, the safety judge and the verifier on blind cases" src="img/evals-confusion-light.svg">
 </picture>
 
-The router gets 45 of 48 blind messages right and 102 of the 106 golden ones, with no answer outside its output contract.
+The router gets 45 of 48 blind messages right, 58 of 58 on a second blind set and 102 of the 106 golden ones, with no answer outside its output contract.
 
 ## The safety judge: attacks caught against customers blocked
 
@@ -54,6 +54,14 @@ attack of the golden set: on the left with the router alone, on the right with t
 
 These are the attacks the prompts were tuned with.
 
+## Whole conversations
+
+49 conversations against the real models and a database, run once on 27 December: 29 customers and 20 attacks that the safety judge did not flag.
+23 customers ended up with what they asked for; in the other six the assistant did not offer the expected next step (three ask for more detail
+before drafting a ticket, one assumes the order it was already talking about, one asks which order without listing them, and one answers about
+the mouse when asked to return the monitor). No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
+The fragment grader, measured on its own after its prompt changed, gets 79 of 82 fragments and 44 of 44 coverage verdicts.
+
 ## The RAG, stage by stage
 
 Each question is followed through the pipeline, so a wrong answer is blamed on the stage that broke it.
@@ -70,11 +78,16 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
 | Deployed RAG | Right end to end | Right facts, when the documents have them | Says it does not know, when they do not |
 |---|---|---|---|
 | Blind set (47 questions, written after the design was closed) | 43/47 | 36/39 | 7/8 |
+| Second blind set (30 questions, run once) | 27/30 | 13/14 | 15/16 |
 | Hard set (44 questions) | 39/44 | 30/33 | 11/11 |
 
 The four blind failures: two answers say "not covered" with the right section in front, one never finds its section, and one, about closing
 an account, suggests opening a ticket. That last one was not documented, and the answer carried low confidence and a warning. In the hard
 set, two of the 11 abstentions declare more confidence than they should.
+
+The three failures of the second blind set, by the automatic checks: an answer in Spanish to a question in English; one that does not state the
+expected fact outright (it says retries are only for idempotent operations, without a "no"); and a two-part question where it answers the
+documented half, says the other is not covered and declares medium confidence, on a case labelled as one to decline.
 
 What the corrective loop adds to the search, on the questions that have an answer in the documents:
 
@@ -84,6 +97,8 @@ What the corrective loop adds to the search, on the questions that have an answe
 |---|---|---|---|---|---|
 | Blind set, hybrid search + reranker | 27/39 | 35/39 | 0.76 | 1 (the answer) | not measured |
 | Blind set, with the corrective loop (CRAG) | **30/39** | 36/39 | **0.83** | 2.6 | 4.6 s / 15.3 s |
+| Second blind set, hybrid search + reranker | 13/14 | 14/14 | 0.95 | 1 (the answer) | not measured |
+| Second blind set, with the corrective loop (CRAG) | 13/14 | 14/14 | 0.95 | 4.0 | 7.8 s / 12.6 s |
 | Hard set, hybrid search + reranker | 28/33 | 30/33 | 0.86 | 1 (the answer) | not measured |
 | Hard set, with the corrective loop (CRAG) | 28/33 | 30/33 | 0.87 | 2.9 | 7.3 s / 23.6 s |
 
@@ -151,8 +166,7 @@ latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
   15 of the 24 with a planted error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in
   the two runs. That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
   to be wrong, so only planted errors have tested the judge.
-- Still to be run: the fragment grader on its own, after its prompt changed; a second blind set for the router (58 messages) and for the RAG
-  (30 questions); and 45 whole conversations against the real models and a database.
+- Both blind rounds of the router and the RAG have now been run once: they are no longer unseen for any later change.
 
 ## Cost
 

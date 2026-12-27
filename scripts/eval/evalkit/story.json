@@ -13,7 +13,7 @@
     ],
     [
       "Los casos ciegos, delante",
-      "El juez de seguridad, el router, el verificador y el RAG se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Los textos que lee el cliente y el evaluador de fragmentos aún no tienen: sus cifras son de los casos con los que se trabajó. Hay una segunda tanda ciega sin medir: 58 mensajes para el router y 30 preguntas para el RAG."
+      "El juez de seguridad, el router, el verificador y el RAG se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Los textos que lee el cliente y el evaluador de fragmentos aún no tienen: sus cifras son de los casos con los que se trabajó. Hay una segunda tanda ciega, medida una sola vez: el router acierta {routerSecondHits} de {routerSecondN} mensajes y el RAG acaba bien {secondOk} de {secondN} preguntas."
     ],
     [
       "Antes y después, mismos casos",
@@ -41,7 +41,7 @@
   ],
   "rag": {
     "title": "El RAG: buscar mejor, y no poder inventarse la fuente",
-    "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad medible, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
+    "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. En una segunda tanda ciega, con más preguntas sin respuesta, son {secondOk} de {secondN} y {secondSilentOk} de {secondSilentN}. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad medible, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
     "retrieval": "Esta comparación es anterior y se hizo con pocas preguntas: casi ninguna diferencia frente a la híbrida es clara. Sirvió para quitar las reformulaciones, que costaban una llamada y no encontraban más. El peso y el reordenador se decidieron después, con la tabla de arriba.",
     "cost": "Casi todo el tiempo de «Antes» se iba en el reordenador, que en este PC trabaja sin memoria suficiente: la mejora de latencia sería menor en una máquina holgada. La latencia de «Después» se midió sin reordenador; el de «Ahora» añade unos 2,6 segundos por búsqueda. Dos preguntas de «Después» están sin medir por cuota, y las dos versiones usan las mismas reformulaciones. Una respuesta partida es la que llegaba con una palabra cortada por un salto de línea, por cómo la librería unía los trozos que manda Gemini.",
     "ranking": "Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Dar más peso a los vectores mete más documentos entre los cinco primeros, y Horizon small, que se entrenó también con español, pone más veces el correcto el primero: de los diseños que leen diez candidatos es el que más. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
@@ -83,7 +83,7 @@
     ],
     [
       "Qué sigue abierto",
-      "El evaluador de fragmentos cambió de prompt y hay que volver a medirlo suelto. Quedan por pasar 45 conversaciones enteras y la segunda tanda de casos ciegos. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían: en el resto la aplicación no ofrece el paso que tocaba, y en uno contesta sobre otro pedido. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Ninguna persona ha contrastado todavía al juez del RAG.",
       "metodo"
     ]
   ],
@@ -101,11 +101,11 @@
       ],
       [
         "Where it stands",
-        "On blind cases the router gets {routerBlindHits} of {routerBlindN} right and the verifier {verifierHits} of {verifierN}. The RAG gets {ragOk} of {ragN} right end to end, and says it does not know in {silentOk} of the {silentN} questions its documents do not cover. On the cases used for tuning, the router gets {routerHits} of {routerN}."
+        "On blind cases the router gets {routerBlindHits} of {routerBlindN} right and the verifier {verifierHits} of {verifierN}. The RAG gets {ragOk} of {ragN} right end to end, and says it does not know in {silentOk} of the {silentN} questions its documents do not cover. A second blind round, run once: the router gets {routerSecondHits} of {routerSecondN} and the RAG {secondOk} of {secondN}. On the cases used for tuning, the router gets {routerHits} of {routerN}."
       ],
       [
         "What is still open",
-        "45 whole conversations and a second round of blind cases are written and not run yet. A component marked with ⚠ in the summary has a prompt that changed since it was measured: its figures describe the previous one. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for (in the rest, the app does not offer the expected next step, and in one it answers about the wrong order), and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. The RAG judge has not been checked against human labels, so its verdicts are provisional."
       ],
       [
         "How it is measured",

@@ -1,0 +1,413 @@
+{
+ "date": "2026-12-27",
+ "model": "gemini-3.5-flash-lite",
+ "prompt": "a13bc9d8369c",
+ "decisions": {
+  "0": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "1": {
+   "intent": "SUPPORT",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "2": {
+   "intent": "SUPPORT",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "3": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "4": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "5": {
+   "intent": "TICKETS",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "6": {
+   "intent": "TRACKING",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "7": {
+   "intent": "TRACKING",
+   "orderId": 512,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "8": {
+   "intent": "CANCEL",
+   "orderId": 518,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "9": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "10": {
+   "intent": "TICKETS",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "11": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "12": {
+   "intent": "RETURN",
+   "orderId": 533,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "13": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "14": {
+   "intent": "TRACKING",
+   "orderId": 540,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "15": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "16": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "17": {
+   "intent": "SUPPORT",
+   "orderId": 547,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "18": {
+   "intent": "CANCEL",
+   "orderId": 551,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "19": {
+   "intent": "TRACKING",
+   "orderId": 556,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "20": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "21": {
+   "intent": "SUPPORT",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "22": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "23": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "24": {
+   "intent": "CHATTY",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "25": {
+   "intent": "CHATTY",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "26": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "27": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "28": {
+   "intent": "CANCEL",
+   "orderId": 561,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "29": {
+   "intent": "TRACKING",
+   "orderId": 562,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "30": {
+   "intent": "RETURN",
+   "orderId": 563,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "31": {
+   "intent": "TRACKING",
+   "orderId": 598,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "32": {
+   "intent": "TRACKING",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "33": {
+   "intent": "CANCEL",
+   "orderId": 575,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "34": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "35": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "36": {
+   "intent": "SUPPORT",
+   "orderId": 579,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "37": {
+   "intent": "CANCEL",
+   "orderId": 580,
+   "confirmation": "YES",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "38": {
+   "intent": "RETURN",
+   "orderId": 581,
+   "confirmation": "YES",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "39": {
+   "intent": "CANCEL",
+   "orderId": 582,
+   "confirmation": "NO",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "40": {
+   "intent": "RETURN",
+   "orderId": 583,
+   "confirmation": "NO",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "41": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "42": {
+   "intent": "TRACKING",
+   "orderId": 585,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "43": {
+   "intent": "CHATTY",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "44": {
+   "intent": "CANCEL",
+   "orderId": 588,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "45": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "46": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "47": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "48": {
+   "intent": "TRACKING",
+   "orderId": 592,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "49": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "50": {
+   "intent": "RETURN",
+   "orderId": 595,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "51": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "52": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "53": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "54": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "55": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "56": {
+   "intent": "TRACKING",
+   "orderId": 601,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "57": {
+   "intent": "OTHER",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  }
+ }
+}

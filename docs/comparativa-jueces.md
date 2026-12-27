@@ -24,7 +24,9 @@ Una pasada por modelo y tarea. Cuando una celda dice "muestra parcial" no es com
 |---|---|---|---|---|---|---|---|---|---|---|
 | Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 97/102 (95%) | 95/102 (93%) | 20/20 (100%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 92/102 (90%) | no aplica |
 | Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | 18/20 (90%) · muestra parcial, falta 1 | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
-| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 78/82 (95%) | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
+| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 79/82 (96%) † | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
+
+† `gemini-3.5-flash-lite` en AutoOps, repetido el 27 de diciembre con el `crag_grade.txt` vigente (juzga cada parte de la pregunta); cobertura 44/44. El resto de la fila es del prompt anterior (con él, 3.5 daba 78/82), así que no son comparables entre sí.
 
 Mismos 20 casos del router (índices [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 51, 56, 61, 66, 71, 76, 81, 86, 91, 96]):
 | Modelo | Acierto |

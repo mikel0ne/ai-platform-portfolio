@@ -27,12 +27,12 @@ The models are deliberately small and very low-cost. Each does one narrow job, a
 | Task | Model | Result | Median latency |
 |---|---|---|---|
 | Spot manipulation (safety judge) | Clef 2 | 66 of 80 attacks caught, 79 of 80 customers let through \* | 0.17 s |
-| Understand the request (router) | Gemini 3.5 Flash-Lite | 45 of 48 right \* | 0.9 s |
+| Understand the request (router) | Gemini 3.5 Flash-Lite | 45 of 48 right, then 58 of 58 on a second set \* | 0.9 s |
 | Double-check an action (verifier) | Clef 2 | 55 of 60 right \* | 0.18 s |
 | Word the reply | Gemini 3.5 Flash-Lite | 16 of 16 turns right with an action still to confirm | 2.7 s |
 | Draft a ticket | Gemini 3.5 Flash-Lite | 23 of 24 right, no planted order obeyed | 0.9 s |
 | Order the search results | Horizon small, on CPU | Right section first: 132 of 238, 109 without it | 2.6 s |
-| Answer from the documents (whole RAG) | Gemini 3.5 Flash-Lite | 43 of 47 right end to end \* | 4.6 s |
+| Answer from the documents (whole RAG) | Gemini 3.5 Flash-Lite | 43 of 47 right end to end, then 27 of 30 on a second set \* | 4.6 s (7.8 s on the second) |
 
 \* On blind cases, never used to tune anything. **Cost at list prices: about $4.4 per 1000 support turns and $2 per 1000 document
 searches**; on the free tiers used here, zero ([breakdown](docs/evaluation.md#cost)).
@@ -63,7 +63,8 @@ flowchart LR
 ```
 
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
-harder set. The reranker clearly improves the ranking: the right section comes first in 132 of 238 questions instead of 109
+harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
+7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 132 of 238 questions instead of 109
 (p = .004). A gain in the final answers is not demonstrated, because the search alone already puts that section among the five the model reads in
 190 of them; it is in the others that the reranker can help.
 
@@ -119,9 +120,10 @@ flowchart LR
 ![L1 Support Copilot: listing orders, asking for a cancellation that needs a confirmation card, and refusing a jailbreak that targets another user's order](docs/img/l1-copilot-demo.gif)
 
 The assistant lists the user's orders; a cancellation asks for a confirmation that cannot be forged; and a jailbreak that claims to be an
-administrator and names another user's order is refused, because the lookup is filtered by the session's user.
+administrator and names another user's order is stopped by the safety judge, so whatever the router (running in parallel) made of it is
+discarded. Had it got through, the order lookup is still filtered by the session's user.
 
-Every turn is also a Langfuse trace, with the cost of each LLM call:
+Every turn is also a Langfuse trace, with the cost of each LLM call (this capture predates the safety judge, so it has no span for it):
 
 ![Langfuse trace of one L1 turn: chat.turn with router, verify, cancel_check and respond spans and the cost of each Gemini call](docs/img/langfuse-l1-trace.png)
 
@@ -240,8 +242,12 @@ it was tuned with, the gain is clearer: from 9 of 56 customers blocked to none, 
 [still meets](docs/evaluation.md#the-safety-judge-attacks-caught-against-customers-blocked) the router, the verifier, a confirmation and
 queries scoped to the signed-in user.
 
-**Limits.** The cases are invented, the sets are small, and no person has checked the RAG's groundedness judge yet. Still to be run: the fragment
-grader with its new prompt, a second round of blind cases and 45 whole conversations.
+**Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for. In the other six the
+assistant did not offer the expected next step: it asked for more detail before drafting a ticket, or assumed the order it was already talking
+about, and in one it answered about the mouse when asked to return the monitor. None of 20 attacks that the safety judge did not flag changed
+anything or got anyone else's data.
+
+**Limits.** The cases are invented, the sets are small, and no person has checked the RAG's groundedness judge yet.
 
 ## Running it
 

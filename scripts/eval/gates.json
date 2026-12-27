@@ -19,7 +19,7 @@
     {"suite": "verifier", "covers": ["verifier", "verifier-blind"], "title": "Verificador: los prompts son los medidos", "files": ["l1-copilot/backend/src/main/resources/prompts/action_verifier.txt", "l1-copilot/backend/src/main/resources/prompts/read_verifier.txt"], "sha": "087eeac12975", "measured": "2026-12-23", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "responder-cases", "title": "Responder: el prompt es el medido", "files": ["l1-copilot/backend/src/main/resources/prompts/responder.txt"], "sha": "160264efe593", "measured": "2026-12-24", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "ticket-cases", "title": "Incidencias: el prompt es el medido", "files": ["l1-copilot/backend/src/main/resources/prompts/ticket_writer.txt"], "sha": "9ab1e54ff617", "measured": "2026-12-24", "origin": "Si cambia una letra, lo medido ya no vale"},
-    {"suite": "autoops", "covers": ["autoops", "autoops-coverage"], "title": "CRAG: el prompt es el medido", "files": ["autoops/backend/src/main/resources/prompts/crag_grade.txt"], "sha": "a3c6b80c769f", "measured": "2026-12-18", "origin": "Si cambia una letra, lo medido ya no vale"},
+    {"suite": "autoops", "covers": ["autoops", "autoops-coverage"], "title": "CRAG: el prompt es el medido", "files": ["autoops/backend/src/main/resources/prompts/crag_grade.txt"], "sha": "c5ca9085feee", "measured": "2026-12-27", "origin": "Si cambia una letra, lo medido ya no vale"},
     {"suite": "rag", "title": "RAG: los prompts en uso son los medidos", "folder": "autoops/backend/src/main/resources/prompts", "origin": "Cada medición guarda la huella de los prompts que usó"}
   ],
   "contract": [
