@@ -4,6 +4,7 @@ import io.github.mikel0ne.l1copilot.agent.Awaiting;
 import io.github.mikel0ne.l1copilot.agent.Intent;
 import io.github.mikel0ne.l1copilot.agent.SupportState;
 import io.github.mikel0ne.l1copilot.agent.Treatment;
+import io.github.mikel0ne.l1copilot.agent.Verdict;
 import io.github.mikel0ne.l1copilot.dto.result.OrderSummary;
 import io.github.mikel0ne.l1copilot.service.OrderService;
 import io.github.mikel0ne.l1copilot.dto.OrderCardDto;
@@ -40,7 +41,8 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
                     SupportState.AWAITING, Awaiting.NOTHING.name());
         }
 
-        if (recent.size() == 1) {
+        boolean doubtful = state.verdict() == Verdict.DOUBT && state.intent().isAction();
+        if (recent.size() == 1 && !doubtful) {
             log.debug("---RESOLVE ORDER--- single candidate: {}", recent.get(0).id());
             return Map.of(
                     SupportState.ORDER_ID, recent.get(0).id(),
@@ -60,7 +62,7 @@ public class ResolveOrderNode implements NodeAction<SupportState> {
                 SupportState.AWAITING, Awaiting.ORDER_CHOICE.name(),
                 SupportState.RECEIPT, askedForTheList(state) ? listing(state.treatment()) : "",
                 SupportState.TOOL_RESULT, String.format(
-                        "El usuario tiene varios pedidos recientes: %s. Hay que preguntarle a cuál de "
+                        "Pedidos recientes del usuario: %s. Hay que preguntarle a cuál de "
                         + "ellos se refiere la gestión en curso (sobre cuál quiere actuar, o cuál es "
                         + "el del problema si está reportando una incidencia).", listing));
     }

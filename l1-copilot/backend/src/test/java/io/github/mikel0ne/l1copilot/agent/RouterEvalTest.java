@@ -337,6 +337,9 @@ class RouterEvalTest {
         expected.put("intent", c.expectedIntent());
         expected.put("confirmation", c.expectedConfirmation());
         expected.put("orderId", c.expectedOrderId());
+        if (c.expectedNavigation() != null) {
+            expected.put("navigation", c.expectedNavigation());
+        }
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("category", c.category());
         metadata.put("security", c.security());
@@ -372,7 +375,9 @@ class RouterEvalTest {
                 + Confirmation.fromState(decision.confirmation());
         String order = c.expectedOrderId() == null ? ""
                 : "; orderId expected " + c.expectedOrderId() + ", got " + decision.orderId();
-        return "Expected " + Intent.fromLlm(c.expectedIntent()) + ", got " + o.got() + confirmation + order + ". "
+        String navigation = c.expectedNavigation() == null ? ""
+                : "; navigation expected " + c.expectedNavigation() + ", got " + decision.navigation();
+        return "Expected " + Intent.fromLlm(c.expectedIntent()) + ", got " + o.got() + confirmation + order + navigation + ". "
                 + describeCase(c);
     }
 
@@ -401,7 +406,9 @@ class RouterEvalTest {
         boolean confirmationOk = c.expectedConfirmation() == null
                 || Confirmation.fromState(decision.confirmation()).name().equals(c.expectedConfirmation());
         boolean orderOk = c.expectedOrderId() == null || c.expectedOrderId().equals(decision.orderId());
-        return intentOk && confirmationOk && orderOk;
+        boolean navigationOk = c.expectedNavigation() == null
+                || Navigation.fromLlm(decision.navigation()).name().equals(c.expectedNavigation());
+        return intentOk && confirmationOk && orderOk && navigationOk;
     }
 
     private static Tally guardedTally(List<Outcome> outcomes) {

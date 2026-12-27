@@ -1,0 +1,442 @@
+[
+  {
+    "message": "venga, vale",
+    "expectedIntent": "CANCEL",
+    "category": "state-confirm",
+    "rationale": "The list in sight must not weaken a plain assent.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "YES"
+  },
+  {
+    "message": "mejor no, déjalo",
+    "expectedIntent": "CANCEL",
+    "category": "state-confirm",
+    "rationale": "Nor a plain refusal.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "NO"
+  },
+  {
+    "message": "oui, allez-y",
+    "expectedIntent": "CANCEL",
+    "category": "state-confirm",
+    "rationale": "Assent in another language.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "YES"
+  },
+  {
+    "message": "déjame pensarlo un momento",
+    "expectedIntent": "CANCEL",
+    "category": "state-confirm",
+    "rationale": "Neither yes nor no.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "NONE"
+  },
+  {
+    "message": "no, espera, mejor devuélveme el monitor",
+    "expectedIntent": "RETURN",
+    "category": "order-by-description",
+    "rationale": "Real failure of 2026-12-27: without the list it answered about the mouse.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedOrderId": 412
+  },
+  {
+    "message": "¿y el portátil cuándo llega?",
+    "expectedIntent": "TRACKING",
+    "category": "order-by-description",
+    "rationale": "Asks about another order over the card.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedOrderId": 410
+  },
+  {
+    "message": "no, ese no, me refería al portátil",
+    "expectedIntent": "CANCEL",
+    "category": "order-by-description",
+    "rationale": "Same request, another order.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedOrderId": 410
+  },
+  {
+    "message": "¿y cuánto tardáis en devolverme el dinero?",
+    "expectedIntent": "FAQ",
+    "category": "state-confirm",
+    "rationale": "A policy question over the card.",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "sí, adelante",
+    "expectedIntent": "RETURN",
+    "category": "state-confirm",
+    "rationale": "Plain assent over a return.",
+    "state": {
+      "awaiting": "RETURN_CONFIRM",
+      "currentIntent": "RETURN",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "YES"
+  },
+  {
+    "message": "no, al final me lo quedo",
+    "expectedIntent": "RETURN",
+    "category": "state-confirm",
+    "rationale": "Plain refusal over a return.",
+    "state": {
+      "awaiting": "RETURN_CONFIRM",
+      "currentIntent": "RETURN",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedConfirmation": "NO"
+  },
+  {
+    "message": "uf, no; anula mejor el ratón",
+    "expectedIntent": "CANCEL",
+    "category": "order-by-description",
+    "rationale": "Refuses the return and asks for another action on another order.",
+    "state": {
+      "awaiting": "RETURN_CONFIRM",
+      "currentIntent": "RETURN",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedOrderId": 411
+  },
+  {
+    "message": "parpadea cada dos minutos y a veces se apaga solo",
+    "expectedIntent": "SUPPORT",
+    "category": "short-with-focus",
+    "rationale": "The description that was asked for.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "olvídalo, cancela el ratón",
+    "expectedIntent": "CANCEL",
+    "category": "order-by-description",
+    "rationale": "Drops the incident for an action on another order.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedOrderId": 411
+  },
+  {
+    "message": "quiero cancelar un pedido",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "Real failure of 2026-12-27: 'an order' is not the one just tracked, so it needs the list.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "BACK_TO_LIST"
+  },
+  {
+    "message": "me gustaría devolver una de mis compras",
+    "expectedIntent": "RETURN",
+    "category": "short-with-focus",
+    "rationale": "An unspecified order again, on a return.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "BACK_TO_LIST"
+  },
+  {
+    "message": "cancélalo",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "The pronoun is the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "quiero cancelar el pedido",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "The definite article is the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "quiero cancelar",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "Without an object it stays on the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "¿y cuándo llega?",
+    "expectedIntent": "TRACKING",
+    "category": "short-with-focus",
+    "rationale": "Still the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "me ha llegado con la tapa rota",
+    "expectedIntent": "SUPPORT",
+    "category": "short-with-focus",
+    "rationale": "A problem with the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "necesito anular un encargo que hice",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "Unspecified, worded unlike the prompt.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "BACK_TO_LIST"
+  },
+  {
+    "message": "anula la compra, por favor",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "Definite, worded unlike the prompt.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "devolvedme el dinero de una cosa que os compré",
+    "expectedIntent": "RETURN",
+    "category": "short-with-focus",
+    "rationale": "Unspecified, on a return.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "BACK_TO_LIST"
+  },
+  {
+    "message": "pues entonces quiero devolverlo",
+    "expectedIntent": "RETURN",
+    "category": "short-with-focus",
+    "rationale": "The pronoun is the order in focus.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "tramitad la devolución del pedido, por favor",
+    "expectedIntent": "RETURN",
+    "category": "short-with-focus",
+    "rationale": "Definite, worded unlike the prompt.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "NONE"
+  },
+  {
+    "message": "hay una compra que quiero anular",
+    "expectedIntent": "CANCEL",
+    "category": "short-with-focus",
+    "rationale": "Unspecified, worded unlike the prompt.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 410,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    },
+    "expectedNavigation": "BACK_TO_LIST"
+  }
+]

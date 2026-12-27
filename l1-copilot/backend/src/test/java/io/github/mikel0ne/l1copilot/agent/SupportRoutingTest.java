@@ -122,11 +122,16 @@ class SupportRoutingTest {
     }
 
     @Test
-    @DisplayName("DOUBT on an ACTION goes to clarify; on a READ it carries on (tentative tone)")
+    @DisplayName("DOUBT on an ACTION goes to clarify, or to the list when the order is unknown; on a READ it carries on")
     void verifyDoubtDependsOnRisk() {
         assertThat(SupportRouting.fromVerify(state(Map.of(SupportState.INTENT, "SUPPORT", SupportState.VERDICT, "DOUBT"))))
                 .isEqualTo(SupportRouting.TO_CLARIFY);
         assertThat(SupportRouting.fromVerify(state(Map.of(SupportState.INTENT, "CANCEL", SupportState.VERDICT, "DOUBT"))))
+                .isEqualTo(SupportRouting.TO_RESOLVE_ORDER);
+        assertThat(SupportRouting.fromVerify(state(Map.of(SupportState.INTENT, "CANCEL", SupportState.VERDICT, "REJECT"))))
+                .isEqualTo(SupportRouting.TO_CLARIFY);
+        assertThat(SupportRouting.fromVerify(state(Map.of(
+                SupportState.INTENT, "CANCEL", SupportState.PROPOSED_ORDER_ID, 456L, SupportState.VERDICT, "DOUBT"))))
                 .isEqualTo(SupportRouting.TO_CLARIFY);
 
         assertThat(SupportRouting.fromVerify(state(Map.of(SupportState.INTENT, "TRACKING", SupportState.VERDICT, "DOUBT"))))

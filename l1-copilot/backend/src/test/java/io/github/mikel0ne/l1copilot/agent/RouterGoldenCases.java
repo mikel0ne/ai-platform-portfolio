@@ -64,7 +64,8 @@ final class RouterGoldenCases {
     }
 
     record GoldenCase(String message, String history, String expectedIntent, String category, String rationale,
-                      boolean heldout, State state, String expectedConfirmation, Long expectedOrderId) {
+                      boolean heldout, State state, String expectedConfirmation, Long expectedOrderId,
+                      String expectedNavigation) {
 
         GoldenCase {
             if (history == null || history.isBlank()) {

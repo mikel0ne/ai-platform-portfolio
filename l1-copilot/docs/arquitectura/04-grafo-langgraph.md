@@ -30,7 +30,7 @@ graph TB
     verify -->|SURE → ejecuta| tracking
     verify -->|SURE| cancel_check
     verify -->|SURE| return_check
-    verify -->|SURE (falta foco)| resolve_order
+    verify -->|SURE, o DOUBT al cancelar/devolver<br/>(falta foco)| resolve_order
     verify -->|SURE| support
     verify -->|DOUBT o REJECT| clarify
     router -->|"juez sin veredicto"| respond
@@ -73,7 +73,7 @@ Puntos clave:
 
 - **Cada turno HTTP recorre el grafo de `START` a `END`** (ADR-2). El "ciclo" conversacional se materializa entre turnos: el grafo termina con una pregunta, el checkpointer conserva el estado y el siguiente mensaje del usuario reentra por `router`, que ahora ve en el estado que hay una clarificación pendiente.
 - **17 nodos** en total: `router, verify, clarify, resolve_order, tracking, cancel_check, cancel_exec, return_check, return_exec, support, tickets, faq, chatty, fallback, respond, blocked, stale_action`.
-- **`verify` es la red de seguridad de las acciones frescas** (CANCEL/RETURN/SUPPORT sin gestión ya en curso): re-lee la decisión del router y devuelve `SURE` (ejecuta), `DOUBT` o `REJECT` (los dos → `clarify`; solo `DOUBT` deja la acción ofrecida). En TRACKING, `DOUBT` sigue adelante con tono tentativo. Una navegación o una gestión ya en curso **no** se revalidan (ver `navigating`/`awaiting`).
+- **`verify` es la red de seguridad de las acciones frescas** (CANCEL/RETURN/SUPPORT sin gestión ya en curso): re-lee la decisión del router y devuelve `SURE` (ejecuta), `DOUBT` o `REJECT` (los dos → `clarify`; solo `DOUBT` deja la acción ofrecida). Si la duda es al cancelar o devolver y no se sabe el pedido, enseña la lista: elegir no ejecuta nada y la tarjeta sigue haciendo falta. En TRACKING, `DOUBT` sigue adelante con tono tentativo. Una navegación o una gestión ya en curso **no** se revalidan (ver `navigating`/`awaiting`).
 - `resolve_order` es el **subflujo reutilizable de desambiguación**: lo comparten TRACKING, CANCEL, RETURN y las incidencias SUPPORT que son sobre un pedido (ver [Identificar el pedido como paso previo también en SUPPORT](#identificar-el-pedido-como-paso-previo-también-en-support)).
 - `respond` es el único nodo que redacta texto para el usuario: centraliza tono, idioma y formato.
 
@@ -261,6 +261,7 @@ public static String fromRouter(SupportState s) {
     };
 }
 // fromVerify: SURE → destino real; REJECT, y DOUBT en una acción → TO_CLARIFY
+// (DOUBT en cancelar o devolver sin pedido → TO_RESOLVE_ORDER: enseñar la lista no ejecuta nada)
 ```
 
 Imports estáticos relevantes: `org.bsc.langgraph4j.StateGraph.START`, `...END`, `node_async`, `edge_async`, y las constantes `SupportRouting.TO_*`.
@@ -285,9 +286,9 @@ Cada nodo es una clase Spring (`@Component`) que implementa `NodeAction<SupportS
 
 El flujo de `RouterNode.apply` es: acción explícita (si `state.action()` viene informada, se resuelve y termina aquí) → clasificación con LLM (una salida no parseable degrada a `OTHER`) → `AssentGuard` → navegación → políticas. Las acciones y la navegación terminan el turno antes de llegar a las políticas. Si el modelo del router falla, el turno da 503 y `ConversationService` retira del historial el mensaje, que el juez aún no había resuelto.
 
-**Pedidos recientes en el prompt.** Con `awaiting=NOTHING` el router recibe siempre los pedidos recientes del usuario (`OrderService.getRecentOrders`, ya filtrados por usuario, formato de `OrderCandidates`), no los `candidates` guardados: `tracking` y `cancel_check` los borran del estado, y sin la lista «quiero cancelar el pedido del ratón» no podía devolver `orderId`. Con un paso pendiente (`ORDER_CHOICE`, confirmaciones, ticket) se mantiene la lista del estado. `IntentPromptAssembler` monta para esa lista `context_recent_orders` y `rule_listed_orders` (no son parte del prompt original medido; los 7 prompts medidos no cambian). Un número citado que no está en la lista se devuelve tal cual y el camino normal responde «no existe el pedido».
+**Pedidos recientes en el prompt.** Salvo mientras el cliente elige de una lista, el router recibe siempre los pedidos recientes del usuario (`OrderService.getRecentOrders`, ya filtrados por usuario, formato de `OrderCandidates`), no los `candidates` guardados: `tracking` y `cancel_check` los borran del estado, y sin la lista «quiero cancelar el pedido del ratón» no podía devolver `orderId`. También con una tarjeta pendiente: sin ellos, «mejor devuélveme el monitor» se atribuía al pedido de la tarjeta. En `ORDER_CHOICE` se mantiene la lista del estado, que es la que el cliente ve. `IntentPromptAssembler` monta para esa lista `context_recent_orders` y `rule_listed_orders` (no son parte del prompt original medido; los 7 prompts medidos no cambian). Un número citado que no está en la lista se devuelve tal cual y el camino normal responde «no existe el pedido».
 
-Orden de las políticas (importa, está fijado por dependencias de lectura): `suspendForDigression` (retorno anticipado) → `resumeAfterDigression` → `recordIntent` → `dropTicketDraft` → `moveFocus` → `bindConfirmation` → `countClarifyAttempts`. El descarte del borrador va antes que el foco porque `routesToVerify` lee el `awaiting` y el borrador *efectivos*; el foco va antes que la confirmación porque `confirmsPendingAction` lee el pedido que escribió el paso de foco.
+Orden de las políticas (importa, está fijado por dependencias de lectura): `suspendForDigression` (retorno anticipado) → `resumeAfterDigression` → `recordIntent` → `dropTicketDraft` → `moveFocus` → `bindConfirmation` → `countClarifyAttempts`. El descarte del borrador va antes que el foco porque `routesToVerify` lee el `awaiting` y el borrador *efectivos*; el foco va antes que la confirmación porque `answersPendingAction` lee el pedido que escribió el paso de foco (un sí o un no solo cuenta si responde a la acción y al pedido pendientes; si el cliente nombra otro, la tarjeta desaparece y se sigue con el nuevo).
 
 El clasificador es la interfaz `IntentClassifier`, y su implementación (`GeminiIntentClassifier`) llama al modelo con el prompt de sistema ya montado y con **los valores que puede devolver en ese estado**. `IntentPromptAssembler` concatena los bloques de `src/main/resources/prompts/router/*.txt` según el estado (`AWAITING`, si hay foco y si hay candidatos) y sustituye los valores de estado en una sola pasada. Los bloques son la única fuente del prompt: cada estado descarta los que su paso pendiente no puede usar (el prompt de `NOTHING` baja un 16 %). Siete combinaciones de estado están medidas; las otras 13 se recortan con las mismas reglas pero no se han medido. El historial viaja en el mensaje de usuario, dentro de un cerco marcado como no fiable:
 
@@ -393,7 +394,7 @@ if (recent.size() == 1)                         // único candidato → autosele
 return Map.of(CANDIDATES, candidates,           // varios → preguntar
               ORDER_CARDS, orderCards,          // tarjetas para la UI
               AWAITING, ORDER_CHOICE.name(),
-              TOOL_RESULT, "El usuario tiene varios pedidos recientes: ...");
+              TOOL_RESULT, "Pedidos recientes del usuario: ...");
 ```
 
 ### Identificar el pedido como paso previo también en SUPPORT

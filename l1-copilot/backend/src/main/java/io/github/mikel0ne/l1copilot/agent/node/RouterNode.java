@@ -140,7 +140,7 @@ public class RouterNode implements NodeAction<SupportState> {
         }
 
         // Draft drop goes before focus because routesToVerify reads the effective awaiting and draft; focus
-        // goes before confirmation because confirmsPendingAction reads the order the focus step wrote.
+        // goes before confirmation because answersPendingAction reads the order the focus step wrote.
         RouterPolicies.resumeAfterDigression(turn);
         RouterPolicies.recordIntent(turn);
         RouterPolicies.dropTicketDraft(turn);
@@ -181,12 +181,12 @@ public class RouterNode implements NodeAction<SupportState> {
                 decision.navigation(), decision.orderRelated());
     }
 
-    // With nothing pending the stored list is gone (tracking and cancellations clear it), so the router always gets the
-    // user's recent orders from the database; while a step is pending it keeps the list that step was built on.
+    // The router names an order only if it can see it: without the list, "mejor devuélveme el monitor" over a pending card
+    // came back with the order of the card. An order choice keeps the list the customer is choosing from.
     private String describeCandidates(SupportState state) {
-        List<String> candidates = state.awaiting() == Awaiting.NOTHING
-                ? orderService.getRecentOrders(state.userId()).stream().map(OrderCandidates::describe).toList()
-                : state.candidates();
+        List<String> candidates = state.awaiting() == Awaiting.ORDER_CHOICE
+                ? state.candidates()
+                : orderService.getRecentOrders(state.userId()).stream().map(OrderCandidates::describe).toList();
         if (candidates.isEmpty()) {
             return "(ninguno)";
         }

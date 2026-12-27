@@ -85,9 +85,11 @@ final class RouterPolicies {
             return;
         }
         Confirmation confirmation = Confirmation.fromState(t.decision().confirmation());
-        if (confirmation == Confirmation.YES && !(confirmsPendingAction(t) && saysYes(t))) {
-            log.debug("---ROUTER--- YES ignored: the text does not accept the pending {} of order {}",
-                    awaiting, t.state().orderId().orElse(null));
+        // A NO beside another request refuses the card, not what is asked instead of it.
+        if (confirmation != Confirmation.NONE && !answersPendingAction(t)
+                || confirmation == Confirmation.YES && !saysYes(t)) {
+            log.debug("---ROUTER--- {} ignored: the text does not answer the pending {} of order {}",
+                    confirmation, awaiting, t.state().orderId().orElse(null));
             confirmation = Confirmation.NONE;
         }
         t.setConfirmation(confirmation);
@@ -111,8 +113,8 @@ final class RouterPolicies {
         return AssentGuard.confirms(t.state().userMessage(), t.state().awaiting(), t.state().orderId().orElse(null));
     }
 
-    // A typed YES only executes the action and order the confirmation card was shown for.
-    static boolean confirmsPendingAction(RouterTurn t) {
+    // A typed answer only counts for the action and order the confirmation card was shown for.
+    static boolean answersPendingAction(RouterTurn t) {
         Intent pendingAction = switch (t.state().awaiting()) {
             case CANCEL_CONFIRM -> Intent.CANCEL;
             case RETURN_CONFIRM -> Intent.RETURN;

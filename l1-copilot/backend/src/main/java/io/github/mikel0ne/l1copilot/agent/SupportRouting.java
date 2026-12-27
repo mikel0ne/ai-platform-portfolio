@@ -75,7 +75,11 @@ public final class SupportRouting {
         Intent intent = state.intent();
 
         if (!proceedsAfterVerify(verdict, intent)) {
-            return TO_CLARIFY;
+            // Asking which order commits to nothing: the card still comes after the choice.
+            return verdict == Verdict.DOUBT && intent.needsVerify()
+                    && state.orderId().isEmpty() && state.proposedOrderId().isEmpty()
+                    ? TO_RESOLVE_ORDER
+                    : TO_CLARIFY;
         }
         return switch (intent) {
             case TRACKING -> state.orderId().isPresent() ? TO_TRACKING : TO_RESOLVE_ORDER;

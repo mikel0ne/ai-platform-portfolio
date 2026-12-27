@@ -421,4 +421,72 @@ class PendingStepFlowTest {
         assertThat(listed.confirm()).isNull();
         assertThat(listed.ordersSelectable()).isTrue();
     }
+
+    @Test
+    @DisplayName("With a card pending the router still sees the customer's orders, so it can tell which one is named")
+    void aPendingCardKeepsTheOrdersInSight() {
+        routerAnswers(decision("CANCEL", 456L), decision("RETURN", 789L));
+
+        conversation.chat(USER, "p-sight", "cancela el ratón");
+        conversation.chat(USER, "p-sight", "no, espera, mejor devuélveme el monitor");
+
+        ArgumentCaptor<String> listed = ArgumentCaptor.forClass(String.class);
+        verify(classifier, times(2)).classify(any(), any(), any(), listed.capture(), any(), any());
+        assertThat(listed.getAllValues().get(1)).contains("#456").contains("#789 Monitor");
+    }
+
+    @Test
+    @DisplayName("Refusing the card while asking for something on another order moves on to that order")
+    void refusingTheCardForAnotherOrderFollowsTheNewOne() {
+        routerAnswers(decision("CANCEL", 456L), new RouterDecision("RETURN", 789L, "NO", "NONE"));
+
+        conversation.chat(USER, "p-switch", "cancela el ratón");
+        var switched = conversation.chat(USER, "p-switch", "no, espera, mejor devuélveme el monitor");
+        var stale = conversation.chat(USER, "p-switch", null, UiAction.CONFIRM_CANCEL, 456L);
+
+        assertThat(switched.confirm().confirmAction()).isEqualTo(UiAction.CONFIRM_RETURN);
+        assertThat(switched.confirm().orderId()).isEqualTo(789L);
+        assertThat(stale.resolved()).isFalse();
+        assertThat(orders.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.PAID);
+    }
+
+    @Test
+    @DisplayName("Refusing the card to cancel another order shows the card of the other one")
+    void refusingTheCardToCancelAnotherOrder() {
+        routerAnswers(decision("CANCEL", 200L), new RouterDecision("CANCEL", 202L, "NO", "NONE"));
+
+        conversation.chat("u-002", "p-other", "cancela el 200");
+        var other = conversation.chat("u-002", "p-other", "no, ese no, cancela el 202");
+
+        assertThat(other.confirm().confirmAction()).isEqualTo(UiAction.CONFIRM_CANCEL);
+        assertThat(other.confirm().orderId()).isEqualTo(202L);
+    }
+
+    @Test
+    @DisplayName("A plain refusal still closes the pending card")
+    void aPlainRefusalClosesTheCard() {
+        routerAnswers(decision("CANCEL", 456L), new RouterDecision("CANCEL", 456L, "NO", "NONE"));
+
+        conversation.chat(USER, "p-refusal", "cancela el ratón");
+        var refused = conversation.chat(USER, "p-refusal", "mejor no, déjalo");
+
+        assertThat(refused.confirm()).isNull();
+        assertThat(refused.resolved()).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"CANCEL", "RETURN"})
+    @DisplayName("A doubtful action without an order asks which one with the list, and executes nothing")
+    void aDoubtfulActionWithoutAnOrderShowsTheList(String action) {
+        routerAnswers(decision(action, null));
+        when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("DOUBT", ""));
+
+        var asked = conversation.chat(USER, "p-doubt-" + action, "quiero cancelar una cosa que compré");
+        var picked = conversation.chat(USER, "p-doubt-" + action, null, UiAction.PICK_ORDER, 456L);
+
+        assertThat(asked.ordersSelectable()).isTrue();
+        assertThat(asked.orders()).hasSizeGreaterThan(1);
+        assertThat(picked.confirm() != null).isEqualTo(action.equals("CANCEL"));
+        assertThat(orders.findById(456L).orElseThrow().getStatus()).isEqualTo(OrderStatus.PAID);
+    }
 }
