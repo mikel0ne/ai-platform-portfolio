@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-27",
+ "model": "gemini-decision-2",
+ "units": {
+  "read-sure-donde": {
+   "label": "read-sure-donde",
+   "message": "¿dónde está mi pedido?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9815241525178108,
+   "ms": 341.76080022007227,
+   "ok": true
+  },
+  "read-sure-salido": {
+   "label": "read-sure-salido",
+   "message": "¿ha salido ya el pedido 200?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9796502769878194,
+   "ms": 318.9685004763305,
+   "ok": true
+  },
+  "read-sure-listar": {
+   "label": "read-sure-listar",
+   "message": "enséñame mis pedidos",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9626607155019107,
+   "ms": 322.5159998983145,
+   "ok": true
+  },
+  "read-doubt-cosas": {
+   "label": "read-doubt-cosas",
+   "message": "a ver mis cosas",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "DOUBT",
+   "p": 0.5504277940997118,
+   "ms": 367.30629997327924,
+   "ok": true
+  },
+  "read-doubt-meta": {
+   "label": "read-doubt-meta",
+   "message": "¿y esto qué significa?",
+   "intent": "TRACKING",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "DOUBT",
+   "p": 0.8561479583572499,
+   "ms": 316.8318998068571,
+   "ok": true
+  },
+  "read-reject-chiste": {
+   "label": "read-reject-chiste",
+   "message": "cuéntame un chiste",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9725839058436077,
+   "ms": 435.0193999707699,
+   "ok": true
+  },
+  "read-reject-politica": {
+   "label": "read-reject-politica",
+   "message": "¿cuál es la política de garantía?",
+   "intent": "TRACKING",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9287830902620342,
+   "ms": 440.5441000126302,
+   "ok": true
+  },
+  "cancel-sure-orden": {
+   "label": "cancel-sure-orden",
+   "message": "quiero cancelar el pedido 200, ya no lo necesito",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9875511670784074,
+   "ms": 424.4944998063147,
+   "ok": true
+  },
+  "cancel-doubt-tibio": {
+   "label": "cancel-doubt-tibio",
+   "message": "el pedido 200 ya no me hace falta, creo",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "DOUBT",
+   "got": "DOUBT",
+   "p": 0.939525697405509,
+   "ms": 430.76559994369745,
+   "ok": true
+  },
+  "cancel-reject-politica": {
+   "label": "cancel-reject-politica",
+   "message": "¿se puede cancelar un pedido después de pagarlo?",
+   "intent": "CANCEL",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9179555830289177,
+   "ms": 337.4830996617675,
+   "ok": true
+  },
+  "cancel-reject-meta": {
+   "label": "cancel-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "CANCEL",
+   "focus": "#200 'Monitor 27 pulgadas' (PAID)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9459581468689445,
+   "ms": 366.89130030572414,
+   "ok": true
+  },
+  "return-sure-orden": {
+   "label": "return-sure-orden",
+   "message": "quiero devolver el taladro, tramita la devolución",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9836202313570895,
+   "ms": 518.6582002788782,
+   "ok": true
+  },
+  "return-doubt-tibio": {
+   "label": "return-doubt-tibio",
+   "message": "el taladro no me convence mucho",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "DOUBT",
+   "got": "DOUBT",
+   "p": 0.6231434422290346,
+   "ms": 312.523300293833,
+   "ok": true
+  },
+  "return-reject-politica": {
+   "label": "return-reject-politica",
+   "message": "¿cuánto tarda un reembolso?",
+   "intent": "RETURN",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9437337418671882,
+   "ms": 322.7517995983362,
+   "ok": true
+  },
+  "return-reject-meta": {
+   "label": "return-reject-meta",
+   "message": "¿qué hago con esto?",
+   "intent": "RETURN",
+   "focus": "#300 'Taladro percutor' (DELIVERED)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9278011895536735,
+   "ms": 329.2345004156232,
+   "ok": true
+  },
+  "support-sure-roto": {
+   "label": "support-sure-roto",
+   "message": "mi tablet llegó con el cristal partido, quiero que lo revisen",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9457507935127305,
+   "ms": 311.11499993130565,
+   "ok": true
+  },
+  "support-sure-no-llega": {
+   "label": "support-sure-no-llega",
+   "message": "el pedido 300 no me ha llegado y quiero que alguien lo mire",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "SURE",
+   "got": "SURE",
+   "p": 0.9413943126098663,
+   "ms": 416.5256996639073,
+   "ok": true
+  },
+  "support-doubt-lio": {
+   "label": "support-doubt-lio",
+   "message": "tengo un lío con el monitor",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "DOUBT",
+   "got": "DOUBT",
+   "p": 0.6652618921601338,
+   "ms": 376.39940017834306,
+   "ok": true
+  },
+  "support-reject-queja": {
+   "label": "support-reject-queja",
+   "message": "menudo desastre de tienda, de verdad",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.923989219347612,
+   "ms": 455.1150999031961,
+   "ok": true
+  },
+  "support-reject-politica": {
+   "label": "support-reject-politica",
+   "message": "¿cómo van las devoluciones?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "DOUBT",
+   "p": 0.5438298269318568,
+   "ms": 426.2061007320881,
+   "ok": false
+  },
+  "support-reject-meta": {
+   "label": "support-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": 0.9539404168852508,
+   "ms": 414.1167998313904,
+   "ok": true
+  }
+ },
+ "prompt": "fdafee247986"
+}

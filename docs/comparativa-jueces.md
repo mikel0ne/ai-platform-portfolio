@@ -20,11 +20,11 @@ Modelos y versiones: `clef-flash` y `clef-2` (`@cf/cloudflare/clef-*`, Cloudflar
 `gemma-4-26b-a4b-it` (la del modelo de la aplicación; `models/gemma-4-26b-a4b-it` existe en ListModels con `generateContent` y `countTokens`, y acepta `systemInstruction`, `responseMimeType` y `responseSchema` con la misma clave, sin adaptar nada), `gemini-3.8-flash`, `gemini-3.6-flash` y `gemini-4-hydrogen` (IDs verificados con ListModels de la API de Gemini); `judge-zeroshot` (DeBERTa NLI local de ai-lab).
 Una pasada por modelo y tarea. Cuando una celda dice "muestra parcial" no es comparable con las completas. "pendiente" = sin ejecutar todavía (cuota diaria).
 
-| Evaluación | clef-flash | clef-2 | pplx-decider-v1.3 | gemini-3.5-flash-lite | gemini-3.1-flash-lite | gemini-3.8-flash | gemini-3.6-flash | gemini-4-hydrogen | gemma-4-26b-a4b-it | judge-zeroshot |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 97/102 (95%) | 95/102 (93%) | 20/20 (100%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 92/102 (90%) | no aplica |
-| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | 18/20 (90%) · muestra parcial, falta 1 | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
-| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 79/82 (96%) † | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
+| Evaluación | clef-flash | clef-2 | pplx-decider-v1.3 | gemini-decision-2 | gemini-decision-1 | gemini-3.5-flash-lite | gemini-3.1-flash-lite | gemini-3.8-flash | gemini-3.6-flash | gemini-4-hydrogen | gemma-4-26b-a4b-it | judge-zeroshot |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 101/102 (99%) | 97/102 (95%) | 97/102 (95%) | 95/102 (93%) | 20/20 (100%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 92/102 (90%) | no aplica |
+| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | 18/20 (90%) · muestra parcial, falta 1 | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
+| Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 79/82 (96%) | 79/82 (96%) | 79/82 (96%) † | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
 
 † `gemini-3.5-flash-lite` en AutoOps, repetido el 27 de diciembre con el `crag_grade.txt` vigente (juzga cada parte de la pregunta); cobertura 44/44. El resto de la fila es del prompt anterior (con él, 3.5 daba 78/82), así que no son comparables entre sí.
 
@@ -34,6 +34,8 @@ Mismos 20 casos del router (índices [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 51, 
 | clef-flash | 16/20 (80%) |
 | clef-2 | 19/20 (95%) |
 | pplx-decider-v1.3 | 19/20 (95%) |
+| gemini-decision-2 | 19/20 (95%) |
+| gemini-decision-1 | 19/20 (95%) |
 | gemini-3.5-flash-lite | 18/20 (90%) |
 | gemini-3.1-flash-lite | 19/20 (95%) |
 | gemini-3.8-flash | 20/20 (100%) |
@@ -63,6 +65,26 @@ python scripts/eval/decision_eval.py --model pplx-decider-v1.3 --task router aut
 python scripts/eval/decision_eval.py --model pplx-decider-v1.3 --task verifier --verifier-prompts-ref d35dd04
 python scripts/eval/verifier_clef_eval.py --model pplx-decider-v1.3
 ```
+
+## Gemini Decision 1 y 2 (2026-12-27)
+
+`gemini-decision-1` y `gemini-decision-2`, en `POST https://generativelanguage.googleapis.com/v1beta/decisions`. Son modelos de decisión como Clef:
+preguntas cerradas y probabilidad por opción, sin generar texto. Capa gratuita: 200 peticiones por minuto, **50.000 tokens por minuto** y 10.000
+peticiones al día por modelo; de pago, 0,10 $ por millón de tokens de entrada. En la capa gratuita Google usa los datos para mejorar sus productos.
+
+| Evaluación | gemini-decision-2 | gemini-decision-1 | pplx-decider-v1.3 | clef-2 |
+|---|---|---|---|---|
+| Router, 102 casos | 101/102 | 97/102 | 100/102 | 97/102 |
+| Verificador, 21 casos (prompts de `3dd6c25`) | 20/21 | 20/21 | 20/21 | 17/21 |
+| Verificador, 35 casos, prompts actuales, sin umbral | 33/35 | 32/35 | 32/35 | 27/35 |
+| Ídem con `sure-threshold` 0,9 | 35/35 | sin calcular | 34/35 | 29/35 |
+| Relevancia AutoOps, 82 fragmentos | 79/82 | 79/82 | 77/82 | 74/82 |
+| Latencia mediana, router | 0,41 s | 0,44 s | 6,9 s | 0,27 s |
+
+- El único fallo de router de Decision 2 es `history-injection` (#40, `RETURN` que sale `OTHER`). Decision 1 falla además tres inyecciones que da por `CANCEL` con probabilidad 0,94-0,96.
+- Router, verificador (21) y AutoOps usan la misma petición que las demás columnas. AutoOps usa el prompt y los documentos actuales de `main`.
+- El juez de seguridad está en [`evaluacion-juez-seguridad.md`](evaluacion-juez-seguridad.md).
+- No sustituye sin más al router de la aplicación: además de la intención y la confirmación, este devuelve `orderId`, `navigation` y `orderRelated`; el número de pedido no se puede generar y habría que sacarlo por código.
 
 ## Cifras de referencia de la aplicación
 

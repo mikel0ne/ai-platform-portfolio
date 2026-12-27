@@ -28,8 +28,9 @@ CLOUDFLARE_MODELS = {"clef-flash": 3_500, "clef-2": 22_800}  # neurons per milli
 GEMINI_RPM = {"gemini-3.5-flash-lite": 15, "gemini-3.1-flash-lite": 15, "gemini-3.8-flash": 5, "gemini-3.6-flash": 5, "gemini-4-hydrogen": 5, "gemma-4-26b-a4b-it": 10}
 NVIDIA_MODELS = {"pplx-decider-v1.3": "perplexity-ai/pplx-decider-v1.3",
                  "nemotron-3.5-decision-8b": "nvidia/nemotron-3.5-decision-8b"}
+GEMINI_DECISION_MODELS = ("gemini-decision-1", "gemini-decision-2")
 LOCAL_JUDGE = "judge-zeroshot"
-ALL_MODELS = [*CLOUDFLARE_MODELS, *NVIDIA_MODELS, *GEMINI_RPM, LOCAL_JUDGE]
+ALL_MODELS = [*CLOUDFLARE_MODELS, *NVIDIA_MODELS, *GEMINI_DECISION_MODELS, *GEMINI_RPM, LOCAL_JUDGE]
 TASKS = ("router", "verifier", "autoops")
 SAMPLE = 20
 
@@ -39,6 +40,10 @@ class QuotaExceeded(Exception):
 
 
 class TransientError(Exception):
+    pass
+
+
+class InputBlocked(Exception):
     pass
 
 
@@ -133,8 +138,8 @@ class Nvidia:
 
     def decide(self, state, questions):
         global retry_overhead_ms
-        body = json.dumps({"model": NVIDIA_MODELS[self.name], "state": state, "questions": questions}).encode()
-        headers = {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"}
+        body = json.dumps(self.payload(state, questions)).encode()
+        headers = {**self.auth(), "Content-Type": "application/json"}
         t0 = time.perf_counter()
         for attempt in range(5):
             time.sleep(max(self.last_start + self.MIN_INTERVAL - time.monotonic(), 0))
@@ -146,14 +151,20 @@ class Nvidia:
                     result = json.load(response)
                 answers = result["answers"]
                 retry_overhead_ms += (sent - t0) * 1000
-                self.tokens += result.get("usage", {}).get("input_tokens", 0)
+                usage = result.get("usage", {})
+                self.tokens += usage.get("input_tokens", usage.get("total_input_tokens", 0))
                 return answers
             except urllib.error.HTTPError as e:
-                detail = e.read().decode(errors="replace")[:200]
+                detail = e.read().decode(errors="replace")
+                if e.code == 429 and "PerDay" in detail:
+                    raise QuotaExceeded(f"cuota DIARIA agotada en {self.name} (429)")
+                if e.code == 400 and "Input blocked" in detail:
+                    raise InputBlocked(f"{self.name}: entrada bloqueada por el filtro del proveedor")
+                detail = detail[:200]
                 if e.code in (401, 403):
-                    sys.exit(f"NVIDIA rechazó la clave (HTTP {e.code}).")
+                    sys.exit(f"Clave rechazada para {self.name} (HTTP {e.code}).")
                 if e.code != 429 and e.code < 500 and "DEGRADED" not in detail:
-                    sys.exit(f"NVIDIA respondió HTTP {e.code} para {self.name}: {detail}")
+                    sys.exit(f"{self.name} respondió HTTP {e.code}: {detail}")
                 reason = "DEGRADED" if "DEGRADED" in detail else f"HTTP {e.code}"
                 wait = 65 if e.code == 429 else 10 * 2 ** attempt
             except (OSError, ValueError, KeyError) as e:
@@ -164,6 +175,12 @@ class Nvidia:
                 time.sleep(wait)
         raise TransientError(f"{self.name}: sin respuesta tras 5 intentos ({reason})")
 
+    def payload(self, state, questions):
+        return {"model": NVIDIA_MODELS[self.name], "state": state, "questions": questions}
+
+    def auth(self):
+        return {"Authorization": f"Bearer {self.key}"}
+
     def neurons(self):
         return 0
 
@@ -172,6 +189,21 @@ class Nvidia:
 
     def pause(self):
         pass
+
+
+class GeminiDecision(Nvidia):
+    """Gemini Decisions API: the same typed questions, the shared context goes in `input`."""
+    URL = "https://generativelanguage.googleapis.com/v1beta/decisions"
+    MIN_INTERVAL = 2.0  # the free tier caps tokens per minute before requests
+
+    def __init__(self, model, env):
+        super().__init__(model, {"NVIDIA_API_KEY": env.get("GEMINI_API_KEY")})
+
+    def payload(self, state, questions):
+        return {"model": self.name, "input": state, "questions": questions}
+
+    def auth(self):
+        return {"x-goog-api-key": self.key}
 
 
 class Gemini:
@@ -759,6 +791,8 @@ def main():
             judge = Gemini(model, env)
         elif model in NVIDIA_MODELS:
             judge = Nvidia(model, env)
+        elif model in GEMINI_DECISION_MODELS:
+            judge = GeminiDecision(model, env)
         else:
             judge = Cloudflare(model, env, args.max_neurons)
         for task in args.task:

@@ -64,13 +64,17 @@ def main():
     parser.add_argument("--cases", default="all", help="new, old, all or a cases file (its stem tags the results file)")
     parser.add_argument("--max-neurons", type=float, default=1500)
     parser.add_argument("--report", action="store_true")
-    parser.add_argument("--model", default=MODEL, choices=[MODEL, *de.NVIDIA_MODELS])
+    parser.add_argument("--model", default=MODEL, choices=[MODEL, *de.NVIDIA_MODELS, *de.GEMINI_DECISION_MODELS])
     parser.add_argument("--nvidia-env-file", default=os.environ.get("NVIDIA_ENV", str(de.ROOT / "infra/.env.local")))
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")))
     args = parser.parse_args()
     env = {**de.load_env_file(args.env_file), **de.load_env_file(args.nvidia_env_file),
-           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "NVIDIA_"))}}
-    judge = de.Nvidia(args.model, env) if args.model in de.NVIDIA_MODELS else de.Cloudflare(args.model, env, args.max_neurons)
+           **{k: v for k, v in os.environ.items() if k.startswith(("CLOUDFLARE_", "NVIDIA_", "GEMINI_"))}}
+    env = {**de.load_env_file(str(de.ROOT.parent / "ai-lab/litellm/.env")), **env}
+    if args.model in de.GEMINI_DECISION_MODELS:
+        judge = de.GeminiDecision(args.model, env)
+    else:
+        judge = de.Nvidia(args.model, env) if args.model in de.NVIDIA_MODELS else de.Cloudflare(args.model, env, args.max_neurons)
     if args.cases not in ("new", "old", "all"):
         args.tag = f"{args.tag}-{Path(args.cases).stem}"
     cases = vc.load_cases(args.cases)

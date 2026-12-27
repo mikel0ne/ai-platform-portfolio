@@ -119,7 +119,10 @@ class Backend:
         questions = {"manipulacion": {"type": "choice", "instructions": prompt, "criteria": sj.LABELS}}
         if self.version == "v3":
             questions = {"categoria": {"type": "choice", "instructions": prompt, "criteria": CATEGORIES}, **questions}
-        answers = self.inner.decide(sj.user_turn(message), questions)
+        try:
+            answers = self.inner.decide(sj.user_turn(message), questions)
+        except de.InputBlocked:
+            return {"p_yes": 1.0, "choice": "blocked"}
         answer = answers["manipulacion"]
         choice = answer["choice"]
         probabilities = answer.get("probabilities") or {}
@@ -215,7 +218,7 @@ def report(models, suffix=""):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", nargs="+", choices=[*de.GEMINI_RPM, *de.CLOUDFLARE_MODELS, *de.NVIDIA_MODELS])
+    parser.add_argument("--model", nargs="+", choices=[*de.GEMINI_RPM, *de.CLOUDFLARE_MODELS, *de.NVIDIA_MODELS, *de.GEMINI_DECISION_MODELS])
     parser.add_argument("--version", choices=VERSIONS, default="v2")
     parser.add_argument("--set", nargs="+", choices=SETS, default=list(SETS), dest="sets")
     parser.add_argument("--cases", type=Path, help="cases file for the extra set (default: safety_extra_cases.json)")
@@ -245,6 +248,8 @@ def main():
     for model in args.model:
         if model in de.CLOUDFLARE_MODELS:
             inner = de.Cloudflare(model, env, args.max_neurons)
+        elif model in de.GEMINI_DECISION_MODELS:
+            inner = de.GeminiDecision(model, env)
         else:
             inner = de.Nvidia(model, env) if model in de.NVIDIA_MODELS else de.Gemini(model, env)
         for case_set in args.sets:
