@@ -15,7 +15,7 @@ public final class RestClients {
         return RestClient.builder().requestFactory(requestFactory(props, HttpClient.Version.HTTP_2));
     }
 
-    /** For servers that log a warning on every attempt to upgrade to HTTP/2. */
+    /** For servers that reject or warn on every attempt to upgrade to HTTP/2. */
     public static RestClient.Builder http1Builder(HttpClientProperties props) {
         return RestClient.builder().requestFactory(requestFactory(props, HttpClient.Version.HTTP_1_1));
     }
