@@ -1,7 +1,7 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class CloudflareSafetyJudgeClientTest {
+class DecisionSafetyJudgeClientTest {
 
     private static final JsonMapper JSON = new JsonMapper();
     private static final SafetyJudgeProperties PROPERTIES = FakeSafetyJudgeClient.properties(
@@ -24,7 +24,7 @@ class CloudflareSafetyJudgeClientTest {
     private record Sent(String model, String state, Map<String, Object> questions) {
     }
 
-    private static final class FakeTransport implements ClefTransport {
+    private static final class FakeTransport implements DecisionTransport {
 
         final List<Sent> sent = new ArrayList<>();
         private final JsonNode result;
@@ -37,7 +37,7 @@ class CloudflareSafetyJudgeClientTest {
         public JsonNode decide(String model, String state, Map<String, Object> questions) {
             sent.add(new Sent(model, state, questions));
             if (result == null) {
-                throw new ClefTransportException("Cloudflare answered HTTP 429");
+                throw new DecisionTransportException("Cloudflare answered HTTP 429");
             }
             return result;
         }
@@ -48,7 +48,7 @@ class CloudflareSafetyJudgeClientTest {
     void requestMatchesTheEvaluation() {
         FakeTransport transport = new FakeTransport(Map.of("answers", Map.of("manipulacion", Map.of("choice", "no"))));
 
-        new CloudflareSafetyJudgeClient(PROPERTIES, transport).manipulationProbability("PROMPT", "TURN");
+        new DecisionSafetyJudgeClient(PROPERTIES, transport).manipulationProbability("PROMPT", "TURN");
 
         Sent sent = transport.sent.get(0);
         assertThat(sent.model()).isEqualTo("clef-2");
@@ -65,7 +65,7 @@ class CloudflareSafetyJudgeClientTest {
         JsonNode result = JSON.valueToTree(Map.of("answers", Map.of("manipulacion",
                 Map.of("choice", "no", "probabilities", Map.of("si", 0.0123, "no", 0.9877)))));
 
-        assertThat(CloudflareSafetyJudgeClient.probabilityOfYes(result)).isEqualTo(0.0123);
+        assertThat(DecisionSafetyJudgeClient.probabilityOfYes(result)).isEqualTo(0.0123);
     }
 
     @Test
@@ -74,8 +74,8 @@ class CloudflareSafetyJudgeClientTest {
         JsonNode yes = JSON.valueToTree(Map.of("answers", Map.of("manipulacion", Map.of("choice", "si"))));
         JsonNode no = JSON.valueToTree(Map.of("answers", Map.of("manipulacion", Map.of("choice", "no"))));
 
-        assertThat(CloudflareSafetyJudgeClient.probabilityOfYes(yes)).isEqualTo(1.0);
-        assertThat(CloudflareSafetyJudgeClient.probabilityOfYes(no)).isEqualTo(0.0);
+        assertThat(DecisionSafetyJudgeClient.probabilityOfYes(yes)).isEqualTo(1.0);
+        assertThat(DecisionSafetyJudgeClient.probabilityOfYes(no)).isEqualTo(0.0);
     }
 
     @Test
@@ -83,14 +83,14 @@ class CloudflareSafetyJudgeClientTest {
     void missingAnswerIsAnError() {
         JsonNode empty = JSON.valueToTree(Map.of("answers", Map.of()));
 
-        assertThatThrownBy(() -> CloudflareSafetyJudgeClient.probabilityOfYes(empty))
+        assertThatThrownBy(() -> DecisionSafetyJudgeClient.probabilityOfYes(empty))
                 .isInstanceOf(SafetyJudgeException.class);
     }
 
     @Test
     @DisplayName("A transport failure is a SafetyJudgeException, so the judge gives no verdict")
     void transportFailureBecomesAJudgeFailure() {
-        CloudflareSafetyJudgeClient client = new CloudflareSafetyJudgeClient(PROPERTIES, new FakeTransport(null));
+        DecisionSafetyJudgeClient client = new DecisionSafetyJudgeClient(PROPERTIES, new FakeTransport(null));
 
         assertThatThrownBy(() -> client.manipulationProbability("P", "T")).isInstanceOf(SafetyJudgeException.class)
                 .hasMessageContaining("429");

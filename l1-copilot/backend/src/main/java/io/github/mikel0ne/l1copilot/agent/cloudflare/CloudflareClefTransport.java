@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /** Cloudflare Workers AI decision models (Clef), shared by the safety judge and the verifier. */
-public class CloudflareClefTransport implements ClefTransport {
+public class CloudflareClefTransport implements DecisionTransport {
 
     private static final String URL = "https://api.cloudflare.com/client/v4/accounts/%s/ai/run/@cf/cloudflare/%s";
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
@@ -48,7 +48,7 @@ public class CloudflareClefTransport implements ClefTransport {
     @Override
     public JsonNode decide(String model, String state, Map<String, Object> questions) {
         if (client == null) {
-            throw new ClefTransportException("Cloudflare credentials are not configured");
+            throw new DecisionTransportException("Cloudflare credentials are not configured");
         }
         JsonNode response;
         try {
@@ -60,13 +60,13 @@ public class CloudflareClefTransport implements ClefTransport {
                     .retrieve()
                     .body(JsonNode.class);
         } catch (RestClientResponseException e) {
-            throw new ClefTransportException("Cloudflare answered HTTP " + e.getStatusCode().value());
+            throw new DecisionTransportException("Cloudflare answered HTTP " + e.getStatusCode().value());
         } catch (RestClientException e) {
-            throw new ClefTransportException("Cloudflare call failed: " + e.getClass().getSimpleName());
+            throw new DecisionTransportException("Cloudflare call failed: " + e.getClass().getSimpleName());
         }
         JsonNode result = response == null ? null : response.path("result");
         if (result == null || result.isMissingNode()) {
-            throw new ClefTransportException("Cloudflare answer without a result");
+            throw new DecisionTransportException("Cloudflare answer without a result");
         }
         return result;
     }

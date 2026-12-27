@@ -137,11 +137,12 @@
     },
     "verifier": {
       "against": [
+        "verifier-context-v1-v1ctx-clef-2@0.9",
         "verifier-context-v1-v1ctx-pplx-decider-v1.3@0.9",
         "verifier-context-v1-v1ctx-gemini-flash-lite-latest",
         "verifier-context-v1-v1ctx-gemini-3.1-flash-lite"
       ],
-      "why": "clef-2 acierta lo mismo que el Gemini que tenía el puesto y contesta en una quinta parte del tiempo. pplx-decider acierta más, con una diferencia que roza lo demostrable, pero es un servicio de prueba y tarda varios segundos."
+      "why": "gemini-decision-2 no ejecuta por error en ningún caso medido, acierta los 35 casos vigentes y su cuota diaria es mucho mayor que la de clef-2, que queda de respaldo por ser otro proveedor. En los casos ciegos acierta algo menos que clef-2: pregunta de más en vez de actuar."
     },
     "autoops": {
       "against": [

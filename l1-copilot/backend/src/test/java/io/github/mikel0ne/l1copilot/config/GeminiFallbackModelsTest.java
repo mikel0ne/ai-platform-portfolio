@@ -51,7 +51,7 @@ class GeminiFallbackModelsTest {
     }
 
     @Test
-    @DisplayName("application.yml ships both fallbacks on a Gemini model other than the router's default shared name")
+    @DisplayName("application.yml ships the judge falling back on a decision model and the verifier's last resort on a chat one")
     void shippedYmlNamesBothFallbackModels() {
         YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("application.yml"));
@@ -61,6 +61,6 @@ class GeminiFallbackModelsTest {
         SafetyJudgeProperties judge = binder.bindOrCreate("copilot.safety-judge", SafetyJudgeProperties.class);
 
         assertThat(verifier.fallback().model()).isEqualTo("gemini-3.1-flash-lite");
-        assertThat(judge.fallback().model()).isEqualTo(verifier.fallback().model());
+        assertThat(judge.fallback().model()).isEqualTo("gemini-decision-2");
     }
 }

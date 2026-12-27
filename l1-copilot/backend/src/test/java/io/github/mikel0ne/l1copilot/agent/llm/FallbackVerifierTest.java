@@ -1,6 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier.Decision;
 import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
@@ -25,7 +25,7 @@ class FallbackVerifierTest {
     private Verifier clefFailing() {
         return (message, intent, focus, stage) -> {
             clefCalls.incrementAndGet();
-            throw new ClefVerifier.ClefVerifierException(new ClefTransportException("Cloudflare answered HTTP 429").getMessage());
+            throw new DecisionVerifier.DecisionVerifierException(new DecisionTransportException("Cloudflare answered HTTP 429").getMessage());
         };
     }
 

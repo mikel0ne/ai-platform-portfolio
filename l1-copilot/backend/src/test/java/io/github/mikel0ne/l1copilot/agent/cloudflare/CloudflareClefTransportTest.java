@@ -36,6 +36,6 @@ class CloudflareClefTransportTest {
 
         assertThat(transport.isConfigured()).isFalse();
         assertThatThrownBy(() -> transport.decide("clef-2", "s", Map.of()))
-                .isInstanceOf(ClefTransportException.class);
+                .isInstanceOf(DecisionTransportException.class);
     }
 }

@@ -22,14 +22,22 @@ public record VerifierProperties(@DefaultValue("clef-2") Backend backend,
         }
     }
 
-    /** The Gemini model named here answers when Clef fails or its circuit is open, not the router's model. */
+    /**
+     * What answers when the backend fails or its circuit is open: Clef, or the Gemini model named here (not the router's).
+     * The model is also what answers when the Clef fallback has no credentials.
+     */
     public record Fallback(@DefaultValue("true") boolean enabled,
+                           @DefaultValue("gemini") FallbackBackend backend,
                            @DefaultValue(DEFAULT_MODEL) String model) {
 
         public static final String DEFAULT_MODEL = "gemini-3.1-flash-lite";
 
         public Fallback(boolean enabled) {
             this(enabled, DEFAULT_MODEL);
+        }
+
+        public Fallback(boolean enabled, String model) {
+            this(enabled, FallbackBackend.GEMINI, model);
         }
 
         @ConstructorBinding
@@ -40,11 +48,15 @@ public record VerifierProperties(@DefaultValue("clef-2") Backend backend,
         }
     }
 
-    public enum Backend {
-        GEMINI, CLEF_2;
+    public enum FallbackBackend {
+        GEMINI, CLEF_2
+    }
 
-        public boolean isClef() {
-            return this == CLEF_2;
+    public enum Backend {
+        GEMINI, CLEF_2, GEMINI_DECISION_2;
+
+        public boolean isDecisionModel() {
+            return this != GEMINI;
         }
 
         public String model() {

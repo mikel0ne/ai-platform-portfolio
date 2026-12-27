@@ -1,7 +1,7 @@
 package io.github.mikel0ne.l1copilot.observability;
 
 import dev.langchain4j.model.chat.listener.ChatModelListener;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
 import io.opentelemetry.api.trace.Tracer;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +18,8 @@ public class LangfuseModelTracing {
     private final Tracer tracer;
     private final LangfuseProperties properties;
 
-    public ClefTransport traced(ClefTransport transport, String role) {
-        return new LangfuseClefTransport(transport, tracer, role, properties.isCaptureContent());
+    public DecisionTransport traced(DecisionTransport transport, String role) {
+        return new LangfuseDecisionTransport(transport, tracer, role, properties.isCaptureContent());
     }
 
     public ChatModelListener listener(String role) {

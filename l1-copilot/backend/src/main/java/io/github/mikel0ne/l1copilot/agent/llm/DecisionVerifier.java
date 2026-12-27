@@ -1,8 +1,8 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
 import dev.langchain4j.exception.LangChain4jException;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
 import tools.jackson.databind.JsonNode;
 
 import java.io.IOException;
@@ -15,15 +15,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The verifier on a Cloudflare Workers AI decision model (Clef): the same prompt and the same verdict as the Gemini path, asked
+ * The verifier on a decision model (Clef or Gemini Decision): the same prompt and the same verdict as the Gemini path, asked
  * as a typed "choice" question like scripts/eval/decision_eval.py. A SURE whose probability is under the threshold counts as DOUBT.
  */
-public class ClefVerifier implements Verifier {
+public class DecisionVerifier implements Verifier {
 
-    /** A failed Clef call takes the same unavailable-model path as a failed Gemini verifier. */
-    public static class ClefVerifierException extends LangChain4jException {
+    /** A failed decision call takes the same unavailable-model path as a failed Gemini verifier. */
+    public static class DecisionVerifierException extends LangChain4jException {
 
-        public ClefVerifierException(String message) {
+        public DecisionVerifierException(String message) {
             super(message);
         }
     }
@@ -33,12 +33,12 @@ public class ClefVerifier implements Verifier {
 
     private static final Set<String> KNOWN = VERDICTS.keySet();
 
-    private final ClefTransport transport;
+    private final DecisionTransport transport;
     private final String model;
     private final String prompt;
     private final double sureThreshold;
 
-    public ClefVerifier(ClefTransport transport, String model, String promptResource, double sureThreshold) {
+    public DecisionVerifier(DecisionTransport transport, String model, String promptResource, double sureThreshold) {
         this.transport = transport;
         this.model = model;
         this.prompt = load(promptResource);
@@ -50,8 +50,8 @@ public class ClefVerifier implements Verifier {
         JsonNode result;
         try {
             result = transport.decide(model, VerifierTurn.render(message, intent, focus, stage), questions());
-        } catch (ClefTransportException e) {
-            throw new ClefVerifierException(e.getMessage());
+        } catch (DecisionTransportException e) {
+            throw new DecisionVerifierException(e.getMessage());
         }
         return decide(result.path("answers").path(QUESTION), sureThreshold);
     }
@@ -59,7 +59,7 @@ public class ClefVerifier implements Verifier {
     static Decision decide(JsonNode answer, double sureThreshold) {
         String choice = answer.path("choice").asString("").strip().toUpperCase(Locale.ROOT);
         if (!KNOWN.contains(choice)) {
-            throw new ClefVerifierException("Cloudflare answer without a known verdict");
+            throw new DecisionVerifierException("Decision answer without a known verdict");
         }
         JsonNode probabilities = answer.path("probabilities");
         String scores = scores(probabilities);
@@ -88,7 +88,7 @@ public class ClefVerifier implements Verifier {
     }
 
     private static String load(String resource) {
-        try (InputStream in = ClefVerifier.class.getResourceAsStream(resource)) {
+        try (InputStream in = DecisionVerifier.class.getResourceAsStream(resource)) {
             if (in == null) {
                 throw new IllegalStateException("Verifier prompt not found: " + resource);
             }

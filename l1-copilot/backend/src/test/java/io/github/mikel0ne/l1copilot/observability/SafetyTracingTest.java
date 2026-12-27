@@ -1,11 +1,11 @@
 package io.github.mikel0ne.l1copilot.observability;
 
 import io.github.mikel0ne.l1copilot.agent.SupportState;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
-import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
+import io.github.mikel0ne.l1copilot.agent.llm.DecisionVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
-import io.github.mikel0ne.l1copilot.agent.safety.CloudflareSafetyJudgeClient;
+import io.github.mikel0ne.l1copilot.agent.safety.DecisionSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.FallbackSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.GeminiSafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.RetryingSafetyJudgeClient;
@@ -100,10 +100,10 @@ class SafetyTracingTest {
     @Test
     @DisplayName("A verifier call is a generation with its own role")
     void verifierCallIsAGeneration() {
-        ClefTransport transport = traced(answers("verdict", "SURE", Map.of("SURE", 0.98, "DOUBT", 0.02)),
+        DecisionTransport transport = traced(answers("verdict", "SURE", Map.of("SURE", 0.98, "DOUBT", 0.02)),
                 LangfuseModelTracing.VERIFIER, true);
 
-        new ClefVerifier(transport, "clef-2", "/prompts/action_verifier.txt", 0.9)
+        new DecisionVerifier(transport, "clef-2", "/prompts/action_verifier.txt", 0.9)
                 .verify("cancela el 456", "CANCEL", "#456", Verifier.Stage.NONE);
 
         SpanData generation = tracing.spanNamed("clef.decide");
@@ -127,10 +127,10 @@ class SafetyTracingTest {
                 AttributeKey.stringKey(LangfuseAttributes.TRACE_METADATA_PREFIX + "safetyOutcome"))).isEqualTo(score);
     }
 
-    private SafetyJudge.Verdict judge(ClefTransport transport, boolean captureContent, int attempts) {
+    private SafetyJudge.Verdict judge(DecisionTransport transport, boolean captureContent, int attempts) {
         SafetyJudgeProperties properties = new SafetyJudgeProperties(true, Mode.ENFORCE,
                 SafetyJudgeProperties.Backend.CLEF_2, PromptVersion.V1, 0.5, Duration.ofSeconds(5), 3);
-        SafetyJudgeClient clef = new CloudflareSafetyJudgeClient(properties,
+        SafetyJudgeClient clef = new DecisionSafetyJudgeClient(properties,
                 traced(transport, LangfuseModelTracing.JUDGE, captureContent));
         SafetyJudgeClient gemini = new GeminiSafetyJudgeClient(new FakeChatModel(
                 new LangfuseChatModelListener(tracing.tracer(), LangfuseModelTracing.JUDGE, captureContent),
@@ -148,20 +148,20 @@ class SafetyTracingTest {
                 .start("u1", "conv-1", MESSAGE);
     }
 
-    private ClefTransport traced(ClefTransport transport, String role, boolean captureContent) {
+    private DecisionTransport traced(DecisionTransport transport, String role, boolean captureContent) {
         return new LangfuseModelTracing(tracing.tracer(), LangfuseTestTracer.properties(captureContent)).traced(transport, role);
     }
 
-    private static ClefTransport answers(String question, String choice, Map<String, Double> probabilities) {
+    private static DecisionTransport answers(String question, String choice, Map<String, Double> probabilities) {
         JsonNode result = new JsonMapper().valueToTree(Map.of(
                 "answers", Map.of(question, Map.of("choice", choice, "probabilities", probabilities)),
                 "usage", Map.of("input_tokens", 120, "output_tokens", 3)));
         return (model, state, questions) -> result;
     }
 
-    private static ClefTransport failing() {
+    private static DecisionTransport failing() {
         return (model, state, questions) -> {
-            throw new ClefTransportException("Cloudflare answered HTTP 503");
+            throw new DecisionTransportException("Cloudflare answered HTTP 503");
         };
     }
 

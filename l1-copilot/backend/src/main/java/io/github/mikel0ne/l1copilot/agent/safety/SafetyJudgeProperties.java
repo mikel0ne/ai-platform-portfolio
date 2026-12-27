@@ -37,15 +37,27 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
         }
     }
 
-    /** What answers when Clef fails: the Gemini model named here, asked the same prompt for a yes or a no. */
+    /**
+     * What answers when Clef fails: the model named here, asked the same prompt for a yes or a no. The threshold only applies
+     * to a decision model, which answers with a probability.
+     */
     public record Fallback(@DefaultValue("true") boolean enabled,
                            @DefaultValue("gemini") FallbackBackend backend,
                            @DefaultValue(DEFAULT_MODEL) String model,
-                           @DefaultValue("5000ms") Duration timeout) {
+                           @DefaultValue("5000ms") Duration timeout,
+                           @DefaultValue("0.5") double threshold) {
 
         public static final String DEFAULT_MODEL = "gemini-3.1-flash-lite";
 
+        public Fallback(boolean enabled, FallbackBackend backend, String model, Duration timeout) {
+            this(enabled, backend, model, timeout, 0.5);
+        }
+
+        @ConstructorBinding
         public Fallback {
+            if (threshold < 0 || threshold > 1) {
+                throw new IllegalArgumentException("copilot.safety-judge.fallback.threshold must be between 0 and 1");
+            }
             if (model == null || model.isBlank()) {
                 throw new IllegalArgumentException("copilot.safety-judge.fallback.model must not be blank");
             }
@@ -56,7 +68,7 @@ public record SafetyJudgeProperties(@DefaultValue("false") boolean enabled,
     }
 
     public enum FallbackBackend {
-        GEMINI
+        GEMINI, GEMINI_DECISION
     }
 
     public enum Mode {

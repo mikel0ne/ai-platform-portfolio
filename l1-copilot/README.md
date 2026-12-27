@@ -99,11 +99,12 @@ Other choices visible in the code:
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back
   off 2 s, 4 s, 8 s; a per-minute 429 waits the window the provider reports (70 s at most); a daily 429 or an
   invalid request fails at once. Gemma's free tier (16,000 input tokens per minute) needs it.
-- **Clef judges with a Gemini fallback** (`copilot.safety-judge`, `copilot.verifier`, `copilot.resilience.circuit-breaker`):
-  the safety judge (prompt v2b, threshold 0.02) and the verifier run on Cloudflare Workers AI `clef-2`. When Clef fails
-  (429, 5xx, timeout, unreadable answer) the same call is answered by Gemini; after 3 consecutive failures the circuit opens
-  and every call goes straight to Gemini for 5 minutes, then one probe call decides whether it closes. Turns answered by the
-  fallback carry `judgeBackend` / `verifierBackend` = `gemini-fallback` in the Langfuse `chat.turn` metadata.
+- **Decision models with a fallback from another provider** (`copilot.safety-judge`, `copilot.verifier`,
+  `copilot.resilience.circuit-breaker`): the safety judge (prompt v2b, threshold 0.02) runs on Cloudflare Workers AI `clef-2`
+  with `gemini-decision-2` behind it; the verifier runs on `gemini-decision-2` with `clef-2` behind it. When the first one fails
+  (429, 5xx, timeout, unreadable answer) the other answers the same call; after 3 consecutive failures the circuit opens and
+  calls go straight to the fallback for 5 minutes, then one probe call decides whether it closes. Turns answered by the
+  fallback carry `judgeBackend` = `gemini-fallback` or `verifierBackend` = `clef-fallback` in the Langfuse `chat.turn` metadata.
   The judge fails closed: when neither model answers, both are asked again (`copilot.llm-retry`), unless their daily quota is what is spent; in `enforce`, a message still unjudged is not processed, and the customer is told the
   AI service is unavailable.
 - **Fallback for the main model too** (`copilot.llm-fallback`): when the model behind the router, the Responder and the

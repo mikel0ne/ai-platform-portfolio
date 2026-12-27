@@ -206,7 +206,9 @@ class FallbackSafetyJudgeClientTest {
         assertThat(shipped.prompt()).isEqualTo(PromptVersion.V2B);
         assertThat(shipped.threshold()).isEqualTo(0.02);
         assertThat(shipped.fallback().enabled()).isTrue();
-        assertThat(shipped.fallback().model()).isEqualTo("gemini-3.1-flash-lite");
+        assertThat(shipped.fallback().backend()).isEqualTo(SafetyJudgeProperties.FallbackBackend.GEMINI_DECISION);
+        assertThat(shipped.fallback().model()).isEqualTo("gemini-decision-2");
+        assertThat(shipped.fallback().threshold()).isEqualTo(0.5);
     }
 
     private static ChatResponse response(String text) {

@@ -133,7 +133,7 @@ chat.turn                                   root (agent)
 ├─ <node> (one per graph node that runs)    span/tool/retriever   LangfuseNodeHook (NodeHook.WrapCall)
 │  └─ gemini.chat                           generation            LangfuseChatModelListener
 │  └─ gemini.chat (cache)                   generation            LangfuseCacheHitTracer, on a cache hit
-│  └─ clef.decide                           generation            LangfuseClefTransport, one per call to Clef
+│  └─ clef.decide                           generation            LangfuseDecisionTransport, one per call to Clef (gemini.decide for Gemini)
 ```
 
 - **One span per node.** `LangfuseNodeHook` is registered in `SupportAgentGraph.build()` and wraps every
@@ -142,8 +142,8 @@ chat.turn                                   root (agent)
   `retriever`; the rest are plain `span`. As in AutoOps, the hook relies on nodes running on the calling thread.
 - **One `generation` per real model call.** The listener is built per role in `ChatModelConfig.buildModel(role, ...)`, so
   every generation carries a `role` metadata entry and `cache=MISS`. Usage and model name come from the response.
-- **The judge and the verifier are generations too**, with `role` = `safety-judge` or `verifier`: `clef.decide` on Clef and
-  `gemini.chat` on the Gemini fallback. Input is the prompt plus the turn, output the label probabilities, and the span length is the
+- **The judge and the verifier are generations too**, with `role` = `safety-judge` or `verifier`: `clef.decide` on Clef,
+  `gemini.decide` on Gemini Decision and `gemini.chat` on a Gemini chat fallback. Input is the prompt plus the turn, output the label probabilities, and the span length is the
   latency. A failed call, a timeout and each retry leave their own generation at level `ERROR`.
 - **Cache hits are visible.** `CachingChatModel` calls `LangfuseCacheHitTracer`, which emits a `gemini.chat (cache)` generation with `cache=HIT`, zero
   tokens and cost `{"total":0}`: the hit consumed no quota and must not inflate the spend.

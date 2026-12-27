@@ -120,8 +120,10 @@ copilot:
   # order request is not an attack). v2b with threshold 0.02 caught 69/74 attacks with 0 false positives in 56 benign messages
   # (threshold picked on that same set: medium confidence). To go back: prompt: v2, threshold: 0.011.
   # Fail-closed in enforce: when both backends fail or time out the chain is retried as in llm-retry; only then the message is not processed and the customer is told so. Without CLOUDFLARE_* the Gemini fallback judges alone; without it too, the judge stays off, with a warning at startup.
-  # fallback: when Clef fails (429, 5xx, no answer within timeout, unreadable answer) the Gemini model below answers the same prompt with a
-  # yes or a no (p = 1.0 or 0.0), minimal reasoning, temperature 0, within fallback.timeout of its own; see resilience.circuit-breaker. Needs GEMINI_API_KEY.
+  # fallback: when Clef fails (429, 5xx, no answer within timeout, unreadable answer) the model below answers the same prompt with a
+  # yes or a no, within fallback.timeout of its own; see resilience.circuit-breaker. Needs GEMINI_API_KEY. backend gemini-decision is
+  # a decision model (yes from P(yes) >= fallback.threshold; an input it refuses to read counts as yes): on 444 cases it flagged
+  # 189/209 attacks with 2 false positives against 192/209 and 1 for Clef. backend gemini is a chat model asked for SI or NO.
   safety-judge:
     enabled: true
     mode: enforce
@@ -132,25 +134,25 @@ copilot:
     max-consecutive-blocks: 3
     fallback:
       enabled: true
-      backend: gemini
-      model: gemini-3.1-flash-lite
+      backend: gemini-decision
+      model: gemini-decision-2
       timeout: 5000ms
-  # Verifier backend: clef-2 (Cloudflare Workers AI, the same prompts asked as a typed choice question) or gemini (the
-  # deterministic langchain4j model above). With clef-2 a SURE whose probability is under sure-threshold counts as DOUBT:
-  # on the 35-case evaluation clef-2 at 0.9 scored 29/35 against 30/35 for Gemini 3.5, about 15 times faster. clef-2 needs
-  # CLOUDFLARE_*; without them it uses gemini with a warning. fallback: the Gemini verifier answers when Clef fails or its
-  # circuit is open (fallback.model, minimal reasoning, temperature 0; by default the same model as llm-fallback, so with both
-  # providers down they share its quota); with fallback.enabled false a Clef failure fails the turn as an unavailable model.
-  # Gemini quota per model (free tier): langchain4j.gemini.model-name serves the router (1 call per turn), the Responder
-  # (1 call) and the ticket writer (1 call when a ticket is drafted). The two fallbacks run when Clef fails or has no
-  # credentials: the judge on every free-text message except a bare assent, the verifier only on a fresh request; failures
-  # are retried as in llm-retry, so a turn can spend more than one call of each. Without CLOUDFLARE_* the verifier uses the
-  # main model instead of its fallback.
+      threshold: 0.5
+  # Verifier backend: gemini-decision-2 (Gemini Decisions API), clef-2 (Cloudflare Workers AI), both asked the same prompts as a
+  # typed choice question, or gemini (the deterministic langchain4j model above). A decision model's SURE with a probability under
+  # sure-threshold counts as DOUBT: on the 35-case evaluation gemini-decision-2 at 0.9 scored 35/35 against 29/35 for clef-2.
+  # fallback: when the backend fails or its circuit is open, clef-2 answers (needs CLOUDFLARE_*; without them, or with backend
+  # gemini here, fallback.model does, a chat model with minimal reasoning and temperature 0). With fallback.enabled false a
+  # failure fails the turn as an unavailable model. Without GEMINI_API_KEY the verifier uses the main model.
+  # Quota (free tier): langchain4j.gemini.model-name serves the router (1 call per turn), the Responder (1 call) and the ticket
+  # writer (1 call when a ticket is drafted). gemini-decision-2 has its own quota, shared by the verifier (only on a fresh
+  # request) and the judge's fallback. Failures are retried as in llm-retry, so a turn can spend more than one call of each.
   verifier:
-    backend: clef-2
+    backend: gemini-decision-2
     sure-threshold: 0.9
     fallback:
       enabled: true
+      backend: clef-2
       model: gemini-3.1-flash-lite
   # Shared by every component with a fallback: after failure-threshold consecutive failures of the primary the circuit opens
   # and calls go straight to the fallback for open-duration; then one probe call decides whether it closes or reopens.

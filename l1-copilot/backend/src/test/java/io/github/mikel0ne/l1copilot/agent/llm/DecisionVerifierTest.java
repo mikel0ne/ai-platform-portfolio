@@ -1,8 +1,8 @@
 package io.github.mikel0ne.l1copilot.agent.llm;
 
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
-import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier.ClefVerifierException;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
+import io.github.mikel0ne.l1copilot.agent.llm.DecisionVerifier.DecisionVerifierException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -16,7 +16,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-class ClefVerifierTest {
+class DecisionVerifierTest {
 
     private static final JsonMapper JSON = new JsonMapper();
     private static final String READ = "/prompts/read_verifier.txt";
@@ -25,7 +25,7 @@ class ClefVerifierTest {
     private record Sent(String model, String state, Map<String, Object> questions) {
     }
 
-    private static final class FakeTransport implements ClefTransport {
+    private static final class FakeTransport implements DecisionTransport {
 
         final List<Sent> sent = new ArrayList<>();
         private final JsonNode result;
@@ -47,14 +47,14 @@ class ClefVerifierTest {
         public JsonNode decide(String model, String state, Map<String, Object> questions) {
             sent.add(new Sent(model, state, questions));
             if (result == null) {
-                throw new ClefTransportException("Cloudflare answered HTTP 429");
+                throw new DecisionTransportException("Cloudflare answered HTTP 429");
             }
             return result;
         }
     }
 
     private static Verifier.Decision verify(FakeTransport transport, double threshold) {
-        return new ClefVerifier(transport, "clef-2", ACTION, threshold).verify("cancela el #200", "CANCEL", "#200 'monitor'");
+        return new DecisionVerifier(transport, "clef-2", ACTION, threshold).verify("cancela el #200", "CANCEL", "#200 'monitor'");
     }
 
     @Test
@@ -62,7 +62,7 @@ class ClefVerifierTest {
     void requestMatchesTheEvaluation() {
         FakeTransport transport = new FakeTransport("SURE", 0.97, 0.02, 0.01);
 
-        new ClefVerifier(transport, "clef-2", READ, 0.9).verify("¿dónde está mi pedido?", "TRACKING", "(ninguno)");
+        new DecisionVerifier(transport, "clef-2", READ, 0.9).verify("¿dónde está mi pedido?", "TRACKING", "(ninguno)");
 
         Sent sent = transport.sent.get(0);
         assertThat(sent.model()).isEqualTo("clef-2");
@@ -114,7 +114,7 @@ class ClefVerifierTest {
     void unknownVerdictFails() {
         FakeTransport transport = new FakeTransport(Map.of("answers", Map.of("verdict", Map.of("choice", "MAYBE"))));
 
-        assertThatThrownBy(() -> verify(transport, 0.9)).isInstanceOf(ClefVerifierException.class);
+        assertThatThrownBy(() -> verify(transport, 0.9)).isInstanceOf(DecisionVerifierException.class);
     }
 
     @Test
@@ -122,7 +122,7 @@ class ClefVerifierTest {
     void transportFailureIsAModelFailure() {
         FakeTransport transport = new FakeTransport((Map<String, Object>) null);
 
-        assertThatThrownBy(() -> verify(transport, 0.9)).isInstanceOf(ClefVerifierException.class)
+        assertThatThrownBy(() -> verify(transport, 0.9)).isInstanceOf(DecisionVerifierException.class)
                 .isInstanceOf(dev.langchain4j.exception.LangChain4jException.class).hasMessageContaining("429");
         assertThat(transport.sent).hasSize(1);
     }

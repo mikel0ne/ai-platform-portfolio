@@ -185,7 +185,8 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 |---|---|---|---|
 | `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
 | `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the reranker, and development | $0.25 / M tokens | $1.50 / M tokens |
-| `clef-2` (Cloudflare) | Safety judge and verifier | $0.24 / M tokens | not charged |
+| `clef-2` (Cloudflare) | Safety judge | $0.24 / M tokens | not charged |
+| `gemini-decision-2` | Verifier | $0.10 / M tokens | not charged |
 | `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |

@@ -2,9 +2,9 @@ package io.github.mikel0ne.l1copilot.config;
 
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransportException;
-import io.github.mikel0ne.l1copilot.agent.cloudflare.ClefTransport;
-import io.github.mikel0ne.l1copilot.agent.llm.ClefVerifier;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransportException;
+import io.github.mikel0ne.l1copilot.agent.cloudflare.DecisionTransport;
+import io.github.mikel0ne.l1copilot.agent.llm.DecisionVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.FallbackVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.RoutingVerifier;
 import io.github.mikel0ne.l1copilot.agent.llm.Verifier;
@@ -17,10 +17,13 @@ import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,8 +37,8 @@ class VerifierBackendSelectionTest {
 
     private final ChatModel gemini = mock(ChatModel.class);
 
-    private static ClefTransport transport(boolean configured) {
-        return new ClefTransport() {
+    private static DecisionTransport transport(boolean configured) {
+        return new DecisionTransport() {
             @Override
             public JsonNode decide(String model, String state, Map<String, Object> questions) {
                 throw new AssertionError("no call expected");
@@ -87,8 +90,8 @@ class VerifierBackendSelectionTest {
     }
 
     @Test
-    @DisplayName("application.yml ships the verifier on clef-2 with the Gemini fallback and the shared circuit breaker")
-    void shippedYmlVerifiesWithClef() {
+    @DisplayName("application.yml ships the verifier on gemini-decision-2 with clef-2 behind it and the shared circuit breaker")
+    void shippedYmlVerifiesWithGeminiDecision() {
         YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("application.yml"));
         VerifierProperties shipped = new Binder(new MapConfigurationPropertySource(yaml.getObject()))
@@ -97,9 +100,11 @@ class VerifierBackendSelectionTest {
         CircuitBreakerProperties breaker = new Binder(new MapConfigurationPropertySource(yaml.getObject()))
                 .bindOrCreate("copilot.resilience.circuit-breaker", CircuitBreakerProperties.class);
 
-        assertThat(shipped.backend()).isEqualTo(Backend.CLEF_2);
+        assertThat(shipped.backend()).isEqualTo(Backend.GEMINI_DECISION_2);
         assertThat(shipped.sureThreshold()).isEqualTo(0.9);
         assertThat(shipped.fallback().enabled()).isTrue();
+        assertThat(shipped.fallback().backend()).isEqualTo(VerifierProperties.FallbackBackend.CLEF_2);
+        assertThat(Backend.GEMINI_DECISION_2.model()).isEqualTo("gemini-decision-2");
         assertThat(Backend.CLEF_2.model()).isEqualTo("clef-2");
         assertThat(breaker.failureThreshold()).isEqualTo(3);
         assertThat(breaker.openDuration()).isEqualTo(Duration.ofMinutes(5));
@@ -121,7 +126,7 @@ class VerifierBackendSelectionTest {
                 new VerifierProperties(Backend.CLEF_2, 0.9, new VerifierProperties.Fallback(false)), gemini,
                 transport(true), new CircuitBreakerProperties(3, Duration.ofMinutes(5)));
 
-        assertThat(branch(noFallback, "read")).isInstanceOf(ClefVerifier.class);
+        assertThat(branch(noFallback, "read")).isInstanceOf(DecisionVerifier.class);
     }
 
     @Test
@@ -129,10 +134,10 @@ class VerifierBackendSelectionTest {
     void fallbackUsesItsOwnModel() {
         ChatModel router = mock(ChatModel.class);
         ChatModel fallbackModel = mock(ChatModel.class);
-        ClefTransport failing = new ClefTransport() {
+        DecisionTransport failing = new DecisionTransport() {
             @Override
             public JsonNode decide(String model, String state, Map<String, Object> questions) {
-                throw new ClefTransportException("HTTP 503");
+                throw new DecisionTransportException("HTTP 503");
             }
 
             @Override
@@ -153,6 +158,32 @@ class VerifierBackendSelectionTest {
         verify(router, never()).chat(any(ChatRequest.class));
     }
 
+    @Test
+    @DisplayName("gemini-decision-2 asks the decision model and, when it fails, Clef with the same threshold")
+    void geminiDecisionFallsBackToClef() {
+        List<String> asked = new ArrayList<>();
+        DecisionTransport clef = answering(asked, "{\"answers\":{\"verdict\":{\"choice\":\"SURE\",\"probabilities\":{\"SURE\":0.95}}}}");
+        DecisionTransport decisions = answering(asked, null);
+        VerifierProperties properties = new VerifierProperties(Backend.GEMINI_DECISION_2, 0.9,
+                new VerifierProperties.Fallback(true, VerifierProperties.FallbackBackend.CLEF_2, "gemini-3.1-flash-lite"));
+        Verifier verifier = AgentConfig.verifierFor(properties, gemini, gemini, clef,
+                new CircuitBreakerProperties(3, Duration.ofMinutes(5)), decisions);
+
+        assertThat(verifier.verify("cancela el pedido", "CANCEL", "#1").verdict()).isEqualTo("SURE");
+        assertThat(asked).containsExactly("gemini-decision-2", "clef-2");
+        verify(gemini, never()).chat(any(ChatRequest.class));
+    }
+
+    private static DecisionTransport answering(List<String> asked, String answer) {
+        return (model, state, questions) -> {
+            asked.add(model);
+            if (answer == null) {
+                throw new DecisionTransportException("HTTP 429");
+            }
+            return JsonMapper.shared().readTree(answer);
+        };
+    }
+
     private static boolean clefBranches(Verifier verifier) throws Exception {
         return isClef(branch(verifier, "read")) && isClef(branch(verifier, "action"));
     }
@@ -161,9 +192,9 @@ class VerifierBackendSelectionTest {
         if (branch instanceof FallbackVerifier) {
             var primary = FallbackVerifier.class.getDeclaredField("primary");
             primary.setAccessible(true);
-            return primary.get(branch) instanceof ClefVerifier;
+            return primary.get(branch) instanceof DecisionVerifier;
         }
-        return branch instanceof ClefVerifier;
+        return branch instanceof DecisionVerifier;
     }
 
     private static Object branch(Verifier verifier, String name) throws Exception {

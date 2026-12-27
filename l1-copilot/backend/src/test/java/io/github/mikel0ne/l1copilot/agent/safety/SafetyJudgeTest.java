@@ -73,7 +73,7 @@ class SafetyJudgeTest {
     @DisplayName("Enabled without Cloudflare credentials: the judge stays off instead of failing every turn")
     void missingCredentialsTurnTheJudgeOff() {
         SafetyJudgeProperties props = properties(Mode.ENFORCE, PromptVersion.V1, 0.005, TIMEOUT);
-        try (SafetyJudge judge = new SafetyJudge(props, new CloudflareSafetyJudgeClient(props,
+        try (SafetyJudge judge = new SafetyJudge(props, new DecisionSafetyJudgeClient(props,
                 new CloudflareClefTransport(new CloudflareProperties(null, null), () -> null)))) {
             assertThat(judge.mode()).isEqualTo(Mode.OFF);
             assertThat(judge.submit("x").await().outcome()).isEqualTo(Outcome.SKIPPED);

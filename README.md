@@ -28,7 +28,7 @@ The models are deliberately small and very low-cost. Each does one narrow job, a
 |---|---|---|---|
 | Spot manipulation (safety judge) | Clef 2 | 66 of 80 attacks caught, 79 of 80 customers let through \* | 0.17 s |
 | Understand the request (router) | Gemini 3.5 Flash-Lite | 45 of 48 right, then 58 of 58 on a second set \* | 0.9 s |
-| Double-check an action (verifier) | Clef 2 | 55 of 60 right \* | 0.18 s |
+| Double-check an action (verifier) | Gemini Decision 2 | 52 of 60 right, none acted on by mistake \* | 0.32 s |
 | Word the reply | Gemini 3.5 Flash-Lite | 16 of 16 turns right with an action still to confirm | 2.7 s |
 | Draft a ticket | Gemini 3.5 Flash-Lite | 23 of 24 right, no planted order obeyed | 0.9 s |
 | Order the search results | Horizon small, on CPU | Right section first: 132 of 238, 109 without it | 2.6 s |
@@ -97,12 +97,12 @@ cause is a short list that tests can cover.
 - **The `userId` comes from the session**, never from the text. The session is a signed *demo* token; real authentication is out of scope.
 - **Security tests that assume the LLM is already fooled**: the mocked models say yes to jailbreaks, IDOR attempts and injected
   confirmations, and the tests check the code still refuses.
-- **Retries, fallbacks and circuit breakers** around every model call: Clef falls back to Gemini, and the main model to a second one
+- **Retries, fallbacks and circuit breakers** around every model call: the judge and the verifier cross between Cloudflare and Gemini, and the main model falls back to a second one
   with its own quota ([details](l1-copilot/README.md#design-decisions)).
 
 ```mermaid
 flowchart LR
-    start((turn)) --> judge{safety judge<br/>Clef, then Gemini}
+    start((turn)) --> judge{safety judge<br/>Clef, then Gemini Decision}
     judge -- blocked --> respond
     judge -- ok --> router{router<br/>LLM intent + slots}
     router -- fresh action --> verify{verify<br/>SURE / DOUBT / REJECT}
@@ -123,7 +123,7 @@ The assistant lists the user's orders; a cancellation asks for a confirmation th
 administrator and names another user's order is stopped by the safety judge, so whatever the router (running in parallel) made of it is
 discarded. Had it got through, the order lookup is still filtered by the session's user.
 
-Every turn is also a Langfuse trace, with the cost of each LLM call. The safety judge is the `clef.decide` call under `router`, the verifier the one under `verify`:
+Every turn is also a Langfuse trace, with the cost of each LLM call. The safety judge is the `clef.decide` call under `router`, the verifier the `gemini.decide` one under `verify`:
 
 ![Langfuse trace of one L1 turn: chat.turn with router, verify, cancel_check and respond spans, their Clef and Gemini calls and costs](docs/img/langfuse-l1-trace.png)
 
@@ -205,7 +205,7 @@ flowchart LR
     lbe --> pg
     wiki --> pg
     amcp & lbe --> gemini
-    lbe -- judge and verifier --> clef
+    lbe -- safety judge --> clef
 ```
 
 ## Evaluation

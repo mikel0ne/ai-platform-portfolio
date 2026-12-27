@@ -15,6 +15,7 @@ public final class FallbackUsage {
     public static final String RESPONDER = "responderBackend";
     public static final String TICKET = "ticketBackend";
     public static final String GEMINI_FALLBACK = "gemini-fallback";
+    public static final String CLEF_FALLBACK = "clef-fallback";
 
     private static final ContextKey<FallbackUsage> KEY = ContextKey.named("fallback-usage");
 

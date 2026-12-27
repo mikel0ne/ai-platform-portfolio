@@ -7,6 +7,8 @@
       "gemini-3.1-flash-lite": {"daily": true, "quota": "500 llamadas al día y 15 por minuto"},
       "clef-2": {"daily": true, "quota": "10.000 neuronas al día: unas 107 llamadas con el prompt del router y unas 700 con uno corto"},
       "clef-flash": {"daily": true, "quota": "Las mismas 10.000 neuronas, con un gasto seis veces menor: unas 700 llamadas con el prompt del router"},
+      "gemini-decision-2": {"daily": true, "quota": "10.000 llamadas al día, 200 por minuto y 50.000 tokens por minuto"},
+      "gemini-decision-1": {"daily": true, "quota": "10.000 llamadas al día, 200 por minuto y 50.000 tokens por minuto"},
       "gemma-4-26b-a4b-it": {"daily": false, "quota": "16.000 tokens por minuto, cuatro llamadas del router, y muchos cortes 503"},
       "gemini-3.6-flash": {"daily": false, "quota": "20 llamadas al día"},
       "gemini-3.8-flash": {"daily": false, "quota": "20 llamadas al día"},
