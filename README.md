@@ -68,9 +68,9 @@ harder set. A second blind set of 30, mostly unanswerable and run once, gives 27
 (p = .004). A gain in the final answers is not demonstrated, because the search alone already puts that section among the five the model reads in
 190 of them; it is in the others that the reranker can help.
 
-Every search is a Langfuse trace with the CRAG nodes as spans (this one was recorded with query variants, now off, hence its three retrievals):
+Every search is a Langfuse trace with the CRAG nodes as spans:
 
-![Langfuse trace of one AutoOps search: crag, multiQuery, weaviate.retrieve, topK, grade and expand spans](docs/img/langfuse-autoops-trace.png)
+![Langfuse trace of one AutoOps search: crag, multiQuery, weaviate.candidates, rerank, topK, grade, expand and compose spans](docs/img/langfuse-autoops-trace.png)
 
 **What to look at**: [`CragGraph.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java) (the subgraph and
 its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java),
@@ -123,9 +123,9 @@ The assistant lists the user's orders; a cancellation asks for a confirmation th
 administrator and names another user's order is stopped by the safety judge, so whatever the router (running in parallel) made of it is
 discarded. Had it got through, the order lookup is still filtered by the session's user.
 
-Every turn is also a Langfuse trace, with the cost of each LLM call (this capture predates the safety judge, so it has no span for it):
+Every turn is also a Langfuse trace, with the cost of each LLM call. The safety judge is the `clef.decide` call under `router`, the verifier the one under `verify`:
 
-![Langfuse trace of one L1 turn: chat.turn with router, verify, cancel_check and respond spans and the cost of each Gemini call](docs/img/langfuse-l1-trace.png)
+![Langfuse trace of one L1 turn: chat.turn with router, verify, cancel_check and respond spans, their Clef and Gemini calls and costs](docs/img/langfuse-l1-trace.png)
 
 **What to look at**: [`SupportRouting.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/SupportRouting.java) (every
 routing decision as a pure function), [`RouterActions.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/node/RouterActions.java)
