@@ -1,7 +1,7 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "model": "gemini-3.5-flash-lite",
- "prompt": "a13bc9d8369c",
+ "prompt": "a78228324b1e",
  "decisions": {
   "0": {
    "intent": "RETURN",
@@ -246,7 +246,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "35": {
    "intent": "OTHER",

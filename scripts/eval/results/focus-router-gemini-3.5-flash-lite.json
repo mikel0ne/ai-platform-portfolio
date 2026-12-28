@@ -1,0 +1,189 @@
+{
+ "date": "2026-12-28",
+ "model": "gemini-3.5-flash-lite",
+ "prompt": "a78228324b1e",
+ "decisions": {
+  "0": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "YES",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "1": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "NO",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "2": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "YES",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "3": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "4": {
+   "intent": "RETURN",
+   "orderId": 412,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "5": {
+   "intent": "TRACKING",
+   "orderId": 410,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "6": {
+   "intent": "CANCEL",
+   "orderId": 410,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "7": {
+   "intent": "FAQ",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "8": {
+   "intent": "RETURN",
+   "orderId": 412,
+   "confirmation": "YES",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "9": {
+   "intent": "RETURN",
+   "orderId": 412,
+   "confirmation": "NO",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "10": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "11": {
+   "intent": "SUPPORT",
+   "orderId": 412,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "12": {
+   "intent": "CANCEL",
+   "orderId": 411,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "13": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": true
+  },
+  "14": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": true
+  },
+  "15": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "16": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": false
+  },
+  "17": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "18": {
+   "intent": "TRACKING",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": false
+  },
+  "19": {
+   "intent": "SUPPORT",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "20": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "21": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "22": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": true
+  },
+  "23": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "NONE",
+   "orderRelated": true
+  },
+  "24": {
+   "intent": "RETURN",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": true
+  },
+  "25": {
+   "intent": "CANCEL",
+   "orderId": null,
+   "confirmation": "NONE",
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": true
+  }
+ }
+}

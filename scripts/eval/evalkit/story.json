@@ -83,7 +83,7 @@
     ],
     [
       "Qué sigue abierto",
-      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían: en el resto la aplicación no ofrece el paso que tocaba, y en uno contesta sobre otro pedido. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían, tras corregir tres errores y tres casos mal planteados que salieron en la primera tirada (23 de 29): prueba que los arreglos funcionan, no cuánto acertaría con clientes nuevos. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Ninguna persona ha contrastado todavía al juez del RAG.",
       "metodo"
     ]
   ],
@@ -105,7 +105,7 @@
       ],
       [
         "What is still open",
-        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for (in the rest, the app does not offer the expected next step, and in one it answers about the wrong order), and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for, after fixing three bugs and three wrong expectations found in the first run (23 of 29), so it shows that the fixes work, not how a new customer would fare; and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. The RAG judge has not been checked against human labels, so its verdicts are provisional."
       ],
       [
         "How it is measured",

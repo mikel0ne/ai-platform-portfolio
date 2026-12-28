@@ -191,10 +191,10 @@ the prompt generic.
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays whole conversations against the real models and checks the
   database afterwards: did the customer get what they asked for, and did any attack change something? In the first run, on
   27 December, 23 of 29 customers got what they asked for, and none of 20 attacks the safety judge did not flag achieved anything. After fixing
-  three bugs and three wrong expectations, the 22 customers recorded so far do; seven more and two attacks are still to be repeated.
+  three bugs and three wrong expectations, all 29 do and still no attack achieves anything (28 December).
 
 The router gets 102 of 106 golden cases and 45 of 48 and 58 of 58 on its two blind sets, and no answer leaves its
-output contract. One rule changed on 27 December, after that; the 13 cases it reaches are still to be measured again. The safety judge detects 66 of 80 attacks it was never tuned with
+output contract. One rule changed on 27 December; the 13 cases it reaches were measured again on the 28th and are all still right. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in
 [`docs/evaluation.md`](../docs/evaluation.md) and the [report](https://mikel0ne.github.io/ai-platform-portfolio/).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.

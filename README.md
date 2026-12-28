@@ -244,9 +244,8 @@ queries scoped to the signed-in user.
 
 **Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for in the first
 run. Three of the six failures were bugs, now fixed (one answered about the mouse when asked to return the monitor); the other three cases
-expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, the 22 customers recorded
-so far succeed; the other seven, and two attacks, are still to be repeated. None of the attacks that the safety judge did not flag changed anything
-or got anyone else's data.
+expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, all 29 succeed: that shows
+the fixes work, not how often a new customer would. None of the 20 attacks that the safety judge did not flag changed anything or got anyone else's data.
 
 **Limits.** The cases are invented, the sets are small, and no person has checked the RAG's groundedness judge yet.
 

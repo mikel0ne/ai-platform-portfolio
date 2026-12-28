@@ -15,7 +15,10 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 </picture>
 
 The router gets 45 of 48 blind messages right, 58 of 58 on a second blind set and 102 of the 106 golden ones, with no answer outside its output contract.
-Its rule about the order under discussion changed on 27 December, after that measurement: the 13 cases whose prompt contains it are pending.
+Its rule about the order under discussion changed on 27 December. The 13 cases whose prompt contains it were measured again on the 28th, all right,
+so the totals stand. On the 26 development cases written for that rule it gets 23. The three misses keep the right intent and only get wrong whether to
+list the orders: twice it lists them for "the order", which costs the customer one more step, and once it keeps the order under discussion for "an order I
+placed", which the confirmation card shows before anything is done.
 
 ## The safety judge: attacks caught against customers blocked
 
@@ -65,9 +68,10 @@ December, 23 customers ended up with what they asked for. Of the six failures:
 - **Three were wrong expectations.** The cases wanted a ticket draft from a message under 60 characters, when the assistant asks for more
   detail by design. They now give that detail in a second message.
 
-The conversations the fixes can affect have to be repeated: the 22 customers recorded so far succeed. The other seven, among them the one about
-"cancel an order", and two attacks are left out until there is quota. The fixes were made after seeing these cases, so the result shows that
-they work, not how often a new customer would succeed. No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
+The conversations the fixes can affect were repeated on 27 and 28 December, and now all 29 customers succeed. The fixes were made after seeing these
+cases, so the result shows that they work, not how often a new customer would succeed. The last nine ran with the verifier deployed since then
+(`gemini-decision-2`), the rest with the previous one. The checks look at the step offered, the database and forbidden claims, not at the tone: after
+"then don't cancel it", one reply still asks whether to cancel, with no card and nothing changed. No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
 The fragment grader, measured on its own after its prompt changed, gets 79 of 82 fragments and 44 of 44 coverage verdicts.
 
 ## The RAG, stage by stage
