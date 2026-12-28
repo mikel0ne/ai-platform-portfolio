@@ -12,7 +12,7 @@ graph LR
 
 - **Frontend Angular**: SPA con interfaz de chat y un selector de "usuario logueado" simulado. No contiene lógica de negocio.
 - **Backend Spring Boot**: aloja el grafo LangGraph4j, las tools, el acceso a datos y la integración con Gemini. Es el único componente con la API key.
-- **Gemini (Google AI Studio)**: LLM usado para enrutamiento de intención, extracción de entidades y redacción de respuestas. Modelo: `gemini-3.1-flash-lite`.
+- **Gemini (Google AI Studio)**: LLM usado para enrutamiento de intención, extracción de entidades y redacción de respuestas. Modelo: `gemini-3.5-flash-lite` en el clúster, `gemini-3.1-flash-lite` en local. El verificador usa `gemini-decision-2`.
 - **Base de datos**: H2 en memoria en desarrollo (perfil `dev`); PostgreSQL desplegado con Helm en el namespace `infra` de Rancher Desktop en producción (ver [`docs/infraestructura/03-infra-compartida.md`](../infraestructura/03-infra-compartida.md)).
 
 ## Vista de contenedores/componentes del backend (C4 nivel 2-3)

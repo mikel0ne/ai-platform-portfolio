@@ -156,7 +156,10 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 
 ## Evaluation
 
-On 47 blind questions, 43 end right, and it says it does not know in 7 of the 8 that the documents do not cover (11 of 11 in the hard set). On the second blind set, 27 of 30 and 15 of 16.
+**70 of 77 blind questions end right**, from the search to the citation: 43 of 47 in the first set and 27 of 30 in the second. When the documents do
+not cover the question it says so in 22 of 24 (7 of 8 and 15 of 16; 11 of 11 in the hard set). The self-hosted reranker is a clear improvement: the right section comes first in 134 of 238
+questions instead of 99, and where it decides whether the model sees that section, right answers go from 18 to 24 of 24.
+
 The results, stage by stage, are in [`docs/evaluation.md`](../docs/evaluation.md#the-rag-stage-by-stage) and the
 [report](https://mikel0ne.github.io/ai-platform-portfolio/). Sets of questions over the real documentation:
 
@@ -173,7 +176,7 @@ Against real models, all opt-in:
 - `RagRetrievalEvalTest` compares search designs: hit@1, hit@5, MRR and whether every needed section arrives;
 - `RagEvalTest` runs the whole pipeline and saves each answer with its evidence, confidence and calls;
 - [`rag_judge_eval.py`](../scripts/eval/rag_judge_eval.py) checks that every claim is backed by the documents. Figures
-  are checked by code, which covers what the judge misses (half of the altered ones). Human labels are the next check of the judge.
+  are checked by code, which covers what the judge misses (half of the altered ones). Next: human labels to check the judge itself.
 
 **Estimated cost** on the paid Gemini tier (free tier today): about $0.002 per search with Gemini 3.5
 Flash-Lite, retries included ($0.005 the dearest of 91 measured questions), and roughly 25% less with 3.1: about $2 per 1000 searches.

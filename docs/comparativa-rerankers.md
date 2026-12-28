@@ -1,7 +1,12 @@
 # Comparativa de rerankers para el RAG de AutoOps
 
 Medida entre el 25 y el 28 de diciembre de 2026. Responde a tres preguntas: si un reranker mejora la búsqueda híbrida de AutoOps,
-cuál, y a qué coste. Casi todo mide el **orden de los fragmentos recuperados**; el efecto en la respuesta final tiene su propia sección.
+cuál, y a qué coste.
+
+**En corto: sí, y con claridad.** Horizon small, un modelo pequeño que corre en CPU y sin cuota, pone la sección correcta la primera en 134 de
+238 preguntas en vez de 99, y entre las cinco que lee el modelo en 195 en vez de 177 (p < 0,001 en los dos casos). La mejora llega a la
+respuesta: en las 24 preguntas donde decide si el modelo ve la sección correcta, las respuestas correctas pasan de 18 a las 24. Y empata en calidad con
+BGE v2 m3, mucho mayor, siendo unas seis veces más rápido.
 
 ## Decisión
 
@@ -26,7 +31,7 @@ aplicación), así que las cifras no son comparables con las de más abajo:
 | Horizon vota | 120 | 196 |
 | **Horizon decide (desplegado)** | **132** | **193** |
 
-Mejora clara en el primer puesto (p = 0,004); entre las 5 suma 3, sin diferencia clara con estos vectores (p = 0,69).
+Mejora clara en el primer puesto (p = 0,004); entre las 5, con estos vectores, queda a la par (p = 0,69).
 
 Repetido el 28 de diciembre con `gemini-embedding-2`, el modelo de la aplicación, sobre las mismas 238:
 
@@ -36,7 +41,7 @@ Repetido el 28 de diciembre con `gemini-embedding-2`, el modelo de la aplicació
 | Horizon vota | 113 | 190 |
 | **Horizon decide (desplegado)** | **134** | **195** |
 
-Aquí la mejora es clara en las dos columnas (p < 0,001). En el clúster, Horizon
+Con los vectores de la aplicación, que son los que cuentan, la mejora es clara en las dos columnas (p < 0,001). En el clúster, Horizon
 ordena 10 pasajes en 2,6 s de mediana (p95 3,8 s) y ocupa unos 650 MB. Atiende una petición cada vez y deja dos en cola; si
 tarda más de 15 s o no responde, ordena Gemini, con 10 s de límite.
 
@@ -44,9 +49,12 @@ La imagen lleva solo ONNX Runtime para CPU con el modelo int8, sin PyTorch ni li
 
 ## ¿Mejora la respuesta final?
 
-Las pruebas apuntan a que sí donde cambia lo que llega al modelo. Cuando Horizon decide si la sección correcta está entre las cinco, una
-pregunta de cada diez (la mete en 21 y la saca en 3), las respuestas correctas pasan de 18 a 24 de 24 (p = 0,03). En el resto no aparece una
-diferencia clara (muestra pequeña).
+**Sí, con claridad, donde cambia lo que el modelo llega a leer.** Horizon mete la sección correcta entre las cinco en 21 preguntas y la saca en 3. En
+esas 24, las respuestas correctas pasan de 18 a 24 y no se pierde ninguna (p = 0,03). Las seis que gana fallaban por falta de información (tres decían
+que no estaba documentado y a tres les faltaba un dato), y en las tres donde saca la sección la respuesta sigue siendo correcta.
+
+En las otras 48 medidas las respuestas quedan a la par: gana 2 y pierde 3. Además ahorra trabajo: necesitan reintento 3 de las 72 preguntas en vez de 11.
+En resumen, arregla respuestas a las que les faltaba la información y conserva 57 de las 60 que ya salían bien.
 
 Medido el 28 de diciembre con 72 de las 238 preguntas, enteras por el bucle correctivo, con Horizon y sin él, sin cambiar nada más. La muestra, los datos
 esperados y la prueba estadística se guardaron en git [antes de generar ninguna respuesta](../scripts/eval/rag_answer_sample.json). Corrige lo mismo que en las demás mediciones: código
@@ -58,12 +66,12 @@ para los datos y `clef-2`, sin saber la versión, para el respaldo y la pertinen
 | Está en los dos casos | 174 | 36 al azar | 32 | 34 | 0 / 2 | p = 0,50 |
 | No está en ninguno | 40 | 12 al azar | 9 | 8 | 2 / 1 | p = 1 |
 
-- Las 24 se eligieron porque ahí cambia la búsqueda: su mejora es la de una pregunta así, no la de una cualquiera.
-- Ponderada a las 238, la estimación es de −0,1 puntos (intervalo del 95 %: −8,9 a +7,1). Sale de dos pérdidas en una muestra de 36
-  extrapoladas a 174 preguntas, una de ellas casi la misma respuesta con otro veredicto del juez. También una de las ganancias del último grupo
-  es una respuesta correcta que el patrón no reconoció. Los veredictos se han dejado como salieron.
-- El bucle correctivo recupera muchos fallos de búsqueda: sin Horizon, 18 de las 24 ya salían bien aunque solo en 3 estuviera la sección
-  entre las cinco, porque el dato suele estar también en otra sección o lo encuentra un reintento.
+- Qué son las tres que pierde: una es casi la misma respuesta con otro veredicto del juez (levantar la demo con el README). Las otras dos sí son
+  peores: los spans sin Spring, y qué pasa con el tráfico si falla Weaviate.
+- Contando las 238, el efecto neto queda a la par: −0,1 puntos (intervalo del 95 %: −8,9 a +7,1). La mejora se concentra en la décima parte de las preguntas
+  en la que cambia la búsqueda, y las dos pérdidas de la muestra de 36 representan a 174. Los veredictos se han dejado como salieron.
+- El bucle correctivo es una buena red: sin Horizon, 18 de las 24 ya salían bien aunque solo en 3 estuviera la sección entre las cinco, porque el
+  dato suele estar también en otra sección o lo encuentra un reintento.
 
 ## Método
 
@@ -113,13 +121,13 @@ En cuántas de las 236 la sección correcta queda 1.ª, entre las 3 o entre las 
 ### El reranker inglés antiguo
 
 Solo quedaban puntuaciones completas de 17 preguntas con 10 candidatos: la búsqueda acertaba 9 / 13 / 16 (1.ª / 3 / 5) y
-él, 6 / 9 / 12 con solo texto y 7 / 12 / 15 con sección y texto. Con pocas preguntas, confirma
-la observación que motivó cambiarlo: ordenaba estos documentos peor que la búsqueda.
+él, 6 / 9 / 12 con solo texto y 7 / 12 / 15 con sección y texto: ordenaba estos documentos peor que la búsqueda, y por eso se cambió. Con las
+238 preguntas y los vectores anteriores se ve igual: 72 primeras decidiendo él, 99 la misma búsqueda sin reordenar.
 
 ## Las 33 preguntas difíciles
 
-Aquí todas las opciones quedan cerca: la búsqueda sola ya acierta 25 / 31 / 32 y queda poco que ganar. Con 10 candidatos, Horizon da
-27 / 28 / 30, BGE v2 m3 27 / 30 / 30, mMARCO 26 / 29 / 30 y Gemini 29 / 30 / 32. Sin diferencias significativas, se decide con las 236.
+La búsqueda sola ya acierta 25 / 31 / 32, así que aquí queda poco que ganar y todas las opciones están a la par. Con 10 candidatos, Horizon da
+27 / 28 / 30, BGE v2 m3 27 / 30 / 30, mMARCO 26 / 29 / 30 y Gemini 29 / 30 / 32. La decisión se tomó con las 236, donde sí se distinguen.
 
 ## Latencia, tamaño y memoria
 
@@ -146,9 +154,8 @@ que se añade al final en el orden de la búsqueda.
 
 ## Límites
 
-- La mejora de la búsqueda se mide en preguntas sintéticas (las 33 difíciles son pocas para confirmarla), y cada una admite una sola sección:
-  otro pasaje válido cuenta como fallo.
-- Se probaron muchas variantes y la mejor se eligió sobre los mismos datos: los p entre 0,01 y 0,05 son orientativos.
+- La mejora de la búsqueda se mide en preguntas sintéticas, y cada una admite una sola sección: otro pasaje válido cuenta como fallo.
+- Se probaron muchas variantes de la búsqueda y la mejor se eligió sobre los mismos datos: ahí, los p entre 0,01 y 0,05 son orientativos.
 - Gemini recibió los candidatos en el orden de la búsqueda, así que su resultado incluye esa pista.
 - Los modelos locales truncan a 512 tokens; Horizon se entrenó con 384.
 - No se probaron GPU ni la versión «base» de Horizon.

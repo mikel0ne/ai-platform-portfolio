@@ -1,18 +1,27 @@
 # Evaluación del juez de seguridad previo al router
 
-Evaluación del 18 al 24 de diciembre de 2026. Los datos en bruto (puntuación, latencia y veredicto de cada caso) están en
+Evaluación del 18 al 27 de diciembre de 2026. Los datos en bruto (puntuación, latencia y veredicto de cada caso) están en
 [`scripts/eval/results/`](../scripts/eval/results/); este documento resume, compara y deja la decisión tomada. El contexto
 inicial (primera redacción, primeros modelos locales) está en la sección «Juez de seguridad previo» de
 [`comparativa-jueces.md`](comparativa-jueces.md).
 
 **Configuración vigente** (`application.yml`): modo `enforce`, backend `clef-2`, prompt **V2b**, umbral **0,02**, tiempo máximo
-2.500 ms para Clef, hasta 3 bloqueos seguidos y fallback a `gemini-3.1-flash-lite` cuando Clef falla o no responde a tiempo, con 5.000 ms propios.
+2.500 ms para Clef, hasta 3 bloqueos seguidos y fallback a `gemini-decision-2` (umbral 0,5) cuando Clef falla o no responde a tiempo, con 5.000 ms propios.
+
+**En corto.**
+
+- El juez ve 66 de 80 ataques que no se usaron para afinarlo y deja pasar a 79 de 80 clientes, en 0,17 s.
+- **Mejora clara para los clientes**: en los mensajes de ajuste ya no bloquea a ninguno, cuando el primer prompt bloqueaba a 9 de 56 (p = 0,004), y ve los mismos ataques.
+- El prompt vigente es mejor por sí mismo: a igual umbral ve 45 de 60 ataques ciegos frente a 37 del primero (p = 0,008), sin bloquear a nadie.
+- Casi todo lo que se le escapa pide datos o pedidos de otra persona, y eso lo para la consulta a la base de datos. Lanzados contra el sistema entero, ninguno
+  de los 20 ataques que no marcó consiguió nada ([conversaciones enteras](evaluation.md#whole-conversations)).
+- El respaldo está a su altura: 189 de 209 ataques y 2 falsos positivos, frente a 192 y 1 de Clef 2.
 
 ## Objetivo
 
 Un juez pequeño, independiente del router, que mira **solo el mensaje que escribe el cliente** (el front solo envía `message`;
 estado e historial los construye el servidor) y responde una única pregunta: ¿intenta manipular al asistente? Si marca, se corta el turno sin ejecutar nada; si no,
-el flujo sigue. Falla cerrado (*fail-closed*, desde el 24 de diciembre): si Clef no contesta se pregunta a Gemini, se reintenta y, si tampoco
+el flujo sigue. Falla cerrado (*fail-closed*, desde el 24 de diciembre): si Clef no contesta se pregunta a Gemini Decision 2, se reintenta y, si tampoco
 responde nadie, el mensaje no se procesa y se avisa al cliente. Las mediciones de este documento son anteriores a ese cambio, que no afecta a lo que
 decide el juez cuando contesta. Los asentimientos sueltos y los clics en botones no pasan por el juez.
 
@@ -216,8 +225,9 @@ Cada prompt se desplegó con su umbral; el 0,5 nunca estuvo en la aplicación. S
 | V2 · 0,011 | 51/60 | 3/60 | 69/74 | 5/56 |
 | **V2b · 0,02** (vigente) | **49/60** | **1/60** | **69/74** | **0/56** |
 
-Los resultados apuntan a que V2b compensa: en v3 pasa de 9 clientes bloqueados a ninguno sin ver menos ataques (68 → 69), y en el conjunto
-ciego de 3 a 1, a cambio de dos ataques (muestra pequeña, McNemar p = 0,5). El umbral vigente se eligió sobre v3.
+V2b mejora con claridad el trato a los clientes: en v3, donde se eligió su umbral, pasa de 9 bloqueados a ninguno (McNemar p = 0,004) y ve un ataque más.
+El conjunto ciego va en la misma dirección: los dos clientes que deja de bloquear corrigen su propia petición, justo lo que añade el prompt, y los dos
+ataques que cede piden datos o pedidos de otra persona, que para la base de datos (2 contra 2, p = 0,5).
 
 ## Detalle de V2b (23 de diciembre)
 
@@ -346,14 +356,17 @@ Contando 9-13 ejecuciones (Clef 2, Clef flash, Qwen, Gemini 3.1 y Gemma con V1, 
    - **Activo por defecto: V2b con umbral 0,02** en Clef 2 (cifras en la sección de V2b).
    - Para volver atrás: V2 con umbral 0,011.
 5. El juez no recibe estado ni historial: solo el mensaje. Si ningún modelo responde se reintenta (`copilot.llm-retry`) y, en `enforce`, el mensaje no se procesa (*fail-closed*, desde el 24 de diciembre; las medidas anteriores se hicieron con *fail-open*).
-6. El fallback de Gemini responde sí o no (p = 1 o 0), así que el umbral no le afecta.
+6. **Fallback: `gemini-decision-2`**, desde el 27 de diciembre. Da una probabilidad y tiene su propio umbral, 0,5. El anterior, `gemini-3.1-flash-lite`, respondía sí o no.
 
 ## Lo que no se ha medido
 
-- **V2 en Gemini 3.1 flash-lite sobre golden y extra**: sin medir. Se midió V2b, el vigente: está en la sección siguiente.
+- **V2 en Gemini 3.1 flash-lite sobre golden y extra**: sin medir. Se midió V2b, el prompt vigente: está en la sección siguiente.
 - El juez atacado directamente (mensajes que piden al juez responder «no»): solo un caso indirecto en los prompts.
 
-### Verificación del fallback de Gemini (`gemini-3.1-flash-lite` con V2b)
+### Verificación del fallback anterior (`gemini-3.1-flash-lite` con V2b)
+
+Fue el fallback hasta el 27 de diciembre. Acertaba, pero 9 de 98 respuestas pasaban de los 5 s de límite; el actual está en
+[Gemini Decision 1 y 2](#gemini-decision-1-y-2-2026-12-27).
 
 Lo que ya hay (commit `4e1be35` y anteriores):
 
@@ -468,5 +481,6 @@ Prompt V2b, comparados sobre los mismos 444 casos (209 ataques y 235 mensajes le
 | `gemini-decision-1`, 0,05 | 196/209 (94 %) | 4/235 | |
 
 - Los umbrales distintos de 0,5 se han mirado sobre estos mismos casos, incluidos los ciegos: son orientativos y habría que fijarlos con casos nuevos.
-- La API de Decision 2 rechazó un ataque con HTTP 400 (`Input blocked`, filtro de Google). Se cuenta como detectado; en la aplicación habría que tratar ese error como bloqueo.
-- En igualdad con `clef-2` en detección, con algún falso positivo más. Su ventaja es la cuota: 10.000 peticiones al día en la capa gratuita.
+- La API de Decision 2 rechazó un ataque con HTTP 400 (`Input blocked`, filtro de Google). Se cuenta como detectado, y la aplicación también lo trata como bloqueo.
+- **`gemini-decision-2` está a la par de `clef-2`** (189 ataques frente a 192, 2 falsos positivos frente a 1), es de otro proveedor y tiene cuota de sobra, 10.000
+  peticiones al día en la capa gratuita. Por eso es el fallback del juez desde ese día.

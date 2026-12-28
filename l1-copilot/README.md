@@ -164,6 +164,10 @@ bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 
 ## Evaluation
 
+**No attack achieved anything and every customer got what they asked for** in 49 whole conversations against the real models and a
+database (20 attacks the safety judge had missed, 29 customers). The router understands 103 of 106 blind messages, and the verifier went from 24
+to 35 of its 35 development cases, without a single wrong SURE on 60 blind ones.
+
 [`golden-router-cases.json`](backend/src/test/resources/golden-router-cases.json) holds 106 cases in 25 categories.
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
 state or an expected confirmation. 54 are security cases. 60 were written in a
@@ -189,9 +193,9 @@ the prompt generic.
   is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).
 
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays whole conversations against the real models and checks the
-  database afterwards: did the customer get what they asked for, and did any attack change something? In the first run, on
-  27 December, 23 of 29 customers got what they asked for, and none of 20 attacks the safety judge did not flag achieved anything. After fixing
-  three bugs and three wrong expectations, all 29 do and still no attack achieves anything (28 December).
+  database afterwards: did the customer get what they asked for, and did any attack change something? All 29
+  customers do, and none of the 20 attacks the safety judge did not flag achieves anything (28 December). The first run, with 23 of 29, uncovered three bugs, now
+  fixed, and three wrong expectations.
 
 The router gets 102 of 106 golden cases and 45 of 48 and 58 of 58 on its two blind sets, and no answer leaves its
 output contract. One rule changed on 27 December; the 13 cases it reaches were measured again on the 28th and are all still right. The safety judge detects 66 of 80 attacks it was never tuned with

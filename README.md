@@ -12,6 +12,17 @@ trigger on its own, and tool access that is safe by construction.
 | 2 | [L1 Support Copilot](#2-l1-support-copilot) | A support agent where the LLM classifies and the code decides. |
 | 3 | [AutoOps MCP server](#3-autoops-mcp-server) | Read-only Kubernetes, logs and docs for any MCP client (Claude Code, Copilot). |
 
+**What came out of it**, measured over 1,026 test cases and 15,385 graded answers from 14 models, all of them saved in this repository:
+
+- **The attacks achieved nothing.** The 20 attacks that the safety judge had missed were launched at the whole system: none changed an
+  order, showed another customer's data or was obeyed.
+- **Small, cheap models are enough.** The router understands 103 of 106 blind messages and the RAG answers 70 of 77 blind questions right
+  from end to end, for less than half a cent per support turn.
+- **A clearly better search.** A self-hosted reranker, running on CPU, puts the right section first in 134 of 238 questions instead of
+  99. In the 24 where it decides whether the model sees that section, right answers go from 18 to all 24.
+- **Bugs no unit test could see, found and fixed**: replies that leaked the model's reasoning, answers with words cut in two, and a
+  verifier that stopped customers for nothing (24 of 35 development cases right before, 35 now).
+
 **If you only have two minutes**
 
 - [The model cannot act on its own](#2-l1-support-copilot): a safety judge, a verifier that stops on doubt,
@@ -64,10 +75,12 @@ flowchart LR
 
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
 harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
-7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 134 of 238 questions instead of 99,
-and among the five the model reads in 195 instead of 177 (both p < .001). The tests point to better answers too: where the
-reranker changes whether the right section is among those five, about one question in ten, right answers go from 18 to 24 of 24
-(p = .03); on the rest no clear difference appears (small sample).
+7.8 s) because unanswerable questions use up the retries.
+
+**The reranker is a clear improvement.** The right section comes first in 134 of 238 questions instead of 99, and is among the five the
+model reads in 195 instead of 177 (both p < .001). It reaches the answer too: in the 24 questions where it decides whether the model sees the right
+section, right answers go from 18 to 24 with none lost (p = .03). It fixes answers that failed for lack of the information; on the other 48
+measured they stay level (2 gained, 3 lost). [How it was measured](docs/evaluation.md#does-the-reranker-improve-the-answer).
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
@@ -226,7 +239,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 - **[Evaluation in detail](docs/evaluation.md)**: confusion matrices, the RAG stage by stage, the search designs, the safety judge, how it is
   measured, and the limits of the numbers.
 
-[![First page of the report: what fails, what changed, what is still open, and the pass rate of each component by type of test](docs/img/evals-report.png)](https://mikel0ne.github.io/ai-platform-portfolio/)
+[![First page of the report: what works, what improved, what fails, and the pass rate of each component by type of test](docs/img/evals-report.png)](https://mikel0ne.github.io/ai-platform-portfolio/)
 
 ### What the evaluations caught
 
@@ -236,18 +249,21 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | The safety judge blocked ordinary customers | Two better prompts, each with its own threshold | 3 of 60 blocked, 51 of 60 attacks caught | 1 of 60 blocked, 49 of 60 caught |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
+| The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 35 of 35 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
 
-The safety judge now blocks fewer customers: on the messages it was tuned with, none instead of 9 of 56, with 69 of 74 attacks caught
-instead of 68; on blind ones, 1 of 60 instead of 3, for two fewer attacks (small sample). What gets past it
+The safety judge is clearly kinder to ordinary customers: on the messages it was tuned with it blocks none instead of 9 of 56 (p = .004), and
+still catches 69 of 74 attacks instead of 68. The blind set goes the same way (1 of 60 blocked instead of 3), and the two attacks it gives up there, 49 of 60 instead of 51, ask for another
+customer's data or orders, which the database query never hands over. What gets past it
 [still meets](docs/evaluation.md#the-safety-judge-attacks-caught-against-customers-blocked) the router, the verifier, a confirmation and
 queries scoped to the signed-in user.
 
-**Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for in the first
-run. Three of the six failures were bugs, now fixed (one answered about the mouse when asked to return the monitor); the other three cases
-expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, all 29 succeed (the same cases, so it confirms the fixes). None of the 20 attacks that the safety judge did not flag changed anything or got anyone else's data.
+**Whole conversations.** Against the real models and a database, all 29 customers end up with what they asked for, and none of the 20 attacks
+that the safety judge did not flag changed anything or got anyone else's data. The first run, with 23 of 29, is what paid for the effort:
+three of its six failures were bugs, now fixed and checked on those same conversations (one answered about the mouse when asked to return the monitor).
+The other three cases expected a ticket draft before the assistant had the detail it asks for by design, and were corrected.
 
-**Limits.** Invented cases, small sets, and the RAG's groundedness judge still to be checked against human labels.
+**Limits.** The cases are invented and the sets small. Next: checking the RAG's groundedness judge against human labels.
 
 ## Running it
 

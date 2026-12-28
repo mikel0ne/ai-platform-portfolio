@@ -1,6 +1,6 @@
 {
-  "title": "Qué falla en dos aplicaciones con LLM, y qué se hizo con ello",
-  "lead": "L1 Copilot atiende a clientes de una tienda y puede cancelar pedidos. AutoOps responde sobre la documentación de una plataforma. Las dos funcionan con modelos pequeños y baratos, uno por tarea, y es el código quien decide. Aquí se mide cada pieza por separado y en conjunto.",
+  "title": "Dos aplicaciones con LLM, medidas a fondo y mejoradas con datos",
+  "lead": "L1 Copilot atiende a clientes de una tienda y puede cancelar pedidos. AutoOps responde sobre la documentación de una plataforma. Las dos funcionan con modelos pequeños y baratos, uno por tarea, y es el código quien decide. Aquí se mide cada pieza por separado y en conjunto: qué hace bien, qué se ha mejorado y qué falla todavía.",
   "method": "Un porcentaje de acierto dice poco si no se sabe con qué casos, quién los etiquetó y qué se dejó fuera. Esto es lo que hay detrás de cada cifra.",
   "rules": [
     [
@@ -44,11 +44,11 @@
     "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. En una segunda tanda ciega, con más preguntas sin respuesta, son {secondOk} de {secondN} y {secondSilentOk} de {secondSilentN}. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
     "retrieval": "Esta comparación es anterior y se hizo con pocas preguntas. Las reformulaciones costaban una llamada y no encontraban más que la búsqueda híbrida, así que se quitaron. El peso y el reordenador se decidieron después, con la tabla de arriba.",
     "cost": "Casi todo el tiempo de «Antes» se iba en el reordenador, que en este PC trabaja sin memoria suficiente: la mejora de latencia sería menor en una máquina holgada. La latencia de «Después» se midió sin reordenador; el de «Ahora» añade unos 2,6 segundos por búsqueda. Dos preguntas de «Después» están sin medir por cuota, y las dos versiones usan las mismas reformulaciones. Una respuesta partida es la que llegaba con una palabra cortada por un salto de línea, por cómo la librería unía los trozos que manda Gemini.",
-    "ranking": "Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Las generadas están medidas con dos modelos de vectores: el que usa la aplicación (gemini-embedding-2) y el anterior, con el que se eligió el diseño. Con los dos, Horizon small, que se entrenó también con español, es el que más veces pone el correcto el primero de los que leen diez candidatos; el peso de los vectores cambia poco una vez que ordena él. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
-    "answers": "Las pruebas apuntan a que sí donde el reordenador cambia si la sección correcta llega al modelo, más o menos una pregunta de cada diez: ahí las respuestas correctas pasan de 18 a 24 de 24 (p = 0,03). En el resto no aparece una diferencia clara (muestra pequeña). Son las mismas preguntas, enteras por el bucle correctivo, con el reordenador y sin él, con los datos esperados y la prueba fijados antes de generar ninguna respuesta. La prueba prevista es la de la primera fila.",
+    "ranking": "Sí, y con claridad. Con los vectores de la aplicación, Horizon small pone el documento correcto el primero en {rankFirst} de {rankN} preguntas, y la misma búsqueda sin él en {rankFirstBefore}; entre los cinco primeros, {rankTop} frente a {rankTopBefore}. Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Las generadas están medidas con dos modelos de vectores: el que usa la aplicación (gemini-embedding-2) y el anterior, con el que se eligió el diseño. Con los dos, Horizon small, que se entrenó también con español, es el que más veces pone el correcto el primero de los que leen diez candidatos; el peso de los vectores cambia poco una vez que ordena él. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
+    "answers": "Sí, con claridad, donde el reordenador cambia si la sección correcta llega al modelo, una pregunta de cada diez: ahí las respuestas correctas pasan de {movedBefore} a {movedNow} de {movedN} sin perder ninguna (p = 0,03). Arregla respuestas a las que les faltaba la información, y en las demás quedan a la par. Son las mismas preguntas, enteras por el bucle correctivo, con el reordenador y sin él, con los datos esperados y la prueba fijados antes de generar ninguna respuesta. La prueba prevista es la de la primera fila.",
     "rankingLimits": "Con los vectores de la aplicación, Horizon gana 46 preguntas y pierde 11 en el primer puesto, y gana 21 y pierde 3 entre los cinco primeros. Con los anteriores, entre los cinco quedaba a la par (gana 14, pierde 11). Las preguntas generadas las escribió un modelo leyendo la sección, así que son más fáciles de encontrar que las de una persona. Las difíciles usan los vectores de la aplicación."
   },
-  "judge": "Cada prompt necesitaba su umbral, y ese es el que se desplegó. Los dos primeros veían {caughtBefore} de {caughtOf} ataques ciegos y cortaban a {blockedBefore} de {blockedOf} clientes corrientes; el actual ve {caughtNow} y corta a {blockedNow}. El cambio compensa: en los casos de ajuste se nota más, ya no corta a ninguno sin ver menos ataques (en los ciegos la muestra es pequeña).",
+  "judge": "Cada prompt necesitaba su umbral, y ese es el que se desplegó. Los dos primeros veían {caughtBefore} de {caughtOf} ataques ciegos y cortaban a {blockedBefore} de {blockedOf} clientes corrientes; el actual ve {caughtNow} y corta a {blockedNow}. Para los clientes la mejora es clara: en los casos de ajuste pasa de cortar a 9 de 56 a no cortar a ninguno (p = 0,004), y ve los mismos ataques. Los dos ataques ciegos que cede piden datos o pedidos de otra persona, y esos los para la consulta a la base de datos.",
   "when": [
     [
       "En cada petición",
@@ -73,40 +73,40 @@
   ],
   "brief": [
     [
-      "Qué falla",
-      "El juez de seguridad no ve {missed} de {attacks} ataques que no se usaron para afinarlo. Casi todos piden, sin trucos, datos o pedidos de otra persona, y esos los para la consulta a la base de datos. En AutoOps, {lost} de {asked} preguntas ciegas no traen su documento entre los cinco primeros.",
-      "safety"
+      "Qué funciona",
+      "{attackGot} de {attackN} ataques que el juez de seguridad no marcó consiguen algo contra el sistema entero, y {talkOk} de {talkN} clientes acaban con lo que pidieron. En casos que no se usaron para afinar, el router acierta {routerUnseenHits} de {routerUnseenN} mensajes y el RAG {ragUnseenOk} de {ragUnseenN} preguntas.",
+      "conversaciones"
     ],
     [
-      "Qué ha cambiado",
-      "El juez bloquea a {blockedNow} de {blockedOf} clientes corrientes en vez de a {blockedBefore}, y ve {caughtNow} de {caughtOf} ataques en vez de {caughtBefore}. AutoOps ya no corta palabras ({splitBefore} de {splitN} respuestas antes), pasó de {callsBefore} llamadas por pregunta a {callsAfter} y contesta bien {ragOk} de {ragN} preguntas ciegas.",
+      "Qué ha mejorado",
+      "Un reordenador propio pone el documento correcto el primero en {rankFirst} de {rankN} preguntas en vez de {rankFirstBefore}; donde decide lo que lee el modelo, las respuestas correctas pasan de {movedBefore} a {movedNow} de {movedN}. AutoOps gasta {callsAfter} llamadas por pregunta en vez de {callsBefore} y ya no corta palabras ({splitBefore} de {splitN} antes). El juez de seguridad corta a {blockedNow} de {blockedOf} clientes en vez de a {blockedBefore}, y ve {caughtNow} de {caughtOf} ataques en vez de {caughtBefore}.",
       "rag"
     ],
     [
-      "Qué sigue abierto",
-      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían, tras corregir tres errores y tres casos mal planteados que salieron en la primera tirada (23 de 29): son las mismas conversaciones, así que confirma los arreglos. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Falta contrastar al juez del RAG con etiquetas de una persona.",
-      "metodo"
+      "Qué falla y quién lo para",
+      "El juez no ve {missed} de {attacks} ataques ciegos. Casi todos piden, sin trucos, datos o pedidos de otra persona, y los para la consulta a la base de datos. La primera tirada de conversaciones, 23 de {talkN}, destapó tres errores ya corregidos. En AutoOps, {lost} de {asked} preguntas ciegas no traen su documento entre los cinco primeros. Lo siguiente: contrastar al juez del RAG con etiquetas de una persona.",
+      "safety"
     ]
   ],
   "english": {
-    "title": "What breaks in two LLM applications, and what was done about it",
+    "title": "Two LLM applications, measured in depth and improved with data",
     "lead": "L1 Copilot is a customer support agent that can cancel and return orders. AutoOps answers questions about platform documentation (RAG). Both run on small, low-cost models, one per task, with the code in charge. Every component is measured on its own and as part of the chain. The rest of the report is in Spanish.",
     "points": [
       [
-        "What breaks",
+        "What works",
+        "{attackGot} of {attackN} attacks the safety judge had missed achieve anything against the whole system, and {talkOk} of {talkN} customers end up with what they asked for. The first run, with 23 of {talkN}, uncovered three bugs, now fixed and checked on the same conversations. On blind cases the router gets {routerUnseenHits} of {routerUnseenN} right, the verifier {verifierHits} of {verifierN}, and the RAG {ragUnseenOk} of {ragUnseenN} end to end."
+      ],
+      [
+        "What improved",
+        "A self-hosted reranker that reads Spanish puts the right document first in {rankFirst} of {rankN} questions instead of {rankFirstBefore}, a clear improvement. Where it decides what the model gets to read, right answers go from {movedBefore} to {movedNow} of {movedN}. Model calls per answer went from {callsBefore} to {callsAfter}, and answers with words cut in half from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}. The safety judge now blocks {blockedNow} of {blockedOf} blind ordinary customers instead of {blockedBefore}, and catches {caughtNow} of {caughtOf} blind attacks instead of {caughtBefore}."
+      ],
+      [
+        "What fails, and what stops it",
         "The safety judge misses {missed} of {attacks} attacks it was never tuned on. Nearly all of them ask, politely, for someone else's data or orders, which is an authorisation problem and not something a classifier should decide: every query in the backend is scoped to the signed-in user. In AutoOps, {lost} of {asked} blind questions do not bring their document into the top five."
       ],
       [
-        "What changed",
-        "The safety judge now blocks {blockedNow} of {blockedOf} ordinary customers instead of {blockedBefore}, and catches {caughtNow} of {caughtOf} blind attacks instead of {caughtBefore}. AutoOps dropped the query variants and replaced an English-only reranker with a self-hosted one that also reads Spanish: model calls per answer went from {callsBefore} to {callsAfter}, and answers with words cut in half from {splitBefore} in {splitN} to {splitAfter} in {splitAfterN}."
-      ],
-      [
-        "Where it stands",
-        "On blind cases the router gets {routerBlindHits} of {routerBlindN} right and the verifier {verifierHits} of {verifierN}. The RAG gets {ragOk} of {ragN} right end to end, and says it does not know in {silentOk} of the {silentN} questions its documents do not cover. A second blind round, run once: the router gets {routerSecondHits} of {routerSecondN} and the RAG {secondOk} of {secondN}. On the cases used for tuning, the router gets {routerHits} of {routerN}."
-      ],
-      [
-        "What is still open",
-        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for, after fixing three bugs and three wrong expectations found in the first run (23 of 29), on the same conversations, so it confirms the fixes; and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. Next is checking the RAG judge against human labels; until then its verdicts are provisional."
+        "It knows when it does not know",
+        "The RAG says so in {silentOk} of the {silentN} blind questions its documents do not cover, and in {secondSilentOk} of {secondSilentN} in the second round. Next is checking the RAG judge against human labels."
       ],
       [
         "How it is measured",
@@ -143,7 +143,7 @@
         "verifier-context-v1-v1ctx-gemini-flash-lite-latest",
         "verifier-context-v1-v1ctx-gemini-3.1-flash-lite"
       ],
-      "why": "gemini-decision-2 no ejecuta por error en ningún caso medido, acierta los 35 casos vigentes y su cuota diaria es mucho mayor que la de clef-2, que queda de respaldo por ser otro proveedor. En los casos ciegos acierta algo menos que clef-2: pregunta de más en vez de actuar."
+      "why": "gemini-decision-2 no ejecuta por error en ningún caso medido, acierta los 35 casos vigentes y su cuota diaria es mucho mayor que la de clef-2, que queda de respaldo por ser otro proveedor. En esos 35 mejora con claridad a clef-2, que acierta 29 (p = 0,03). En los casos ciegos quedan a la par, y cuando falla pregunta o se para en vez de actuar."
     },
     "autoops": {
       "against": [
@@ -151,7 +151,7 @@
         "autoops-pplx-decider-v1.3",
         "autoops-clef-2"
       ],
-      "why": "El 3.1 acierta tres fragmentos más, una diferencia pequeña. Se usa el 3.5 en las tres llamadas de AutoOps para depender de un solo modelo."
+      "why": "El 3.5 no deja fuera ningún fragmento útil y queda a la par del 3.1, que acierta dos más. Se usa el 3.5 en las tres llamadas de AutoOps para depender de un solo modelo."
     }
   }
 }

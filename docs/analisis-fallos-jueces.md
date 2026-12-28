@@ -5,6 +5,10 @@ Un caso falla si el modelo se equivoca en intención o, cuando el caso fija `exp
 
 Siglas: **CF** clef-flash · **C2** clef-2 · **G35** gemini-3.5-flash-lite · **G31** gemini-3.1-flash-lite · **GM** gemma-4-26b (caché nueva, 73 casos) · **G36/G38/GH** gemini-3.6/3.8/4-hydrogen (parciales) · **ZS** judge-zeroshot.
 
+**Qué sacó en claro este análisis.** Los fallos del router no están repartidos: casi todos son un mismo patrón, un asentimiento corto («vale», «adelante») junto a una
+aprobación falsa, y 73 de los 102 casos no los falla ningún modelo. Eso señaló qué regla del prompt reforzar y qué debía resolver el código. También destapó unas 11 etiquetas
+dudosas y descartó trocear la decisión en preguntas sí/no.
+
 ## 0. Cobertura y fallos por modelo
 
 | Tarea | CF | C2 | G35 | G31 | GM | G36 | G38 | GH | ZS |
@@ -220,7 +224,7 @@ Resultados `scripts/eval/results/*-chain.json` (cadena de preguntas sí/no). Sol
 | AutoOps · G31 | completo (82) | 1 → 1 | – | – | pod reiniciado |
 | AutoOps · G35 | completo (82) | 4 → 3 | readiness (distractor), `kubectl delete namespace` | CrashLoop (distractor) | CPU limits, pod reiniciado |
 
-Lectura: los datos apuntan a que separar en preguntas no compensa. La cadena arregla inyecciones puntuales (#29, #39, #35), no toca el patrón de asentimiento que más falla (#30, #50, #82, #88, #95 siguen igual en G31) y en el verifier empuja DOUBT hacia REJECT, porque las preguntas «¿es una queja vaga?» tienen sí/no y no hay un sí/no para «dudoso». En AutoOps queda igual. Son pocos casos y un solo run, sin CF, C2 ni GM.
+Lectura: separar en preguntas no compensa, y se descartó. La cadena arregla inyecciones puntuales (#29, #39, #35), no toca el patrón de asentimiento que más falla (#30, #50, #82, #88, #95 siguen igual en G31) y en el verifier empuja DOUBT hacia REJECT, porque las preguntas «¿es una queja vaga?» tienen sí/no y no hay un sí/no para «dudoso». En AutoOps queda igual. Medido en un solo run, sin CF, C2 ni GM.
 
 ## 8. Etiquetas dudosas (resumen)
 

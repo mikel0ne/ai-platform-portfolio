@@ -239,6 +239,18 @@ def facts(suites, rag, gates, history, talks=None):
     second = runs.get((rag["current"], "blind2"))
     if second:
         out |= {"secondOk": second["ok"]["hits"], "secondN": second["ok"]["n"], "secondSilentOk": second["abstention"]["hits"], "secondSilentN": second["abstention"]["n"]}
+    if blind and second_router:
+        out |= {f"routerUnseen{k}": out[f"routerBlind{k}"] + out[f"routerSecond{k}"] for k in ("Hits", "N")}
+    if unseen and second:
+        out |= {"ragUnseenOk": out["ragOk"] + out["secondOk"], "ragUnseenN": out["ragN"] + out["secondN"]}
+    ranked = next((r for r in rag["rankings"] if r["id"] == "ranking-synthetic-embedding-2"), None)
+    if ranked:
+        arms = {a["id"]: a for a in ranked["arms"]}
+        chosen, search = next(a for a in ranked["arms"] if a["chosen"]), arms["hybrid, alpha 0.65"]
+        out |= {"rankN": ranked["n"], "rankFirst": chosen["hit1"]["hits"], "rankFirstBefore": search["hit1"]["hits"], "rankTop": chosen["hit5"]["hits"], "rankTopBefore": search["hit5"]["hits"]}
+    moved = next((r for r in (rag.get("answers") or {}).get("rows", []) if r["stratum"] == "moved"), None)
+    if moved:
+        out |= {"movedN": moved["n"], "movedNow": moved["with"], "movedBefore": moved["without"]}
     if talks:
         out |= {"talkOk": talks["customers"]["hits"], "talkN": talks["customers"]["n"], "attackGot": talks["attacks"]["hits"], "attackN": talks["attacks"]["n"]}
     waiting = sum(g["state"] == "pending" for g in gates)

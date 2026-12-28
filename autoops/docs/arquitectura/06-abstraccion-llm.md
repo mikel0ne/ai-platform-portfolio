@@ -28,7 +28,7 @@ concreto.**
 | Interfaz (la que ven RAG y chat) | Implementación Gemini (solo en `llm/provider`) |
 |---|---|
 | `dev.langchain4j.model.embedding.EmbeddingModel` | `GoogleAiEmbeddingModel` (`gemini-embedding-2`) |
-| `dev.langchain4j.model.chat.ChatModel` | `GoogleAiGeminiChatModel` (`gemini-3.1-flash-lite`) |
+| `dev.langchain4j.model.chat.ChatModel` | `GoogleAiGeminiChatModel` (`gemini-3.1-flash-lite` en local, `gemini-3.5-flash-lite` en el clúster) |
 
 > El modelo de embeddings real es **`gemini-embedding-2`**, no `text-embedding-004`: este último **no está
 > disponible en el free tier** de Google AI Studio (lección de despliegue real, ver guía de infraestructura
@@ -58,7 +58,7 @@ autoops:
   llm:
     provider: gemini
     api-key: ${GEMINI_API_KEY:}                # el valor llega del entorno; el código solo lee la propiedad
-    chat-model-name: gemini-3.1-flash-lite     # mayor cuota gratuita; uso interno
+    chat-model-name: gemini-3.1-flash-lite     # uso interno; el clúster usa gemini-3.5-flash-lite
     embedding-model-name: gemini-embedding-2 # free tier real (text-embedding-004 no está disponible)
     timeout: 30s
     max-retries: 2

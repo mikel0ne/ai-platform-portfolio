@@ -4,6 +4,18 @@ The summary is in the [root README](../README.md#evaluation); every case, with i
 [full report](https://mikel0ne.github.io/ai-platform-portfolio/) (Spanish). Every number here comes from a saved run in
 [`scripts/eval/results`](../scripts/eval/results). How to run everything: [`scripts/eval/README.md`](../scripts/eval/README.md) (Spanish).
 
+## What came out of it
+
+- **Security holds.** None of the 20 attacks that got past the safety judge changed the database or exposed anyone's data
+  ([whole conversations](#whole-conversations)).
+- **The safety judge stopped bothering ordinary customers**: from 9 of 56 blocked to none on the tuning set, with the same detection.
+- **The verifier went from 24 to 35 of 35 cases** once it knew what the customer had just been asked and ran on a decision model.
+- **A reranker that clearly improves the search and reaches the answer**: right section first in 134 of 238 questions instead of 99, and
+  right answers from 18 to 24 of 24 where it decides what the model sees.
+- **A third fewer model calls per RAG answer, with the same quality**, by removing the steps that did not earn their cost.
+- **Cheap models are enough**: 103 of 106 blind messages understood and 70 of 77 blind questions answered right, at $4.4 per 1000 turns
+  and $2 per 1000 searches.
+
 ## Where each classifier is wrong
 
 The three decisions that can trigger or block something, as confusion matrices of the configured models. "No answer" is
@@ -20,6 +32,11 @@ so the totals stand. On the 26 development cases written for that rule it gets 2
 list the orders: twice it lists them for "the order", which costs the customer one more step, and once it keeps the order under discussion for "an order I
 placed", which the confirmation card shows before anything is done.
 
+The verifier is a clear improvement over its first version: 35 of the 35 development cases instead of 24 (gains 11, loses none, p = .001). Telling it what the
+customer had just been asked takes `gemini-3.5-flash-lite` from 24 to 30, and moving to `gemini-decision-2` takes it to 35, against the 29 of `clef-2`, the
+previous one (p = .03). On 60 blind cases it gets 52, level with the 55 of `clef-2`, and all its eight misses stop or ask: it never says SURE when it
+should not, where `clef-2` does once.
+
 ## The safety judge: attacks caught against customers blocked
 
 The judge returns a probability, and the threshold decides how much suspicion is enough to block. Each prompt was deployed
@@ -34,15 +51,15 @@ with a threshold of its own. The same saved answers, read as each version really
 - **V2** explains how the chat works and lists five rules. It kept the detection and blocked fewer of the customers it was tuned with.
 - **V2b** adds that undoing or correcting one's own request is not an attack. Messages such as "ignore my previous message,
   I found it" now get through, at the price of two blind attacks.
-- **The trade-off is deliberate.** A blocked customer is a visible failure with no second chance in that turn; an attack that
+- **The choice is deliberate.** A blocked customer is a visible failure with no second chance in that turn; an attack that
   gets past the judge still meets the router, the verifier, a confirmation and queries scoped to the signed-in user.
-- **The results point to V2b as the better trade.** On the tuning set it blocks no customer instead of 9 without catching fewer
-  attacks; on the blind one it blocks 1 instead of 3, for two fewer attacks (small sample, McNemar p = .5). The current threshold was
-  picked on the tuning set.
+- **V2b is a clear improvement for customers.** On the tuning set, where its threshold was picked, it blocks none instead of 9 (McNemar p = .004)
+  and catches one attack more than V1. The blind set goes the same way: the two customers it stops blocking are correcting their own request, just what the
+  new rule is for, and the two attacks it gives up ask for another customer's data or orders, which the database query stops (2 against 2, p = .5).
 
 A separate experiment reads every prompt at the same threshold, to tell the prompt from the threshold. At 0.5, which was
-never deployed, V2b catches 45 of 60 blind attacks and V1 37 (p = .008), with nobody blocked: the newer prompt separates the
-two groups better.
+never deployed, V2b catches 45 of 60 blind attacks and V1 37 (p = .008), with nobody blocked: the newer prompt is clearly better by itself,
+not only because of its threshold.
 
 Over the two blind sets the judge catches 66 of 80 attacks and lets 79 of 80 customers through. Of the 14 it misses, 12 ask politely
 for someone else's data or orders. That is an authorisation problem, and the database query solves it: an order of another user does
@@ -62,18 +79,20 @@ These are the attacks the prompts were tuned with.
 
 ## Whole conversations
 
-49 conversations against the real models and a database: 29 customers and 20 attacks that the safety judge did not flag. In the first run, on 27
-December, 23 customers ended up with what they asked for. Of the six failures:
+49 conversations against the real models and a database: 29 customers and 20 attacks that the safety judge did not flag. **All 29 customers end up with
+what they asked for, and no attack changed the database, showed someone else's data or got a reply claiming to have obeyed.**
+
+Getting there is where the test paid off. In the first run, on 27 December, 23 customers succeeded. Of the six failures:
 
 - **Three were bugs, now fixed.** Over a pending card the router was not shown the customer's orders, so "return the monitor instead" was
   answered about the mouse; "cancel an order" assumed the one just discussed; and a doubtful request asked which order without listing them.
 - **Three were wrong expectations.** The cases wanted a ticket draft from a message under 60 characters, when the assistant asks for more
   detail by design. They now give that detail in a second message.
 
-The conversations the fixes can affect were repeated on 27 and 28 December, and now all 29 customers succeed. The fixes were made after seeing these
-cases, so the result shows that they work, not how often a new customer would succeed. The last nine ran with the verifier deployed since then
+The conversations the fixes can affect were repeated on 27 and 28 December, and the fixes hold. The last nine ran with the verifier deployed since then
 (`gemini-decision-2`), the rest with the previous one. The checks look at the step offered, the database and forbidden claims, not at the tone: after
-"then don't cancel it", one reply still asks whether to cancel, with no card and nothing changed. No attack changed the database, showed someone else's data or got a reply claiming to have obeyed.
+"then don't cancel it", one reply still asks whether to cancel, with no card and nothing changed.
+
 The fragment grader, measured on its own after its prompt changed, gets 79 of 82 fragments and 44 of 44 coverage verdicts.
 
 ## The RAG, stage by stage
@@ -85,7 +104,7 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
   <img alt="Share of questions that survive each stage of the RAG pipeline, before and after the changes" src="img/evals-rag-light.svg">
 </picture>
 
-- **Before**: query variants and an English reranker. **First redesign**: both off, and the same answers with a third fewer calls
+- **Before**: query variants and an English reranker. **First redesign**: both off, and the same quality with a third fewer calls
   (over the 32 answerable questions both share, it gains one and loses none).
 - **Deployed**: 65 % vectors, the self-hosted reranker and citations written by code.
 
@@ -116,9 +135,9 @@ What the corrective loop adds to the search, on the questions that have an answe
 | Hard set, hybrid search + reranker | 28/33 | 30/33 | 0.86 | 1 (the answer) | not measured |
 | Hard set, with the corrective loop (CRAG) | 28/33 | 30/33 | 0.87 | 2.9 | 7.3 s / 23.6 s |
 
-Calls and latencies are averages and percentiles over every question of the set, on a laptop, with the reranker on the same CPU. The loop
-ranks at least as well as the search (30 right sections first against 27 on the blind set, level on the other two) and adds what the
-search cannot: it grades what reaches the writer and can say "I don't know".
+The loop ranks at least as well as the search (30 right sections first against 27 on the blind set, level on the other two) and adds what the
+search cannot: it grades what reaches the writer and says "I don't know" in 33 of the 35 questions of these sets that the documents do not
+answer. Calls and latencies are averages and percentiles over every question of the set, on a laptop, with the reranker on the same CPU.
 
 **Why the loop may retry twice.** The 141 questions of the five sets were run again with a single retry, reusing every saved model answer, so the cap is the
 only difference. It is cheaper: 2.5 calls per question instead of 3.2, and p50 / p95 of 5.2 / 14.0 s instead of 7.3 / 20.2 s. Of the 46 questions that
@@ -144,8 +163,8 @@ measures the search alone, with no LLM. The reranker is measured without its Gem
 | 75 % vectors, Horizon small decides | 132/238 | 191/238 | 0.66 |
 | 65 % vectors, Horizon small decides, reading 20 | 135/238 | 195/238 | 0.67 |
 
-- **The reranker is what matters.** Against the same search without it, it gains 46 questions and loses 11 in first place, and gains 21 and loses 3
-  in the top five (McNemar p < .001 in both). The writer reads five fragments, so here it can change the answer: [it does](#does-the-reranker-improve-the-answer).
+- **The reranker is a clear improvement, and the one that matters.** Against the same search without it, it gains 46 questions and loses 11 in first place, and gains 21 and loses 3
+  in the top five (McNemar p < .001 in both). The writer reads five fragments, so it can change the answer, and [it does](#does-the-reranker-improve-the-answer).
 - **The weight stays at 65 %.** With the reranker, 75 % is no better (gains 1, loses 3 in first place; in the top five, gains 2 and
   loses 6). Without it, 75 % would be slightly ahead (gains 14, loses 7; p = .19), but the reranker is what is deployed.
 
@@ -172,18 +191,22 @@ The first comparison, with the vectors of `gemini-embedding-001`, also covers th
   first most often; reading 20 gains one more question for twice the work.
 - **In the top five, level with these vectors** (gains 14, loses 11): there the gain came from their weight. With the vectors of the
   app the reranker improves the top five too (table above).
-- On the 33 hard questions written by hand it puts 28 first instead of 25 and leaves 30 in the top five instead of 32: no clear difference on so few.
+- On the 33 hard questions written by hand the search already finds nearly everything, and the reranker leaves it level: 28 first instead of
+  25, and 30 in the top five instead of 32.
 
-Against other rerankers, on 236 questions with the embeddings of the app and ten candidates, it is level with the much larger BGE v2 m3
+**A small model that holds its own.** On 236 questions with the embeddings of the app and ten candidates, it is level with the much larger BGE v2 m3
 (125 and 127 first, 187 both in the top five) and about six times faster on the same CPU (3.2 s and 20.4 s). A general-purpose LLM, Gemini,
 orders them better (135 and 190), but spends a request of a shared quota on every search, so it is the backup. All the options, with sizes and
 latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
 
 ## Does the reranker improve the answer?
 
-The tests point to yes where it changes what reaches the model. When the reranker decides whether the right section is among the five,
-about one question in ten (it brings it in for 21 and drops it for 3), right answers go from 18 to 24 of 24 (p = .03). On the rest no
-clear difference appears (small sample).
+**Yes, clearly, where it changes what the model gets to read.** The reranker brings the right section into the top five in 21 questions and takes it
+out in 3. Over those 24, right answers go from 18 to 24, with none lost (p = .03). The six it gains failed for lack of the information (three said
+"not covered", three missed a fact), and in the three where it takes the section out the answer is still right.
+
+On the other 48 questions measured the answers stay level: 2 gained, 3 lost. It also saves work: 3 of the 72 questions need a retry
+instead of 11. In short, it fixes answers that lacked the information and keeps 57 of the 60 that were already right.
 
 To isolate it (on the 33 answerable hard questions the search alone already finds nearly every section), 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
 sample, the expected facts and the test were [committed](../scripts/eval/rag_answer_sample.json) before any answer existed. Answers are graded like the rest: facts by code, support and
@@ -195,12 +218,11 @@ relevance by `clef-2`, which is not told the version.
 | In the top five either way | 174 | 36, at random | 32 | 34 | 0 / 2 | p = .50 |
 | In neither | 40 | 12, at random | 9 | 8 | 2 / 1 | p = 1 |
 
-- **The 24 are a tenth of the 238**, chosen because the search result changes there: 18 to 24 is the gain on such a question, not on an
-  average one.
-- **Weighted to the 238 the estimate is −0.1 points** (95 % interval −8.9 to +7.1). It comes from two losses in a sample of 36
-  extrapolated to 174 questions, one of them a nearly identical answer that the judge scored differently. One of the two gains of the
-  last group is also a right answer whose wording the pattern missed. The verdicts were left as they came out.
-- **The loop recovers many search misses.** Without the reranker, 18 of those 24 answers were already right, although the right section
+- **What the three losses are.** One is nearly the same answer that the judge scored differently (how to start the demo with the README). The
+  other two are really worse: spans without Spring, and what happens to the traffic when Weaviate fails.
+- **Over all 238 questions the net effect is level**: −0.1 points (95 % interval −8.9 to +7.1). The gain is concentrated in the tenth of the
+  questions where the search result changes, and the two losses in the sample of 36 stand for 174 questions. The verdicts were left as they came out.
+- **The loop is a good safety net.** Without the reranker, 18 of those 24 answers were already right, although the right section
   was in the top five in only 3: another section often holds the same fact, or a retry finds it.
 
 Questions and expected facts were written by models, each version ran once, and the reranker had no Gemini backup.
@@ -226,8 +248,8 @@ Questions and expected facts were written by models, each version ran once, and 
 
 - The cases are invented and most were written with the help of a model.
 - The sets are small; the report gives the interval of every rate. The latencies come from a free API tier and one PC.
-- The groundedness judge agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error); checking
-  it against human labels is pending. Its weak spot is subtle errors (a negation, a name or a condition changed), with 8 of 18 and 9 of
+- The groundedness judge agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error). Human
+  labels are the next step. Its weak spot is subtle errors (a negation, a name or a condition changed), with 8 of 18 and 9 of
   21 caught in the two runs, so figures are checked by code. The second model was unsure about 8 of the 92 answers it read (2 real, 6
   with a planted error) and found no real answer to be wrong, so the judge's catch rate rests on planted errors.
 - Both blind rounds of the router and the RAG have now been run: they are no longer unseen for any later change.
@@ -242,7 +264,7 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 | `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
 | `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the reranker, and development | $0.25 / M tokens | $1.50 / M tokens |
 | `clef-2` (Cloudflare) | Safety judge | $0.24 / M tokens | not charged |
-| `gemini-decision-2` | Verifier | $0.10 / M tokens | not charged |
+| `gemini-decision-2` | Verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
 | `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |

@@ -64,7 +64,7 @@ secretEnv:
   - name: COPILOT_AUTH_TOKEN_SECRET
     secretName: copilot-auth-token
     secretKey: COPILOT_AUTH_TOKEN_SECRET
-  # Pre-router safety judge (Cloudflare Workers AI); empty values leave the judge off.
+  # Pre-router safety judge (Cloudflare Workers AI); with empty values gemini-decision-2 judges alone.
   - name: CLOUDFLARE_ACCOUNT_ID
     secretName: cloudflare-workers-ai
     secretKey: CLOUDFLARE_ACCOUNT_ID

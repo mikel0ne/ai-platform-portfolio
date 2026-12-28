@@ -186,7 +186,7 @@ Criterios:
 ```yaml
 langchain4j:
   gemini:
-    model-name: gemini-3.1-flash-lite   # modelo para router, verify y responder
+    model-name: gemini-3.1-flash-lite   # router, Responder e incidencias; el clúster usa gemini-3.5-flash-lite
 ```
 
 > El `pom.xml` real añade además `jacoco-maven-plugin` (cobertura, sin umbral bloqueante) y
