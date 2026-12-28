@@ -112,7 +112,8 @@ cause is a short list that tests can cover.
   (12 parallel clicks create one ticket), and code writes the receipt of an executed action.
 - **The `userId` comes from the session**, never from the text. The session is a signed *demo* token; real authentication is out of scope.
 - **Security tests that assume the LLM is already fooled**: the mocked models say yes to jailbreaks, IDOR attempts and injected
-  confirmations, and the tests check the code still refuses.
+  confirmations, and the tests check the code still refuses. Fooling the models one by one, up to all of them, shows
+  [which layer stops each attack](docs/evaluation.md#when-a-layer-is-fooled).
 - **Retries, fallbacks and circuit breakers** around every model call: the judge and the verifier cross between Cloudflare and Gemini, and the main model falls back to a second one
   with its own quota ([details](l1-copilot/README.md#design-decisions)).
 
@@ -147,6 +148,7 @@ Every turn is also a Langfuse trace, with the cost of each LLM call. The safety 
 routing decision as a pure function), [`RouterActions.java`](l1-copilot/backend/src/main/java/io/github/mikel0ne/l1copilot/agent/node/RouterActions.java)
 (buttons and cards, never parsed from text),
 [`SecurityInjectionTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/SecurityInjectionTest.java),
+[`FooledLayersTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/FooledLayersTest.java),
 [`ParallelConfirmationTest.java`](l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/ParallelConfirmationTest.java) and the ADRs 3 and 4 in
 [`adr.md`](l1-copilot/docs/adr.md).
 

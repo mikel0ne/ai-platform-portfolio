@@ -204,7 +204,9 @@ and lets through 79 of 80 legitimate messages. Results for every component and m
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.
 
 The full-flow and security tests (`SupportAgentFlowTest`, `SecurityInjectionTest`) run with the LLM roles mocked,
-so they test the code's decisions, not the model's quality.
+so they test the code's decisions, not the model's quality. `FooledLayersTest` fools the safety judge, the router, the verifier and
+the writers one after another and checks which layer stops each attack: with all of them fooled, nothing is written and no other
+customer's data comes out ([the table](../docs/evaluation.md#when-a-layer-is-fooled)).
 
 **Estimated cost** on the paid Gemini tier (free tier today): a read turn calls the safety judge, the router and the
 responder, roughly $0.0044 with Gemini 3.5 Flash-Lite and $0.0028 with 3.1, about $4.4 per 1000 turns. Details
