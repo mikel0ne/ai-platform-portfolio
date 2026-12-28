@@ -120,15 +120,26 @@ def load_result(results):
     return sample, [graded(sample, answers(results, arm), judged[arm]) for arm in ARMS]
 
 
-def report(results):
+def summary(results):
+    """The table and the weighted effect, or None until every stratum has pairs."""
     sample, (a, b) = load_result(results)
     table = compare(sample, a, b)
+    if set(table) != set(sample["population"]):
+        return None
+    point, interval = effect(sample["population"], {s: (c["wins"], c["losses"], c["n"]) for s, c in table.items()})
+    return {"rows": [{"stratum": s, "population": sample["population"][s], **c, "p": stats.mcnemar(c["wins"], c["losses"])} for s, c in table.items()],
+            "population": sum(sample["population"].values()), "effect": point, "ci": interval}
+
+
+def report(results):
+    sample, (a, b) = load_result(results)
+    found = summary(results)
+    if not found:
+        sys.exit("faltan respuestas o veredictos: bash scripts/eval/remeasure.sh answers")
     print(f"{'':10}{'n':>5}{'con':>6}{'sin':>6}{'gana':>6}{'pierde':>8}  p")
-    for name, c in table.items():
-        print(f"{name:10}{c['n']:>5}{c['with']:>6}{c['without']:>6}{c['wins']:>6}{c['losses']:>8}  {stats.mcnemar(c['wins'], c['losses']):.4f}")
-    if set(table) == set(sample["population"]):
-        point, (low, high) = effect(sample["population"], {s: (c["wins"], c["losses"], c["n"]) for s, c in table.items()})
-        print(f"\nEn las {sum(sample['population'].values())}, ponderado: {point:+.1%} (IC 95 % {low:+.1%} a {high:+.1%})")
+    for c in found["rows"]:
+        print(f"{c['stratum']:10}{c['n']:>5}{c['with']:>6}{c['without']:>6}{c['wins']:>6}{c['losses']:>8}  {c['p']:.4f}")
+    print(f"\nEn las {found['population']}, ponderado: {found['effect']:+.1%} (IC 95 % {found['ci'][0]:+.1%} a {found['ci'][1]:+.1%})")
     for arm, side in zip(ARMS, (a, b)):
         print(f"{arm}: {dict(Counter(v for v in side.values() if v))}")
     for c in sample["cases"]:

@@ -13,7 +13,7 @@ function ragPage() {
   const chosen = runs.find(r => r.arm === ragView.arm), sets = [...new Set(D.rag.runs.map(r => r.set))];
   return html`<h1 class="title">${D.story.rag.title}</h1><p class="lead">${D.story.rag.lead}</p>${oldRun("rag")}
     <div class="bar"><div class="seg" role="group" aria-label="Conjunto de preguntas">${sets.map(s => html`<button data-set="${s}" ${s === ragView.set ? new Html('aria-pressed="true"') : ""}>${D.rag.runs.find(r => r.set === s).setLabel}</button>`)}</div></div>
-    ${stageTable(runs)}${ragMatrix(chosen, runs)}${rankingTable()}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
+    ${stageTable(runs)}${ragMatrix(chosen, runs)}${rankingTable()}${answerEffect()}${retrievalTable()}${abstention(runs)}${calibration(runs)}${ragGrid(runs)}${ragCost(runs)}${judgeExam()}`;
 }
 
 function stageTable(runs) {
@@ -43,6 +43,16 @@ function rankingTable() {
   const titles = { synthetic: "Preguntas generadas a partir de los documentos", hard: "Preguntas difíciles, escritas a mano" };
   return html`<section><h2>¿Ayuda un segundo modelo a ordenar lo que encuentra la búsqueda?</h2><p class="note">${D.story.rag.ranking}</p>${D.rag.rankings.map(r => html`<h3 style="margin-top:18px">${titles[r.set]}: ${r.n}. Vectores de <code>${r.embedding}</code></h3>
     <div class="scroll"><table class="full"><thead><tr><th>Orden final</th><th class="num">1.º</th><th class="num">Entre 5</th><th></th><th class="num">MRR</th><th class="num">Encuentra de más</th><th class="num">Pierde</th><th class="num">p</th></tr></thead><tbody>${r.arms.map(a => html`<tr class="${a.base || a.chosen ? "on" : ""}"><td style="min-width:230px">${a.label}${a.base && html`<span class="tag">referencia</span>`}${a.chosen && html`<span class="tag app">elegido</span>`}</td><td class="num">${pct(a.hit1.rate)}</td><td class="num">${pct(a.hit5.rate)}</td><td>${interval(a.hit5, Math.min(...r.arms.map(x => Math.floor(10 * x.hit5.ci[0]) / 10)))}</td><td class="num">${dec(a.mrr)}</td><td class="num">${a.gained || "–"}</td><td class="num">${a.lost || "–"}</td><td class="num">${a.base ? "" : a.p < .001 ? "< 0,001" : dec(a.p, 3)}</td></tr>`)}</tbody></table></div>${r.omitted.length ? html`<p class="note">También medidos y fuera de la tabla, las variantes que leen además el título de la sección («titled»): ${r.omitted.join("; ")}.</p>` : ""}`)}<p class="note" style="margin-top:12px">${D.story.rag.rankingLimits}</p></section>`;
+}
+
+function answerEffect() {
+  const found = D.rag.answers;
+  if (!found) return "";
+  const names = { moved: "El reordenador mete o saca la sección correcta de las cinco", both: "Está entre las cinco con y sin él", neither: "No está en ninguno de los dos casos" };
+  const points = v => `${v < 0 ? "−" : "+"}${dec(Math.abs(100 * v), 1)}`;
+  return html`<section><h2>¿Y mejora la respuesta final?</h2><p class="note">${D.story.rag.answers}</p>
+    <div class="scroll"><table class="full"><thead><tr><th>Preguntas</th><th class="num">Hay</th><th class="num">Medidas</th><th class="num">Bien con él</th><th class="num">Bien sin él</th><th class="num">Gana</th><th class="num">Pierde</th><th class="num">p</th></tr></thead><tbody>${found.rows.map(r => html`<tr><td style="min-width:230px">${names[r.stratum]}</td><td class="num">${r.population}</td><td class="num">${r.n}</td><td class="num">${r.with}</td><td class="num">${r.without}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num">${r.p < .001 ? "< 0,001" : dec(r.p, 3)}</td></tr>`)}</tbody></table></div>
+    <p class="note" style="margin-top:12px">Contando cada grupo por lo que pesa en las ${found.population}: ${points(found.effect)} puntos de respuestas correctas, con un intervalo del 95 % de ${points(found.ci[0])} a ${points(found.ci[1])}.</p></section>`;
 }
 
 function retrievalTable() {

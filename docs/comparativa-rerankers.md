@@ -1,7 +1,7 @@
 # Comparativa de rerankers para el RAG de AutoOps
 
-Medida el 25 y 26 de diciembre de 2026. Responde a tres preguntas: si un reranker mejora la búsqueda híbrida de AutoOps,
-cuál, y a qué coste. Mide solo el **orden de los fragmentos recuperados**, no la calidad de la respuesta final.
+Medida entre el 25 y el 28 de diciembre de 2026. Responde a tres preguntas: si un reranker mejora la búsqueda híbrida de AutoOps,
+cuál, y a qué coste. Casi todo mide el **orden de los fragmentos recuperados**; el efecto en la respuesta final tiene su propia sección.
 
 ## Decisión
 
@@ -41,6 +41,27 @@ ordena 10 pasajes en 2,6 s de mediana (p95 3,8 s) y ocupa unos 650 MB. Atiende u
 tarda más de 15 s o no responde, ordena Gemini, con 10 s de límite.
 
 La imagen lleva solo ONNX Runtime para CPU con el modelo int8, sin PyTorch ni librerías de GPU: 1 GB.
+
+## ¿Mejora la respuesta final?
+
+Sí en las preguntas en las que mete la sección correcta entre las cinco. En el conjunto de las 238, esta muestra no permite saberlo.
+
+Medido el 28 de diciembre con 72 de las 238 preguntas, enteras por el bucle correctivo, con Horizon y sin él, sin cambiar nada más. La muestra, los datos
+esperados y la prueba estadística se guardaron en git [antes de generar ninguna respuesta](../scripts/eval/rag_answer_sample.json). Corrige lo mismo que en las demás mediciones: código
+para los datos y `clef-2`, sin saber la versión, para el respaldo y la pertinencia.
+
+| La sección correcta, al reordenar | En las 238 | Medidas | Bien con Horizon | Bien sin él | Gana / pierde | McNemar |
+|---|---|---|---|---|---|---|
+| **Entra o sale de las cinco** (la prueba prevista) | 24 | las 24 | **24** | 18 | 6 / 0 | p = 0,03 |
+| Está en los dos casos | 174 | 36 al azar | 32 | 34 | 0 / 2 | p = 0,50 |
+| No está en ninguno | 40 | 12 al azar | 9 | 8 | 2 / 1 | p = 1 |
+
+- Las 24 se eligieron porque ahí cambia la búsqueda: son una de cada diez, y su mejora no es la de una pregunta cualquiera.
+- Ponderando cada grupo por su tamaño, el efecto en las 238 es de −0,1 puntos, con un intervalo del 95 % de −8,9 a +7,1: ni mejora ni daño demostrados. Las
+  seis que gana valen 2,5 puntos; cada una de las dos que pierde en el grupo grande representa casi cinco preguntas.
+- Leídas después, una de esas dos pérdidas es casi la misma respuesta con otro veredicto del juez, y una de las ganancias del último grupo es una respuesta correcta
+  que el patrón no reconoció. Los veredictos se han dejado como salieron.
+- Sin Horizon, 18 de las 24 ya salían bien aunque solo en 3 estuviera la sección entre las cinco: el dato suele estar también en otra sección, o lo encuentra un reintento.
 
 ## Método
 
@@ -123,7 +144,7 @@ que se añade al final en el orden de la búsqueda.
 
 ## Límites
 
-- La mejora solo se ve en preguntas sintéticas, y cada una admite una sola sección: otro pasaje válido cuenta como fallo.
+- La mejora de la búsqueda solo se ve en preguntas sintéticas, y cada una admite una sola sección: otro pasaje válido cuenta como fallo.
 - Se probaron muchas variantes y la mejor se eligió sobre los mismos datos: los p entre 0,01 y 0,05 son orientativos.
 - Gemini recibió los candidatos en el orden de la búsqueda, así que su resultado incluye esa pista.
 - Los modelos locales truncan a 512 tokens; Horizon se entrenó con 384.

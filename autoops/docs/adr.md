@@ -126,6 +126,7 @@ detail. The numbers match.
      100 times a day, so a hung service does not hold every search for 15 seconds and the backup cannot spend the whole quota.
 - **Evidence.** On the same 238 questions the right section comes first in 132 instead of 109 (42 gained, 19 lost, p = .004). In the top
   five there is no measurable difference (193 instead of 190). Giving it a vote measured 120 and 196. Those vectors were not the ones the
-  app uses; with them (`gemini-embedding-2`, measured later) it is 134 instead of 99 first and 195 instead of 177 in the top five, both p < .001.
+  app uses; with them (`gemini-embedding-2`, measured later) it is 134 instead of 99 first and 195 instead of 177 in the top five, both p < .001. In the 24 questions where the right section enters or
+  leaves the top five, right answers go from 18 to 24 (p = .03); over all 238 the net effect on the answers is not established (−0.1 points, 95 % interval −8.9 to +7.1).
 - **Consequences.** Ordering takes about 2.6 s per search on the laptop (p95 3.8 s), 650 MB of memory and up to four cores while it works. It answers one
   request at a time, so under load some searches are ordered by Gemini and spend its quota.

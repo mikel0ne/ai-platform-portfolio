@@ -65,7 +65,8 @@ flowchart LR
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
 harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
 7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 134 of 238 questions instead of 99,
-and among the five the model reads in 195 instead of 177 (both p < .001). A gain in the final answers has not been measured.
+and among the five the model reads in 195 instead of 177 (both p < .001). In the 24 questions where
+it moves the right section into or out of those five, right answers go from 18 to 24 (p = .03). Over all 238 the net effect on the answers is still too uncertain to call.
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 

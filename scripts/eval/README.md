@@ -79,6 +79,10 @@ Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repe
 Sin cuota de embeddings o de reranker el producto sigue contestando con una búsqueda peor; la medición no: se para, para no apuntar como buena una búsqueda distinta de la desplegada.
 Se mide el reranker del clúster (en el 8091, o donde diga `RAG_RERANKER_URL`) sin su respaldo de Gemini. Corre en CPU y atiende una petición cada vez: no lances dos mediciones en paralelo. Los rerankers anteriores ya no se sirven: al repetir la comparación de diseños se conservan sus resultados guardados, si el corpus y los embeddings son los mismos.
 
+**¿Mejora el reranker la respuesta?** `bash scripts/eval/remeasure.sh answers` pasa 72 preguntas sintéticas por el CRAG entero, con reranker y sin él (unas 330 peticiones a Gemini y 144 a `clef-2`), y
+`python scripts/eval/rag_answer_effect.py` enseña el resultado sin llamar a nadie. El diseño, la muestra y los datos esperados están en `rag_answer_sample.json`, fijados antes de medir: no se cambian. Las dos versiones avanzan
+juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
+
 **Etiquetar.** Hay dos ficheros, y no valen lo mismo:
 
 - `rag_labels.json`: etiquetas previas de un modelo (`llm-prelabel`, no humanas) sobre 92 respuestas. El informe lo enseña como acuerdo entre dos modelos. No valida nada.

@@ -1,0 +1,1453 @@
+{
+ "date": "2026-12-28",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "answers": {
+  "horizon": {
+   "¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?": "ede8a025891c",
+   "¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?": "dcc0a9ab5555",
+   "¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?": "34ffc9005308",
+   "¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?": "a4408851b670",
+   "¿Qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?": "41a083a45fa3",
+   "¿Qué función cumple el nodo router al recibir una solicitud del usuario?": "c5788f97d983",
+   "¿Cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?": "5c5f0310175a",
+   "¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?": "6107dad9cf6b",
+   "¿Qué versión de Java se requiere para compilar el proyecto?": "f57c7f3d4c0b",
+   "¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot?": "f4d9ccdea9d3",
+   "¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": "8364c4a62379",
+   "¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?": "2ac7119396c3",
+   "¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?": "2e06962d2ed0",
+   "¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?": "f5b0000dfe96",
+   "¿En qué lenguaje se escriben los identificadores y parámetros de las herramientas?": "03a43d0b364d",
+   "¿Qué edad tiene Ana García?": "4dbcf92436ba",
+   "¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?": "25932fd977b4",
+   "¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada?": "33761c066b7e",
+   "¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": "39ecfad22a6c",
+   "¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?": "51d527b0cc8c",
+   "¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?": "e1d0f101abbe",
+   "¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?": "389f1b163e65",
+   "¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?": "a125d6031071",
+   "¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?": "432763d5e370",
+   "¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?": "3364c9681f44",
+   "¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings?": "28fc8a0ea570",
+   "¿Qué tipo de arquitectura se decidió construir para el producto?": "5a6be0d16885",
+   "¿Cómo se ejecuta la evaluación de AutoOps con Gemini y Weaviate?": "df7152a0b3f3",
+   "¿Qué plazo tengo para reclamar si un producto llega dañado?": "e8fa22392a2d",
+   "¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?": "190750043d19",
+   "¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?": "1fa05ba2b013",
+   "¿Cómo se evalúa el rendimiento del router de L1 Copilot?": "9f9862a86dae",
+   "¿En qué momento se realiza el cargo por el pedido?": "d3a411da3c9b",
+   "¿Cómo se configura el certificado TLS para el acceso al servicio de atención al cliente usando Traefik?": "748eb721e8f7",
+   "¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?": "3de8d3a0ef11",
+   "¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?": "bd7948724c33",
+   "¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?": "cf5c2d7d5eff",
+   "¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?": "651a385d8069",
+   "¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?": "385e69985e42",
+   "¿Qué modelo se utiliza cuando el principal falla o no está disponible?": "1e1bf1f2117a",
+   "¿Cómo puedo levantar la demo de la aplicación usando solo el README?": "89167aec0e72",
+   "¿Qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?": "57bc0ab98ca3",
+   "¿Qué pasa con las comprobaciones de salud mientras un servicio con arranque lento está iniciándose?": "e39ee98a752c",
+   "¿Cómo se mantiene el estado de la conversación entre diferentes turnos de chat?": "583b89634672",
+   "¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster?": "27cd9e802483",
+   "¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración?": "5471e50643f0",
+   "¿Qué mensaje devuelve el sistema cuando se supera el límite de mensajes permitidos por minuto?": "342090e0eccd",
+   "¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?": "fd402bd53f6f",
+   "¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?": "306468e34c61",
+   "¿Qué tipo de objetos devuelven las tools al modelo de lenguaje para evitar problemas de recursión y campos no deseados?": "f1c6f7a91db7",
+   "Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.": "421a9e27c8aa",
+   "¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?": "54373a9b5dbb",
+   "¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?": "fee30d91f317",
+   "¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?": "8a0fe4f9c3f3",
+   "¿Qué base de datos se utiliza en el perfil de desarrollo para iniciar la aplicación sin dependencias externas?": "c9c9c86355ad",
+   "¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?": "c0b7ccd9a081",
+   "¿Qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?": "b4cc22f1317d",
+   "¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes?": "253a659e7ed5",
+   "¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?": "bd89d32341b0",
+   "¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?": "3014f543af2c",
+   "¿Cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?": "609c9dc0baf4",
+   "¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?": "ed80bcad93da",
+   "¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución?": "37c0c9025df1",
+   "¿Cómo se configura la clave de API de Gemini para ejecutar pruebas con el modelo real?": "bd4648716fbd",
+   "¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?": "b549fe7901ed",
+   "¿Qué debe declarar una carga de trabajo que recibe tráfico?": "a2b9b279c020",
+   "¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8?": "84b4b6c07bd0",
+   "¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?": "839be55715a7",
+   "¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda?": "628d8aa91bd7",
+   "¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?": "1be16e9a7b82",
+   "¿Qué archivo contiene las pruebas para validar el router de la aplicación?": "91fe0580c63a",
+   "¿Qué sucede con el tráfico si Weaviate o el proveedor LLM fallan?": "f17536c28bba"
+  },
+  "no-reranker": {
+   "¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?": "265745bf73b5",
+   "¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?": "494e5f97056b",
+   "¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?": "8309ffa4892a",
+   "¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?": "fc815e16552e",
+   "¿Qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?": "139673c2484c",
+   "¿Qué función cumple el nodo router al recibir una solicitud del usuario?": "48d1d90a0957",
+   "¿Cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?": "97927839ddeb",
+   "¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?": "c5cdc12aaafe",
+   "¿Qué versión de Java se requiere para compilar el proyecto?": "e91f501ac95e",
+   "¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot?": "dbba4ee8558d",
+   "¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": "7e59dabfab82",
+   "¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?": "88cba65df177",
+   "¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?": "5cb4ecde3649",
+   "¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?": "2367c4c0d10e",
+   "¿En qué lenguaje se escriben los identificadores y parámetros de las herramientas?": "248db6100679",
+   "¿Qué edad tiene Ana García?": "471cdef974e7",
+   "¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?": "2e9158b46c94",
+   "¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada?": "8413707928e2",
+   "¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": "5aa26eed9d41",
+   "¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?": "66e3a0bdaf48",
+   "¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?": "c8df7d6844a6",
+   "¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?": "206855d51c4a",
+   "¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?": "1e4b1435f06d",
+   "¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?": "3faae9e96516",
+   "¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?": "07917a7dd020",
+   "¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings?": "40e2cdf41c40",
+   "¿Qué tipo de arquitectura se decidió construir para el producto?": "2c06e03e6a89",
+   "¿Cómo se ejecuta la evaluación de AutoOps con Gemini y Weaviate?": "190e7efda875",
+   "¿Qué plazo tengo para reclamar si un producto llega dañado?": "c6dcec093173",
+   "¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?": "26a04393dece",
+   "¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?": "b0c55ac18d4a",
+   "¿Cómo se evalúa el rendimiento del router de L1 Copilot?": "ee55a4044c5a",
+   "¿En qué momento se realiza el cargo por el pedido?": "f09a04a7cec1",
+   "¿Cómo se configura el certificado TLS para el acceso al servicio de atención al cliente usando Traefik?": "2f449b90b8ee",
+   "¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?": "e5c5c3e086c1",
+   "¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?": "7f4bdbdecb80",
+   "¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?": "63ffb9be527b",
+   "¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?": "4b9e68b52efe",
+   "¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?": "6c99a4581751",
+   "¿Qué modelo se utiliza cuando el principal falla o no está disponible?": "8c3e2e132dc5",
+   "¿Cómo puedo levantar la demo de la aplicación usando solo el README?": "7a3308df142c",
+   "¿Qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?": "5ba8d88dcfdd",
+   "¿Qué pasa con las comprobaciones de salud mientras un servicio con arranque lento está iniciándose?": "6fbcae8952af",
+   "¿Cómo se mantiene el estado de la conversación entre diferentes turnos de chat?": "964c3a1301c9",
+   "¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster?": "89eb1d7b3733",
+   "¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración?": "d26173ff427f",
+   "¿Qué mensaje devuelve el sistema cuando se supera el límite de mensajes permitidos por minuto?": "c1958dc14572",
+   "¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?": "8ed967315691",
+   "¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?": "e660456d3b95",
+   "¿Qué tipo de objetos devuelven las tools al modelo de lenguaje para evitar problemas de recursión y campos no deseados?": "71fd7f7352cb",
+   "Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.": "242b4f22a974",
+   "¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?": "0b5bdcb8e0b4",
+   "¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?": "850cd5ff92b8",
+   "¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?": "039d2b160fa0",
+   "¿Qué base de datos se utiliza en el perfil de desarrollo para iniciar la aplicación sin dependencias externas?": "de1a2a505ef3",
+   "¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?": "1c8be28ed2bb",
+   "¿Qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?": "668d63e75c52",
+   "¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes?": "5529c1a2b1aa",
+   "¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?": "84cff6adcd3d",
+   "¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?": "c9b8241c4db0",
+   "¿Cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?": "1d44802e4d35",
+   "¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?": "cfee31222873",
+   "¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución?": "8ce099f8030d",
+   "¿Cómo se configura la clave de API de Gemini para ejecutar pruebas con el modelo real?": "ae6b6631dabe",
+   "¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?": "68741b6b04d7",
+   "¿Qué debe declarar una carga de trabajo que recibe tráfico?": "e3ae89d678a9",
+   "¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8?": "636ba6e5474c",
+   "¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?": "df76e82f14a6",
+   "¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda?": "56245d47039d",
+   "¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?": "72e86b3b3b11",
+   "¿Qué archivo contiene las pruebas para validar el router de la aplicación?": "244a3ed99e1f",
+   "¿Qué sucede con el tráfico si Weaviate o el proveedor LLM fallan?": "2e4f63722385"
+  }
+ },
+ "units": {
+  "039d2b160fa0": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9961,
+   "figures": [],
+   "ms": 241
+  },
+  "03a43d0b364d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9968,
+   "figures": [],
+   "ms": 165
+  },
+  "07917a7dd020": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9952,
+   "figures": [],
+   "ms": 190
+  },
+  "0b5bdcb8e0b4": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9778,
+   "figures": [],
+   "ms": 184
+  },
+  "139673c2484c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 177
+  },
+  "190750043d19": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9884,
+   "figures": [],
+   "ms": 205
+  },
+  "190e7efda875": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8057,
+   "figures": [],
+   "ms": 261
+  },
+  "1be16e9a7b82": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9953,
+   "figures": [],
+   "ms": 185
+  },
+  "1c8be28ed2bb": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9768,
+   "figures": [],
+   "ms": 190
+  },
+  "1d44802e4d35": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 175
+  },
+  "1e1bf1f2117a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 196
+  },
+  "1e4b1435f06d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9867,
+   "figures": [],
+   "ms": 219
+  },
+  "1fa05ba2b013": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 206
+  },
+  "206855d51c4a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9951,
+   "figures": [],
+   "ms": 208
+  },
+  "2367c4c0d10e": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 187
+  },
+  "242b4f22a974": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9927,
+   "figures": [],
+   "ms": 180
+  },
+  "244a3ed99e1f": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9903,
+   "figures": [],
+   "ms": 204
+  },
+  "248db6100679": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9937,
+   "figures": [],
+   "ms": 224
+  },
+  "253a659e7ed5": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 214
+  },
+  "25932fd977b4": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "figures": [],
+   "ms": 180
+  },
+  "265745bf73b5": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9949,
+   "figures": [],
+   "ms": 169
+  },
+  "26a04393dece": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9907,
+   "figures": [],
+   "ms": 210
+  },
+  "27cd9e802483": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9898,
+   "figures": [],
+   "ms": 164
+  },
+  "28fc8a0ea570": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9972,
+   "figures": [],
+   "ms": 165
+  },
+  "2ac7119396c3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9967,
+   "figures": [],
+   "ms": 169
+  },
+  "2c06e03e6a89": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 233
+  },
+  "2e06962d2ed0": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9713,
+   "figures": [],
+   "ms": 165
+  },
+  "2e4f63722385": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9843,
+   "figures": [],
+   "ms": 168
+  },
+  "2e9158b46c94": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9974,
+   "figures": [],
+   "ms": 173
+  },
+  "2f449b90b8ee": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8247,
+   "figures": [],
+   "ms": 168
+  },
+  "3014f543af2c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9957,
+   "figures": [],
+   "ms": 226
+  },
+  "306468e34c61": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9963,
+   "figures": [],
+   "ms": 185
+  },
+  "3364c9681f44": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9962,
+   "figures": [],
+   "ms": 174
+  },
+  "33761c066b7e": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9723,
+   "figures": [],
+   "ms": 228
+  },
+  "342090e0eccd": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9575,
+   "figures": [],
+   "ms": 195
+  },
+  "34ffc9005308": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9295,
+   "figures": [],
+   "ms": 220
+  },
+  "37c0c9025df1": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9978,
+   "figures": [],
+   "ms": 237
+  },
+  "385e69985e42": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9982,
+   "figures": [],
+   "ms": 212
+  },
+  "389f1b163e65": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9949,
+   "figures": [],
+   "ms": 563
+  },
+  "39ecfad22a6c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9976,
+   "figures": [],
+   "ms": 164
+  },
+  "3de8d3a0ef11": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9893,
+   "figures": [],
+   "ms": 225
+  },
+  "3faae9e96516": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9971,
+   "figures": [],
+   "ms": 204
+  },
+  "40e2cdf41c40": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9826,
+   "figures": [],
+   "ms": 200
+  },
+  "41a083a45fa3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.6802,
+   "figures": [],
+   "ms": 164
+  },
+  "421a9e27c8aa": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.993,
+   "figures": [],
+   "ms": 190
+  },
+  "432763d5e370": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9966,
+   "figures": [],
+   "ms": 191
+  },
+  "471cdef974e7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9986,
+   "figures": [],
+   "ms": 506
+  },
+  "48d1d90a0957": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9892,
+   "figures": [],
+   "ms": 229
+  },
+  "494e5f97056b": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9887,
+   "figures": [],
+   "ms": 544
+  },
+  "4b9e68b52efe": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9972,
+   "figures": [],
+   "ms": 199
+  },
+  "4dbcf92436ba": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9987,
+   "figures": [],
+   "ms": 389
+  },
+  "51d527b0cc8c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.997,
+   "figures": [],
+   "ms": 149
+  },
+  "54373a9b5dbb": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9848,
+   "figures": [],
+   "ms": 196
+  },
+  "5471e50643f0": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9974,
+   "figures": [],
+   "ms": 256
+  },
+  "5529c1a2b1aa": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.991,
+   "figures": [],
+   "ms": 212
+  },
+  "56245d47039d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9967,
+   "figures": [],
+   "ms": 180
+  },
+  "57bc0ab98ca3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9932,
+   "figures": [],
+   "ms": 163
+  },
+  "583b89634672": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9944,
+   "figures": [],
+   "ms": 209
+  },
+  "5a6be0d16885": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9959,
+   "figures": [],
+   "ms": 161
+  },
+  "5aa26eed9d41": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6574,
+   "figures": [],
+   "ms": 199
+  },
+  "5ba8d88dcfdd": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9273,
+   "figures": [],
+   "ms": 177
+  },
+  "5c5f0310175a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9945,
+   "figures": [],
+   "ms": 238
+  },
+  "5cb4ecde3649": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9931,
+   "figures": [],
+   "ms": 150
+  },
+  "609c9dc0baf4": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9949,
+   "figures": [],
+   "ms": 207
+  },
+  "6107dad9cf6b": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.993,
+   "figures": [],
+   "ms": 227
+  },
+  "628d8aa91bd7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 516
+  },
+  "636ba6e5474c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9895,
+   "figures": [],
+   "ms": 232
+  },
+  "63ffb9be527b": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9784,
+   "figures": [],
+   "ms": 228
+  },
+  "651a385d8069": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9968,
+   "figures": [],
+   "ms": 188
+  },
+  "668d63e75c52": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "figures": [],
+   "ms": 243
+  },
+  "66e3a0bdaf48": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6783,
+   "figures": [],
+   "ms": 175
+  },
+  "68741b6b04d7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.969,
+   "figures": [],
+   "ms": 247
+  },
+  "6c99a4581751": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "figures": [],
+   "ms": 182
+  },
+  "6fbcae8952af": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9971,
+   "figures": [],
+   "ms": 186
+  },
+  "71fd7f7352cb": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9966,
+   "figures": [],
+   "ms": 180
+  },
+  "72e86b3b3b11": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9953,
+   "figures": [],
+   "ms": 243
+  },
+  "748eb721e8f7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6709,
+   "figures": [],
+   "ms": 181
+  },
+  "7a3308df142c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9593,
+   "figures": [],
+   "ms": 168
+  },
+  "7e59dabfab82": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9953,
+   "figures": [],
+   "ms": 227
+  },
+  "7f4bdbdecb80": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9936,
+   "figures": [],
+   "ms": 232
+  },
+  "8309ffa4892a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9305,
+   "figures": [],
+   "ms": 179
+  },
+  "8364c4a62379": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9925,
+   "figures": [],
+   "ms": 213
+  },
+  "839be55715a7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9796,
+   "figures": [],
+   "ms": 202
+  },
+  "8413707928e2": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8573,
+   "figures": [],
+   "ms": 183
+  },
+  "84b4b6c07bd0": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9967,
+   "figures": [],
+   "ms": 253
+  },
+  "84cff6adcd3d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.986,
+   "figures": [],
+   "ms": 194
+  },
+  "850cd5ff92b8": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.998,
+   "figures": [],
+   "ms": 171
+  },
+  "88cba65df177": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.997,
+   "figures": [],
+   "ms": 189
+  },
+  "89167aec0e72": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8777,
+   "figures": [],
+   "ms": 172
+  },
+  "89eb1d7b3733": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9804,
+   "figures": [],
+   "ms": 177
+  },
+  "8a0fe4f9c3f3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9972,
+   "figures": [],
+   "ms": 219
+  },
+  "8c3e2e132dc5": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9972,
+   "figures": [],
+   "ms": 168
+  },
+  "8ce099f8030d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9988,
+   "figures": [],
+   "ms": 193
+  },
+  "8ed967315691": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9915,
+   "figures": [],
+   "ms": 310
+  },
+  "91fe0580c63a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9884,
+   "figures": [],
+   "ms": 185
+  },
+  "964c3a1301c9": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9933,
+   "figures": [],
+   "ms": 235
+  },
+  "97927839ddeb": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9937,
+   "figures": [],
+   "ms": 191
+  },
+  "9f9862a86dae": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9868,
+   "figures": [],
+   "ms": 225
+  },
+  "a125d6031071": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "figures": [],
+   "ms": 186
+  },
+  "a2b9b279c020": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9981,
+   "figures": [],
+   "ms": 163
+  },
+  "a4408851b670": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9585,
+   "figures": [],
+   "ms": 278
+  },
+  "ae6b6631dabe": {
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.846,
+   "figures": [],
+   "ms": 170
+  },
+  "b0c55ac18d4a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9962,
+   "figures": [],
+   "ms": 200
+  },
+  "b4cc22f1317d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 175
+  },
+  "b549fe7901ed": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9948,
+   "figures": [],
+   "ms": 214
+  },
+  "bd4648716fbd": {
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.7548,
+   "figures": [],
+   "ms": 206
+  },
+  "bd7948724c33": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9961,
+   "figures": [],
+   "ms": 207
+  },
+  "bd89d32341b0": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9948,
+   "figures": [],
+   "ms": 190
+  },
+  "c0b7ccd9a081": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.8879,
+   "figures": [],
+   "ms": 267
+  },
+  "c1958dc14572": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9811,
+   "figures": [],
+   "ms": 185
+  },
+  "c5788f97d983": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9925,
+   "figures": [],
+   "ms": 279
+  },
+  "c5cdc12aaafe": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9958,
+   "figures": [],
+   "ms": 213
+  },
+  "c6dcec093173": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "figures": [],
+   "ms": 163
+  },
+  "c8df7d6844a6": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9857,
+   "figures": [],
+   "ms": 190
+  },
+  "c9b8241c4db0": {
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.5584,
+   "figures": [],
+   "ms": 198
+  },
+  "c9c9c86355ad": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9979,
+   "figures": [],
+   "ms": 174
+  },
+  "cf5c2d7d5eff": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9983,
+   "figures": [],
+   "ms": 213
+  },
+  "cfee31222873": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9945,
+   "figures": [],
+   "ms": 216
+  },
+  "d26173ff427f": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9965,
+   "figures": [],
+   "ms": 151
+  },
+  "d3a411da3c9b": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9982,
+   "figures": [],
+   "ms": 157
+  },
+  "dbba4ee8558d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.991,
+   "figures": [],
+   "ms": 192
+  },
+  "dcc0a9ab5555": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9898,
+   "figures": [],
+   "ms": 174
+  },
+  "de1a2a505ef3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9977,
+   "figures": [],
+   "ms": 163
+  },
+  "df7152a0b3f3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.8174,
+   "figures": [],
+   "ms": 232
+  },
+  "df76e82f14a6": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9884,
+   "figures": [],
+   "ms": 202
+  },
+  "e1d0f101abbe": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9722,
+   "figures": [],
+   "ms": 182
+  },
+  "e39ee98a752c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9893,
+   "figures": [],
+   "ms": 182
+  },
+  "e3ae89d678a9": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "figures": [],
+   "ms": 168
+  },
+  "e5c5c3e086c1": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9937,
+   "figures": [],
+   "ms": 198
+  },
+  "e660456d3b95": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9949,
+   "figures": [],
+   "ms": 219
+  },
+  "e8fa22392a2d": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "figures": [],
+   "ms": 156
+  },
+  "e91f501ac95e": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.6758,
+   "figures": [],
+   "ms": 161
+  },
+  "ed80bcad93da": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9882,
+   "figures": [],
+   "ms": 225
+  },
+  "ede8a025891c": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9952,
+   "figures": [],
+   "ms": 166
+  },
+  "ee55a4044c5a": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9273,
+   "figures": [],
+   "ms": 259
+  },
+  "f09a04a7cec1": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9982,
+   "figures": [],
+   "ms": 166
+  },
+  "f17536c28bba": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9482,
+   "figures": [],
+   "ms": 152
+  },
+  "f1c6f7a91db7": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9942,
+   "figures": [],
+   "ms": 153
+  },
+  "f4d9ccdea9d3": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9887,
+   "figures": [],
+   "ms": 185
+  },
+  "f57c7f3d4c0b": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9984,
+   "figures": [],
+   "ms": 219
+  },
+  "f5b0000dfe96": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9961,
+   "figures": [],
+   "ms": 161
+  },
+  "fc815e16552e": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9634,
+   "figures": [],
+   "ms": 269
+  },
+  "fd402bd53f6f": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9766,
+   "figures": [],
+   "ms": 291
+  },
+  "fee30d91f317": {
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.998,
+   "figures": [],
+   "ms": 199
+  }
+ }
+}

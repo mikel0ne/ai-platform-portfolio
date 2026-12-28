@@ -143,7 +143,7 @@ measures the search alone, with no LLM. The reranker is measured without its Gem
 | 65 % vectors, Horizon small decides, reading 20 | 135/238 | 195/238 | 0.67 |
 
 - **The reranker is what matters.** Against the same search without it, it gains 46 questions and loses 11 in first place, and gains 21 and loses 3
-  in the top five (McNemar p < .001 in both). The writer reads five fragments, so here it can change the answer; that it does has not been measured.
+  in the top five (McNemar p < .001 in both). The writer reads five fragments, so here it can change the answer: [it does](#does-the-reranker-improve-the-answer).
 - **The weight stays at 65 %.** Without the reranker, 75 % looks slightly better (gains 14, loses 7 in first place; p = .19). With it, it does not (gains 1,
   loses 3; in the top five, gains 2 and loses 6). No difference between the two is significant.
 
@@ -175,6 +175,32 @@ Against other rerankers, on 236 questions with the embeddings of the app and ten
 (125 and 127 first, 187 both in the top five) and about six times faster on the same CPU (3.2 s and 20.4 s). A general-purpose LLM, Gemini,
 orders them better (135 and 190), but spends a request of a shared quota on every search, so it is the backup. All the options, with sizes and
 latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
+
+## Does the reranker improve the answer?
+
+Where it brings in the right section, yes. Over all the questions, this sample cannot tell.
+
+The earlier runs could not show it: they had no version that differed only in the reranker, and on the 33 answerable hard questions the search alone already
+finds nearly every section. So 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
+sample, the expected facts and the test were [committed](../scripts/eval/rag_answer_sample.json) before any answer existed. Answers are graded like the rest: facts by code, support and
+relevance by `clef-2`, which is not told the version.
+
+| Questions, by what the reranker does to the right section | In the 238 | Measured | Right with it | Right without it | Gains / loses | McNemar |
+|---|---|---|---|---|---|---|
+| **Moves it into or out of the top five** (the planned test) | 24 | all 24 | **24** | 18 | 6 / 0 | p = .03 |
+| In the top five either way | 174 | 36, at random | 32 | 34 | 0 / 2 | p = .50 |
+| In neither | 40 | 12, at random | 9 | 8 | 2 / 1 | p = 1 |
+
+- **The 24 are not typical.** They were chosen because the search result changes there, so 18 to 24 is not the gain of an average question: they are a
+  tenth of the 238.
+- **Over the 238, no net gain is shown.** Weighing each group by its real size gives −0.1 points, with a 95 % interval from −8.9 to +7.1. The six gains are worth 2.5 points, and each of the two losses
+  in the middle group stands for almost five questions. The sample there is too small to tell harm from noise.
+- **Some changes are noise of the grading.** Read afterwards, one of the two losses is nearly the same answer with another verdict of the judge, and one of the
+  two gains of the last group is a right answer whose wording the pattern missed. The verdicts were left as they came out.
+- **The loop hides part of the search failures.** Without the reranker, 18 of those 24 answers were already right, although the right section was in the top five in only 3: another section often holds the same fact, or
+  a retry finds it.
+
+Questions and expected facts were written by models, each version ran once, and the reranker had no Gemini backup.
 
 ## How it is measured
 
