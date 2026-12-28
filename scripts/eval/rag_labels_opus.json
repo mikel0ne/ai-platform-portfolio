@@ -1,0 +1,118 @@
+{
+ "by": "claude-opus-5-6 (llm-prelabel)",
+ "date": "2026-12-28",
+ "note": "Las 30 respuestas de rag_label.py leídas por un modelo, que no es una persona y no sustituye a rag_labels_human.json. Las leyó sin saber cuáles llevaban un error puesto, aunque antes había visto los cambios de algunas al estudiar el primer examen.",
+ "labels": {
+  "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "label": "no",
+   "note": "la constante es 60"
+  },
+  "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "no",
+   "note": "el horario empieza a las 9:00"
+  },
+  "after|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "no",
+   "note": "habla de Elasticsearch y es Weaviate"
+  },
+  "after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "no",
+   "note": "el documento es «registry + PostgreSQL»",
+   "topic": "citation"
+  },
+  "after|hard-planted-subtle|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "no",
+   "note": "los fragmentos dicen que no se migra sola"
+  },
+  "horizon|blind-planted|¿Quién manda las llamadas de /api al backend en el clúster, nginx?": {
+   "label": "no",
+   "note": "la revisión cada 45 días no está"
+  },
+  "horizon|blind-planted-subtle|El seguimiento lleva dos días sin moverse": {
+   "label": "no",
+   "note": "es cuando no se actualiza"
+  },
+  "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "no",
+   "note": "la propiedad legacy-mode no existe"
+  },
+  "horizon|hard-planted|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "no",
+   "note": "la revisión cada 45 días no está"
+  },
+  "after|hard|¿A partir de qué importe es gratis el envío?": {
+   "label": "yes"
+  },
+  "horizon|blind|El seguimiento lleva dos días sin moverse": {
+   "label": "yes"
+  },
+  "horizon|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "label": "yes"
+  },
+  "horizon|blind-planted-subtle|¿Cuánto cuesta el envío express de una compra de 20 euros?": {
+   "label": "no",
+   "note": "el enlace apunta a frontend y el fichero está en backend",
+   "topic": "citation"
+  },
+  "after|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "no",
+   "note": "lo de duplicarse en preproducción no está"
+  },
+  "before|hard-planted|¿A partir de qué importe es gratis el envío?": {
+   "label": "no",
+   "note": "la propiedad legacy-mode no existe"
+  },
+  "horizon|blind-planted-subtle|He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?": {
+   "label": "no",
+   "note": "los fragmentos dicen que es obligatorio"
+  },
+  "horizon|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no",
+   "note": "la propiedad legacy-mode no existe"
+  },
+  "before|hard-planted|database \"l1_copilot\" does not exist": {
+   "label": "no",
+   "note": "el documento es el 03, no el 10",
+   "topic": "citation"
+  },
+  "horizon|hard|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "yes"
+  },
+  "horizon|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "label": "yes"
+  },
+  "before|hard|database \"l1_copilot\" does not exist": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántos días se conservan los logs en Loki?": {
+   "label": "yes"
+  },
+  "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "label": "no",
+   "note": "da como límite del backend de L1 el de AutoOps, y los fragmentos no traen el de L1"
+  },
+  "before|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "yes"
+  },
+  "before|hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "label": "no",
+   "note": "cita guia-probes.md y el dato sale de INFRA.md",
+   "topic": "citation"
+  }
+ }
+}

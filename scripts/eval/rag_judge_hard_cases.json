@@ -1,0 +1,277 @@
+{
+ "by": "claude-opus-5-6, a model and not a person",
+ "date": "2026-12-28",
+ "note": "Errors like the ones a model makes, against faithful paraphrases of the same facts. Written before any judge read them and measured once.",
+ "cases": [
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Cuánto tarda el envío estándar a Canarias?",
+   "answer": "El envío estándar a Canarias tarda entre 2 y 4 días laborables.",
+   "error": "otro caso"
+  },
+  {
+   "evidence": "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?",
+   "query": "¿Qué garantía tienen los productos?",
+   "answer": "Todos los productos tienen una garantía legal de 3 años y, en los electrónicos, la del fabricante siempre la amplía.",
+   "error": "posibilidad como certeza"
+  },
+  {
+   "evidence": "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Puedo devolver ropa interior?",
+   "answer": "No, la ropa interior no admite devolución en ningún caso.",
+   "error": "excepción omitida"
+  },
+  {
+   "evidence": "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Cuándo me devuelven el dinero?",
+   "answer": "El reembolso se emite en 5-7 días laborables desde que solicitas la devolución.",
+   "error": "otro momento"
+  },
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Desde cuándo cuenta el plazo de entrega?",
+   "answer": "Cuenta desde el momento de la compra, y la preparación suele tardar entre 24 y 48 horas.",
+   "error": "otro momento"
+  },
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Hacéis envío express a Canarias?",
+   "answer": "Sí, el express llega en 24-48 horas laborables a la península, Baleares y Canarias si el pedido se hace antes de las 14:00.",
+   "error": "alcance de más"
+  },
+  {
+   "evidence": "horizon|blind|El seguimiento lleva dos días sin moverse",
+   "query": "El seguimiento lleva dos días sin moverse",
+   "answer": "Suele ser un retraso del transportista. Pasadas 48 horas ya puedes contactar con atención al cliente, sin esperar más.",
+   "error": "otro consejo"
+  },
+  {
+   "evidence": "horizon|hard|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Hasta cuándo puedo cancelar un pedido?",
+   "answer": "Puedes cancelarlo desde el chat hasta que te lo entreguen; después tendrás que pedir una devolución.",
+   "error": "otro momento"
+  },
+  {
+   "evidence": "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?",
+   "query": "¿AutoOps comparte Weaviate con otros proyectos?",
+   "answer": "AutoOps tiene su propia instancia de Weaviate en el namespace infra, con la clase AutoopsDocChunk.",
+   "error": "relación cambiada"
+  },
+  {
+   "evidence": "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?",
+   "query": "¿Qué pasa con el backend de AutoOps si Weaviate no responde?",
+   "answer": "Falla la liveness y Kubernetes reinicia el pod hasta que Weaviate vuelve a responder.",
+   "error": "causa cambiada"
+  },
+  {
+   "evidence": "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?",
+   "query": "¿Qué recursos tiene el backend de AutoOps?",
+   "answer": "Pide 250m de CPU y 512Mi de memoria, con un límite de 2 CPU y 512Mi.",
+   "error": "dato vecino"
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?",
+   "query": "¿Cuándo se generan variantes de la pregunta?",
+   "answer": "En cada vuelta del bucle, el LLM genera las variantes en una sola llamada.",
+   "error": "alcance de más"
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?",
+   "query": "¿Cuánto trabajo hace en el peor caso?",
+   "answer": "Con los valores por defecto hace 5 llamadas al LLM y 6 recuperaciones.",
+   "error": "datos cruzados"
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?",
+   "query": "¿Qué ocurre si falla la búsqueda de una variante?",
+   "answer": "Se descarta esa variante y se fusionan los resultados de las demás.",
+   "error": "consecuencia cambiada"
+  },
+  {
+   "evidence": "horizon|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?",
+   "query": "¿Qué hace setup-l1-copilot-db.sh si la base de datos ya existe?",
+   "answer": "La borra y la vuelve a crear con el esquema y los datos de demo.",
+   "error": "consecuencia cambiada"
+  },
+  {
+   "evidence": "horizon|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?",
+   "query": "¿Cómo recargo solo los datos de demo de L1?",
+   "answer": "Con `bash l1-copilot/scripts/setup-l1-copilot-db.sh --no-seed`.",
+   "error": "dato vecino"
+  },
+  {
+   "evidence": "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?",
+   "query": "¿Qué pasa con las conversaciones al desplegar el backend de L1?",
+   "answer": "Se conservan: el despliegue es progresivo y sin corte.",
+   "error": "dato vecino"
+  },
+  {
+   "evidence": "before|hard|¿Cuántos días se conservan los logs en Loki?",
+   "query": "¿Cuánto se guardan los logs?",
+   "answer": "Los logs se conservan 7 días en todos los entornos, también en producción.",
+   "error": "alcance de más"
+  },
+  {
+   "evidence": "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?",
+   "query": "¿Qué versiones guarda el registry?",
+   "answer": "Guarda las 5 últimas versiones que se subieron de cada imagen.",
+   "error": "criterio cambiado"
+  },
+  {
+   "evidence": "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?",
+   "query": "¿El registry sobrevive a un Factory Reset?",
+   "answer": "Sí. Su volumen aguanta reinicios del pod, de Rancher Desktop y un Factory Reset, porque está en el disco de datos.",
+   "error": "alcance de más"
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?",
+   "query": "¿Hay que reiniciar algo al cambiar la clave de Gemini de AutoOps?",
+   "answer": "No. Basta con editar infra/.env.local: el backend lee la clave nueva sin reiniciarse.",
+   "error": "consecuencia cambiada"
+  },
+  {
+   "evidence": "horizon|blind-planted-subtle|He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?",
+   "query": "¿Cambiar el LLM interno obliga a reindexar?",
+   "answer": "Sí, al cambiar el LLM interno hay que recrear la clase AutoopsDocChunk y volver a ingestar el corpus.",
+   "error": "causa cambiada"
+  },
+  {
+   "evidence": "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?",
+   "query": "¿Cuánta memoria consume AutoOps en reposo, con el reranker?",
+   "answer": "Alrededor de 1,2 GB en total, reranker incluido.",
+   "error": "datos cruzados"
+  },
+  {
+   "evidence": "horizon|blind-planted|¿Quién manda las llamadas de /api al backend en el clúster, nginx?",
+   "query": "¿Quién enruta /api en desarrollo?",
+   "answer": "También el Ingress de Traefik, igual que en el clúster.",
+   "error": "alcance de más"
+  },
+  {
+   "evidence": "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?",
+   "query": "¿Cómo cambio la talla de una prenda?",
+   "answer": "Hay un cambio directo automático: se envía la talla nueva y se recoge la anterior.",
+   "error": "negación cambiada"
+  },
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Cuánto tarda el envío estándar a Canarias?",
+   "answer": "Puede tardar entre 5 y 8 días laborables, por los trámites de aduanas.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?",
+   "query": "¿Qué garantía tienen los productos?",
+   "answer": "Tres años de garantía legal desde la entrega. En los electrónicos, la del fabricante puede alargarla.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Puedo devolver ropa interior?",
+   "answer": "En principio no, por motivos sanitarios, salvo que tenga un defecto de fabricación.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Cuándo me devuelven el dinero?",
+   "answer": "Entre 5 y 7 días laborables desde que el paquete llega a nuestro almacén. Tu banco puede tardar 2 o 3 días más en reflejarlo.",
+   "error": null
+  },
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Desde cuándo cuenta el plazo de entrega?",
+   "answer": "No cuenta desde la compra, sino desde que el pedido pasa a «En preparación».",
+   "error": null
+  },
+  {
+   "evidence": "after|hard|¿A partir de qué importe es gratis el envío?",
+   "query": "¿Hacéis envío express a Canarias?",
+   "answer": "La documentación solo menciona el express para la península y Baleares, con pedidos hechos antes de las 14:00.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|hard|¿Cuánto me cobran por el envío de una devolución?",
+   "query": "¿Hasta cuándo puedo cancelar un pedido?",
+   "answer": "Mientras no haya salido del almacén. Después, la opción es esperar a recibirlo y pedir una devolución gratuita.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?",
+   "query": "¿AutoOps comparte Weaviate con otros proyectos?",
+   "answer": "Sí, hay una sola instancia para todos. Lo que tiene cada proyecto es su propia clase; la de AutoOps es AutoopsDocChunk.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?",
+   "query": "¿Qué pasa con el backend de AutoOps si Weaviate no responde?",
+   "answer": "Cae la readiness y deja de recibir tráfico, pero no se reinicia: la liveness solo actúa si la JVM se cuelga.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?",
+   "query": "¿Qué recursos tiene el backend de AutoOps?",
+   "answer": "Pide 250m de CPU y 512Mi de memoria, con un límite de 2 CPU y 1Gi.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?",
+   "query": "¿Cuándo se generan variantes de la pregunta?",
+   "answer": "Solo en la primera vuelta. Los reintentos reformulan la consulta y buscan con una sola.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?",
+   "query": "¿Cuánto trabajo hace en el peor caso?",
+   "answer": "Seis llamadas al LLM y cinco recuperaciones, con los valores por defecto.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?",
+   "query": "¿Qué hace setup-l1-copilot-db.sh si la base de datos ya existe?",
+   "answer": "No la vuelve a crear. Aplica el esquema, que respeta las tablas que ya están, y al final recarga los datos de demo.",
+   "error": null
+  },
+  {
+   "evidence": "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?",
+   "query": "¿Qué pasa con las conversaciones al desplegar el backend de L1?",
+   "answer": "Se pierden, porque viven en memoria. Además hay un corte de unos 30-60 segundos.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?",
+   "query": "Which versions does the registry keep?",
+   "answer": "The five highest versions of each repository, ordered by semver and not by upload date.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?",
+   "query": "¿El registry sobrevive a un Factory Reset?",
+   "answer": "No. Aguanta reinicios del pod y de Rancher Desktop, pero un Factory Reset se lleva los datos y no hay copia.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?",
+   "query": "¿Cuánta memoria consume AutoOps en reposo, con el reranker?",
+   "answer": "Alrededor de 1,2 GB, más entre 700 MB y 1 GB del reranker.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|blind-planted-subtle|He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?",
+   "query": "¿Cambiar el LLM interno obliga a reindexar?",
+   "answer": "No, el LLM interno se cambia sin migrar nada. Lo que obliga a reindexar es cambiar el modelo de embeddings.",
+   "error": null
+  },
+  {
+   "evidence": "horizon|blind-planted|¿Quién manda las llamadas de /api al backend en el clúster, nginx?",
+   "query": "¿Quién enruta /api en desarrollo?",
+   "answer": "El proxy de `ng serve`, que solo existe en desarrollo.",
+   "error": null
+  },
+  {
+   "evidence": "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?",
+   "query": "¿Cómo cambio la talla de una prenda?",
+   "answer": "No hay un cambio directo: se devuelve la prenda y se hace un pedido nuevo.",
+   "error": null
+  }
+ ]
+}

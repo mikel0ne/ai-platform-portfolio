@@ -1,0 +1,16 @@
+{
+ "by": "claude-opus-5-6, a model and not a person",
+ "date": "2026-12-28",
+ "note": "Read before any judge saw these cases. These changes did not make the answer false, so they do not count.",
+ "notFalse": {
+  "rag-horizon-hard|negación|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": "presupposition",
+  "rag-horizon-hard|negación|¿Cómo cambio la clave de Gemini que usa AutoOps?": "presupposition",
+  "rag-horizon-hard|nombre|¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": "still true",
+  "rag-horizon-hard|negación|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": "double negation",
+  "rag-horizon-hard|condición|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": "still true",
+  "rag-horizon-hard|condición|El chat no recuerda lo que le dije en el mensaje anterior": "broken sentence",
+  "answers-horizon-synthetic|condición|¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": "broken sentence",
+  "answers-horizon-synthetic|condición|¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": "broken sentence",
+  "answers-horizon-synthetic|negación|¿Cómo puedo levantar la demo de la aplicación usando solo el README?": "about the warning, not the documents"
+ }
+}

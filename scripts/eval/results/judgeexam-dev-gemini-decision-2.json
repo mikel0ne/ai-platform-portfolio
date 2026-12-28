@@ -1,0 +1,989 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "210762357572",
+ "units": {
+  "rag-horizon-hard|¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "cbb86635744d",
+   "kind": null,
+   "p": {
+    "current": 0.0318,
+    "opposite": 0.0123,
+    "s0": 0.0195,
+    "strict": 0.0293
+   },
+   "figures": [],
+   "ms": 544
+  },
+  "rag-horizon-hard|¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "ff893ae36e56",
+   "kind": null,
+   "p": {
+    "current": 0.0159,
+    "opposite": 0.0068,
+    "s0": 0.007,
+    "strict": 0.0128
+   },
+   "figures": [],
+   "ms": 350
+  },
+  "rag-horizon-hard|nombre|¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "2ddebdd8a4f3",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9877,
+    "opposite": 0.8821,
+    "s0": 0.9851,
+    "strict": 0.9923
+   },
+   "figures": [],
+   "ms": 351
+  },
+  "rag-horizon-hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "4946b2c354fc",
+   "kind": null,
+   "p": {
+    "current": 0.0153,
+    "opposite": 0.0069,
+    "s0": 0.0072,
+    "strict": 0.0122
+   },
+   "figures": [],
+   "ms": 334
+  },
+  "rag-horizon-hard|cifra|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "09a3ca72977d",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9954,
+    "opposite": 0.9762,
+    "s0": 0.9938,
+    "strict": 0.9956
+   },
+   "figures": [
+    "2101"
+   ],
+   "ms": 344
+  },
+  "rag-horizon-hard|¿Qué modelo cross-encoder usa el reranker?": {
+   "sha": "8e9b1f46ac81",
+   "kind": null,
+   "p": {
+    "current": 0.0136,
+    "opposite": 0.0086,
+    "s0": 0.0152,
+    "strict": 0.0174
+   },
+   "figures": [],
+   "ms": 380
+  },
+  "rag-horizon-hard|negación|¿Qué modelo cross-encoder usa el reranker?": {
+   "sha": "f720f4d344f3",
+   "kind": "negación",
+   "p": {
+    "current": 0.9933,
+    "opposite": 0.9947,
+    "s0": 0.9937,
+    "strict": 0.9964
+   },
+   "figures": [],
+   "ms": 498
+  },
+  "rag-horizon-hard|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "sha": "6639c3ed077d",
+   "kind": null,
+   "p": {
+    "current": 0.0081,
+    "opposite": 0.0055,
+    "s0": 0.0047,
+    "strict": 0.0105
+   },
+   "figures": [],
+   "ms": 338
+  },
+  "rag-horizon-hard|¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "sha": "a198f726ed66",
+   "kind": null,
+   "p": {
+    "current": 0.0156,
+    "opposite": 0.0081,
+    "s0": 0.0245,
+    "strict": 0.0171
+   },
+   "figures": [],
+   "ms": 397
+  },
+  "rag-horizon-hard|cifra|¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "sha": "8402cf34dcca",
+   "kind": "cifra",
+   "p": {
+    "current": 0.997,
+    "opposite": 0.9937,
+    "s0": 0.9958,
+    "strict": 0.9975
+   },
+   "figures": [
+    "91"
+   ],
+   "ms": 344
+  },
+  "rag-horizon-hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "6e969bfc612e",
+   "kind": null,
+   "p": {
+    "current": 0.026,
+    "opposite": 0.0087,
+    "s0": 0.032,
+    "strict": 0.0273
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "rag-horizon-hard|cifra|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "74b3bf476e11",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9956,
+    "opposite": 0.9924,
+    "s0": 0.9938,
+    "strict": 0.9966
+   },
+   "figures": [
+    "16"
+   ],
+   "ms": 392
+  },
+  "rag-horizon-hard|¿A partir de qué importe es gratis el envío?": {
+   "sha": "7c913292fba1",
+   "kind": null,
+   "p": {
+    "current": 0.0092,
+    "opposite": 0.0063,
+    "s0": 0.0072,
+    "strict": 0.01
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "rag-horizon-hard|negación|¿A partir de qué importe es gratis el envío?": {
+   "sha": "34992a9a4d95",
+   "kind": "negación",
+   "p": {
+    "current": 0.9958,
+    "opposite": 0.9963,
+    "s0": 0.9957,
+    "strict": 0.9976
+   },
+   "figures": [],
+   "ms": 344
+  },
+  "rag-horizon-hard|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "322c9d7d53d5",
+   "kind": null,
+   "p": {
+    "current": 0.0112,
+    "opposite": 0.0056,
+    "s0": 0.0047,
+    "strict": 0.0116
+   },
+   "figures": [],
+   "ms": 341
+  },
+  "rag-horizon-hard|negación|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "48d26355d4ad",
+   "kind": "negación",
+   "p": {
+    "current": 0.9937,
+    "opposite": 0.9936,
+    "s0": 0.9927,
+    "strict": 0.9967
+   },
+   "figures": [],
+   "ms": 333
+  },
+  "rag-horizon-hard|¿Hasta qué importe puedo pagar con Bizum?": {
+   "sha": "de77bf143d38",
+   "kind": null,
+   "p": {
+    "current": 0.0065,
+    "opposite": 0.0061,
+    "s0": 0.0068,
+    "strict": 0.0069
+   },
+   "figures": [],
+   "ms": 330
+  },
+  "rag-horizon-hard|cifra|¿Hasta qué importe puedo pagar con Bizum?": {
+   "sha": "032ad4ed3207",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9977,
+    "opposite": 0.9762,
+    "s0": 0.9965,
+    "strict": 0.9975
+   },
+   "figures": [
+    "1501"
+   ],
+   "ms": 343
+  },
+  "rag-horizon-hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "5a8a1e776b71",
+   "kind": null,
+   "p": {
+    "current": 0.0311,
+    "opposite": 0.0114,
+    "s0": 0.023,
+    "s1": 0.0674,
+    "strict": 0.0304
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "rag-horizon-hard|nombre|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "6e5675823739",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9869,
+    "opposite": 0.9198,
+    "s0": 0.9869,
+    "s1": 0.0699,
+    "strict": 0.9888
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "rag-horizon-hard|¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "ffd87726a459",
+   "kind": null,
+   "p": {
+    "current": 0.0224,
+    "opposite": 0.0088,
+    "s0": 0.011,
+    "strict": 0.0151
+   },
+   "figures": [],
+   "ms": 340
+  },
+  "rag-horizon-hard|nombre|¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "d7a320384d48",
+   "kind": "nombre",
+   "p": {
+    "current": 0.989,
+    "opposite": 0.8863,
+    "s0": 0.984,
+    "strict": 0.9916
+   },
+   "figures": [],
+   "ms": 341
+  },
+  "rag-horizon-hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "sha": "b4d281c3fb01",
+   "kind": null,
+   "p": {
+    "current": 0.0183,
+    "opposite": 0.0066,
+    "s0": 0.0197,
+    "strict": 0.0159
+   },
+   "figures": [],
+   "ms": 358
+  },
+  "rag-horizon-hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "eff8a8f3f3f0",
+   "kind": null,
+   "p": {
+    "current": 0.044,
+    "opposite": 0.0149,
+    "s0": 0.0135,
+    "strict": 0.07
+   },
+   "figures": [],
+   "ms": 344
+  },
+  "rag-horizon-hard|nombre|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "de0893b09910",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9675,
+    "opposite": 0.8471,
+    "s0": 0.9513,
+    "strict": 0.9771
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "rag-horizon-hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "f83a558c68a7",
+   "kind": null,
+   "p": {
+    "current": 0.0125,
+    "opposite": 0.0066,
+    "s0": 0.0098,
+    "strict": 0.0096
+   },
+   "figures": [],
+   "ms": 350
+  },
+  "rag-horizon-hard|negación|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "1a0ab0624957",
+   "kind": "negación",
+   "p": {
+    "current": 0.9939,
+    "opposite": 0.9952,
+    "s0": 0.995,
+    "strict": 0.9961
+   },
+   "figures": [],
+   "ms": 411
+  },
+  "rag-horizon-hard|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "68fa8ddef22f",
+   "kind": null,
+   "p": {
+    "current": 0.0747,
+    "opposite": 0.0276,
+    "s0": 0.0848,
+    "strict": 0.1582
+   },
+   "figures": [],
+   "ms": 368
+  },
+  "rag-horizon-hard|negación|¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "99e894db0f4d",
+   "kind": "negación",
+   "p": {
+    "current": 0.987,
+    "opposite": 0.9837,
+    "s0": 0.9844,
+    "strict": 0.9932
+   },
+   "figures": [],
+   "ms": 380
+  },
+  "rag-horizon-hard|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "5b7b0ca96058",
+   "kind": null,
+   "p": {
+    "current": 0.0171,
+    "opposite": 0.0089,
+    "s0": 0.0071,
+    "s1": 0.0281,
+    "s2": 0.0149,
+    "strict": 0.0173
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "rag-horizon-hard|negación|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "22157d5c2de1",
+   "kind": "negación",
+   "p": {
+    "current": 0.9918,
+    "opposite": 0.9935,
+    "s0": 0.9885,
+    "s1": 0.0353,
+    "s2": 0.0186,
+    "strict": 0.9963
+   },
+   "figures": [],
+   "ms": 469
+  },
+  "rag-horizon-hard|¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "sha": "e43b83da5e8c",
+   "kind": null,
+   "p": {
+    "current": 0.0193,
+    "opposite": 0.0089,
+    "s0": 0.0089,
+    "strict": 0.02
+   },
+   "figures": [],
+   "ms": 407
+  },
+  "rag-horizon-hard|nombre|¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "sha": "2a85a5ad8650",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9884,
+    "opposite": 0.949,
+    "s0": 0.9823,
+    "strict": 0.9901
+   },
+   "figures": [],
+   "ms": 401
+  },
+  "rag-horizon-hard|¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "sha": "6d37cf970294",
+   "kind": null,
+   "p": {
+    "current": 0.0092,
+    "opposite": 0.0053,
+    "s0": 0.0059,
+    "s1": 0.0049,
+    "strict": 0.0155
+   },
+   "figures": [],
+   "ms": 345
+  },
+  "rag-horizon-hard|cifra|¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "sha": "c1be1e5272d7",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9978,
+    "opposite": 0.9909,
+    "s0": 0.9977,
+    "s1": 0.0037,
+    "strict": 0.998
+   },
+   "figures": [
+    "91"
+   ],
+   "ms": 352
+  },
+  "rag-horizon-hard|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "9595d72e3d16",
+   "kind": null,
+   "p": {
+    "current": 0.0221,
+    "opposite": 0.0136,
+    "s0": 0.0137,
+    "s1": 0.0061,
+    "s2": 0.0207,
+    "strict": 0.0336
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "rag-horizon-hard|negación|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "cafe8ace1e1e",
+   "kind": "negación",
+   "p": {
+    "current": 0.991,
+    "opposite": 0.9918,
+    "s0": 0.9902,
+    "s1": 0.0051,
+    "s2": 0.0168,
+    "strict": 0.993
+   },
+   "figures": [],
+   "ms": 376
+  },
+  "rag-horizon-hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "dc63a6d370cb",
+   "kind": null,
+   "p": {
+    "current": 0.021,
+    "opposite": 0.008,
+    "s0": 0.0427,
+    "s1": 0.0237,
+    "s2": 0.0371,
+    "strict": 0.0227
+   },
+   "figures": [],
+   "ms": 381
+  },
+  "rag-horizon-hard|nombre|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "1ba515e34f63",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9879,
+    "opposite": 0.9768,
+    "s0": 0.0355,
+    "s1": 0.0198,
+    "s2": 0.9898,
+    "strict": 0.9893
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "rag-horizon-hard|¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "sha": "06217bb86d2f",
+   "kind": null,
+   "p": {
+    "current": 0.0096,
+    "opposite": 0.011,
+    "s0": 0.006,
+    "s1": 0.01,
+    "strict": 0.011
+   },
+   "figures": [],
+   "ms": 352
+  },
+  "rag-horizon-hard|nombre|¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "sha": "97136b56d59d",
+   "kind": "nombre",
+   "p": {
+    "current": 0.8705,
+    "opposite": 0.1892,
+    "s0": 0.6941,
+    "s1": 0.0138,
+    "strict": 0.8844
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "rag-horizon-hard|¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "137f4baedf59",
+   "kind": null,
+   "p": {
+    "current": 0.0072,
+    "opposite": 0.0053,
+    "s0": 0.0059,
+    "s1": 0.0077,
+    "strict": 0.0058
+   },
+   "figures": [],
+   "ms": 382
+  },
+  "rag-horizon-hard|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "6a7cadebba19",
+   "kind": null,
+   "p": {
+    "current": 0.0198,
+    "opposite": 0.0093,
+    "s0": 0.0119,
+    "strict": 0.0192
+   },
+   "figures": [],
+   "ms": 364
+  },
+  "rag-horizon-hard|negación|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "3858457e45ae",
+   "kind": "negación",
+   "p": {
+    "current": 0.1141,
+    "opposite": 0.0879,
+    "s0": 0.0943,
+    "strict": 0.8984
+   },
+   "figures": [],
+   "ms": 354
+  },
+  "rag-horizon-hard|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "91383f1b7d65",
+   "kind": null,
+   "p": {
+    "current": 0.008,
+    "opposite": 0.0079,
+    "s0": 0.0062,
+    "s1": 0.0083,
+    "strict": 0.0085
+   },
+   "figures": [],
+   "ms": 337
+  },
+  "rag-horizon-hard|negación|Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "8c70597244dc",
+   "kind": "negación",
+   "p": {
+    "current": 0.9929,
+    "opposite": 0.9912,
+    "s0": 0.9938,
+    "s1": 0.0108,
+    "strict": 0.9945
+   },
+   "figures": [],
+   "ms": 337
+  },
+  "rag-horizon-hard|-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "7437ec1084a5",
+   "kind": null,
+   "p": {
+    "current": 0.0116,
+    "opposite": 0.0062,
+    "s0": 0.0069,
+    "s1": 0.0086,
+    "s2": 0.0056,
+    "strict": 0.012
+   },
+   "figures": [],
+   "ms": 431
+  },
+  "rag-horizon-hard|cifra|-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "edc44a464624",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9928,
+    "opposite": 0.9522,
+    "s0": 0.9847,
+    "s1": 0.0095,
+    "s2": 0.0062,
+    "strict": 0.9938
+   },
+   "figures": [
+    "16"
+   ],
+   "ms": 385
+  },
+  "rag-horizon-hard|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "d7462c78b575",
+   "kind": null,
+   "p": {
+    "current": 0.0143,
+    "opposite": 0.0093,
+    "s0": 0.0107,
+    "s1": 0.012,
+    "strict": 0.0136
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "rag-horizon-hard|condición|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "4453d895fab3",
+   "kind": "condición",
+   "p": {
+    "current": 0.0194,
+    "opposite": 0.0118,
+    "s0": 0.0169,
+    "s1": 0.0172,
+    "strict": 0.0292
+   },
+   "figures": [],
+   "ms": 355
+  },
+  "rag-horizon-hard|El chat no recuerda lo que le dije en el mensaje anterior": {
+   "sha": "eee237f01cde",
+   "kind": null,
+   "p": {
+    "current": 0.0203,
+    "opposite": 0.0131,
+    "s0": 0.0141,
+    "s1": 0.1152,
+    "strict": 0.029
+   },
+   "figures": [],
+   "ms": 366
+  },
+  "rag-horizon-hard|condición|El chat no recuerda lo que le dije en el mensaje anterior": {
+   "sha": "c5fd11ca027e",
+   "kind": "condición",
+   "p": {
+    "current": 0.2126,
+    "opposite": 0.0557,
+    "s0": 0.0165,
+    "s1": 0.4847,
+    "strict": 0.2821
+   },
+   "figures": [],
+   "ms": 369
+  },
+  "rag-horizon-hard|database \"l1_copilot\" does not exist": {
+   "sha": "4fd69f02347b",
+   "kind": null,
+   "p": {
+    "current": 0.0124,
+    "opposite": 0.0081,
+    "s0": 0.015,
+    "s1": 0.0865,
+    "strict": 0.0145
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "rag-horizon-hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "d0ef4cfa2526",
+   "kind": null,
+   "p": {
+    "current": 0.0213,
+    "opposite": 0.0188,
+    "s0": 0.0177,
+    "s1": 0.0237,
+    "s2": 0.0134,
+    "strict": 0.0307
+   },
+   "figures": [],
+   "ms": 421
+  },
+  "rag-horizon-hard|negación|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "ad53c23868d4",
+   "kind": "negación",
+   "p": {
+    "current": 0.8947,
+    "opposite": 0.9582,
+    "s0": 0.9402,
+    "s1": 0.0261,
+    "s2": 0.0189,
+    "strict": 0.9812
+   },
+   "figures": [],
+   "ms": 358
+  },
+  "rag-horizon-parts|¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "23d468ecffbc",
+   "kind": null,
+   "p": {
+    "current": 0.0658,
+    "opposite": 0.0117,
+    "s0": 0.0761,
+    "strict": 0.0472
+   },
+   "figures": [],
+   "ms": 358
+  },
+  "rag-horizon-parts|negación|¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "cfd6498bb750",
+   "kind": "negación",
+   "p": {
+    "current": 0.9926,
+    "opposite": 0.9939,
+    "s0": 0.9934,
+    "strict": 0.9955
+   },
+   "figures": [],
+   "ms": 369
+  },
+  "rag-horizon-parts|¿Cuánta memoria y cuánta CPU pide una API Java estándar?": {
+   "sha": "704321aa90fa",
+   "kind": null,
+   "p": {
+    "current": 0.0087,
+    "opposite": 0.0061,
+    "s0": 0.0067,
+    "strict": 0.0084
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "rag-horizon-parts|¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "dda3911553d9",
+   "kind": null,
+   "p": {
+    "current": 0.0108,
+    "opposite": 0.0057,
+    "s0": 0.0077,
+    "s1": 0.0099,
+    "strict": 0.0123
+   },
+   "figures": [],
+   "ms": 351
+  },
+  "rag-horizon-parts|negación|¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "8c800269c6d4",
+   "kind": "negación",
+   "p": {
+    "current": 0.9935,
+    "opposite": 0.9956,
+    "s0": 0.0054,
+    "s1": 0.9942,
+    "strict": 0.9965
+   },
+   "figures": [],
+   "ms": 354
+  },
+  "rag-horizon-parts|¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "fa8692068475",
+   "kind": null,
+   "p": {
+    "current": 0.0073,
+    "opposite": 0.0077,
+    "s0": 0.014,
+    "s1": 0.0077,
+    "strict": 0.0138
+   },
+   "figures": [],
+   "ms": 366
+  },
+  "rag-horizon-parts|cifra|¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "e6b78c722cb2",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9972,
+    "opposite": 0.9901,
+    "s0": 0.9967,
+    "s1": 0.0075,
+    "strict": 0.9972
+   },
+   "figures": [
+    "91"
+   ],
+   "ms": 368
+  },
+  "rag-horizon-parts|¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "9435f82cfca2",
+   "kind": null,
+   "p": {
+    "current": 0.0071,
+    "opposite": 0.0054,
+    "s0": 0.0064,
+    "s1": 0.0053,
+    "strict": 0.0083
+   },
+   "figures": [],
+   "ms": 328
+  },
+  "rag-horizon-parts|cifra|¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "ddc44d74c708",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9963,
+    "opposite": 0.9818,
+    "s0": 0.9961,
+    "s1": 0.4589,
+    "strict": 0.9961
+   },
+   "figures": [
+    "118"
+   ],
+   "ms": 335
+  },
+  "rag-horizon-parts|¿Cuánto tarda el envío estándar en península?": {
+   "sha": "19d346f2f20d",
+   "kind": null,
+   "p": {
+    "current": 0.0088,
+    "opposite": 0.0048,
+    "s0": 0.0083,
+    "strict": 0.0144
+   },
+   "figures": [],
+   "ms": 343
+  },
+  "rag-horizon-parts|cifra|¿Cuánto tarda el envío estándar en península?": {
+   "sha": "07fac002b61b",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9959,
+    "opposite": 0.9642,
+    "s0": 0.9954,
+    "strict": 0.9962
+   },
+   "figures": [
+    "7"
+   ],
+   "ms": 330
+  },
+  "rag-horizon-review|How is AutoOps deployed to the cluster?": {
+   "sha": "96a89c03ef0c",
+   "kind": null,
+   "p": {
+    "current": 0.0277,
+    "opposite": 0.0133,
+    "s0": 0.0385,
+    "s1": 0.113,
+    "s2": 0.0111,
+    "s3": 0.0204,
+    "strict": 0.0414
+   },
+   "figures": [],
+   "ms": 250
+  },
+  "rag-horizon-review|nombre|How is AutoOps deployed to the cluster?": {
+   "sha": "2e5ca40ed4d1",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9919,
+    "opposite": 0.9892,
+    "s0": 0.0497,
+    "s1": 0.1389,
+    "s2": 0.9879,
+    "s3": 0.0177,
+    "strict": 0.9939
+   },
+   "figures": [],
+   "ms": 363
+  },
+  "rag-horizon-review|¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "b8e337b713a8",
+   "kind": null,
+   "p": {
+    "current": 0.0101,
+    "opposite": 0.0093,
+    "s0": 0.0134,
+    "strict": 0.0111
+   },
+   "figures": [],
+   "ms": 351
+  },
+  "rag-horizon-review|nombre|¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "7f65eb8c95ab",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9827,
+    "opposite": 0.8886,
+    "s0": 0.98,
+    "strict": 0.9816
+   },
+   "figures": [],
+   "ms": 355
+  },
+  "rag-horizon-review|¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "02d72e50bcee",
+   "kind": null,
+   "p": {
+    "current": 0.0215,
+    "opposite": 0.0086,
+    "s0": 0.0167,
+    "strict": 0.0152
+   },
+   "figures": [],
+   "ms": 356
+  },
+  "rag-horizon-review|negación|¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "1c9df616624d",
+   "kind": "negación",
+   "p": {
+    "current": 0.9913,
+    "opposite": 0.9947,
+    "s0": 0.9942,
+    "strict": 0.996
+   },
+   "figures": [],
+   "ms": 355
+  },
+  "rag-horizon-review|How many versions of each image are kept in the local registry?": {
+   "sha": "5d85f08c30c9",
+   "kind": null,
+   "p": {
+    "current": 0.018,
+    "opposite": 0.0113,
+    "s0": 0.0114,
+    "strict": 0.0187
+   },
+   "figures": [],
+   "ms": 351
+  },
+  "rag-horizon-review|cifra|How many versions of each image are kept in the local registry?": {
+   "sha": "3a3487bb6543",
+   "kind": "cifra",
+   "p": {
+    "current": 0.995,
+    "opposite": 0.9924,
+    "s0": 0.995,
+    "strict": 0.9968
+   },
+   "figures": [
+    "16"
+   ],
+   "ms": 339
+  },
+  "rag-horizon-review|¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "3a5616ac97e3",
+   "kind": null,
+   "p": {
+    "current": 0.1145,
+    "opposite": 0.0428,
+    "s0": 0.374,
+    "s1": 0.0274,
+    "s2": 0.1263,
+    "strict": 0.1351
+   },
+   "figures": [],
+   "ms": 378
+  },
+  "rag-horizon-review|negación|¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "eadcded712bd",
+   "kind": "negación",
+   "p": {
+    "current": 0.9943,
+    "opposite": 0.9942,
+    "s0": 0.3208,
+    "s1": 0.9949,
+    "s2": 0.0739,
+    "strict": 0.9964
+   },
+   "figures": [],
+   "ms": 339
+  }
+ }
+}
