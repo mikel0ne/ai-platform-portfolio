@@ -276,9 +276,9 @@ The other three cases expected a ticket draft before the assistant had the detai
 
 ## Articles
 
-- [Corrective RAG in Java with LangGraph4j](docs/articles/corrective-rag-java-langgraph4j.md) · [en español](docs/articles/corrective-rag.es.md):
+- [Corrective RAG in Java with LangGraph4j](https://mikel0ne.github.io/ai-platform-portfolio/articles/corrective-rag-java-langgraph4j.html) · [en español](https://mikel0ne.github.io/ai-platform-portfolio/articles/corrective-rag.es.html):
   the graph, and which steps earned their cost.
-- [Test your agent as if the LLM had already been fooled](docs/articles/security-tests-assume-the-llm-is-fooled.md) · [en español](docs/articles/seguridad-llm-enganado.es.md):
+- [Test your agent as if the LLM had already been fooled](https://mikel0ne.github.io/ai-platform-portfolio/articles/security-tests-assume-the-llm-is-fooled.html) · [en español](https://mikel0ne.github.io/ai-platform-portfolio/articles/seguridad-llm-enganado.es.html):
   security tests with mocked models, on every build.
 
 ## Running it

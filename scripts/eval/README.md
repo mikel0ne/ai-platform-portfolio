@@ -24,14 +24,15 @@ y la cobertura. Solo con `judge-zeroshot` se usa un juicio binario por fragmento
 
 ```powershell
 python scripts/eval/eval_report.py                                                          # scripts/eval/out/report.html
-python scripts/eval/eval_report.py --publish                                                # docs/evals/index.html y las figuras del README
+python scripts/eval/eval_report.py --publish                                                # docs/evals (informe y artículos) y las figuras del README
 python scripts/eval/eval_report.py --gate                                                   # solo umbrales; sale con 1 si alguno falla, no si está pendiente de medir
 python scripts/eval/generations_export.py                                                   # llamadas reales desde el Langfuse local
 python scripts/eval/eval_report.py --traces scripts/eval/out/generations.json               # el informe, con el tráfico real
 cd scripts/eval; python -m unittest discover -s tests -t .                                  # tests del informe y de las comprobaciones
 ```
 
-`--publish` no admite `--traces`: con ellas el informe contiene conversaciones reales. `out/` no se sube a git.
+Los artículos de `docs/articles/` se publican como páginas en `docs/evals/articles/`: tras editar uno, `python -m evalkit.articles`
+desde `scripts/eval` (`--publish` también lo hace, y un test falla si las páginas se quedan atrás). `--publish` no admite `--traces`: con ellas el informe contiene conversaciones reales. `out/` no se sube a git.
 
 - **Resumen**: acierto de cada pieza por tipología (lo normal, lo raro, los ataques, saber frenarse y el formato), lo que arregló cada cambio, los fallos por gravedad y los umbrales.
 - **Escenarios y capas**: cada escenario de L1 con el juez solo, el router solo y los dos en serie.

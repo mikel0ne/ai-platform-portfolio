@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG que se corrige a sí mismo, en Java con LangGraph4j</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --muted: #666666; --line: #e7e7e7; --hover: #f2f5f9;
+  --veil: 255 255 255; --right: 37 125 224; --wrong: 220 60 61; --s1: #257de0; --s2: #f47230; --good: #006c10; --bad: #b32425; --accent: #1b64be;
+  --g4: #1c5cab; --g4i: #ffffff; --g3: #86b6ef; --g3i: #0b1f38; --g2: #f9cfc9; --g2i: #4d1210; --g1: #d03b3b; --g1i: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030; --hover: #222831;
+    --veil: 25 25 25; --right: 51 140 237; --wrong: 235 98 99; --s1: #338ced; --s2: #e76624; --good: #4cc95f; --bad: #ff8f8f; --accent: #84b9f3;
+    --g4: #3987e5; --g4i: #ffffff; --g3: #184f95; --g3i: #dbe9fb; --g2: #6b2a28; --g2i: #ffdcd8; --g1: #e25a5a; --g1i: #1a0505;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+nav { border-right: 1px solid var(--line); padding: 24px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); }
+nav .brand { font-size: 17px; font-weight: 650; padding: 0 12px 2px; }
+nav .brand:hover { background: none; }
+nav summary { display: none; }
+nav p { margin: 0 12px 16px; color: var(--muted); font-size: 13px; }
+nav h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 12px 4px; }
+nav a { display: block; padding: 6px 12px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 14px; }
+nav a:hover { background: var(--hover); }
+nav a[aria-current] { background: rgb(var(--right) / .14); font-weight: 600; }
+main { padding: 32px 40px 80px; max-width: 1500px; width: 100%; min-width: 0; }
+h1.title { font-size: 25px; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0 0 20px; max-width: 75ch; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin: 0 0 20px; }
+section > h2 { font-size: 19px; line-height: 1.3; margin: 0 0 4px; text-wrap: balance; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+section > .note, .note { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; max-width: 90ch; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+table.full { width: 100%; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+td { overflow-wrap: anywhere; min-width: 60px; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.num { text-align: right; white-space: nowrap; }
+tr.pick { cursor: pointer; }
+tr.pick:hover td { background: var(--hover); }
+tr.on td { background: rgb(var(--right) / .1); }
+.muted { color: var(--muted); }
+.nw { white-space: nowrap; }
+.cols.wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.tag { display: inline-block; font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; color: var(--muted); white-space: nowrap; }
+.tag.app { border-color: var(--accent); color: var(--accent); }
+.ok, .ko { font-weight: 600; white-space: nowrap; }
+.ok { color: var(--good); } .ko { color: var(--bad); }
+.wait { font-weight: 600; color: var(--ink) !important; } td .wait { white-space: nowrap; }
+.stale { border: 1px solid var(--s2); border-left-width: 5px; border-radius: 6px; background: var(--surface); padding: 10px 14px; margin: 0 0 20px; max-width: 90ch; }
+.tag.old { border-color: var(--s2); } .heat.old, .swatch.old { background: repeating-linear-gradient(135deg, var(--line) 0 4px, transparent 4px 9px); color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 0 0 20px; }
+label { font-size: 14px; max-width: 100%; }
+select, button.plain { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; max-width: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; align-items: start; }
+.grid { border-collapse: separate; border-spacing: 2px; }
+.grid th { border: 0; padding: 2px 6px; vertical-align: middle; }
+.grid thead th { vertical-align: bottom; }
+.stick thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.grid td { border: 0; padding: 0; min-width: 0; }
+.grid th.v { padding: 0; text-align: left; }
+.grid th.v span { display: block; writing-mode: vertical-rl; transform: rotate(180deg); max-height: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.grid th.v.app span { font-weight: 700; color: var(--accent); }
+.grid th.r { font-weight: 400; color: var(--ink); max-width: 330px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid .tot { color: var(--muted); padding-right: 8px; text-align: right; font-size: 13px; }
+.cell { display: flex; align-items: center; justify-content: center; min-width: 34px; height: 28px; width: 100%; border: 0; border-radius: 4px; background: transparent; font-size: 12.5px; padding: 0 4px; color: var(--ink); }
+.cm th { font-size: 11px; padding: 2px; }
+.cm .cell { min-width: 44px; height: 42px; font-size: 15px; }
+.cell.none { color: var(--muted); opacity: .55; }
+.cell.sev { background: rgb(var(--wrong)); color: #fff; font-weight: 700; }
+.cell.mild { background: rgb(var(--wrong) / .22); }
+.cell.pass { color: var(--muted); }
+.cell.clean { background: rgb(var(--right) / .16); }
+.cell.sel { outline: 2px solid var(--ink); outline-offset: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--muted); margin: 12px 0 0; align-items: center; }
+.legend .cell { display: inline-flex; width: 26px; min-width: 26px; height: 20px; margin-right: 6px; }
+.legend i { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.case { overflow-wrap: anywhere; display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 4px; font-size: 14px; }
+.case:hover { background: var(--hover); }
+.big { font-size: 34px; font-weight: 650; line-height: 1.1; }
+.facts { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 0 0 14px; }
+.facts div span { display: block; color: var(--muted); font-size: 13px; }
+dialog { width: min(860px, 94vw); max-height: 88vh; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); padding: 24px 28px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog h3 { margin: 0 40px 10px 0; font-size: 18px; }
+dialog .x { position: absolute; right: 16px; top: 14px; }
+blockquote, pre { margin: 0 0 14px; padding: 10px 14px; background: var(--page); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0 0 16px; font-size: 14px; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 13px; padding: 6px 10px; border-radius: 6px; max-width: 340px; white-space: pre-line; display: none; }
+input[type=range] { width: min(100%, 520px); accent-color: var(--s1); }
+svg text { fill: var(--muted); font-size: 12px; }
+main a { color: var(--accent); }
+.hero { margin: 0 0 28px; }
+.hero h1 { font-size: clamp(27px, 3.4vw, 40px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 12px; max-width: 22ch; text-wrap: balance; }
+.hero .lead { font-size: 17px; color: var(--ink); max-width: 68ch; }
+.figures { display: flex; flex-wrap: wrap; gap: 16px 48px; margin: 0; }
+.figures div { display: flex; flex-direction: column-reverse; max-width: 22ch; }
+.figures dd { font-size: 32px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.score { border-collapse: separate; border-spacing: 3px; width: 100%; }
+.score th { border: 0; padding: 4px 6px; vertical-align: middle; }
+.score thead th { vertical-align: bottom; }
+.score thead th { text-align: center; line-height: 1.25; min-width: 78px; }
+.score thead th:first-child { min-width: 150px; }
+.score td { border: 0; padding: 0; min-width: 0; }
+.score td.num { padding: 0 8px; }
+.score th.app { color: var(--ink); font-size: 14px; padding: 14px 6px 4px 0; }
+.score th.app small { font-weight: 400; color: var(--muted); margin-left: 10px; font-size: 13px; }
+.score th.row { color: var(--ink); font-weight: 500; font-size: 14px; padding-left: 0; text-align: left; }
+.score th.row a { color: inherit; }
+.pick td small { display: block; color: var(--muted); font-size: 12.5px; white-space: normal; }
+.score th.row small, .bars small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; max-width: 34ch; }
+.heat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; min-width: 66px; border-radius: 5px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tight .heat { min-width: 58px; }
+.score.tight thead th:not(:first-child) { min-width: 58px; }
+.score.tight th { font-size: 12px; padding-left: 2px; padding-right: 2px; }
+.score.tight th.row { font-size: 13.5px; max-width: 150px; }
+.heat b { font-size: 16px; font-weight: 650; }
+.score .heat small { color: inherit; font-size: 11.5px; opacity: .85; }
+.g4 { background: var(--g4); color: var(--g4i); } .g3 { background: var(--g3); color: var(--g3i); } .g2 { background: var(--g2); color: var(--g2i); } .g1 { background: var(--g1); color: var(--g1i); } .g0 { color: var(--muted); }
+.heat .ci { opacity: .75; font-size: 10.5px; } .heat .dev { font-size: 10.5px; opacity: .8; border-top: 1px solid currentColor; margin-top: 2px; padding: 1px 5px 0; }
+.few { background-image: repeating-linear-gradient(135deg, rgb(var(--veil) / .2) 0 4px, transparent 4px 9px); opacity: .62; }
+.brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px 32px; margin-top: 20px; }
+.brief a { color: inherit; text-decoration: none; border-top: 3px solid var(--ink); padding-top: 10px; } .brief a:hover h2 { text-decoration: underline; }
+.brief h2 { font-size: 16px; margin: 0 0 4px; } .brief p { margin: 0; }
+.tabs { flex-wrap: wrap; margin: 0 0 20px; } .tabs a { padding: 6px 14px; font-size: 14px; color: inherit; text-decoration: none; } .tabs a[aria-current] { background: rgb(var(--right) / .16); font-weight: 600; }
+.talk { border-top: 1px solid var(--line); padding: 9px 0; } .talk summary { cursor: pointer; } .turn { margin: 8px 0 0 18px; max-width: 80ch; white-space: pre-wrap; overflow-wrap: anywhere; } .turn b { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; } .turn.reply { margin-left: 44px; }
+.swatch { display: inline-block; width: 22px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.split { display: flex; gap: 2px; height: 22px; border-radius: 6px; overflow: hidden; margin: 14px 0 10px; } .split i { min-width: 4px; } .nobar { background: var(--line); }
+.swatch.g0 { border: 1px dashed var(--line); }
+.heads { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px 28px; margin-top: 18px; }
+.heads a { color: inherit; text-decoration: none; display: block; } .heads a:hover span { text-decoration: underline; }
+.heads i { display: block; height: 5px; border-radius: 3px; margin-bottom: 8px; } .heads b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; } .heads span { font-size: 14px; }
+.failrow { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr) 170px; gap: 8px 28px; padding: 14px 0; border-top: 1px solid var(--line); color: inherit !important; text-decoration: none; align-items: start; }
+.failrow:hover strong { text-decoration: underline; } .failrow p { margin: 0 0 4px; max-width: 75ch; } .failrow small { display: block; color: var(--muted); } .failrow .verdict { justify-self: start; white-space: normal; }
+.count { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .count i { display: block; height: 12px; min-width: 4px; max-width: 80%; border-radius: 3px; }
+.scale { display: flex; justify-content: space-between; width: 130px; font-weight: 400; } td.num small { white-space: nowrap; } td small { display: block; color: var(--muted); font-size: 12.5px; }
+.cell.big2 { width: 92px; height: 52px; font-size: 18px; }
+.caught { display: grid; }
+.fix { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 8px 40px; padding: 16px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit !important; align-items: center; }
+.fix:hover strong { text-decoration: underline; }
+.fix strong { font-size: 16px; }
+.fix p { margin: 2px 0 0; max-width: 68ch; }
+.ba { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: center; font-variant-numeric: tabular-nums; }
+.ba small { color: var(--muted); }
+.ba .what { grid-column: 1 / -1; }
+.track { height: 14px; background: var(--hover); border-radius: 3px; }
+.track i { display: block; height: 100%; border-radius: 3px; }
+.was { background: rgb(var(--right) / .38); } .now { background: rgb(var(--right)); }
+.bars td:nth-child(2) { width: 45%; }
+.bars i { display: block; height: 14px; border-radius: 3px; min-width: 3px; }
+.sevbar { background: rgb(var(--wrong)); } .mildbar { background: rgb(var(--wrong) / .4); } .okbar { background: rgb(var(--right) / .55); }
+.stack { display: flex; gap: 2px; } .stack i[style="width:0%"] { display: none; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; min-width: 120px; }
+.dot { width: 16px; height: 16px; border-radius: 4px; border: 0; padding: 0; }
+.dot.hit { background: rgb(var(--right) / .45); } .dot.miss { background: rgb(var(--wrong)); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px 36px; margin-top: 12px; }
+.rules p { margin: 0; }
+.limits { margin: 8px 0 0; padding-left: 20px; max-width: 80ch; } .limits li { margin: 0 0 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 6px 14px; font-size: 14px; } .seg button[aria-pressed="true"] { background: rgb(var(--right) / .16); font-weight: 600; }
+.mk { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; border-radius: 4px; font-size: 12px; }
+.mk.yes { background: rgb(var(--right) / .16); } .mk.no { background: rgb(var(--wrong)); color: #fff; font-weight: 700; } .mk.na { color: var(--muted); opacity: .5; }
+.verdict { display: inline-block; font-size: 12.5px; font-weight: 400; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.verdict.sev { background: rgb(var(--wrong)); color: #fff; } .verdict.mild { background: rgb(var(--wrong) / .22); } .verdict.good { background: rgb(var(--right) / .16); }
+.rgrid th.r { max-width: var(--q); } .rgrid .end { padding-right: 12px; } .rgrid .mk { width: 23px; } .rgrid .arm { font-size: 14px; color: var(--ink); } .rgrid .group { color: var(--ink); padding: 12px 0 2px; font-size: 13.5px; }
+.rgrid.stick thead tr:nth-child(2) th { top: 27px; }
+dialog h4 { margin: 18px 0 8px; font-size: 15px; }
+@media (max-width: 800px) { .failrow { grid-template-columns: minmax(0, 1fr); } }
+.classes td:first-child { overflow-wrap: normal; word-break: keep-all; font-size: 13px; }
+@media (max-width: 700px) { .score th.row, .score thead th:first-child, .grid th.r { position: sticky; left: 0; background: var(--surface); z-index: 1; } .score th.row { max-width: 116px; font-size: 13px; overflow-wrap: anywhere; } .score thead th:first-child { min-width: 110px; } .score thead th { font-size: 12px; min-width: 66px; } .grid th.r { max-width: 150px; } .fix { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1150px) { .cols.wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { body { display: block; } nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 4px; } nav summary { display: block; padding: 6px 12px; cursor: pointer; } nav p { margin-bottom: 4px; } main { padding: 20px 16px 60px; overflow-x: clip; } .big { font-size: 26px; } section { padding: 16px; } }
+@media print { nav, .bar { display: none; } body { display: block; } section { break-inside: avoid; } }
+body { display: block; }
+main { max-width: 820px; margin: 0 auto; padding: 24px 20px 80px; font-size: 16.5px; line-height: 1.65; }
+main h1 { font-size: clamp(27px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -.02em; margin: 24px 0 12px; text-wrap: balance; }
+main h2 { font-size: 21px; line-height: 1.3; margin: 36px 0 10px; text-wrap: balance; }
+main table { width: 100%; margin: 0 0 16px; }
+main pre { border: 1px solid var(--line); white-space: pre; overflow-x: auto; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; }
+pre code { font-size: 13.5px; line-height: 1.5; }
+.back { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../index.html">← Informe de evaluación</a></p>
+<h1>RAG que se corrige a sí mismo, en Java con LangGraph4j</h1>
+<p><a href="corrective-rag-java-langgraph4j.html">English</a> · Español</p>
+<p>Un RAG básico convierte la pregunta en un vector, coge los cinco trozos de documentación más parecidos y pide a un modelo que responda con ellos. Tiene un fallo que ningún prompt arregla: nunca se pregunta si esos cinco trozos servían. Siempre vuelve algo, y siempre parece relacionado.</p>
+<p>El RAG correctivo (CRAG) añade esa pregunta. Así lo construí en Java para el buscador de documentación interna de AutoOps, un servidor MCP, con Weaviate, LangChain4j y LangGraph4j. De 77 preguntas ciegas, 70 acaban bien desde la búsqueda hasta la cita, y dice que no lo sabe en 22 de las 24 que la documentación no cubre. Llegar ahí consistió tanto en quitar como en añadir.</p>
+<h2>Por qué un grafo</h2>
+<p>El flujo tiene un ciclo: buscar, juzgar y, si las pruebas son flojas, reescribir la pregunta y volver a intentarlo. Una cadena no puede expresar eso, y un bucle <code>while</code> sí, hasta que quieres trazar cada paso o cambiar uno sin tocar los demás.</p>
+<pre><code>new StateGraph&lt;&gt;(CragState::new)
+        .addNode("multiQuery", node_async(multiQuery))
+        .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
+        .addNode("topK", node_async(new TopKNode()))
+        .addNode("grade", node_async(grade))
+        .addNode("expand", node_async(new ExpandNode(retriever)))
+        .addNode("rewrite", node_async(rewrite))
+        .addNode("searchParts", node_async(searchParts))
+        .addEdge(START, "multiQuery")
+        .addEdge("multiQuery", "topK")
+        .addEdge("retrieve", "topK")
+        .addEdge("topK", "grade")
+        .addConditionalEdges("grade", edge_async(s -&gt; {
+            if (s.sufficient() || s.ungraded()) return "ok";
+            if (s.iterations() &gt;= props.maxIterations()) return "ok";
+            return SearchPartsNode.applies(s) ? "parts" : "retry";
+        }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
+        .addEdge("expand", END)
+        .addEdge("rewrite", "retrieve")
+        .addEdge("searchParts", "topK")
+        .compile();</code></pre>
+<p>El tope de reintentos está en la arista, en el código. El evaluador es un modelo, y un bucle cuya salida depende de la opinión de un modelo puede no salir nunca.</p>
+<h2>Un paso que no se ganó el sitio y otro que tuvo que ganárselo de nuevo</h2>
+<p>La primera versión hacía lo que recomiendan casi todos los tutoriales: reescribir la pregunta en variantes, buscar con todas, fusionar las listas con Reciprocal Rank Fusion y reordenar el resultado con un reordenador (un <em>cross-encoder</em>). Luego medí cada paso por separado.</p>
+<p>Las variantes añadían llamadas y no encontraban más, así que están apagadas: el nodo <code>multiQuery</code> de arriba sigue ahí, configurado para buscar solo con la pregunta.</p>
+<p>Lo del reordenador fue más instructivo. Empecé con el que trae el módulo de Weaviate, <code>ms-marco-MiniLM-L-6-v2</code>: venía integrado, corría en CPU y reordenar es lo que recomienda todo el mundo. Las respuestas eran buenas y nada hacía sospechar. Solo al evaluar cada etapa por separado, y no el conjunto, apareció el problema: en 33 preguntas difíciles, la búsqueda sola ponía la sección correcta la primera en 23, y con el reordenador en 16. El modelo se entrenó en inglés y los documentos están en español. El ciclo de reintentos lo tapaba.</p>
+<p>Lo apagué, probé uno alojado que apenas aportaba y comparé cinco opciones con los mismos candidatos. Ganó un modelo pequeño y multilingüe, <a href="https://huggingface.co/Horizon-Labs/multilingual-reranker-small">Horizon small</a>, que ordena como otro mucho mayor en la sexta parte de tiempo. Con 238 preguntas generadas, cada una con una sección correcta:</p>
+<div class="scroll"><table><thead><tr><th>Búsqueda</th><th>Sección correcta la primera</th><th>Entre las cinco primeras</th></tr></thead><tbody><tr><td>Solo palabras clave (BM25)</td><td>57</td><td>106</td></tr><tr><td>Solo vectores</td><td>106</td><td>174</td></tr><tr><td>Híbrida, 65 % vectores</td><td>99</td><td>177</td></tr><tr><td><strong>Híbrida, 10 candidatos reordenados por Horizon small</strong></td><td><strong>134</strong></td><td><strong>195</strong></td></tr></tbody></table></div>
+<p>La mejora es clara y llega a la respuesta. En las 24 preguntas donde el reordenador cambia si la sección correcta está entre las cinco primeras, las respuestas correctas pasan de 18 a las 24. Fallaban por falta de información, y ahora la tienen. En el resto quedan a la par, porque el ciclo de reintentos ya recuperaba muchos de los fallos.</p>
+<p>Hay una segunda tentación con un reordenador: usar su puntuación como veredicto, porque no cuesta una llamada al modelo. La puntuación dice qué trozo se parece <em>más</em> a la pregunta que los otros, no que la responda. Cuando la documentación no tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo evalúa cada trozo.</p>
+<h2>Evaluar la pregunta del usuario, no tus variantes</h2>
+<p>«¿Cómo hago rollback de un despliegue y quién lo aprueba?» puede traer cinco trozos excelentes sobre rollback. Todos son relevantes, y la mitad de la pregunta queda sin responder. Por eso una llamada al evaluador devuelve dos cosas: un veredicto por trozo (<code>SUFFICIENT</code>, <code>AMBIGUOUS</code>, <code>INSUFFICIENT</code>) y una cobertura por pregunta (<code>COVERED</code>, <code>PARTIAL</code>, <code>NOT_COVERED</code>).</p>
+<p>En qué preguntas van en esa lista me equivoqué. La primera pasada ya generaba variantes de búsqueda, así que las reutilicé como lista de comprobación. Parecía gratis y fue un error: una variante se escribe para buscar mejor, no para decir lo que quiere el usuario. Una que se desviaba («políticas de <em>health check</em>» para una pregunta sobre <em>readiness probes</em>) podía bajar la confianza de una respuesta correcta o provocar un reintento inútil.</p>
+<p>Ahora el propio evaluador separa la pregunta, en la misma llamada: devuelve cada parte con su cobertura.</p>
+<h2>Dos preguntas en una</h2>
+<p>Saber qué mitad falta sirve para algo más. Una pregunta doble se convierte en un solo vector, a medio camino entre las dos, y el reordenador también la lee entera: una mitad tapa a la otra. En 111 preguntas dobles, las dos secciones llegaban al modelo en 30.</p>
+<p>Las variantes no lo arreglan, porque dicen lo mismo con otras palabras y mantienen las dos mitades en la frase. Lo que funciona es darle a cada parte que falta su propia búsqueda y su propia reordenación: 81 de 111, con un evaluador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas:</p>
+<pre><code>List&lt;List&lt;DocChunk&gt;&gt; found = state.missingParts().stream().limit(MAX_PARTS)
+        .map(part -&gt; ranked(part, retriever.candidates(part, pool), k))
+        .toList();</code></pre>
+<p>De principio a fin la mejora es sobre todo de trabajo ahorrado: en 31 preguntas, de 3,1 a 2,5 llamadas al modelo, y de 24 a 25 respuestas correctas. La reescritura ya recuperaba casi todas, solo que más caro. Lo que queda abierto es el evaluador, que a veces da por buena media respuesta.</p>
+<p>Dos detalles llevaron más tiempo que el grafo:</p>
+<ul><li><strong>Un reintento no debe perder lo que ya era bueno.</strong> Hasta la última vuelta el evaluador no descarta nada definitivamente, así que un trozo mal juzgado una vez tiene una segunda oportunidad.</li><li><strong>Una respuesta rota del evaluador cuenta como insuficiente</strong>, nunca como correcta. Cuesta un reintento y no deshace lo que una vuelta anterior ya había juzgado. Lo contrario entregaría al lector pruebas sin revisar como si estuvieran revisadas. Si no se puede llegar al modelo, los resultados de la búsqueda vuelven marcados como no evaluados, con confianza baja.</li></ul>
+<p>Cada reintento lanza una pregunta reescrita, o una búsqueda por cada parte que falta, con una <code>k</code> mayor. Como mucho hay dos, lo que acota el peor caso: en este tipo de sistema el coste está en el ciclo.</p>
+<h2>Devolver la sección, no el trozo</h2>
+<p>Los trozos pequeños se encuentran bien y se leen mal. El arreglo habitual guarda cada trozo junto a sus vecinos, y esa fue mi primera versión. Guardaba cada texto unas tres veces, cruzaba límites de sección y hacía que el evaluador juzgara texto que pertenecía al trozo de al lado.</p>
+<p>Ahora un trozo guarda solo su texto y el tamaño de su sección, y cuando las pruebas ya son suficientes decide el nodo <code>expand</code>: una sección de hasta 8.000 caracteres, unos 2.000 <em>tokens</em>, vuelve entera, y una mayor, cada acierto con sus vecinos. Antes había tres tamaños, y la muy grande recibía menos contexto que la mediana, lo que no tenía sentido. La decisión no necesita ninguna consulta más, porque el tamaño viaja con el trozo.</p>
+<h2>Decir cuánto te fías, y que el código diga que no</h2>
+<p>La cobertura final se convierte en una confianza: <code>high</code>, <code>medium</code>, <code>low</code> o <code>none</code>. Viaja con las pruebas hasta el cliente MCP, y el chat de búsqueda la muestra. Con <code>none</code>, el código responde que la documentación no cubre la pregunta y ningún modelo escribe nada. Un prompt que pide abstenerse funciona hasta que deja de hacerlo.</p>
+<p>La confianza tampoco es perfecta: en las preguntas difíciles, las once sin respuesta se rechazaron, pero dos declaraban más confianza de la que debían.</p>
+<h2>Lo que cuesta y lo que aporta</h2>
+<p>Con 30 preguntas escritas después de cerrar el diseño y ejecutadas una sola vez:</p>
+<div class="scroll"><table><thead><tr><th></th><th>Resultado</th></tr></thead><tbody><tr><td>Correctas de principio a fin</td><td>27 de 30</td></tr><tr><td>Datos correctos, cuando los documentos los tienen</td><td>13 de 14</td></tr><tr><td>Dice que no lo sabe, cuando no los tienen</td><td>15 de 16</td></tr><tr><td>Llamadas al modelo por pregunta</td><td>4,0</td></tr><tr><td>Tiempo de respuesta, mediana y percentil 95</td><td>7,8 s y 12,6 s</td></tr></tbody></table></div>
+<p>El segundo reintento es buena parte de esa factura. Con uno solo baja de 3,2 a 2,5 llamadas por pregunta en cinco conjuntos de preguntas, pero deja de encontrarse una respuesta que sí existe, así que me quedé con dos.</p>
+<p>Si las respuestas están respaldadas por sus trozos se comprueba en la evaluación, no en la aplicación: un modelo juez lee cada una junto a sus fragmentos, y el código compara las cifras. El juez necesitó su propio examen. De 42 respuestas con una palabra cambiada a propósito detectó 22, fallando sobre todo en las negaciones, y con una pregunta más estricta subió a 40. Además, una persona etiquetó respuestas sin ver ningún veredicto: en las 15 de las que estaba segura, el juez con su primera pregunta y el código coincidieron con ella en 14. Es una muestra pequeña, y harían falta más etiquetas humanas sobre errores reales.</p>
+<p>La lección que me llevo no va de CRAG: cada paso que todo el mundo recomienda cuesta algo en cada pregunta, y solo medir paso a paso mostró cuáles lo compensaban. Haz la misma comparación con tus documentos antes de copiar los míos.</p>
+</main>
+</body>
+</html>

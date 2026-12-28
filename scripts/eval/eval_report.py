@@ -13,7 +13,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from evalkit import build, figures, load, overview
+from evalkit import articles, build, figures, load, overview
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "docs"
@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--results", type=Path, default=HERE / "results")
     parser.add_argument("--traces", type=Path, help="file of generations_export.py; the report then holds real conversations")
     parser.add_argument("--out", type=Path, default=HERE / "out" / "report.html")
-    parser.add_argument("--publish", action="store_true", help="rewrite docs/evals/index.html and the figures of the README, without traces")
+    parser.add_argument("--publish", action="store_true", help="rewrite docs/evals and the figures of the README, without traces")
     parser.add_argument("--gate", action="store_true", help="only check the thresholds of gates.json")
     args = parser.parse_args()
     if args.publish and args.traces:
@@ -83,6 +83,7 @@ def main():
         sys.exit(f"figures missing from the texts of the report: {', '.join(gaps)}")
     if args.publish:
         args.out = DOCS / "evals/index.html"
+        articles.publish()
         for name, svg in figures.draw(data).items():
             (DOCS / "img" / name).write_text(svg, encoding="utf-8", newline="\n")
     args.out.parent.mkdir(parents=True, exist_ok=True)

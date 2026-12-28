@@ -69,7 +69,7 @@ function summaryPage() {
     ${scorecard()}${rolesTable()}${failureList()}${improvementList()}${gateTable()}<p class="note">${number(t.cases)} casos etiquetados, ${number(t.decisions)} respuestas calificadas de ${t.models} modelos.</p>`;
 }
 function englishPage() {
-  return html`<div lang="en"><h1 class="title">${D.story.english.title}</h1><p class="lead">${D.story.english.lead}</p><section><div class="rules">${D.story.english.points.map(([title, text]) => html`<div><h3>${title}</h3><p>${text}</p></div>`)}</div></section></div>`;
+  return html`<div lang="en"><h1 class="title">${D.story.english.title}</h1><p class="lead">${D.story.english.lead}</p><section><div class="rules">${D.story.english.points.map(([title, text]) => html`<div><h3>${title}</h3><p>${text}</p></div>`)}</div></section><section><h2>Articles</h2><p><a href="articles/corrective-rag-java-langgraph4j.html">Corrective RAG in Java with LangGraph4j</a></p><p><a href="articles/security-tests-assume-the-llm-is-fooled.html">Test your agent as if the LLM had already been fooled</a></p></section></div>`;
 }
 
 function scenariosPage() {
