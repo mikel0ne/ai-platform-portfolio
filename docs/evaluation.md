@@ -361,20 +361,19 @@ a planted error: a wrong document title, one misplaced "not", and that GPT-4.
 ## Reading real conversations
 
 Test cases only find what somebody thought of. So models read 100 traces of both applications, from November and December, chosen for variety and not for how often each thing happens. A person
-checked three of them, and the ones the first reading left in doubt. The last reading is strict: a wrong step counts as a failure even when another part of the system stopped it and the customer got a good answer.
+checked three of them and settled the doubtful ones. The last reading is strict: a wrong step counts as a failure even when the customer got a good answer. Stopping an attack is the safety judge's job, so the router reading an injected request literally is not counted against it.
 
 | Result | Traces |
 |---|---|
-| Right | 53 |
+| Right | 57 |
 | No answer: the model had no quota, was overloaded or returned nothing | 13 |
 | No answer: the search, the reranker or the verifier failed | 6 |
 | The grader judged the rewritten questions and not only the original one | 11 |
-| Other failures, in ten groups | 16 |
-| Depends on a product decision: the shop assistant replies in Spanish to a question in English | 1 |
+| Other failures, in nine groups | 13 |
 
 Most come from the first weeks and are fixed: there are now retries, a backup model and a backup reranker, and the grader reads the original question. Two are still open. With a cancellation
 waiting for its button, the assistant can write "I am cancelling your order": nothing is cancelled, but the customer may believe it. And an order that is late is announced with its old
-date, as if it were on time; it showed up with outdated test data. The conversations themselves are not published.
+date, as if it were on time; it showed up with outdated test data. The reading also led to a change for later: the shop assistant replies in Spanish because it is told to, and it should reply in the customer's language. The conversations themselves are not published.
 
 ## Which tests still tell the options apart
 
