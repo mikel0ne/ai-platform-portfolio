@@ -220,7 +220,7 @@ def load_rankings(results, labels, chosen):
             gained, lost = (sum(bool(x) == win and bool(y) != win for x, y in zip(found, ranks["hybrid"])) for win in (True, False))
             arms.append({"id": name, "label": labels.get(name, name), "chosen": name == chosen, "base": name == "hybrid", "hit1": stats.rate(sum(r == 1 for r in found), len(found)),
                          "hit5": stats.rate(sum(r > 0 for r in found), len(found)), "mrr": sum(1 / r for r in found if r) / len(found), "gained": gained, "lost": lost, "p": stats.mcnemar(gained, lost)})
-        out.append({"set": data["set"], "n": len(data["cases"]), "date": data["date"], "embedding": data["embeddingModel"], "arms": arms, "omitted": [name for name in ranks if name not in labels]})
+        out.append({"id": path.stem, "set": data["set"], "n": len(data["cases"]), "date": data["date"], "embedding": data["embeddingModel"], "arms": arms, "omitted": [name for name in ranks if name not in labels]})
     return out
 
 

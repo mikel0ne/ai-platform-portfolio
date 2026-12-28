@@ -26,7 +26,17 @@ aplicación), así que las cifras no son comparables con las de más abajo:
 | Horizon vota | 120 | 196 |
 | **Horizon decide (desplegado)** | **132** | **193** |
 
-La mejora del primer puesto es clara (p = 0,004); entre las 5 no se distingue del azar (p = 0,69). En el clúster, Horizon
+La mejora del primer puesto es clara (p = 0,004); entre las 5 no se distingue del azar (p = 0,69).
+
+Repetido el 28 de diciembre con `gemini-embedding-2`, el modelo de la aplicación, sobre las mismas 238:
+
+| Diseño | 1.ª | Entre las 5 |
+|---|---|---|
+| Búsqueda sin reranker | 99 | 177 |
+| Horizon vota | 113 | 190 |
+| **Horizon decide (desplegado)** | **134** | **195** |
+
+Aquí la mejora es clara en las dos columnas (p < 0,001). En el clúster, Horizon
 ordena 10 pasajes en 2,6 s de mediana (p95 3,8 s) y ocupa unos 650 MB. Atiende una petición cada vez y deja dos en cola; si
 tarda más de 15 s o no responde, ordena Gemini, con 10 s de límite.
 

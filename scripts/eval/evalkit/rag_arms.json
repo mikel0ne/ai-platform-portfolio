@@ -30,7 +30,11 @@
       "horizon, alpha 0.65: rerank@10": "65 % vectores y decide Horizon small, 10 candidatos",
       "horizon, alpha 0.65: vote@10": "65 % vectores y un voto de Horizon small, 10 candidatos",
       "horizon, alpha 0.65: rerank@20": "65 % vectores y decide Horizon small, 20 candidatos",
-      "horizon, alpha 0.65: vote@20": "65 % vectores y un voto de Horizon small, 20 candidatos"
+      "horizon, alpha 0.65: vote@20": "65 % vectores y un voto de Horizon small, 20 candidatos",
+      "horizon, alpha 0.75: rerank@10": "75 % vectores y decide Horizon small, 10 candidatos",
+      "horizon, alpha 0.75: vote@10": "75 % vectores y un voto de Horizon small, 10 candidatos",
+      "horizon, alpha 0.75: rerank@20": "75 % vectores y decide Horizon small, 20 candidatos",
+      "horizon, alpha 0.75: vote@20": "75 % vectores y un voto de Horizon small, 20 candidatos"
     }
   },
   "retrieval": {

@@ -162,8 +162,9 @@ class RagRetrievalEvalTest {
             arms.put(alpha == 0 ? "keyword" : alpha == 1 ? "vector" : alpha == 0.5 ? "hybrid" : "hybrid, alpha " + alpha,
                     new Design(RagEvalSupport.reranking(search, models), (q, v) -> search.candidates(q, K)));
         }
-        WeaviateGateway weighted = gateway(PLAIN, 0.65);
-        addRerankings(arms, "horizon, alpha 0.65: ", RagEvalSupport.reranking(weighted, models));
+        for (double alpha : new double[]{0.65, 0.75}) {
+            addRerankings(arms, "horizon, alpha " + alpha + ": ", RagEvalSupport.reranking(gateway(PLAIN, alpha), models));
+        }
         return arms;
     }
 

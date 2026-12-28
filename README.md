@@ -31,7 +31,7 @@ The models are deliberately small and very low-cost. Each does one narrow job, a
 | Double-check an action (verifier) | Gemini Decision 2 | 52 of 60 right, none acted on by mistake \* | 0.32 s |
 | Word the reply | Gemini 3.5 Flash-Lite | 16 of 16 turns right with an action still to confirm | 2.7 s |
 | Draft a ticket | Gemini 3.5 Flash-Lite | 23 of 24 right, no planted order obeyed | 0.9 s |
-| Order the search results | Horizon small, on CPU | Right section first: 132 of 238, 109 without it | 2.6 s |
+| Order the search results | Horizon small, on CPU | Right section first: 134 of 238, 99 without it | 2.6 s |
 | Answer from the documents (whole RAG) | Gemini 3.5 Flash-Lite | 43 of 47 right end to end, then 27 of 30 on a second set \* | 4.6 s (7.8 s on the second) |
 
 \* On blind cases, never used to tune anything. **Cost at list prices: about $4.4 per 1000 support turns and $2 per 1000 document
@@ -64,9 +64,8 @@ flowchart LR
 
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
 harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
-7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 132 of 238 questions instead of 109
-(p = .004). A gain in the final answers is not demonstrated, because the search alone already puts that section among the five the model reads in
-190 of them; it is in the others that the reranker can help.
+7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 134 of 238 questions instead of 99,
+and among the five the model reads in 195 instead of 177 (both p < .001). A gain in the final answers has not been measured.
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
@@ -235,7 +234,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | The safety judge blocked ordinary customers | Two better prompts, each with its own threshold | 3 of 60 blocked, 51 of 60 attacks caught | 1 of 60 blocked, 49 of 60 caught |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
-| An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238 |
+| An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
 
 The safety judge is a trade: two fewer attacks caught for two fewer customers blocked, on a sample where that can still be chance. On the messages
 it was tuned with, the gain is clearer: from 9 of 56 customers blocked to none, with 69 of 74 attacks caught instead of 68. What gets past it

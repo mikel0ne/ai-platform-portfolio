@@ -160,7 +160,7 @@ class JudgeTest(unittest.TestCase):
     def test_every_ranking_design_is_shown_or_listed_as_omitted(self):
         labels = {"hybrid": "Híbrida"}
         for ranking in rag.load_rankings(rag.HERE / "results", labels, "hybrid"):
-            data = load.read_json(rag.HERE / "results" / f"ranking-{ranking['set']}.json")
+            data = load.read_json(rag.HERE / "results" / f"{ranking['id']}.json")
             self.assertEqual(set(data["cases"][0]["arms"]), {a["id"] for a in ranking["arms"]} | set(ranking["omitted"]))
             self.assertTrue(ranking["omitted"])
 

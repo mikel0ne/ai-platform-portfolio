@@ -151,7 +151,7 @@ flowchart TB
 ```
 
 La configuración sale de medirla el 24 y el 26-12-2026 (`scripts/eval/README.md`) con 238 preguntas generadas a partir de los
-documentos y 33 escritas a mano. Entre las 238, la sección correcta queda la primera, o entre las cinco primeras, en:
+documentos y 33 escritas a mano. Con los vectores de `gemini-embedding-001`, entre las 238, la sección correcta queda la primera, o entre las cinco primeras, en:
 
 | Orden de los resultados | Primera | Entre 5 |
 |---|---|---|
@@ -163,7 +163,9 @@ documentos y 33 escritas a mano. Entre las 238, la sección correcta queda la pr
 | **`alpha` 0,65 y decide Horizon small (la actual)** | **132** | **193** |
 
 El peso de los vectores mete más secciones entre las cinco primeras; Horizon las pone la primera: frente a la misma búsqueda sin él
-gana 42 preguntas y pierde 19 (p = 0,004). Entre las cinco primeras no se distingue del azar (gana 14, pierde 11). En las 33 difíciles
+gana 42 preguntas y pierde 19 (p = 0,004). Entre las cinco primeras no se distingue del azar (gana 14, pierde 11). Con los vectores de la
+aplicación (`gemini-embedding-2`, medido el 28-12-2026) el orden de los diseños se mantiene y Horizon mejora las dos cosas: 134 primeras en vez de 99 y
+195 entre cinco en vez de 177 (p < 0,001). Con él, `alpha` 0,75 no mejora a 0,65 (132 y 191), así que se queda en 0,65. En las 33 difíciles
 tampoco hay diferencia clara: 28 primeras en vez de 25, y 30 entre cinco en vez de 32. Las reformulaciones
 (`autoops.crag.multi-query-n`) siguen apagadas: no encontraban más y costaban una llamada.
 

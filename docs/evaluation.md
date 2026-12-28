@@ -118,11 +118,36 @@ Calls and latencies are averages and percentiles over every question of the set,
 samples are too small to separate the two rankings. What the loop adds is that it can say "I don't know" and that it grades what reaches
 the writer.
 
+**Why the loop may retry twice.** The 141 questions of the five sets were run again with a single retry, reusing every saved model answer, so the cap is the
+only difference. It is cheaper: 2.5 calls per question instead of 3.2, and p50 / p95 of 5.2 / 14.0 s instead of 7.3 / 20.2 s. Of the 46 questions that
+use the second retry, 34 ask for something the documents do not cover, and a second look does not help them. But 12 do have an answer, and the second retry is what finds the section with
+the memory limit of the AutoOps backend; with one, the answer is "not covered". One question is too few to prove a difference, but it goes
+the wrong way, so the cap stays at two.
+
 ## How the search was chosen
 
 30 designs over 238 questions generated from the repository's documents, each with one right section. The comparison
-measures the search alone, with no LLM. Embeddings here are `gemini-embedding-001`, not the model the app uses. The reranker is
-measured without its Gemini backup.
+measures the search alone, with no LLM. The reranker is measured without its Gemini backup. The design was chosen with the vectors of
+`gemini-embedding-001`; the designs still in play were measured again on 28 December with `gemini-embedding-2`, the model the app uses:
+
+| Design, with the vectors of the app | Right section first | In the top 5 | MRR |
+|---|---|---|---|
+| Keywords only (BM25) | 57/238 | 106/238 | 0.32 |
+| Hybrid, 25 % vectors | 69/238 | 134/238 | 0.40 |
+| Hybrid, half and half | 96/238 | 171/238 | 0.53 |
+| Hybrid, 65 % vectors | 99/238 | 177/238 | 0.55 |
+| Hybrid, 75 % vectors | 106/238 | 181/238 | 0.57 |
+| Vectors only | 106/238 | 174/238 | 0.56 |
+| **65 % vectors, Horizon small decides** (the default) | **134/238** | **195/238** | **0.66** |
+| 75 % vectors, Horizon small decides | 132/238 | 191/238 | 0.66 |
+| 65 % vectors, Horizon small decides, reading 20 | 135/238 | 195/238 | 0.67 |
+
+- **The reranker is what matters.** Against the same search without it, it gains 46 questions and loses 11 in first place, and gains 21 and loses 3
+  in the top five (McNemar p < .001 in both). The writer reads five fragments, so here it can change the answer; that it does has not been measured.
+- **The weight stays at 65 %.** Without the reranker, 75 % looks slightly better (gains 14, loses 7 in first place; p = .19). With it, it does not (gains 1,
+  loses 3; in the top five, gains 2 and loses 6). No difference between the two is significant.
+
+The first comparison, with the vectors of `gemini-embedding-001`, also covers the rerankers that are no longer served:
 
 <!-- refresh after the RAG changes: results/ranking-synthetic.json -->
 
@@ -143,9 +168,7 @@ measured without its Gemini backup.
 - **First place is what [Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small) adds.** Against the same search
   without it, it gains 42 questions and loses 19 (McNemar p = .004). Of the designs that read ten candidates it puts the right section
   first most often; reading 20 gains one more question for twice the work.
-- **In the top five it makes no measurable difference** (gains 14, loses 11): that improvement comes from the weight of the vectors.
-- **So a gain in the final answers is not demonstrated.** The writer reads five fragments, and the search alone already has the right
-  one among them in 190 of 238 questions. The reranker can only change the answer in the rest.
+- **In the top five it made no measurable difference with these vectors** (gains 14, loses 11): that improvement came from their weight.
 - On the 33 hard questions written by hand it puts 28 first instead of 25 and leaves 30 in the top five instead of 32: too few to tell.
 
 Against other rerankers, on 236 questions with the embeddings of the app and ten candidates, it is level with the much larger BGE v2 m3
