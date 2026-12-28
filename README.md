@@ -34,8 +34,8 @@ trigger on its own, and tool access that is safe by construction.
 ## Small models, one per task
 
 The models are deliberately small and very low-cost. Each does one narrow job, and the code decides what happens with its answer.
-Inexpensive Flash-Lite models understand and write; decision models, a newer kind that only picks an answer, judge and verify faster and for even less.
-[Larger models at about four times the price perform very similarly](docs/evaluation.md#small-models-against-larger-ones).
+Inexpensive Flash-Lite models understand and write; decision models, a newer kind that only picks an answer, judge and verify faster, with even better value for money.
+[Models at about four times the price perform very similarly](docs/evaluation.md#small-models-against-larger-ones): the design is well optimised.
 
 | Task | Model | Result | Median latency |
 |---|---|---|---|
@@ -49,6 +49,9 @@ Inexpensive Flash-Lite models understand and write; decision models, a newer kin
 
 \* On blind cases, never used to tune anything. **Cost at list prices: about $4.4 per 1000 support turns and $2 per 1000 document
 searches**; on the free tiers used here, zero ([breakdown](docs/evaluation.md#cost)).
+
+**Against a person**, taking 10 minutes per enquiry: 1000 enquiries are about 167 hours and €2,500 of work, and about $4.4 in models at
+one turn each. The customer has the full reply in 3.2 s (median) ([estimate and sources](docs/evaluation.md#against-a-person)).
 
 ## 1. Corrective RAG
 

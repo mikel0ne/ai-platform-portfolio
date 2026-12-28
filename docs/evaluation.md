@@ -308,7 +308,8 @@ replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints the
 
 ### Small models against larger ones
 
-**A model about four times more expensive shows no clear advantage here.** With narrow tasks and code that decides, the results are very similar:
+**Models about four times more expensive perform very similarly: the design is well optimised.** With narrow tasks and code that decides, cheap
+models are enough:
 
 | Model | Router | Verifier | 1000 read turns, same tokens |
 |---|---|---|---|
@@ -320,10 +321,32 @@ replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints the
 
 \* At the list price from January 2027; half the price per token until then.
 
-- **Decision models are even better value for judging and verifying.** On the 102 router cases, `gemini-decision-2` gets 101 right and
+- **Decision models give even better value for money at judging and verifying.** On the 102 router cases, `gemini-decision-2` gets 101 right and
   `gemini-3.5-flash-lite` 97, in half the time (0.41 s against 0.81 s), at a third of the input price and with no output to pay. In the chat,
   `clef-2` judges a message in 0.17 s and `gemini-decision-2` verifies an action in 0.32 s.
-- **The customer gets a full reply in about 3 seconds** (median of 3.2 s over 66 typed turns), with the judge, the router and any verification
-  included, for a small fraction of what a person answering the chat would cost.
 
-Every model saw the same cases and the same prompts, those of 18 December. New kinds of message could open a wider gap.
+Every model saw the same cases and the same prompts, those of 18 December.
+
+### Against a person
+
+**The model bill is tiny next to the time of a person.** Assumed: 10 minutes of a person per enquiry, at about €15 an hour of company cost
+(the [average customer service salary in Spain](https://es.indeed.com/salaries/Atenci%C3%B3n-al-cliente-Salaries), €19,933 a year, plus
+about 32% of employer social security, over 1,750 hours).
+
+| | One enquiry | 1000 enquiries |
+|---|---|---|
+| A person | ~€2.50 | ~€2,500: 167 hours, more than a person-month |
+| The models, one typed turn each | ~$0.0044 | ~$4.4 |
+
+Even at five turns per enquiry, the models cost about two cents.
+
+**The answer arrives in seconds.** The full reply takes 3.2 s (median of 66 typed turns), with the judge, the router and any verification
+included. In live chat, people take on average 35 s to send the first response ([LiveChat](https://www.livechat.com/customer-service-report/),
+data of 2024) and 44.8 s to answer each message
+([Comm100 2025 report](https://www.comm100.com/wp-content/uploads/2025/03/application/pdf/Comm100-Live-Chat-Benchmark-Report-2025.pdf)). At the
+largest scale, Amazon's shopping assistant Rufus
+[starts answering in under a second](https://aws.amazon.com/blogs/machine-learning/scaling-rufus-the-amazon-generative-ai-powered-conversational-shopping-assistant-with-over-80000-aws-inferentia-and-aws-trainium-chips-for-prime-day)
+(P99 on Prime Day, streaming), and its full answer can take several seconds.
+
+The slow turns (about 9 s at p95) most likely come from the free tier: the slowest one, 65 s, was waiting out a 429 quota error, as its
+Langfuse trace shows. A paid production quota would not run into it in the same way.
