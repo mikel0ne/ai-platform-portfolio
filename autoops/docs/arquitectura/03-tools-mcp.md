@@ -145,7 +145,9 @@ flowchart TB
     retrieve[retrieve<br/>híbrido · reintentos<br/>fusiona con las vueltas previas] --> topK
     topK --> grade[grade<br/>LLM: veredicto por fragmento<br/>+ cobertura por subpregunta]
     grade -->|ok: todo cubierto, o iter agotadas| expand[expand<br/>auto-merging de sección]
+    grade -->|parts: falta parte de una pregunta compuesta · iter = 0| searchParts[searchParts<br/>una búsqueda y una reordenación<br/>por parte que falta]
     grade -->|retry: cobertura incompleta · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
+    searchParts --> topK
     rewrite --> retrieve
     expand --> END((END))
 ```
@@ -189,12 +191,12 @@ Estrategias, por orden de retorno:
 4. **Calificador por fragmento y por parte de la pregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
    fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`), separa la pregunta en las partes que la componen y da la cobertura
    (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada una. El resultado es *suficiente* solo si **todas** las partes están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
-   mitad. Si no lo es y quedan iteraciones, **reformula** la consulta hacia la parte que falta (una reformulación por
-   reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
+   mitad. Si no lo es y quedan iteraciones, busca por separado las partes que faltan (`searchParts`) o, si la pregunta es una sola o ya se
+   han buscado, **reformula** la consulta hacia lo que falta (una reformulación por reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
    candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un fragmento bueno que no vuelva
    a salir en el nuevo top-k.
-5. **Auto-merging de sección** (`expand`) — los fragmentos confirmados se amplían a su sección completa o con sus
-   vecinos dentro de la sección (§3.2), nunca al documento entero.
+5. **Auto-merging de sección** (`expand`) — los fragmentos confirmados se amplían a su sección completa o, si es muy grande, a sus
+   vecinos dentro de ella (§3.2), nunca al documento entero.
 6. **Confianza explícita** — `RagService` deriva `high | medium | low | none` de la cobertura final y la
    devuelve junto a los fragmentos. Con `none`, el chat responde que la documentación no lo cubre **sin llamar
    al LLM**: abstenerse es una decisión del código.
@@ -249,13 +251,15 @@ public class CragState extends AgentState {
 - **`expand`** — solo si `sufficient`. Aplica **auto-merging acotado a la sección** (patrón
   Parent-Document/Auto-Merging): agrupa los fragmentos por `(docId, section)` y decide por grupo de forma
   **determinista y sin consultar**, usando `sectionChars` (el tamaño de la sección, que ya viaja con cada
-  `DocChunk` desde la ingesta). Casos: **(A)** si ≥2 núcleos de la misma sección son relevantes, se fusiona la
-  sección; **(B)** si hay un único hit pero su sección es pequeña (`SMALL_SECTION_CHARS` = 3000), también;
-  **(techo)** si la sección supera `MAX_MERGED_CHARS` (8000) no se fusiona, para no diluir el contexto; **(C)**
-  un hit suelto en sección grande se devuelve con sus vecinos ±`NEIGHBOUR_RADIUS` (=1) **acotados a la sección**
-  (`DocRetriever.neighboursInSection`, fetch dirigido por rango de `order`, sin cruzar a otra sección). Solo se
-  consulta Weaviate (lookups filtrados por índice, no búsquedas semánticas) cuando hay que fusionar o traer
-  vecinos. No actúa si `grade` no dio el visto bueno.
+  `DocChunk` desde la ingesta). Una sola regla: si la sección cabe (`MAX_SECTION_CHARS` = 8000, unos 2.000 tokens) vuelve
+  entera; si es mayor, vuelve cada acierto con sus vecinos ±`NEIGHBOUR_RADIUS` (=1) **acotados a la sección**
+  (`DocRetriever.neighboursInSection`, fetch dirigido por rango de `order`), unidos en su orden y sin repetir. Solo se
+  consulta Weaviate con lookups filtrados por índice, no búsquedas semánticas. No actúa si `grade` no dio el visto bueno.
+- **`searchParts`** — en el primer reintento de una pregunta de **varias partes**, busca y reordena **cada parte que falta por
+  separado** (3 como mucho, con `rerank-candidates` candidatos cada una), sin llamar al LLM: las partes ya las ha separado `grade`. Un solo
+  vector para dos cosas, y un reranker que lee la pregunta entera, favorecen a una de ellas y tapan la otra. Van primero los
+  fragmentos que ya se habían dado por buenos y detrás los de cada parte, por turnos. Si con eso tampoco basta, el
+  segundo reintento reescribe como siempre.
 - **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular/expandir la consulta, una
   sola reformulación secuencial (incorpora sinónimos del dominio y se centra en las partes sin cubrir) **y aumenta `k`**
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No
@@ -304,6 +308,7 @@ return new StateGraph<>(CragState::new)
         .addNode("grade",      node_async(grade))
         .addNode("expand",     node_async(new ExpandNode(retriever)))
         .addNode("rewrite",    node_async(rewrite))
+        .addNode("searchParts", node_async(new SearchPartsNode(retriever, props.rerankCandidates(), props.kStep(), props.kMax())))
 
         .addEdge(START, "multiQuery")
         .addEdge("multiQuery", "topK")
@@ -315,12 +320,13 @@ return new StateGraph<>(CragState::new)
                 edge_async(s -> {
                     if (s.sufficient()) return "ok";
                     if (s.iterations() >= props.maxIterations()) return "ok";
-                    return "retry";
+                    return SearchPartsNode.applies(s) ? "parts" : "retry";
                 }),
-                EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").build())
+                EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
 
         .addEdge("expand", END)
         .addEdge("rewrite", "retrieve")
+        .addEdge("searchParts", "topK")
         .compile();
 ```
 

@@ -138,7 +138,7 @@ io.github.mikel0ne.autoops
 │       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax/multiQueryN/retrievalParallelism
 │       ├── ChunkVerdict.java  Coverage.java
 │       ├── llm/ (Grader, GradeResult, QueryVariantGenerator)   # AiServices del calificador y de las variantes
-│       └── nodes/ (MultiQueryNode, RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, RrfFusion, DocChunkDedup)
+│       └── nodes/ (MultiQueryNode, RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, SearchPartsNode, RrfFusion, DocChunkDedup)
 ├── chat/                      # front secundario de búsqueda
 │   ├── SearchController.java        # POST /search
 │   ├── SearchRequest.java  SearchResponse.java
