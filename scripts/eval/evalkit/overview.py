@@ -285,7 +285,7 @@ def unfilled(node):
 def taxonomy(suites, rag, notes):
     """Every failure of the deployed configuration, by kind: where it concentrates, why it happens and what stops it."""
     found = {}
-    names = {"safety": "Juez de seguridad", "router": "Router", "router-blind": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
+    names = {"safety": "Juez de seguridad", "router": "Router", "router-blind": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "verifier-hard": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
 
     def add(component, kind, category, severe, page):
         row = found.setdefault((component, kind), {"component": component, "kind": kind, "n": 0, "severe": severe, "page": page, "by": Counter(), **notes.get(f"{component}|{kind}", {})})

@@ -242,6 +242,20 @@ def planted_exam(results):
     return out
 
 
+def second_exam(results):
+    """rag_judge_exam.py: errors caught and good answers rejected, with the question of the first exam and with the stricter one."""
+    left_out = set(load.read_json(HERE / "rag_judge_exam_review.json")["notFalse"])
+    out = []
+    for split in ("test", "natural"):
+        for path in sorted(results.glob(f"judgeexam-{split}-*.json")):
+            units = [u for key, u in load.read_json(path)["units"].items() if key not in left_out]
+            for way in ("current", "strict"):
+                says = [(bool(u["kind"]), u["p"][way] >= .5) for u in units]
+                out.append({"split": split, "judge": path.stem.removeprefix(f"judgeexam-{split}-"), "way": way,
+                            "caught": rate_of([said for wrong, said in says if wrong]), "rejected": rate_of([said for wrong, said in says if not wrong])})
+    return out
+
+
 def quarrel(results):
     """Where two judges of the same answers disagree. Agreement proves little; disagreement proves somebody has to look."""
     for path in sorted(results.glob("rag-*-hard.json")):
@@ -320,5 +334,5 @@ def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
     current = arms["deployed"] if any(r["arm"] == arms["deployed"] for r in runs) else arms["current"]
-    return {"runs": runs, "arms": arms["arms"], "current": current, "deployed": arms["deployed"], "rankings": load_rankings(results, arms["rankings"]["labels"], arms["rankings"]["chosen"]), "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
+    return {"runs": runs, "arms": arms["arms"], "current": current, "deployed": arms["deployed"], "rankings": load_rankings(results, arms["rankings"]["labels"], arms["rankings"]["chosen"]), "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "exam": second_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}

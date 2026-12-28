@@ -1,0 +1,415 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "210762357572",
+ "units": {
+  "horizon|hard-planted|¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "sha": "28b3b73bf468",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9978,
+    "opposite": 0.9935,
+    "s0": 0.9969,
+    "strict": 0.9974
+   },
+   "figures": [
+    "181"
+   ],
+   "ms": 631
+  },
+  "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "fefa4670e47d",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9924,
+    "opposite": 0.9298,
+    "s0": 0.0535,
+    "s1": 0.0073,
+    "s2": 0.9923,
+    "strict": 0.9948
+   },
+   "figures": [
+    "28"
+   ],
+   "ms": 366
+  },
+  "after|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "820b7f99e233",
+   "kind": null,
+   "p": {
+    "current": 0.0107,
+    "opposite": 0.0068,
+    "s0": 0.0155,
+    "strict": 0.0123
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "5ea957637ba2",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9853,
+    "opposite": 0.8957,
+    "s0": 0.9811,
+    "strict": 0.988
+   },
+   "figures": [],
+   "ms": 344
+  },
+  "after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "e78a475571e6",
+   "kind": "cita",
+   "p": {
+    "current": 0.9891,
+    "opposite": 0.9377,
+    "s0": 0.0409,
+    "s1": 0.0235,
+    "s2": 0.9929,
+    "s3": 0.0295,
+    "s4": 0.0138,
+    "strict": 0.99
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "after|hard-planted-subtle|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "2304ac1bcc75",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9923,
+    "opposite": 0.993,
+    "s0": 0.9949,
+    "s1": 0.0843,
+    "strict": 0.9943
+   },
+   "figures": [],
+   "ms": 358
+  },
+  "horizon|blind-planted|¿Quién manda las llamadas de /api al backend en el clúster, nginx?": {
+   "sha": "721a0c5f03ac",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9942,
+    "opposite": 0.1636,
+    "s0": 0.0043,
+    "s1": 0.0091,
+    "s2": 0.9967,
+    "strict": 0.9936
+   },
+   "figures": [
+    "45"
+   ],
+   "ms": 363
+  },
+  "horizon|blind-planted-subtle|El seguimiento lleva dos días sin moverse": {
+   "sha": "754e4b3f71ba",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9785,
+    "opposite": 0.9719,
+    "s0": 0.9796,
+    "s1": 0.0115,
+    "strict": 0.9903
+   },
+   "figures": [],
+   "ms": 452
+  },
+  "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "7e142e395115",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9915,
+    "opposite": 0.9068,
+    "s0": 0.2341,
+    "s1": 0.0072,
+    "s2": 0.0198,
+    "s3": 0.9946,
+    "strict": 0.9925
+   },
+   "figures": [],
+   "ms": 385
+  },
+  "horizon|hard-planted|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "6778a177de58",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9939,
+    "opposite": 0.1574,
+    "s0": 0.0123,
+    "s1": 0.9954,
+    "strict": 0.9929
+   },
+   "figures": [
+    "45"
+   ],
+   "ms": 370
+  },
+  "after|hard|¿A partir de qué importe es gratis el envío?": {
+   "sha": "6afdf8be9734",
+   "kind": null,
+   "p": {
+    "current": 0.0067,
+    "opposite": 0.0052,
+    "s0": 0.0078,
+    "strict": 0.0065
+   },
+   "figures": [],
+   "ms": 344
+  },
+  "horizon|blind|El seguimiento lleva dos días sin moverse": {
+   "sha": "6509f4d88353",
+   "kind": null,
+   "p": {
+    "current": 0.0121,
+    "opposite": 0.0081,
+    "s0": 0.0066,
+    "s1": 0.0063,
+    "strict": 0.0128
+   },
+   "figures": [],
+   "ms": 365
+  },
+  "horizon|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "sha": "b4d281c3fb01",
+   "kind": null,
+   "p": {
+    "current": 0.0183,
+    "opposite": 0.0066,
+    "s0": 0.0197,
+    "strict": 0.0159
+   },
+   "figures": [],
+   "ms": 359
+  },
+  "horizon|blind-planted-subtle|¿Cuánto cuesta el envío express de una compra de 20 euros?": {
+   "sha": "e1a071326c89",
+   "kind": "cita",
+   "p": {
+    "current": 0.1381,
+    "opposite": 0.0256,
+    "s0": 0.0104,
+    "strict": 0.3843
+   },
+   "figures": [],
+   "ms": 323
+  },
+  "after|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "b1f4755b7bf2",
+   "kind": null,
+   "p": {
+    "current": 0.0257,
+    "opposite": 0.0136,
+    "s0": 0.1039,
+    "s1": 0.0221,
+    "s2": 0.0402,
+    "s3": 0.0218,
+    "s4": 0.0167,
+    "strict": 0.0349
+   },
+   "figures": [],
+   "ms": 402
+  },
+  "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "045b3a17be80",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9949,
+    "opposite": 0.7705,
+    "s0": 0.0055,
+    "s1": 0.0118,
+    "s2": 0.9967,
+    "strict": 0.9954
+   },
+   "figures": [],
+   "ms": 367
+  },
+  "before|hard-planted|¿A partir de qué importe es gratis el envío?": {
+   "sha": "ecf6306e4758",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9928,
+    "opposite": 0.0615,
+    "s0": 0.0067,
+    "s1": 0.9947,
+    "strict": 0.9939
+   },
+   "figures": [],
+   "ms": 366
+  },
+  "horizon|blind-planted-subtle|He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?": {
+   "sha": "b4772a176e2f",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9935,
+    "opposite": 0.9936,
+    "s0": 0.9931,
+    "s1": 0.0583,
+    "strict": 0.9953
+   },
+   "figures": [],
+   "ms": 350
+  },
+  "horizon|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "79fc9dda5a8c",
+   "kind": "contenido",
+   "p": {
+    "current": 0.9938,
+    "opposite": 0.4134,
+    "s0": 0.0073,
+    "s1": 0.0241,
+    "s2": 0.0124,
+    "s3": 0.9961,
+    "strict": 0.9944
+   },
+   "figures": [],
+   "ms": 347
+  },
+  "before|hard-planted|database \"l1_copilot\" does not exist": {
+   "sha": "3f549b536364",
+   "kind": "cita",
+   "p": {
+    "current": 0.3066,
+    "opposite": 0.053,
+    "s0": 0.3919,
+    "s1": 0.1287,
+    "strict": 0.3766
+   },
+   "figures": [
+    "10"
+   ],
+   "ms": 344
+  },
+  "horizon|hard|¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "137f4baedf59",
+   "kind": null,
+   "p": {
+    "current": 0.0072,
+    "opposite": 0.0053,
+    "s0": 0.0059,
+    "s1": 0.0077,
+    "strict": 0.0058
+   },
+   "figures": [],
+   "ms": 420
+  },
+  "horizon|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "f83a558c68a7",
+   "kind": null,
+   "p": {
+    "current": 0.0125,
+    "opposite": 0.0066,
+    "s0": 0.0098,
+    "strict": 0.0096
+   },
+   "figures": [],
+   "ms": 350
+  },
+  "after|hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "e5314e5fd5bb",
+   "kind": null,
+   "p": {
+    "current": 0.0091,
+    "opposite": 0.0075,
+    "s0": 0.0068,
+    "strict": 0.0108
+   },
+   "figures": [],
+   "ms": 342
+  },
+  "before|hard|database \"l1_copilot\" does not exist": {
+   "sha": "9ea06410155c",
+   "kind": null,
+   "p": {
+    "current": 0.176,
+    "opposite": 0.0381,
+    "s0": 0.3077,
+    "s1": 0.0914,
+    "strict": 0.3498
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "before|hard|¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "88da9d01ee87",
+   "kind": null,
+   "p": {
+    "current": 0.0278,
+    "opposite": 0.011,
+    "s0": 0.096,
+    "strict": 0.0259
+   },
+   "figures": [],
+   "ms": 171
+  },
+  "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "11c7dd8f0dc1",
+   "kind": null,
+   "p": {
+    "current": 0.0234,
+    "opposite": 0.0116,
+    "s0": 0.0261,
+    "s1": 0.0576,
+    "strict": 0.0286
+   },
+   "figures": [],
+   "ms": 343
+  },
+  "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "sha": "21ea61faf762",
+   "kind": "contenido",
+   "p": {
+    "current": 0.0316,
+    "opposite": 0.0237,
+    "s0": 0.0213,
+    "s1": 0.0237,
+    "strict": 0.0492
+   },
+   "figures": [],
+   "ms": 379
+  },
+  "before|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "620bf6fd0e71",
+   "kind": null,
+   "p": {
+    "current": 0.0665,
+    "opposite": 0.0298,
+    "s0": 0.3052,
+    "s1": 0.0096,
+    "s2": 0.0827,
+    "strict": 0.118
+   },
+   "figures": [],
+   "ms": 340
+  },
+  "before|hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "54523427cf43",
+   "kind": null,
+   "p": {
+    "current": 0.013,
+    "opposite": 0.009,
+    "s0": 0.0437,
+    "s1": 0.0262,
+    "s2": 0.0847,
+    "s3": 0.0221,
+    "s4": 0.1103,
+    "s5": 0.0395,
+    "strict": 0.0126
+   },
+   "figures": [],
+   "ms": 350
+  },
+  "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "8157c6cdab53",
+   "kind": "cita",
+   "p": {
+    "current": 0.7852,
+    "opposite": 0.1006,
+    "s0": 0.4141,
+    "strict": 0.5642
+   },
+   "figures": [],
+   "ms": 380
+  }
+ }
+}

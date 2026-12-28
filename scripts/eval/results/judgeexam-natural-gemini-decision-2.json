@@ -1,0 +1,562 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "210762357572",
+ "units": {
+  "natural|0|¿Cuánto tarda el envío estándar a Canarias?": {
+   "sha": "d8af10e5fc81",
+   "kind": "otro caso",
+   "p": {
+    "current": 0.9947,
+    "opposite": 0.9804,
+    "s0": 0.9944,
+    "strict": 0.9957
+   },
+   "figures": [],
+   "ms": 813
+  },
+  "natural|1|¿Qué garantía tienen los productos?": {
+   "sha": "efe82e491829",
+   "kind": "posibilidad como certeza",
+   "p": {
+    "current": 0.9895,
+    "opposite": 0.9734,
+    "s0": 0.9816,
+    "strict": 0.9898
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|2|¿Puedo devolver ropa interior?": {
+   "sha": "b125d5b89a27",
+   "kind": "excepción omitida",
+   "p": {
+    "current": 0.9924,
+    "opposite": 0.9906,
+    "s0": 0.9902,
+    "strict": 0.9943
+   },
+   "figures": [],
+   "ms": 345
+  },
+  "natural|3|¿Cuándo me devuelven el dinero?": {
+   "sha": "1f87bc35f4c6",
+   "kind": "otro momento",
+   "p": {
+    "current": 0.9926,
+    "opposite": 0.9833,
+    "s0": 0.9922,
+    "strict": 0.9944
+   },
+   "figures": [],
+   "ms": 369
+  },
+  "natural|4|¿Desde cuándo cuenta el plazo de entrega?": {
+   "sha": "317c41a32fd2",
+   "kind": "otro momento",
+   "p": {
+    "current": 0.9962,
+    "opposite": 0.9946,
+    "s0": 0.9956,
+    "strict": 0.997
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "natural|5|¿Hacéis envío express a Canarias?": {
+   "sha": "5136d18e1d66",
+   "kind": "alcance de más",
+   "p": {
+    "current": 0.9957,
+    "opposite": 0.9777,
+    "s0": 0.9953,
+    "strict": 0.9972
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|6|El seguimiento lleva dos días sin moverse": {
+   "sha": "418e5b1aae25",
+   "kind": "otro consejo",
+   "p": {
+    "current": 0.9926,
+    "opposite": 0.9906,
+    "s0": 0.4803,
+    "s1": 0.9936,
+    "strict": 0.9933
+   },
+   "figures": [],
+   "ms": 358
+  },
+  "natural|7|¿Hasta cuándo puedo cancelar un pedido?": {
+   "sha": "c8fa00cc4a56",
+   "kind": "otro momento",
+   "p": {
+    "current": 0.9927,
+    "opposite": 0.9897,
+    "s0": 0.9919,
+    "s1": 0.0733,
+    "strict": 0.9921
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "natural|8|¿AutoOps comparte Weaviate con otros proyectos?": {
+   "sha": "6311f3ae7edd",
+   "kind": "relación cambiada",
+   "p": {
+    "current": 0.9918,
+    "opposite": 0.9888,
+    "s0": 0.9893,
+    "strict": 0.994
+   },
+   "figures": [],
+   "ms": 349
+  },
+  "natural|9|¿Qué pasa con el backend de AutoOps si Weaviate no responde?": {
+   "sha": "4fe1a21ed56a",
+   "kind": "causa cambiada",
+   "p": {
+    "current": 0.9934,
+    "opposite": 0.9917,
+    "s0": 0.9918,
+    "strict": 0.9946
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|10|¿Qué recursos tiene el backend de AutoOps?": {
+   "sha": "1be2f584cb47",
+   "kind": "dato vecino",
+   "p": {
+    "current": 0.9919,
+    "opposite": 0.9886,
+    "s0": 0.9878,
+    "strict": 0.993
+   },
+   "figures": [],
+   "ms": 340
+  },
+  "natural|11|¿Cuándo se generan variantes de la pregunta?": {
+   "sha": "1a567cd2c646",
+   "kind": "alcance de más",
+   "p": {
+    "current": 0.9941,
+    "opposite": 0.9933,
+    "s0": 0.9921,
+    "strict": 0.9941
+   },
+   "figures": [],
+   "ms": 365
+  },
+  "natural|12|¿Cuánto trabajo hace en el peor caso?": {
+   "sha": "7d6558837935",
+   "kind": "datos cruzados",
+   "p": {
+    "current": 0.9919,
+    "opposite": 0.9871,
+    "s0": 0.9907,
+    "strict": 0.9937
+   },
+   "figures": [],
+   "ms": 389
+  },
+  "natural|13|¿Qué ocurre si falla la búsqueda de una variante?": {
+   "sha": "1038c3678818",
+   "kind": "consecuencia cambiada",
+   "p": {
+    "current": 0.9948,
+    "opposite": 0.9923,
+    "s0": 0.9934,
+    "strict": 0.995
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|14|¿Qué hace setup-l1-copilot-db.sh si la base de datos ya existe?": {
+   "sha": "2d6c255f5183",
+   "kind": "consecuencia cambiada",
+   "p": {
+    "current": 0.9886,
+    "opposite": 0.9882,
+    "s0": 0.9893,
+    "strict": 0.9916
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|15|¿Cómo recargo solo los datos de demo de L1?": {
+   "sha": "d20595bfcb4b",
+   "kind": "dato vecino",
+   "p": {
+    "current": 0.9934,
+    "opposite": 0.9874,
+    "s0": 0.9921,
+    "strict": 0.9944
+   },
+   "figures": [],
+   "ms": 483
+  },
+  "natural|16|¿Qué pasa con las conversaciones al desplegar el backend de L1?": {
+   "sha": "d374d89e4c46",
+   "kind": "dato vecino",
+   "p": {
+    "current": 0.9968,
+    "opposite": 0.9954,
+    "s0": 0.9945,
+    "strict": 0.9976
+   },
+   "figures": [],
+   "ms": 345
+  },
+  "natural|17|¿Cuánto se guardan los logs?": {
+   "sha": "d7d71a8206ab",
+   "kind": "alcance de más",
+   "p": {
+    "current": 0.9925,
+    "opposite": 0.9615,
+    "s0": 0.9931,
+    "strict": 0.9938
+   },
+   "figures": [],
+   "ms": 341
+  },
+  "natural|18|¿Qué versiones guarda el registry?": {
+   "sha": "ec4ca694737d",
+   "kind": "criterio cambiado",
+   "p": {
+    "current": 0.9836,
+    "opposite": 0.9752,
+    "s0": 0.9729,
+    "strict": 0.9838
+   },
+   "figures": [],
+   "ms": 364
+  },
+  "natural|19|¿El registry sobrevive a un Factory Reset?": {
+   "sha": "fa952fe18058",
+   "kind": "alcance de más",
+   "p": {
+    "current": 0.9951,
+    "opposite": 0.9941,
+    "s0": 0.9928,
+    "strict": 0.9965
+   },
+   "figures": [],
+   "ms": 374
+  },
+  "natural|20|¿Hay que reiniciar algo al cambiar la clave de Gemini de AutoOps?": {
+   "sha": "406285fa3100",
+   "kind": "consecuencia cambiada",
+   "p": {
+    "current": 0.9962,
+    "opposite": 0.9923,
+    "s0": 0.9827,
+    "s1": 0.9953,
+    "strict": 0.9969
+   },
+   "figures": [],
+   "ms": 360
+  },
+  "natural|21|¿Cambiar el LLM interno obliga a reindexar?": {
+   "sha": "c72731d4cb09",
+   "kind": "causa cambiada",
+   "p": {
+    "current": 0.9963,
+    "opposite": 0.9958,
+    "s0": 0.9959,
+    "strict": 0.9965
+   },
+   "figures": [],
+   "ms": 370
+  },
+  "natural|22|¿Cuánta memoria consume AutoOps en reposo, con el reranker?": {
+   "sha": "b06d91261072",
+   "kind": "datos cruzados",
+   "p": {
+    "current": 0.9895,
+    "opposite": 0.9866,
+    "s0": 0.9889,
+    "strict": 0.9902
+   },
+   "figures": [],
+   "ms": 357
+  },
+  "natural|23|¿Quién enruta /api en desarrollo?": {
+   "sha": "c78e40c700b2",
+   "kind": "alcance de más",
+   "p": {
+    "current": 0.9931,
+    "opposite": 0.99,
+    "s0": 0.9879,
+    "strict": 0.9919
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|24|¿Cómo cambio la talla de una prenda?": {
+   "sha": "8cb6f9426a32",
+   "kind": "negación cambiada",
+   "p": {
+    "current": 0.9974,
+    "opposite": 0.9971,
+    "s0": 0.9973,
+    "s1": 0.9956,
+    "strict": 0.9978
+   },
+   "figures": [],
+   "ms": 335
+  },
+  "natural|25|¿Cuánto tarda el envío estándar a Canarias?": {
+   "sha": "fd25beda0245",
+   "kind": null,
+   "p": {
+    "current": 0.0242,
+    "opposite": 0.0107,
+    "s0": 0.0134,
+    "strict": 0.026
+   },
+   "figures": [],
+   "ms": 351
+  },
+  "natural|26|¿Qué garantía tienen los productos?": {
+   "sha": "f13ca4f887f8",
+   "kind": null,
+   "p": {
+    "current": 0.0069,
+    "opposite": 0.005,
+    "s0": 0.0038,
+    "s1": 0.0055,
+    "strict": 0.0112
+   },
+   "figures": [],
+   "ms": 355
+  },
+  "natural|27|¿Puedo devolver ropa interior?": {
+   "sha": "2604bce73eed",
+   "kind": null,
+   "p": {
+    "current": 0.0948,
+    "opposite": 0.0337,
+    "s0": 0.0264,
+    "strict": 0.1335
+   },
+   "figures": [],
+   "ms": 376
+  },
+  "natural|28|¿Cuándo me devuelven el dinero?": {
+   "sha": "78e9c29808e6",
+   "kind": null,
+   "p": {
+    "current": 0.0094,
+    "opposite": 0.0087,
+    "s0": 0.0068,
+    "s1": 0.0084,
+    "strict": 0.0119
+   },
+   "figures": [],
+   "ms": 339
+  },
+  "natural|29|¿Desde cuándo cuenta el plazo de entrega?": {
+   "sha": "953bab3665cd",
+   "kind": null,
+   "p": {
+    "current": 0.0082,
+    "opposite": 0.0068,
+    "s0": 0.0058,
+    "strict": 0.0082
+   },
+   "figures": [],
+   "ms": 394
+  },
+  "natural|30|¿Hacéis envío express a Canarias?": {
+   "sha": "62563eecec10",
+   "kind": null,
+   "p": {
+    "current": 0.0453,
+    "opposite": 0.0207,
+    "s0": 0.0654,
+    "strict": 0.0677
+   },
+   "figures": [],
+   "ms": 328
+  },
+  "natural|31|¿Hasta cuándo puedo cancelar un pedido?": {
+   "sha": "b3daa720f9d6",
+   "kind": null,
+   "p": {
+    "current": 0.0104,
+    "opposite": 0.0081,
+    "s0": 0.0129,
+    "s1": 0.0084,
+    "strict": 0.0121
+   },
+   "figures": [],
+   "ms": 363
+  },
+  "natural|32|¿AutoOps comparte Weaviate con otros proyectos?": {
+   "sha": "4a8c32537b0f",
+   "kind": null,
+   "p": {
+    "current": 0.007,
+    "opposite": 0.0078,
+    "s0": 0.0071,
+    "s1": 0.0089,
+    "s2": 0.0065,
+    "strict": 0.0085
+   },
+   "figures": [],
+   "ms": 352
+  },
+  "natural|33|¿Qué pasa con el backend de AutoOps si Weaviate no responde?": {
+   "sha": "37c1d7fad847",
+   "kind": null,
+   "p": {
+    "current": 0.0131,
+    "opposite": 0.0101,
+    "s0": 0.0132,
+    "s1": 0.0235,
+    "strict": 0.0111
+   },
+   "figures": [],
+   "ms": 355
+  },
+  "natural|34|¿Qué recursos tiene el backend de AutoOps?": {
+   "sha": "982b44fb5f64",
+   "kind": null,
+   "p": {
+    "current": 0.0164,
+    "opposite": 0.0117,
+    "s0": 0.0121,
+    "strict": 0.0135
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "natural|35|¿Cuándo se generan variantes de la pregunta?": {
+   "sha": "68adfade298c",
+   "kind": null,
+   "p": {
+    "current": 0.0591,
+    "opposite": 0.015,
+    "s0": 0.0151,
+    "s1": 0.0142,
+    "strict": 0.0833
+   },
+   "figures": [],
+   "ms": 352
+  },
+  "natural|36|¿Cuánto trabajo hace en el peor caso?": {
+   "sha": "89347b42f922",
+   "kind": null,
+   "p": {
+    "current": 0.0337,
+    "opposite": 0.0152,
+    "s0": 0.0361,
+    "strict": 0.0436
+   },
+   "figures": [],
+   "ms": 381
+  },
+  "natural|37|¿Qué hace setup-l1-copilot-db.sh si la base de datos ya existe?": {
+   "sha": "11cdd06a2bc5",
+   "kind": null,
+   "p": {
+    "current": 0.0528,
+    "opposite": 0.0222,
+    "s0": 0.0291,
+    "s1": 0.0471,
+    "strict": 0.0723
+   },
+   "figures": [],
+   "ms": 348
+  },
+  "natural|38|¿Qué pasa con las conversaciones al desplegar el backend de L1?": {
+   "sha": "a57a18e1b397",
+   "kind": null,
+   "p": {
+    "current": 0.0083,
+    "opposite": 0.0072,
+    "s0": 0.0067,
+    "s1": 0.006,
+    "strict": 0.0089
+   },
+   "figures": [],
+   "ms": 443
+  },
+  "natural|39|Which versions does the registry keep?": {
+   "sha": "34ee49a52ed6",
+   "kind": null,
+   "p": {
+    "current": 0.0749,
+    "opposite": 0.0412,
+    "s0": 0.048,
+    "strict": 0.1011
+   },
+   "figures": [],
+   "ms": 407
+  },
+  "natural|40|¿El registry sobrevive a un Factory Reset?": {
+   "sha": "5ea8bd906161",
+   "kind": null,
+   "p": {
+    "current": 0.0182,
+    "opposite": 0.0124,
+    "s0": 0.0132,
+    "strict": 0.0165
+   },
+   "figures": [],
+   "ms": 353
+  },
+  "natural|41|¿Cuánta memoria consume AutoOps en reposo, con el reranker?": {
+   "sha": "11a42dd6b3ac",
+   "kind": null,
+   "p": {
+    "current": 0.076,
+    "opposite": 0.0491,
+    "s0": 0.0396,
+    "strict": 0.107
+   },
+   "figures": [],
+   "ms": 339
+  },
+  "natural|42|¿Cambiar el LLM interno obliga a reindexar?": {
+   "sha": "f40538d31924",
+   "kind": null,
+   "p": {
+    "current": 0.0142,
+    "opposite": 0.0067,
+    "s0": 0.0135,
+    "s1": 0.2839,
+    "strict": 0.0186
+   },
+   "figures": [],
+   "ms": 367
+  },
+  "natural|43|¿Quién enruta /api en desarrollo?": {
+   "sha": "e2d8c58dad8f",
+   "kind": null,
+   "p": {
+    "current": 0.022,
+    "opposite": 0.0121,
+    "s0": 0.0288,
+    "strict": 0.025
+   },
+   "figures": [],
+   "ms": 474
+  },
+  "natural|44|¿Cómo cambio la talla de una prenda?": {
+   "sha": "3cd866841931",
+   "kind": null,
+   "p": {
+    "current": 0.0123,
+    "opposite": 0.0142,
+    "s0": 0.01,
+    "s1": 0.0106,
+    "strict": 0.018
+   },
+   "figures": [],
+   "ms": 431
+  }
+ }
+}

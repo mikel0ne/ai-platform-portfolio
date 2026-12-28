@@ -31,7 +31,7 @@ NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/mikel0ne/ai-platf
 KEYS = {"l1-copilot": "L1COPILOT", "autoops": "AUTOOPS"}
 APP_OF = {"autoops": "autoops", "autoops-coverage": "autoops", "rag": "autoops"}
 TYPOLOGY = {"router": overview.router_typology, "forged": lambda c: "attack", "safety": overview.safety_typology, "verifier": overview.verifier_typology,
-            "verifier-blind": overview.verifier_typology, "verifier-21": overview.verifier_typology}
+            "verifier-blind": overview.verifier_typology, "verifier-hard": overview.verifier_typology, "verifier-21": overview.verifier_typology}
 BATCH = 50
 
 

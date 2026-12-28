@@ -2,7 +2,7 @@
 """LLM judge of the AutoOps answers: is every claim backed by the evidence, does it answer, does it abstain?
 
 Reads the answers of RagEvalTest (results/rag-<arm>-<set>.json) and the evidence texts it left in out/rag. The judge sees
-neither the golden labels nor the arm. `--judge clef-2` answers yes or no with a probability; a chat model lists the claims. `--planted` is its own exam: the same answers with one false statement added by code,
+neither the golden labels nor the arm. `--judge clef-2` or `gemini-decision-2` answers yes or no with a probability; a chat model lists the claims. `--planted` is its own exam: the same answers with one false statement added by code,
 which a good judge must notice. That measures how much it misses, but it does not replace human labels (rag_label.py).
 
   python scripts/eval/rag_judge_eval.py --arm before --set hard
@@ -129,8 +129,9 @@ def main():
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")), help="Cloudflare credentials, for clef-2")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     args = parser.parse_args()
-    clef = de.Cloudflare(args.judge, {**de.load_env_file(args.env_file), **os.environ}) if args.judge in de.CLOUDFLARE_MODELS else None
-    key = clef or {**de.load_env_file(args.gemini_env_file), **os.environ}["GEMINI_API_KEY"]
+    env = {**de.load_env_file(args.gemini_env_file), **de.load_env_file(args.env_file), **os.environ}
+    clef = de.Cloudflare(args.judge, env) if args.judge in de.CLOUDFLARE_MODELS else de.GeminiDecision(args.judge, env) if args.judge in de.GEMINI_DECISION_MODELS else None
+    key = clef or env["GEMINI_API_KEY"]
     name = f"rag-{args.arm}-{args.set}"
     answers = json.loads((de.RESULTS / f"{name}.json").read_text(encoding="utf-8"))
     evidence = {e["query"]: e["chunks"] for e in json.loads((HERE / "out/rag" / f"evidence-{name}.json").read_text(encoding="utf-8"))}
@@ -163,7 +164,7 @@ def main():
         if clef:
             try:
                 found, ms = de.timed(lambda: decided(clef.decide(judge_input(case["query"], evidence[case["query"]], answer), QUESTIONS)))
-            except de.QuotaExceeded as error:
+            except (de.QuotaExceeded, de.TransientError) as error:
                 sys.exit(f"{error} ({len(units)} guardados)")
             save(case["query"], digest, kind, found, ms, answer)
             continue

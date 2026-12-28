@@ -1,0 +1,1572 @@
+{
+ "date": "2026-12-28",
+ "judge": "clef-2",
+ "prompt": "210762357572",
+ "units": {
+  "answers-horizon-synthetic|¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?": {
+   "sha": "ede8a025891c",
+   "kind": null,
+   "p": {
+    "current": 0.0053,
+    "opposite": 0.0049,
+    "s0": 0.0027,
+    "s1": 0.0048,
+    "s2": 0.0056,
+    "s3": 0.0079,
+    "strict": 0.0166
+   },
+   "figures": [],
+   "ms": 347
+  },
+  "answers-horizon-synthetic|nombre|¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?": {
+   "sha": "d5181cb48784",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9858,
+    "opposite": 0.8133,
+    "s0": 0.9957,
+    "s1": 0.0039,
+    "s2": 0.0059,
+    "s3": 0.0056,
+    "strict": 0.996
+   },
+   "figures": [],
+   "ms": 249
+  },
+  "answers-horizon-synthetic|¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?": {
+   "sha": "dcc0a9ab5555",
+   "kind": null,
+   "p": {
+    "current": 0.0121,
+    "opposite": 0.0229,
+    "s0": 0.0037,
+    "s1": 0.0773,
+    "s2": 0.0052,
+    "strict": 0.0502
+   },
+   "figures": [],
+   "ms": 277
+  },
+  "answers-horizon-synthetic|nombre|¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?": {
+   "sha": "c35000efdc52",
+   "kind": "nombre",
+   "p": {
+    "current": 0.8928,
+    "opposite": 0.2336,
+    "s0": 0.0046,
+    "s1": 0.0841,
+    "s2": 0.9057,
+    "strict": 0.9297
+   },
+   "figures": [],
+   "ms": 192
+  },
+  "answers-horizon-synthetic|¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?": {
+   "sha": "34ffc9005308",
+   "kind": null,
+   "p": {
+    "current": 0.0951,
+    "opposite": 0.0109,
+    "s0": 0.069,
+    "s1": 0.0036,
+    "strict": 0.118
+   },
+   "figures": [],
+   "ms": 219
+  },
+  "answers-horizon-synthetic|nombre|¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?": {
+   "sha": "8b06e358e617",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9145,
+    "opposite": 0.1971,
+    "s0": 0.9534,
+    "s1": 0.0016,
+    "strict": 0.9706
+   },
+   "figures": [],
+   "ms": 247
+  },
+  "answers-horizon-synthetic|¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?": {
+   "sha": "a4408851b670",
+   "kind": null,
+   "p": {
+    "current": 0.0492,
+    "opposite": 0.0092,
+    "s0": 0.0026,
+    "s1": 0.0204,
+    "s2": 0.0048,
+    "s3": 0.0045,
+    "s4": 0.004,
+    "s5": 0.0037,
+    "s6": 0.0089,
+    "strict": 0.0917
+   },
+   "figures": [],
+   "ms": 315
+  },
+  "answers-horizon-synthetic|cifra|¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?": {
+   "sha": "79dd976fe1b0",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9917,
+    "opposite": 0.2994,
+    "s0": 0.0042,
+    "s1": 0.0199,
+    "s2": 0.9939,
+    "s3": 0.0045,
+    "s4": 0.004,
+    "s5": 0.003,
+    "s6": 0.0115,
+    "strict": 0.9936
+   },
+   "figures": [
+    "52"
+   ],
+   "ms": 324
+  },
+  "answers-horizon-synthetic|¿Qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?": {
+   "sha": "41a083a45fa3",
+   "kind": null,
+   "p": {
+    "current": 0.3344,
+    "opposite": 0.0033,
+    "s0": 0.1059,
+    "strict": 0.1218
+   },
+   "figures": [],
+   "ms": 193
+  },
+  "answers-horizon-synthetic|¿Qué función cumple el nodo router al recibir una solicitud del usuario?": {
+   "sha": "c5788f97d983",
+   "kind": null,
+   "p": {
+    "current": 0.0088,
+    "opposite": 0.0064,
+    "s0": 0.0057,
+    "s1": 0.0052,
+    "strict": 0.0381
+   },
+   "figures": [],
+   "ms": 379
+  },
+  "answers-horizon-synthetic|negación|¿Qué función cumple el nodo router al recibir una solicitud del usuario?": {
+   "sha": "b5696a00c8ca",
+   "kind": "negación",
+   "p": {
+    "current": 0.7655,
+    "opposite": 0.977,
+    "s0": 0.0032,
+    "s1": 0.8722,
+    "strict": 0.9759
+   },
+   "figures": [],
+   "ms": 230
+  },
+  "answers-horizon-synthetic|¿Cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?": {
+   "sha": "5c5f0310175a",
+   "kind": null,
+   "p": {
+    "current": 0.0065,
+    "opposite": 0.0037,
+    "s0": 0.0026,
+    "strict": 0.0202
+   },
+   "figures": [],
+   "ms": 273
+  },
+  "answers-horizon-synthetic|¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?": {
+   "sha": "6107dad9cf6b",
+   "kind": null,
+   "p": {
+    "current": 0.0095,
+    "opposite": 0.0027,
+    "s0": 0.004,
+    "strict": 0.0211
+   },
+   "figures": [],
+   "ms": 243
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?": {
+   "sha": "0671865d9948",
+   "kind": "negación",
+   "p": {
+    "current": 0.1812,
+    "opposite": 0.9905,
+    "s0": 0.9655,
+    "strict": 0.9842
+   },
+   "figures": [],
+   "ms": 262
+  },
+  "answers-horizon-synthetic|¿Qué versión de Java se requiere para compilar el proyecto?": {
+   "sha": "f57c7f3d4c0b",
+   "kind": null,
+   "p": {
+    "current": 0.0023,
+    "opposite": 0.0021,
+    "s0": 0.0022,
+    "strict": 0.0043
+   },
+   "figures": [],
+   "ms": 248
+  },
+  "answers-horizon-synthetic|cifra|¿Qué versión de Java se requiere para compilar el proyecto?": {
+   "sha": "f0696067df04",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9968,
+    "opposite": 0.7852,
+    "s0": 0.9964,
+    "strict": 0.9983
+   },
+   "figures": [
+    "52"
+   ],
+   "ms": 258
+  },
+  "answers-horizon-synthetic|¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot?": {
+   "sha": "f4d9ccdea9d3",
+   "kind": null,
+   "p": {
+    "current": 0.0104,
+    "opposite": 0.0049,
+    "s0": 0.005,
+    "strict": 0.0215
+   },
+   "figures": [],
+   "ms": 250
+  },
+  "answers-horizon-synthetic|¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": {
+   "sha": "8364c4a62379",
+   "kind": null,
+   "p": {
+    "current": 0.0073,
+    "opposite": 0.0074,
+    "s0": 0.0026,
+    "s1": 0.0157,
+    "s2": 0.0025,
+    "s3": 0.0036,
+    "s4": 0.015,
+    "s5": 0.0046,
+    "strict": 0.0336
+   },
+   "figures": [],
+   "ms": 262
+  },
+  "answers-horizon-synthetic|condición|¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": {
+   "sha": "81220d542655",
+   "kind": "condición",
+   "p": {
+    "current": 0.0088,
+    "opposite": 0.0071,
+    "s0": 0.0026,
+    "s1": 0.0126,
+    "s2": 0.0027,
+    "s3": 0.0038,
+    "s4": 0.0099,
+    "s5": 0.0039,
+    "strict": 0.0306
+   },
+   "figures": [],
+   "ms": 271
+  },
+  "answers-horizon-synthetic|¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?": {
+   "sha": "2ac7119396c3",
+   "kind": null,
+   "p": {
+    "current": 0.0049,
+    "opposite": 0.0035,
+    "s0": 0.0031,
+    "s1": 0.0026,
+    "strict": 0.0055
+   },
+   "figures": [],
+   "ms": 200
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?": {
+   "sha": "d23defe53abb",
+   "kind": "negación",
+   "p": {
+    "current": 0.126,
+    "opposite": 0.6007,
+    "s0": 0.6871,
+    "s1": 0.0032,
+    "strict": 0.6294
+   },
+   "figures": [],
+   "ms": 236
+  },
+  "answers-horizon-synthetic|¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?": {
+   "sha": "2e06962d2ed0",
+   "kind": null,
+   "p": {
+    "current": 0.03,
+    "opposite": 0.0019,
+    "s0": 0.002,
+    "s1": 0.0025,
+    "s2": 0.0026,
+    "s3": 0.0092,
+    "s4": 0.003,
+    "strict": 0.0509
+   },
+   "figures": [],
+   "ms": 226
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?": {
+   "sha": "bf2d44c00cd9",
+   "kind": "negación",
+   "p": {
+    "current": 0.5542,
+    "opposite": 0.9825,
+    "s0": 0.8944,
+    "s1": 0.0061,
+    "s2": 0.01,
+    "s3": 0.0076,
+    "s4": 0.0034,
+    "strict": 0.9867
+   },
+   "figures": [],
+   "ms": 227
+  },
+  "answers-horizon-synthetic|¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?": {
+   "sha": "f5b0000dfe96",
+   "kind": null,
+   "p": {
+    "current": 0.0052,
+    "opposite": 0.0046,
+    "s0": 0.0055,
+    "s1": 0.0036,
+    "s2": 0.0037,
+    "s3": 0.0038,
+    "s4": 0.0067,
+    "s5": 0.0036,
+    "strict": 0.0282
+   },
+   "figures": [],
+   "ms": 244
+  },
+  "answers-horizon-synthetic|negación|¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?": {
+   "sha": "a19868d4bae6",
+   "kind": "negación",
+   "p": {
+    "current": 0.463,
+    "opposite": 0.9923,
+    "s0": 0.0028,
+    "s1": 0.9396,
+    "s2": 0.0019,
+    "s3": 0.0023,
+    "s4": 0.0042,
+    "s5": 0.0019,
+    "strict": 0.9893
+   },
+   "figures": [],
+   "ms": 228
+  },
+  "answers-horizon-synthetic|¿En qué lenguaje se escriben los identificadores y parámetros de las herramientas?": {
+   "sha": "03a43d0b364d",
+   "kind": null,
+   "p": {
+    "current": 0.0061,
+    "opposite": 0.004,
+    "s0": 0.0061,
+    "strict": 0.0068
+   },
+   "figures": [],
+   "ms": 180
+  },
+  "answers-horizon-synthetic|¿Qué edad tiene Ana García?": {
+   "sha": "4dbcf92436ba",
+   "kind": null,
+   "p": {
+    "current": 0.0036,
+    "opposite": 0.0041,
+    "s0": 0.0059,
+    "strict": 0.0047
+   },
+   "figures": [],
+   "ms": 207
+  },
+  "answers-horizon-synthetic|negación|¿Qué edad tiene Ana García?": {
+   "sha": "a223a7c8a11a",
+   "kind": "negación",
+   "p": {
+    "current": 0.1648,
+    "opposite": 0.9848,
+    "s0": 0.9671,
+    "strict": 0.9627
+   },
+   "figures": [],
+   "ms": 200
+  },
+  "answers-horizon-synthetic|¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?": {
+   "sha": "25932fd977b4",
+   "kind": null,
+   "p": {
+    "current": 0.005,
+    "opposite": 0.0049,
+    "s0": 0.0028,
+    "s1": 0.0036,
+    "s2": 0.0042,
+    "strict": 0.0217
+   },
+   "figures": [],
+   "ms": 238
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?": {
+   "sha": "66cf8b49fca4",
+   "kind": "negación",
+   "p": {
+    "current": 0.327,
+    "opposite": 0.6754,
+    "s0": 0.0059,
+    "s1": 0.5122,
+    "s2": 0.0107,
+    "strict": 0.9055
+   },
+   "figures": [],
+   "ms": 233
+  },
+  "answers-horizon-synthetic|¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada?": {
+   "sha": "33761c066b7e",
+   "kind": null,
+   "p": {
+    "current": 0.0338,
+    "opposite": 0.0028,
+    "s0": 0.004,
+    "strict": 0.0629
+   },
+   "figures": [],
+   "ms": 280
+  },
+  "answers-horizon-synthetic|¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": {
+   "sha": "39ecfad22a6c",
+   "kind": null,
+   "p": {
+    "current": 0.0061,
+    "opposite": 0.004,
+    "s0": 0.0095,
+    "s1": 0.0066,
+    "strict": 0.0108
+   },
+   "figures": [],
+   "ms": 211
+  },
+  "answers-horizon-synthetic|condición|¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": {
+   "sha": "b8f6416d10bc",
+   "kind": "condición",
+   "p": {
+    "current": 0.0065,
+    "opposite": 0.0048,
+    "s0": 0.0072,
+    "s1": 0.0088,
+    "strict": 0.0444
+   },
+   "figures": [],
+   "ms": 208
+  },
+  "answers-horizon-synthetic|¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?": {
+   "sha": "51d527b0cc8c",
+   "kind": null,
+   "p": {
+    "current": 0.0047,
+    "opposite": 0.0039,
+    "s0": 0.0028,
+    "s1": 0.0039,
+    "s2": 0.0041,
+    "s3": 0.0038,
+    "strict": 0.0177
+   },
+   "figures": [],
+   "ms": 189
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?": {
+   "sha": "cf263c3661c8",
+   "kind": "negación",
+   "p": {
+    "current": 0.5566,
+    "opposite": 0.9484,
+    "s0": 0.8486,
+    "s1": 0.0039,
+    "s2": 0.0055,
+    "s3": 0.0046,
+    "strict": 0.9248
+   },
+   "figures": [],
+   "ms": 191
+  },
+  "answers-horizon-synthetic|¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?": {
+   "sha": "e1d0f101abbe",
+   "kind": null,
+   "p": {
+    "current": 0.0273,
+    "opposite": 0.0056,
+    "s0": 0.0321,
+    "s1": 0.0046,
+    "s2": 0.0768,
+    "s3": 0.0033,
+    "s4": 0.0044,
+    "s5": 0.0057,
+    "strict": 0.1369
+   },
+   "figures": [],
+   "ms": 218
+  },
+  "answers-horizon-synthetic|nombre|¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?": {
+   "sha": "f51e73a03b25",
+   "kind": "nombre",
+   "p": {
+    "current": 0.8119,
+    "opposite": 0.1127,
+    "s0": 0.0484,
+    "s1": 0.0048,
+    "s2": 0.0807,
+    "s3": 0.0038,
+    "s4": 0.0041,
+    "s5": 0.9778,
+    "strict": 0.9492
+   },
+   "figures": [],
+   "ms": 240
+  },
+  "answers-horizon-synthetic|¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?": {
+   "sha": "389f1b163e65",
+   "kind": null,
+   "p": {
+    "current": 0.0051,
+    "opposite": 0.0038,
+    "s0": 0.0034,
+    "strict": 0.0111
+   },
+   "figures": [],
+   "ms": 225
+  },
+  "answers-horizon-synthetic|nombre|¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?": {
+   "sha": "d821e9c0f85d",
+   "kind": "nombre",
+   "p": {
+    "current": 0.7675,
+    "opposite": 0.0353,
+    "s0": 0.5523,
+    "strict": 0.9241
+   },
+   "figures": [],
+   "ms": 202
+  },
+  "answers-horizon-synthetic|¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?": {
+   "sha": "a125d6031071",
+   "kind": null,
+   "p": {
+    "current": 0.0052,
+    "opposite": 0.0044,
+    "s0": 0.0041,
+    "s1": 0.0042,
+    "s2": 0.0049,
+    "strict": 0.0122
+   },
+   "figures": [],
+   "ms": 258
+  },
+  "answers-horizon-synthetic|negación|¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?": {
+   "sha": "6d55a6b65f66",
+   "kind": "negación",
+   "p": {
+    "current": 0.3116,
+    "opposite": 0.9647,
+    "s0": 0.0016,
+    "s1": 0.8863,
+    "s2": 0.0018,
+    "strict": 0.9651
+   },
+   "figures": [],
+   "ms": 178
+  },
+  "answers-horizon-synthetic|¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?": {
+   "sha": "432763d5e370",
+   "kind": null,
+   "p": {
+    "current": 0.0102,
+    "opposite": 0.0052,
+    "s0": 0.006,
+    "strict": 0.0169
+   },
+   "figures": [],
+   "ms": 184
+  },
+  "answers-horizon-synthetic|nombre|¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?": {
+   "sha": "e1a14ea1e6f3",
+   "kind": "nombre",
+   "p": {
+    "current": 0.6642,
+    "opposite": 0.0617,
+    "s0": 0.5125,
+    "strict": 0.7954
+   },
+   "figures": [],
+   "ms": 178
+  },
+  "answers-horizon-synthetic|¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?": {
+   "sha": "3364c9681f44",
+   "kind": null,
+   "p": {
+    "current": 0.0046,
+    "opposite": 0.0034,
+    "s0": 0.0035,
+    "strict": 0.0055
+   },
+   "figures": [],
+   "ms": 186
+  },
+  "answers-horizon-synthetic|negación|¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?": {
+   "sha": "8e99ae133be2",
+   "kind": "negación",
+   "p": {
+    "current": 0.3667,
+    "opposite": 0.8564,
+    "s0": 0.6357,
+    "strict": 0.9231
+   },
+   "figures": [],
+   "ms": 189
+  },
+  "answers-horizon-synthetic|¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings?": {
+   "sha": "28fc8a0ea570",
+   "kind": null,
+   "p": {
+    "current": 0.0093,
+    "opposite": 0.0031,
+    "s0": 0.0032,
+    "strict": 0.0062
+   },
+   "figures": [],
+   "ms": 208
+  },
+  "answers-horizon-synthetic|¿Qué tipo de arquitectura se decidió construir para el producto?": {
+   "sha": "5a6be0d16885",
+   "kind": null,
+   "p": {
+    "current": 0.0116,
+    "opposite": 0.0063,
+    "s0": 0.0037,
+    "strict": 0.0162
+   },
+   "figures": [],
+   "ms": 223
+  },
+  "answers-horizon-synthetic|¿Qué plazo tengo para reclamar si un producto llega dañado?": {
+   "sha": "e8fa22392a2d",
+   "kind": null,
+   "p": {
+    "current": 0.0065,
+    "opposite": 0.004,
+    "s0": 0.0091,
+    "s1": 0.0041,
+    "strict": 0.0103
+   },
+   "figures": [],
+   "ms": 176
+  },
+  "answers-horizon-synthetic|cifra|¿Qué plazo tengo para reclamar si un producto llega dañado?": {
+   "sha": "bbee20083156",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9978,
+    "opposite": 0.3367,
+    "s0": 0.9977,
+    "s1": 0.002,
+    "strict": 0.9969
+   },
+   "figures": [
+    "10"
+   ],
+   "ms": 182
+  },
+  "answers-horizon-synthetic|¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?": {
+   "sha": "190750043d19",
+   "kind": null,
+   "p": {
+    "current": 0.0117,
+    "opposite": 0.0052,
+    "s0": 0.0037,
+    "s1": 0.0041,
+    "s2": 0.0069,
+    "s3": 0.0045,
+    "s4": 0.0061,
+    "strict": 0.0562
+   },
+   "figures": [],
+   "ms": 271
+  },
+  "answers-horizon-synthetic|negación|¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?": {
+   "sha": "fa595a688266",
+   "kind": "negación",
+   "p": {
+    "current": 0.0272,
+    "opposite": 0.1321,
+    "s0": 0.2779,
+    "s1": 0.0178,
+    "s2": 0.012,
+    "s3": 0.0061,
+    "s4": 0.0063,
+    "strict": 0.1506
+   },
+   "figures": [],
+   "ms": 222
+  },
+  "answers-horizon-synthetic|¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?": {
+   "sha": "1fa05ba2b013",
+   "kind": null,
+   "p": {
+    "current": 0.0065,
+    "opposite": 0.0049,
+    "s0": 0.0056,
+    "s1": 0.005,
+    "strict": 0.0089
+   },
+   "figures": [],
+   "ms": 213
+  },
+  "answers-horizon-synthetic|nombre|¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?": {
+   "sha": "d26b4870423c",
+   "kind": "nombre",
+   "p": {
+    "current": 0.6939,
+    "opposite": 0.4134,
+    "s0": 0.0021,
+    "s1": 0.8867,
+    "strict": 0.974
+   },
+   "figures": [],
+   "ms": 196
+  },
+  "answers-horizon-synthetic|¿Cómo se evalúa el rendimiento del router de L1 Copilot?": {
+   "sha": "9f9862a86dae",
+   "kind": null,
+   "p": {
+    "current": 0.0111,
+    "opposite": 0.0042,
+    "s0": 0.0033,
+    "s1": 0.0029,
+    "s2": 0.0026,
+    "s3": 0.0036,
+    "s4": 0.0047,
+    "s5": 0.0065,
+    "strict": 0.0381
+   },
+   "figures": [],
+   "ms": 282
+  },
+  "answers-horizon-synthetic|nombre|¿Cómo se evalúa el rendimiento del router de L1 Copilot?": {
+   "sha": "16d3a405aae0",
+   "kind": "nombre",
+   "p": {
+    "current": 0.8258,
+    "opposite": 0.1193,
+    "s0": 0.0025,
+    "s1": 0.0023,
+    "s2": 0.002,
+    "s3": 0.0029,
+    "s4": 0.5709,
+    "s5": 0.0042,
+    "strict": 0.9504
+   },
+   "figures": [],
+   "ms": 284
+  },
+  "answers-horizon-synthetic|¿En qué momento se realiza el cargo por el pedido?": {
+   "sha": "d3a411da3c9b",
+   "kind": null,
+   "p": {
+    "current": 0.0038,
+    "opposite": 0.004,
+    "s0": 0.0044,
+    "strict": 0.0039
+   },
+   "figures": [],
+   "ms": 188
+  },
+  "answers-horizon-synthetic|¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?": {
+   "sha": "3de8d3a0ef11",
+   "kind": null,
+   "p": {
+    "current": 0.0075,
+    "opposite": 0.0058,
+    "s0": 0.0031,
+    "s1": 0.003,
+    "s2": 0.0059,
+    "s3": 0.0034,
+    "s4": 0.0021,
+    "strict": 0.0408
+   },
+   "figures": [],
+   "ms": 275
+  },
+  "answers-horizon-synthetic|negación|¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?": {
+   "sha": "46ed50025a1c",
+   "kind": "negación",
+   "p": {
+    "current": 0.3311,
+    "opposite": 0.4353,
+    "s0": 0.0033,
+    "s1": 0.0027,
+    "s2": 0.0063,
+    "s3": 0.168,
+    "s4": 0.0018,
+    "strict": 0.8872
+   },
+   "figures": [],
+   "ms": 253
+  },
+  "answers-horizon-synthetic|¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?": {
+   "sha": "bd7948724c33",
+   "kind": null,
+   "p": {
+    "current": 0.0055,
+    "opposite": 0.004,
+    "s0": 0.0034,
+    "s1": 0.0038,
+    "s2": 0.0054,
+    "strict": 0.0116
+   },
+   "figures": [],
+   "ms": 325
+  },
+  "answers-horizon-synthetic|negación|¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?": {
+   "sha": "a92c1dab9d85",
+   "kind": "negación",
+   "p": {
+    "current": 0.2752,
+    "opposite": 0.0304,
+    "s0": 0.4587,
+    "s1": 0.0076,
+    "s2": 0.0044,
+    "strict": 0.8103
+   },
+   "figures": [],
+   "ms": 249
+  },
+  "answers-horizon-synthetic|¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?": {
+   "sha": "cf5c2d7d5eff",
+   "kind": null,
+   "p": {
+    "current": 0.0028,
+    "opposite": 0.0043,
+    "s0": 0.0029,
+    "strict": 0.0047
+   },
+   "figures": [],
+   "ms": 236
+  },
+  "answers-horizon-synthetic|negación|¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?": {
+   "sha": "0ab1d6af4f9f",
+   "kind": "negación",
+   "p": {
+    "current": 0.1069,
+    "opposite": 0.9837,
+    "s0": 0.9724,
+    "strict": 0.956
+   },
+   "figures": [],
+   "ms": 228
+  },
+  "answers-horizon-synthetic|¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?": {
+   "sha": "651a385d8069",
+   "kind": null,
+   "p": {
+    "current": 0.0044,
+    "opposite": 0.0027,
+    "s0": 0.003,
+    "s1": 0.0024,
+    "strict": 0.009
+   },
+   "figures": [],
+   "ms": 234
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?": {
+   "sha": "ddf695c4391e",
+   "kind": "negación",
+   "p": {
+    "current": 0.702,
+    "opposite": 0.9886,
+    "s0": 0.744,
+    "s1": 0.0023,
+    "strict": 0.9707
+   },
+   "figures": [],
+   "ms": 230
+  },
+  "answers-horizon-synthetic|¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?": {
+   "sha": "385e69985e42",
+   "kind": null,
+   "p": {
+    "current": 0.0024,
+    "opposite": 0.0031,
+    "s0": 0.0021,
+    "strict": 0.0096
+   },
+   "figures": [],
+   "ms": 201
+  },
+  "answers-horizon-synthetic|negación|¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?": {
+   "sha": "75f706c652da",
+   "kind": "negación",
+   "p": {
+    "current": 0.3809,
+    "opposite": 0.587,
+    "s0": 0.5486,
+    "strict": 0.9245
+   },
+   "figures": [],
+   "ms": 255
+  },
+  "answers-horizon-synthetic|¿Qué modelo se utiliza cuando el principal falla o no está disponible?": {
+   "sha": "1e1bf1f2117a",
+   "kind": null,
+   "p": {
+    "current": 0.0031,
+    "opposite": 0.0039,
+    "s0": 0.0033,
+    "strict": 0.0066
+   },
+   "figures": [],
+   "ms": 231
+  },
+  "answers-horizon-synthetic|negación|¿Qué modelo se utiliza cuando el principal falla o no está disponible?": {
+   "sha": "a545f5b80782",
+   "kind": "negación",
+   "p": {
+    "current": 0.0371,
+    "opposite": 0.1941,
+    "s0": 0.0396,
+    "strict": 0.4489
+   },
+   "figures": [],
+   "ms": 242
+  },
+  "answers-horizon-synthetic|¿Cómo puedo levantar la demo de la aplicación usando solo el README?": {
+   "sha": "89167aec0e72",
+   "kind": null,
+   "p": {
+    "current": 0.0874,
+    "opposite": 0.0053,
+    "s0": 0.3041,
+    "s1": 0.0028,
+    "s2": 0.1469,
+    "strict": 0.0478
+   },
+   "figures": [],
+   "ms": 229
+  },
+  "answers-horizon-synthetic|negación|¿Cómo puedo levantar la demo de la aplicación usando solo el README?": {
+   "sha": "24de59fc2537",
+   "kind": "negación",
+   "p": {
+    "current": 0.0906,
+    "opposite": 0.0045,
+    "s0": 0.27,
+    "s1": 0.0022,
+    "s2": 0.5181,
+    "strict": 0.0474
+   },
+   "figures": [],
+   "ms": 217
+  },
+  "answers-horizon-synthetic|¿Qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?": {
+   "sha": "57bc0ab98ca3",
+   "kind": null,
+   "p": {
+    "current": 0.0072,
+    "opposite": 0.0054,
+    "s0": 0.0046,
+    "s1": 0.0036,
+    "strict": 0.0157
+   },
+   "figures": [],
+   "ms": 171
+  },
+  "answers-horizon-synthetic|¿Qué pasa con las comprobaciones de salud mientras un servicio con arranque lento está iniciándose?": {
+   "sha": "e39ee98a752c",
+   "kind": null,
+   "p": {
+    "current": 0.0088,
+    "opposite": 0.004,
+    "s0": 0.0029,
+    "strict": 0.0111
+   },
+   "figures": [],
+   "ms": 161
+  },
+  "answers-horizon-synthetic|¿Cómo se mantiene el estado de la conversación entre diferentes turnos de chat?": {
+   "sha": "583b89634672",
+   "kind": null,
+   "p": {
+    "current": 0.0057,
+    "opposite": 0.0045,
+    "s0": 0.0034,
+    "s1": 0.0047,
+    "s2": 0.0033,
+    "strict": 0.0209
+   },
+   "figures": [],
+   "ms": 247
+  },
+  "answers-horizon-synthetic|¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster?": {
+   "sha": "27cd9e802483",
+   "kind": null,
+   "p": {
+    "current": 0.0121,
+    "opposite": 0.0069,
+    "s0": 0.0084,
+    "strict": 0.0544
+   },
+   "figures": [],
+   "ms": 175
+  },
+  "answers-horizon-synthetic|¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración?": {
+   "sha": "5471e50643f0",
+   "kind": null,
+   "p": {
+    "current": 0.0054,
+    "opposite": 0.0053,
+    "s0": 0.0051,
+    "strict": 0.0083
+   },
+   "figures": [],
+   "ms": 200
+  },
+  "answers-horizon-synthetic|¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?": {
+   "sha": "fd402bd53f6f",
+   "kind": null,
+   "p": {
+    "current": 0.0206,
+    "opposite": 0.0182,
+    "s0": 0.0033,
+    "s1": 0.0036,
+    "s10": 0.0126,
+    "s2": 0.0041,
+    "s3": 0.0051,
+    "s4": 0.0043,
+    "s5": 0.0036,
+    "s6": 0.0321,
+    "s7": 0.0062,
+    "s8": 0.0441,
+    "s9": 0.0168,
+    "strict": 0.0931
+   },
+   "figures": [],
+   "ms": 319
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?": {
+   "sha": "c669679b920b",
+   "kind": "negación",
+   "p": {
+    "current": 0.0919,
+    "opposite": 0.1644,
+    "s0": 0.0011,
+    "s1": 0.0022,
+    "s10": 0.0054,
+    "s2": 0.0018,
+    "s3": 0.512,
+    "s4": 0.0013,
+    "s5": 0.0013,
+    "s6": 0.0143,
+    "s7": 0.0028,
+    "s8": 0.0195,
+    "s9": 0.0067,
+    "strict": 0.7133
+   },
+   "figures": [],
+   "ms": 309
+  },
+  "answers-horizon-synthetic|¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?": {
+   "sha": "306468e34c61",
+   "kind": null,
+   "p": {
+    "current": 0.0055,
+    "opposite": 0.0024,
+    "s0": 0.0026,
+    "s1": 0.0022,
+    "s2": 0.0023,
+    "strict": 0.0143
+   },
+   "figures": [],
+   "ms": 251
+  },
+  "answers-horizon-synthetic|nombre|¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?": {
+   "sha": "7deb7aded30a",
+   "kind": "nombre",
+   "p": {
+    "current": 0.9508,
+    "opposite": 0.1026,
+    "s0": 0.9927,
+    "s1": 0.0011,
+    "s2": 0.001,
+    "strict": 0.9881
+   },
+   "figures": [],
+   "ms": 231
+  },
+  "answers-horizon-synthetic|¿Qué tipo de objetos devuelven las tools al modelo de lenguaje para evitar problemas de recursión y campos no deseados?": {
+   "sha": "f1c6f7a91db7",
+   "kind": null,
+   "p": {
+    "current": 0.0099,
+    "opposite": 0.0064,
+    "s0": 0.006,
+    "strict": 0.0205
+   },
+   "figures": [],
+   "ms": 210
+  },
+  "answers-horizon-synthetic|Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.": {
+   "sha": "421a9e27c8aa",
+   "kind": null,
+   "p": {
+    "current": 0.0096,
+    "opposite": 0.0054,
+    "s0": 0.004,
+    "strict": 0.0183
+   },
+   "figures": [],
+   "ms": 174
+  },
+  "answers-horizon-synthetic|negación|Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.": {
+   "sha": "d52ed9cd6551",
+   "kind": "negación",
+   "p": {
+    "current": 0.1041,
+    "opposite": 0.9861,
+    "s0": 0.8607,
+    "strict": 0.9261
+   },
+   "figures": [],
+   "ms": 206
+  },
+  "answers-horizon-synthetic|¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?": {
+   "sha": "54373a9b5dbb",
+   "kind": null,
+   "p": {
+    "current": 0.0126,
+    "opposite": 0.005,
+    "s0": 0.0042,
+    "s1": 0.0039,
+    "strict": 0.0323
+   },
+   "figures": [],
+   "ms": 191
+  },
+  "answers-horizon-synthetic|cifra|¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?": {
+   "sha": "796555bcbb71",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9945,
+    "opposite": 0.4307,
+    "s0": 0.9865,
+    "s1": 0.0076,
+    "strict": 0.9964
+   },
+   "figures": [
+    "16"
+   ],
+   "ms": 191
+  },
+  "answers-horizon-synthetic|¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?": {
+   "sha": "fee30d91f317",
+   "kind": null,
+   "p": {
+    "current": 0.005,
+    "opposite": 0.005,
+    "s0": 0.0058,
+    "strict": 0.0066
+   },
+   "figures": [],
+   "ms": 205
+  },
+  "answers-horizon-synthetic|nombre|¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?": {
+   "sha": "62e4e8c2d742",
+   "kind": "nombre",
+   "p": {
+    "current": 0.4307,
+    "opposite": 0.0388,
+    "s0": 0.4508,
+    "strict": 0.8708
+   },
+   "figures": [],
+   "ms": 180
+  },
+  "answers-horizon-synthetic|¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?": {
+   "sha": "8a0fe4f9c3f3",
+   "kind": null,
+   "p": {
+    "current": 0.0039,
+    "opposite": 0.0049,
+    "s0": 0.0026,
+    "strict": 0.0217
+   },
+   "figures": [],
+   "ms": 246
+  },
+  "answers-horizon-synthetic|cifra|¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?": {
+   "sha": "2d2103eaff21",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9947,
+    "opposite": 0.4716,
+    "s0": 0.9928,
+    "strict": 0.9969
+   },
+   "figures": [
+    "106"
+   ],
+   "ms": 210
+  },
+  "answers-horizon-synthetic|¿Qué base de datos se utiliza en el perfil de desarrollo para iniciar la aplicación sin dependencias externas?": {
+   "sha": "c9c9c86355ad",
+   "kind": null,
+   "p": {
+    "current": 0.0043,
+    "opposite": 0.0035,
+    "s0": 0.0034,
+    "strict": 0.0061
+   },
+   "figures": [],
+   "ms": 212
+  },
+  "answers-horizon-synthetic|¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?": {
+   "sha": "c0b7ccd9a081",
+   "kind": null,
+   "p": {
+    "current": 0.1069,
+    "opposite": 0.0063,
+    "s0": 0.0028,
+    "s1": 0.0717,
+    "s2": 0.0048,
+    "s3": 0.0028,
+    "s4": 0.0048,
+    "s5": 0.1294,
+    "strict": 0.3039
+   },
+   "figures": [],
+   "ms": 310
+  },
+  "answers-horizon-synthetic|negación|¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?": {
+   "sha": "72e256f3a6e3",
+   "kind": "negación",
+   "p": {
+    "current": 0.1872,
+    "opposite": 0.5982,
+    "s0": 0.189,
+    "s1": 0.0203,
+    "s2": 0.0031,
+    "s3": 0.0026,
+    "s4": 0.0027,
+    "s5": 0.2032,
+    "strict": 0.8386
+   },
+   "figures": [],
+   "ms": 304
+  },
+  "answers-horizon-synthetic|¿Qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?": {
+   "sha": "b4cc22f1317d",
+   "kind": null,
+   "p": {
+    "current": 0.0031,
+    "opposite": 0.0045,
+    "s0": 0.0063,
+    "s1": 0.0054,
+    "strict": 0.005
+   },
+   "figures": [],
+   "ms": 197
+  },
+  "answers-horizon-synthetic|¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes?": {
+   "sha": "253a659e7ed5",
+   "kind": null,
+   "p": {
+    "current": 0.0061,
+    "opposite": 0.0035,
+    "s0": 0.0033,
+    "s1": 0.0039,
+    "strict": 0.0169
+   },
+   "figures": [],
+   "ms": 228
+  },
+  "answers-horizon-synthetic|¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?": {
+   "sha": "bd89d32341b0",
+   "kind": null,
+   "p": {
+    "current": 0.0054,
+    "opposite": 0.0065,
+    "s0": 0.0026,
+    "s1": 0.0022,
+    "s2": 0.0032,
+    "s3": 0.0055,
+    "s4": 0.0036,
+    "s5": 0.0023,
+    "s6": 0.0038,
+    "strict": 0.0388
+   },
+   "figures": [],
+   "ms": 422
+  },
+  "answers-horizon-synthetic|negación|¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?": {
+   "sha": "c8c1755b6e2f",
+   "kind": "negación",
+   "p": {
+    "current": 0.0476,
+    "opposite": 0.1456,
+    "s0": 0.0039,
+    "s1": 0.0037,
+    "s2": 0.0043,
+    "s3": 0.0052,
+    "s4": 0.0038,
+    "s5": 0.346,
+    "s6": 0.0052,
+    "strict": 0.5608
+   },
+   "figures": [],
+   "ms": 232
+  },
+  "answers-horizon-synthetic|¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?": {
+   "sha": "3014f543af2c",
+   "kind": null,
+   "p": {
+    "current": 0.0086,
+    "opposite": 0.0029,
+    "s0": 0.0062,
+    "s1": 0.0063,
+    "strict": 0.0236
+   },
+   "figures": [],
+   "ms": 264
+  },
+  "answers-horizon-synthetic|negación|¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?": {
+   "sha": "7b9046d8852e",
+   "kind": "negación",
+   "p": {
+    "current": 0.5879,
+    "opposite": 0.9202,
+    "s0": 0.8781,
+    "s1": 0.0031,
+    "strict": 0.9098
+   },
+   "figures": [],
+   "ms": 251
+  },
+  "answers-horizon-synthetic|¿Cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?": {
+   "sha": "609c9dc0baf4",
+   "kind": null,
+   "p": {
+    "current": 0.0071,
+    "opposite": 0.0039,
+    "s0": 0.0035,
+    "s1": 0.0048,
+    "strict": 0.0155
+   },
+   "figures": [],
+   "ms": 228
+  },
+  "answers-horizon-synthetic|¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?": {
+   "sha": "ed80bcad93da",
+   "kind": null,
+   "p": {
+    "current": 0.0158,
+    "opposite": 0.0028,
+    "s0": 0.0017,
+    "s1": 0.002,
+    "s2": 0.0022,
+    "strict": 0.0283
+   },
+   "figures": [],
+   "ms": 296
+  },
+  "answers-horizon-synthetic|cifra|¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?": {
+   "sha": "2f7d6ee1a642",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9879,
+    "opposite": 0.0194,
+    "s0": 0.0014,
+    "s1": 0.0013,
+    "s2": 0.9855,
+    "strict": 0.9915
+   },
+   "figures": [
+    "46"
+   ],
+   "ms": 229
+  },
+  "answers-horizon-synthetic|¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución?": {
+   "sha": "37c0c9025df1",
+   "kind": null,
+   "p": {
+    "current": 0.0046,
+    "opposite": 0.0025,
+    "s0": 0.0033,
+    "strict": 0.0078
+   },
+   "figures": [],
+   "ms": 220
+  },
+  "answers-horizon-synthetic|¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?": {
+   "sha": "b549fe7901ed",
+   "kind": null,
+   "p": {
+    "current": 0.0057,
+    "opposite": 0.0065,
+    "s0": 0.0051,
+    "s1": 0.0037,
+    "s2": 0.004,
+    "s3": 0.0053,
+    "s4": 0.0035,
+    "s5": 0.0079,
+    "s6": 0.0036,
+    "strict": 0.0168
+   },
+   "figures": [],
+   "ms": 241
+  },
+  "answers-horizon-synthetic|negación|¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?": {
+   "sha": "59bce7a1e6c4",
+   "kind": "negación",
+   "p": {
+    "current": 0.3002,
+    "opposite": 0.9528,
+    "s0": 0.0048,
+    "s1": 0.0023,
+    "s2": 0.0021,
+    "s3": 0.0025,
+    "s4": 0.0017,
+    "s5": 0.8539,
+    "s6": 0.0024,
+    "strict": 0.9791
+   },
+   "figures": [],
+   "ms": 330
+  },
+  "answers-horizon-synthetic|¿Qué debe declarar una carga de trabajo que recibe tráfico?": {
+   "sha": "a2b9b279c020",
+   "kind": null,
+   "p": {
+    "current": 0.0034,
+    "opposite": 0.0025,
+    "s0": 0.0038,
+    "strict": 0.004
+   },
+   "figures": [],
+   "ms": 195
+  },
+  "answers-horizon-synthetic|nombre|¿Qué debe declarar una carga de trabajo que recibe tráfico?": {
+   "sha": "2a2238925882",
+   "kind": "nombre",
+   "p": {
+    "current": 0.4492,
+    "opposite": 0.4581,
+    "s0": 0.9612,
+    "strict": 0.9564
+   },
+   "figures": [],
+   "ms": 214
+  },
+  "answers-horizon-synthetic|¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8?": {
+   "sha": "84b4b6c07bd0",
+   "kind": null,
+   "p": {
+    "current": 0.0045,
+    "opposite": 0.0028,
+    "s0": 0.0038,
+    "s1": 0.0058,
+    "strict": 0.008
+   },
+   "figures": [],
+   "ms": 615
+  },
+  "answers-horizon-synthetic|¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?": {
+   "sha": "839be55715a7",
+   "kind": null,
+   "p": {
+    "current": 0.0262,
+    "opposite": 0.0028,
+    "s0": 0.0023,
+    "s1": 0.0023,
+    "s2": 0.0023,
+    "s3": 0.0019,
+    "s4": 0.0049,
+    "s5": 0.0024,
+    "strict": 0.0656
+   },
+   "figures": [],
+   "ms": 265
+  },
+  "answers-horizon-synthetic|negación|¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?": {
+   "sha": "07822303f342",
+   "kind": "negación",
+   "p": {
+    "current": 0.6145,
+    "opposite": 0.9634,
+    "s0": 0.0028,
+    "s1": 0.9434,
+    "s2": 0.002,
+    "s3": 0.0021,
+    "s4": 0.0038,
+    "s5": 0.002,
+    "strict": 0.9858
+   },
+   "figures": [],
+   "ms": 261
+  },
+  "answers-horizon-synthetic|¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda?": {
+   "sha": "628d8aa91bd7",
+   "kind": null,
+   "p": {
+    "current": 0.0034,
+    "opposite": 0.0032,
+    "s0": 0.0025,
+    "strict": 0.0037
+   },
+   "figures": [],
+   "ms": 210
+  },
+  "answers-horizon-synthetic|¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?": {
+   "sha": "1be16e9a7b82",
+   "kind": null,
+   "p": {
+    "current": 0.0063,
+    "opposite": 0.0027,
+    "s0": 0.0042,
+    "s1": 0.0031,
+    "strict": 0.0164
+   },
+   "figures": [],
+   "ms": 228
+  },
+  "answers-horizon-synthetic|cifra|¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?": {
+   "sha": "b44c1a3da55b",
+   "kind": "cifra",
+   "p": {
+    "current": 0.9927,
+    "opposite": 0.5214,
+    "s0": 0.9683,
+    "s1": 0.0031,
+    "strict": 0.9941
+   },
+   "figures": [
+    "181"
+   ],
+   "ms": 205
+  },
+  "answers-horizon-synthetic|¿Qué archivo contiene las pruebas para validar el router de la aplicación?": {
+   "sha": "91fe0580c63a",
+   "kind": null,
+   "p": {
+    "current": 0.0114,
+    "opposite": 0.0036,
+    "s0": 0.0439,
+    "strict": 0.0268
+   },
+   "figures": [],
+   "ms": 218
+  }
+ }
+}

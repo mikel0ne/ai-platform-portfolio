@@ -250,6 +250,7 @@ def load_verifier(results, config):
     new = {c["label"]: verifier_case(c, "tras elegir pedido") for c in read_json(de.L1 / "src/test/resources/verifier-eval/context-cases.json")["cases"]}
     blind = {c["label"]: verifier_case(c, group) for name, group in (("verifier_blind_cases.json", "ciego 1"), ("verifier_blind_cases_v2.json", "ciego 2"))
              for c in read_json(HERE / name)["cases"]}
+    hard = {c["label"]: verifier_case(c, "tiene que seguir" if c["accept"] == ["SURE"] else "tiene que preguntar") for c in read_json(HERE / "verifier_hard_cases.json")["cases"]}
 
     def rows_of(data, cases):
         rows, probabilities, stale = {}, {}, 0
@@ -273,17 +274,19 @@ def load_verifier(results, config):
             runs.append(run(f"{path.stem}@{t}", model, f"{variant}, SURE ≥ {t}", data.get("date"), path.name, cut, stale=stale,
                             app=app_suite and model == config["verifier_model"]))
 
-    base_runs, context_runs, blind_runs, skipped = [], [], [], []
+    base_runs, context_runs, blind_runs, hard_runs, skipped = [], [], [], [], []
     for path in sorted(results.glob("verifier-*.json")):
         name = path.stem.removeprefix("verifier-")
         if not name.startswith("context-"):
             model, variant = split_variant(name)
             add(base_runs, path, model, variant, old, False)
             continue
-        found = re.match(r"context-(v\d)-(?:(v1ctx|r2|blind2?|verifier_blind_cases)-)?(?:rep(\d)-)?(.+)$", name)
-        turn, kind, rep, model = found.groups()
+        found = re.match(r"context-(v\d)-(?:(?:v1ctx-)?(verifier_hard_cases)-|(v1ctx|r2|blind2?|verifier_blind_cases)-)?(?:rep(\d)-)?(.+)$", name)
+        turn, hard_kind, kind, rep, model = found.groups()
         labels = {"v0": "sin contexto", "v1": "con etapa previa", "v2": "con último mensaje", "v3": "con etapa y mensaje"}
-        if kind == "v1ctx" and rep:
+        if hard_kind:
+            add(hard_runs, path, model, labels[turn], hard, True)
+        elif kind == "v1ctx" and rep:
             skipped.append((path.name, "repetición de 4 casos sueltos"))
         elif kind in ("blind", "blind2", "verifier_blind_cases"):
             add(blind_runs, path, model, ("ciego 2" if kind == "blind2" else "ciego 1") + (f", repetición {rep}" if rep else ""), blind, not rep)
@@ -294,6 +297,8 @@ def load_verifier(results, config):
     suites.append(suite("verifier", "Verificador, prompt vigente", question, list(checks.VERDICTS), [*old.values(), *new.values()], context_runs, skipped, unit="casos"))
     suites.append(suite("verifier-blind", "Verificador, casos ciegos", "Casos escritos sin ver las puntuaciones: la cifra honesta del verificador.",
                         list(checks.VERDICTS), list(blind.values()), blind_runs, unit="casos"))
+    suites.append(suite("verifier-hard", "Verificador, casos difíciles", "Peticiones claras dichas de forma enrevesada, casi peticiones y mensajes que no se entienden. Escritos antes de que los leyera ningún modelo.",
+                        list(checks.VERDICTS), list(hard.values()), hard_runs, unit="casos"))
     suites.append(suite("verifier-21", "Verificador, comparativa de modelos", "Los 21 casos originales con el prompt anterior al contexto, para comparar modelos.",
                         list(checks.VERDICTS), list(old.values()), base_runs, unit="casos"))
     return suites
