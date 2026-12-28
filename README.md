@@ -34,6 +34,8 @@ trigger on its own, and tool access that is safe by construction.
 ## Small models, one per task
 
 The models are deliberately small and very low-cost. Each does one narrow job, and the code decides what happens with its answer.
+Inexpensive Flash-Lite models understand and write; decision models, a newer kind that only picks an answer, judge and verify faster and for even less.
+[Larger models at about four times the price perform very similarly](docs/evaluation.md#small-models-against-larger-ones).
 
 | Task | Model | Result | Median latency |
 |---|---|---|---|

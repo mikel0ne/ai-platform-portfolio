@@ -280,3 +280,25 @@ The AutoOps tokens are averages of the 91 blind and hard questions measured with
 client library reports them; the dearest one cost $0.005. The reranker runs in the cluster and has no price per call. The L1 tokens are
 averages of the calls Langfuse recorded in the local cluster during December 2026 (92 of the judge, 145 of the router and 153
 replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints them per model and role.
+
+### Small models against larger ones
+
+**A model about four times more expensive shows no clear advantage here.** With narrow tasks and code that decides, the results are very similar:
+
+| Model | Router | Verifier | 1000 read turns, same tokens |
+|---|---|---|---|
+| **`gemini-3.5-flash-lite`** (router and replies) | 18 of 20 | 20 of 21 | **$4.4** |
+| **`gemini-decision-2`** (verifier) | 19 of 20 | 20 of 21 | decides, does not write |
+| `gemini-3.6-flash` | 19 of 20 | 20 of 21 | ~$17 \* |
+| `gemini-3.8-flash` | 20 of 20 | 19 of 21 | ~$17 \* |
+| `gemini-4-hydrogen` | 19 of 20 | 21 of 21 | ~$17 |
+
+\* At the list price from January 2027; half the price per token until then.
+
+- **Decision models are even better value for judging and verifying.** On the 102 router cases, `gemini-decision-2` gets 101 right and
+  `gemini-3.5-flash-lite` 97, in half the time (0.41 s against 0.81 s), at a third of the input price and with no output to pay. In the chat,
+  `clef-2` judges a message in 0.17 s and `gemini-decision-2` verifies an action in 0.32 s.
+- **The customer gets a full reply in about 3 seconds** (median of 3.2 s over 66 typed turns), with the judge, the router and any verification
+  included, for a small fraction of what a person answering the chat would cost.
+
+Every model saw the same cases and the same prompts, those of 18 December. New kinds of message could open a wider gap.
