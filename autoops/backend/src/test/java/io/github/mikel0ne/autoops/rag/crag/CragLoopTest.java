@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import static io.github.mikel0ne.autoops.rag.crag.TestSupport.grades;
 import static io.github.mikel0ne.autoops.rag.crag.TestSupport.variants;
@@ -312,43 +313,63 @@ class CragLoopTest {
     }
 
     @Test
-    void case_c_returns_section_bounded_neighbours_without_merging() {
-        var before = new DocChunk("Núcleo anterior.", "Guía", "probes.md", "Timeouts", "", "test",
-                0.0, "doc-z", 5000, 3);
-        var hit = new DocChunk("Núcleo del medio.", "Guía", "probes.md", "Timeouts", "", "test",
-                0.9, "doc-z", 5000, 4);
-        var after = new DocChunk("Núcleo posterior.", "Guía", "probes.md", "Timeouts", "", "test",
-                0.0, "doc-z", 5000, 5);
-        var farChunk = new DocChunk("Núcleo lejano.", "Guía", "probes.md", "Timeouts", "", "test",
-                0.0, "doc-z", 5000, 9);
-        var retriever = new TestSupport.MultiChunkRetriever(
-                List.of(List.of(hit)),
-                Map.of("doc-z", List.of(before, hit, after, farChunk)));
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+    void a_single_hit_brings_its_whole_section_when_it_fits() {
+        var hit = chunk("Núcleo del medio.", 0.9, 7900, 4);
+        var far = chunk("Núcleo lejano.", 0.0, 7900, 9);
+        var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(hit)), Map.of("doc-z", List.of(hit, far)));
 
-        RagResult result = service(retriever, props, List.of(grades("SUFFICIENT")), List.of())
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1), List.of(grades("SUFFICIENT")), List.of())
                 .search("timeouts", 5);
 
-        assertThat(result.chunks()).hasSize(1);
-        assertThat(result.chunks().get(0).text())
-                .contains("Núcleo anterior", "Núcleo del medio", "Núcleo posterior")
-                .doesNotContain("Núcleo lejano");
-        assertThat(retriever.sectionCalls).isZero();
-        assertThat(retriever.neighbourCalls).isEqualTo(1);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("Núcleo del medio.\n\nNúcleo lejano.");
+        assertThat(retriever.neighbourCalls).isZero();
     }
 
     @Test
-    void ceiling_skips_merge_for_an_oversized_section() {
-        var n1 = new DocChunk("Uno.", "Guía", "probes.md", "Timeouts", "", "test", 0.9, "doc-w", 12000, 0);
-        var n2 = new DocChunk("Dos.", "Guía", "probes.md", "Timeouts", "", "test", 0.6, "doc-w", 12000, 1);
-        var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(n1, n2)), Map.of());
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+    void a_section_too_large_to_fit_gives_each_hit_with_its_neighbours_once_and_in_order() {
+        var section = IntStream.range(0, 9).mapToObj(i -> chunk("Núcleo " + i + ".", 0.0, 12000, i)).toList();
+        var retriever = new TestSupport.MultiChunkRetriever(
+                List.of(List.of(chunk("Núcleo 5.", 0.9, 12000, 5), chunk("Núcleo 3.", 0.6, 12000, 3))), Map.of("doc-z", section));
 
-        RagResult result = service(retriever, props, List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of())
-                .search("timeouts", 5);
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1),
+                List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of()).search("timeouts", 5);
 
-        assertThat(result.chunks()).containsExactly(n1, n2);
+        assertThat(result.chunks()).extracting(DocChunk::text)
+                .containsExactly("Núcleo 2.\n\nNúcleo 3.\n\nNúcleo 4.\n\nNúcleo 5.\n\nNúcleo 6.");
+        assertThat(result.chunks().get(0).score()).isEqualTo(0.9);
         assertThat(retriever.sectionCalls).isZero();
-        assertThat(retriever.neighbourCalls).isZero();
+    }
+
+    @Test
+    void each_missing_part_of_a_compound_question_is_searched_on_its_own() {
+        var retriever = new TestSupport.FakeRetriever(0.9);
+
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1),
+                List.of(grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED", "PARTIAL")),
+                        grades(List.of("SUFFICIENT", "SUFFICIENT", "SUFFICIENT"), List.of("COVERED", "COVERED", "COVERED"))),
+                List.of("no debe usarse")).search("a, b y c", 5);
+
+        assertThat(retriever.receivedQueries).containsExactly("a, b y c", "parte 2", "parte 3");
+        assertThat(result.chunks()).extracting(DocChunk::text)
+                .containsExactly("texto para: a, b y c", "texto para: parte 2", "texto para: parte 3");
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+    }
+
+    @Test
+    void a_part_its_own_search_did_not_find_is_rewritten_next() {
+        var retriever = new TestSupport.FakeRetriever(0.9);
+        String half = grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED"));
+
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1), List.of(half, half, half), List.of("b con otras palabras"))
+                .search("a y b", 5);
+
+        assertThat(retriever.receivedQueries).containsExactly("a y b", "parte 2", "b con otras palabras");
+        assertThat(result.iterations()).isEqualTo(2);
+        assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
+    }
+
+    private static DocChunk chunk(String text, double score, int sectionChars, int order) {
+        return new DocChunk(text, "Guía", "probes.md", "Timeouts", "", "test", score, "doc-z", sectionChars, order);
     }
 }

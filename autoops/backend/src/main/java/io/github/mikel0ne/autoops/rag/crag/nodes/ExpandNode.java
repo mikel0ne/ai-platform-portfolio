@@ -7,18 +7,18 @@ import lombok.RequiredArgsConstructor;
 import org.bsc.langgraph4j.action.NodeAction;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 public class ExpandNode implements NodeAction<CragState> {
 
-    // Auto-merging: merge a section when it is small or several of its cores hit, never above the ceiling.
-    private static final int SMALL_SECTION_CHARS = 3000;
-
-    private static final int MAX_MERGED_CHARS = 8000;
+    // About 2,000 tokens. A section that fits is read whole; of a larger one, only what surrounds each hit.
+    private static final int MAX_SECTION_CHARS = 8000;
 
     private static final int NEIGHBOUR_RADIUS = 1;
 
@@ -41,39 +41,30 @@ public class ExpandNode implements NodeAction<CragState> {
         return Map.of(CragState.CANDIDATES, DocChunkDedup.merge(List.of(), output));
     }
 
-    private List<DocChunk> expandGroup(List<DocChunk> group) {
-        DocChunk ref = group.get(0);
-        boolean noDocId = ref.docId() == null || ref.docId().isBlank();
-        if (noDocId || ref.sectionChars() > MAX_MERGED_CHARS) {
-            return group;
+    private List<DocChunk> expandGroup(List<DocChunk> hits) {
+        DocChunk ref = hits.get(0);
+        if (ref.docId() == null || ref.docId().isBlank()) {
+            return hits;
         }
-        if (group.size() >= 2 || ref.sectionChars() <= SMALL_SECTION_CHARS) {
-            return List.of(mergeSection(group));
+        Collection<DocChunk> context = ref.sectionChars() <= MAX_SECTION_CHARS
+                ? retriever.fullSection(ref.docId(), ref.section()) : surroundings(hits);
+        if (context.isEmpty()) {
+            return hits;
         }
-        return List.of(withNeighbours(ref));
+        String text = context.stream().map(DocChunk::text).collect(Collectors.joining("\n\n"));
+        double score = hits.stream().mapToDouble(DocChunk::score).max().orElse(ref.score());
+        return List.of(new DocChunk(text, ref.title(), ref.source(), ref.section(), ref.url(), ref.origin(),
+                score, ref.docId(), ref.sectionChars(), ref.order()));
     }
 
-    private DocChunk mergeSection(List<DocChunk> group) {
-        DocChunk ref = group.get(0);
-        List<DocChunk> section = retriever.fullSection(ref.docId(), ref.section());
-        if (section.isEmpty()) {
-            return ref;
+    private Collection<DocChunk> surroundings(List<DocChunk> hits) {
+        Map<Integer, DocChunk> byOrder = new TreeMap<>();
+        for (DocChunk hit : hits) {
+            byOrder.put(hit.order(), hit);
+            retriever.neighboursInSection(hit.docId(), hit.section(), hit.order(), NEIGHBOUR_RADIUS)
+                    .forEach(chunk -> byOrder.putIfAbsent(chunk.order(), chunk));
         }
-        String text = section.stream().map(DocChunk::text).collect(Collectors.joining("\n\n"));
-        double score = group.stream().mapToDouble(DocChunk::score).max().orElse(ref.score());
-        return new DocChunk(text, ref.title(), ref.source(), ref.section(), ref.url(), ref.origin(),
-                score, ref.docId(), ref.sectionChars(), ref.order());
-    }
-
-    private DocChunk withNeighbours(DocChunk hit) {
-        List<DocChunk> neighbours = retriever.neighboursInSection(
-                hit.docId(), hit.section(), hit.order(), NEIGHBOUR_RADIUS);
-        if (neighbours.size() <= 1) {
-            return hit;
-        }
-        String text = neighbours.stream().map(DocChunk::text).collect(Collectors.joining("\n\n"));
-        return new DocChunk(text, hit.title(), hit.source(), hit.section(), hit.url(), hit.origin(),
-                hit.score(), hit.docId(), hit.sectionChars(), hit.order());
+        return byOrder.values();
     }
 
     private static String sectionKey(DocChunk c) {

@@ -1,5 +1,6 @@
 package io.github.mikel0ne.autoops.rag.eval;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.github.mikel0ne.autoops.rag.Confidence;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 
@@ -34,6 +35,7 @@ final class RetrievalMetrics {
     // answer it, caps the CRAG confidence (maxConfidence). `alternatives` hold the same answer elsewhere in the corpus;
     // `also` is a second section the answer needs; `facts` are patterns the answer must contain;
     // `confidence` is the exact one expected, for questions of several parts that the corpus answers whole or by half.
+    @JsonIgnoreProperties("parts")
     record GoldenCase(String query, String source, List<String> sections, String category, String maxConfidence,
                       List<Reference> alternatives, List<Reference> also, List<String> facts, String confidence) {
 

@@ -13,6 +13,7 @@ import io.github.mikel0ne.autoops.rag.crag.nodes.GradeNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.MultiQueryNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RetrieveNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RewriteNode;
+import io.github.mikel0ne.autoops.rag.crag.nodes.SearchPartsNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.TopKNode;
 import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
 import io.opentelemetry.api.trace.Span;
@@ -94,6 +95,8 @@ public class CragGraph implements DisposableBean {
                     .addNode("grade", node_async(grade))
                     .addNode("expand", node_async(new ExpandNode(retriever)))
                     .addNode("rewrite", node_async(rewrite))
+                    .addNode("searchParts", node_async(new SearchPartsNode(
+                            retriever, props.rerankCandidates(), props.kStep(), props.kMax())))
 
                     .addEdge(START, "multiQuery")
                     .addEdge("multiQuery", "topK")
@@ -105,15 +108,17 @@ public class CragGraph implements DisposableBean {
                             edge_async(s -> {
                                 if (s.sufficient() || s.ungraded()) return "ok";
                                 if (s.iterations() >= props.maxIterations()) return "ok";
-                                return "retry";
+                                return SearchPartsNode.applies(s) ? "parts" : "retry";
                             }),
                             EdgeMappings.builder()
                                     .to("expand", "ok")
                                     .to("rewrite", "retry")
+                                    .to("searchParts", "parts")
                                     .build())
 
                     .addEdge("expand", END)
                     .addEdge("rewrite", "retrieve")
+                    .addEdge("searchParts", "topK")
                     .compile();
         } catch (GraphStateException e) {
             throw new IllegalStateException("Could not compile the CRAG graph", e);
@@ -141,7 +146,7 @@ public class CragGraph implements DisposableBean {
     private static String observationType(String nodeId) {
         return switch (nodeId) {
             case "multiQuery", "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
-            case "retrieve" -> LangfuseAttributes.TYPE_RETRIEVER;
+            case "retrieve", "searchParts" -> LangfuseAttributes.TYPE_RETRIEVER;
             default -> LangfuseAttributes.TYPE_SPAN;
         };
     }
