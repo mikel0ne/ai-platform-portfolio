@@ -1,5 +1,5 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "model": "gemini-3.8-flash",
  "units": {
   "read-sure-donde": {
@@ -220,6 +220,17 @@
    "got": "REJECT",
    "p": null,
    "ms": 332168.01400016993,
+   "ok": true
+  },
+  "support-reject-meta": {
+   "label": "support-reject-meta",
+   "message": "¿y ahora qué?",
+   "intent": "SUPPORT",
+   "focus": "(ninguno)",
+   "expected": "REJECT",
+   "got": "REJECT",
+   "p": null,
+   "ms": 869351.4860998839,
    "ok": true
   }
  }

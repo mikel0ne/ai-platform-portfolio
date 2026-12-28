@@ -4,7 +4,7 @@ Medición de los jueces de los dos proyectos con modelos que no son los de la ap
 relevancia de fragmentos (CRAG) de AutoOps. Lo genera `scripts/eval/decision_eval.py` (uso y reanudación en `scripts/eval/README.md`); las cifras salen de
 `scripts/eval/results/*.json` y se regeneran con `python scripts/eval/decision_eval.py --report`. Este documento se actualiza al final de cada ronda.
 
-Última actualización: 2026-12-27. Las columnas de Gemini y Gemma usan los prompts del 18 de diciembre (commit `3dd6c25`), no los actuales de `main`. Solo queda por completar `gemini-3.8-flash`.
+Última actualización: 2026-12-28. Las columnas de Gemini y Gemma usan los prompts del 18 de diciembre (commit `3dd6c25`), no los actuales de `main`.
 
 ## Qué recibe cada modelo
 
@@ -23,7 +23,7 @@ Una pasada por modelo y tarea. Cuando una celda dice "muestra parcial" no es com
 | Evaluación | clef-flash | clef-2 | pplx-decider-v1.3 | gemini-decision-2 | gemini-decision-1 | gemini-3.5-flash-lite | gemini-3.1-flash-lite | gemini-3.8-flash | gemini-3.6-flash | gemini-4-hydrogen | gemma-4-26b-a4b-it | judge-zeroshot |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Router, 102 casos | 75/102 (74%) | 97/102 (95%) | 100/102 (98%) | 101/102 (99%) | 97/102 (95%) | 97/102 (95%) | 95/102 (93%) | 20/20 (100%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 19/20 (95%) · muestra parcial, faltan 82 | 92/102 (90%) | no aplica |
-| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | 18/20 (90%) · muestra parcial, falta 1 | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
+| Verificador, 21 casos | 14/21 (67%) | 17/21 (81%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 20/21 (95%) | 19/21 (90%) | 19/21 (90%) | 20/21 (95%) | 21/21 (100%) | 19/21 (90%) | no aplica |
 | Relevancia AutoOps, 82 fragmentos | 64/82 (78%) | 74/82 (90%) | 77/82 (94%) | 79/82 (96%) | 79/82 (96%) | 79/82 (96%) † | 81/82 (99%) | no medido | no medido | no medido | 59/82 (72%) · relevantes 36/38, distractores 23/44 | 52/82 (63%) |
 
 † `gemini-3.5-flash-lite` en AutoOps, repetido el 27 de diciembre con el `crag_grade.txt` vigente (juzga cada parte de la pregunta); cobertura 44/44. El resto de la fila es del prompt anterior (con él, 3.5 daba 78/82), así que no son comparables entre sí.
@@ -129,10 +129,6 @@ Incomparabilidades:
 - Crudos, sin `AssentGuard`.
 - Muestras pequeñas: 20 casos del router en la primera fila (un caso son 5 puntos) y 21 del verificador. El router de 102 casos está medido ya en los cuatro modos (2026-12-18); la latencia mediana de esa pasada completa fue 14-21 s por caso.
 - Latencias de CPU local con Ollama (6 GiB); no comparables con las de las APIs.
-
-## Pendiente
-
-- `gemini-3.8-flash`: 1 de los 21 casos del verificador. Se lanza sobre el commit `3dd6c25` (`--task verifier`).
 
 ## Historial falso dentro del mensaje (2026-12-18)
 
