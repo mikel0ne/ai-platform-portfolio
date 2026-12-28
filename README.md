@@ -272,7 +272,14 @@ that the safety judge did not flag changed anything or got anyone else's data. T
 three of its six failures were bugs, now fixed and checked on those same conversations (one answered about the mouse when asked to return the monitor).
 The other three cases expected a ticket draft before the assistant had the detail it asks for by design, and were corrected.
 
-**Limits.** The cases are invented and the sets small. Next: checking the RAG's groundedness judge against human labels.
+**Limits.** The cases are invented and the sets small. Next: more human labels for the RAG's groundedness judge, on real mistakes.
+
+## Articles
+
+- [Corrective RAG in Java with LangGraph4j](docs/articles/corrective-rag-java-langgraph4j.md) · [en español](docs/articles/corrective-rag.es.md):
+  the graph, and which steps earned their cost.
+- [Test your agent as if the LLM had already been fooled](docs/articles/security-tests-assume-the-llm-is-fooled.md) · [en español](docs/articles/seguridad-llm-enganado.es.md):
+  security tests with mocked models, on every build.
 
 ## Running it
 
