@@ -71,6 +71,8 @@ bash scripts/eval/remeasure.sh rag judge                                        
 python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge clef-2                   # juez: ¿cada afirmación sale de los fragmentos?
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
 python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
+python scripts/eval/rag_judge_exam.py --split test --judge gemini-decision-2                   # segundo examen: errores solo en el texto, varias formas de preguntar en una llamada
+python scripts/eval/rag_judge_exam.py --report                                                 # sus tablas, sin llamar a nadie
 python scripts/eval/rag_label.py                                                              # 30 respuestas reservadas para etiquetar a mano (S, N, D)
 python scripts/eval/rag_label.py --doubts                                                     # solo lo que el modelo anotador dejó en duda
 ```
@@ -89,6 +91,13 @@ juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
 - `rag_labels_human.json`: lo que diga una persona. `rag_label.py` prepara 30 respuestas de la parte reservada (`test`), la mitad con una falsedad puesta por código, sin decir cuáles ni enseñar
   ningún veredicto. Al exportar se descarga el fichero; en `scripts/eval/`, el informe calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Mientras no exista, dice que el juez no está
   validado. Con 15 de cada clase el intervalo es ancho: para cerrarlo hacen falta entre 30 y 50.
+
+**Segundo examen del juez.** `rag_judge_exam.py` tiene cuatro partes: `dev`, con la que se eligió la pregunta estricta; `test`, respuestas nuevas con una palabra cambiada; `natural`
+(`rag_judge_hard_cases.json`), 25 errores escritos y 20 paráfrasis correctas; y `prepared`, las 30 de `rag_label.py` con las etiquetas de `rag_labels_opus.json`, que son de un modelo.
+`rag_judge_exam_review.json` aparta los cambios que no volvían falsa la respuesta; se fijó antes de preguntar a ningún juez.
+
+**Casos difíciles del verificador.** `verifier_hard_cases.json` (46): `verifier_clef_eval.py --model gemini-decision-2 --cases verifier_hard_cases.json`. Ya se han mirado sus fallos, así que
+un cambio de umbral hay que confirmarlo con casos nuevos.
 
 **Leer trazas.** `trace_review.py` prepara cien para anotarlas sin categorías. La primera pasada la hizo un modelo. Antes de mirar lo que encontró conviene leer unas treinta por cuenta propia, para no buscar solo lo que él vio.
 

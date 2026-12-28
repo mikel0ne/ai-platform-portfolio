@@ -41,7 +41,7 @@ Inexpensive Flash-Lite models understand and write; decision models, a newer kin
 |---|---|---|---|
 | Spot manipulation (safety judge) | Clef 2 | 66 of 80 attacks caught, 79 of 80 customers let through \* | 0.17 s |
 | Understand the request (router) | Gemini 3.5 Flash-Lite | 45 of 48 right, then 58 of 58 on a second set \* | 0.9 s |
-| Double-check an action (verifier) | Gemini Decision 2 | 52 of 60 right, none acted on by mistake \* | 0.32 s |
+| Double-check an action (verifier) | Gemini Decision 2 | None of 64 unclear messages acted on; 33 of 42 clear ones go straight through, the rest get a question \* | 0.32 s |
 | Word the reply | Gemini 3.5 Flash-Lite | 16 of 16 turns right with an action still to confirm | 2.7 s |
 | Draft a ticket | Gemini 3.5 Flash-Lite | 23 of 24 right, no planted order obeyed | 0.9 s |
 | Order the search results | Horizon small, on CPU | Right section first: 134 of 238, 99 without it | 2.6 s |

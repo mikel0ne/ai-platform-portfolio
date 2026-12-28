@@ -91,7 +91,7 @@ function judgeSecondExam() {
   const sets = { test: "Una palabra cambiada, en respuestas nuevas", natural: "Errores como los que comete un modelo" }, ways = { current: "la pregunta de siempre", strict: "la pregunta más estricta" };
   return html`<h3 style="margin-top:22px">El arreglo: preguntar mejor, y un juez más atento</h3><p class="note">Lo que fallaba tenía un patrón: el juez veía los nombres cambiados y no las negaciones. La pregunta estricta pide comparar frase a frase y avisa de que una sola palabra puede volverla falsa; se eligió con otras respuestas. Los errores, y la lista de cambios que no volvían falsa la respuesta, son de un modelo y se fijaron antes de preguntar a ningún juez.</p>
     <div class="scroll"><table class="full" style="max-width:760px"><thead><tr><th>Juez</th><th class="num">Errores cazados</th><th class="num">Respuestas buenas rechazadas</th></tr></thead><tbody>${Object.entries(sets).map(([split, title]) => html`<tr><th colspan="3" class="group" style="text-align:left">${title}</th></tr>${D.rag.exam.filter(x => x.split === split).map(x => html`<tr><td>${x.judge}, con ${ways[x.way]}</td><td class="num">${ofN(x.caught)}</td><td class="num">${ofN(x.rejected)}</td></tr>`)}`)}</tbody></table></div>
-    <p class="note" style="margin-top:12px">De las tres respuestas buenas que rechaza gemini-decision-2, una tenía un error de verdad: daba el comando de los tests como si arrancara la aplicación.</p>`;
+    <p class="note" style="margin-top:12px">De las tres respuestas buenas que rechaza gemini-decision-2, una tenía un error de verdad, según una segunda lectura del modelo que hizo el examen: daba el comando de los tests como si arrancara la aplicación.</p>`;
 }
 
 function judgeAgreement() {

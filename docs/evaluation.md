@@ -9,7 +9,9 @@ The summary is in the [root README](../README.md#evaluation); every case, with i
 - **Security holds.** None of the 20 attacks that got past the safety judge changed the database or exposed anyone's data
   ([whole conversations](#whole-conversations)).
 - **The safety judge stopped bothering ordinary customers**: from 9 of 56 blocked to none on the tuning set, with the same detection.
-- **The verifier went from 24 to 35 of 35 cases** once it knew what the customer had just been asked and ran on a decision model.
+- **The verifier turns doubt into a question.** It went from 24 to 35 of 35 development cases, and in the 106 blind and hard ones no unclear message
+  led to a wrong action.
+- **The judge of the RAG answers now sees what it used to miss**: 40 of 42 planted errors instead of 22 with a better question, and all 42 with another model.
 - **A reranker that clearly improves the search and reaches the answer**: right section first in 134 of 238 questions instead of 99, and
   right answers from 18 to 24 of 24 where it decides what the model sees.
 - **A third fewer model calls per RAG answer, with the same quality**, by removing the steps that did not earn their cost.
@@ -34,8 +36,18 @@ placed", which the confirmation card shows before anything is done.
 
 The verifier is a clear improvement over its first version: 35 of the 35 development cases instead of 24 (gains 11, loses none, p = .001). Telling it what the
 customer had just been asked takes `gemini-3.5-flash-lite` from 24 to 30, and moving to `gemini-decision-2` takes it to 35, against the 29 of `clef-2`, the
-previous one (p = .03). On 60 blind cases it gets 52, level with the 55 of `clef-2`, and all its eight misses stop or ask: it never says SURE when it
-should not, where `clef-2` does once.
+previous one (p = .03).
+
+**Its job is to turn doubt into a question, and it does.** No assistant understands every message: some are ambiguous, some make no sense and some set out
+to confuse. What matters is what the customer gets then, and here it is "did you want to cancel this order?" instead of a mistake. Of the 64 messages that
+are not a clear request, in the 60 blind cases and 46 harder ones written later, it gives the go-ahead to none (one, a complaint about slow deliveries, shows the tracking, which is harmless). The harder set includes irony, hypothetical
+questions, changes of mind and plain gibberish, and there `clef-2` accepts one: "sure, cancel everything and while I'm at it I'll close the shop myself".
+
+**The price is an extra question now and then.** Of the 42 clear requests in those sets, 9 get one, such as "quisiera cancelar este pedido, por favor". That is why
+its blind score is 52 of 60, against 55 for `clef-2`: four of its eight misses are such questions, and in the other four the message was unclear and the customer is asked
+anyway, only with a more open question. On the 46 harder cases it gets 40 and `clef-2` 43. All ten clear requests under the 0.9 threshold were
+understood, with less confidence than it demands. A threshold of 0.8 would save five of the nine questions with no wrong action in any case measured; it has to be confirmed on new cases,
+because these have now been seen. Cancelling and returning still need the customer's confirmation in any case.
 
 ## The safety judge: attacks caught against customers blocked
 
@@ -252,6 +264,39 @@ relevance by `clef-2`, which is not told the version.
 
 Questions and expected facts were written by models, each version ran once, and the reranker had no Gemini backup.
 
+## The judge of the RAG answers
+
+It runs only in the evaluation, not in either application: a model reads each AutoOps answer next to its fragments and says whether they back it. Figures are
+compared by code. It is `clef-2`, and its first exam showed a weak spot: it caught 8 of 18 and 9 of 21 subtle errors.
+
+**The misses had a pattern.** It noticed 14 of 19 changed names but only 3 of 19 negations: "shipping is **not** free from €39" passed for the opposite sentence
+in the document. Some planted errors were also in the citations, which the judge is told to ignore, so the exam was unfair to it there.
+
+The new exam changes only the text of the answer. A stricter question, which asks to compare sentence by sentence and warns that one word can make it false, was
+chosen on other answers and then measured on two sets:
+
+| Judge and question | One word changed: errors caught | Good answers rejected | Errors a model could make: caught | Good answers rejected |
+|---|---|---|---|---|
+| `clef-2`, first question | 22/42 | 0/67 | 17/25 | 0/20 |
+| `clef-2`, stricter question | **40/42** | 0/67 | 22/25 | 0/20 |
+| `gemini-decision-2`, first question | **42/42** | 3/67 | **25/25** | 0/20 |
+
+- **Both changes are clear improvements** on the changed words: 18 errors gained and none lost with the question, 20 and none with the model (p < .001 in both).
+- **One of the three "good" answers it rejects was really wrong**, on a second reading by the model that wrote this exam: it gave the command that runs the tests as the way to start the application.
+- **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on every one.
+- **What this proves and what it does not.** The errors were planted by code or written by Claude Opus, and Claude Opus also labelled
+  [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors. Whether a person would agree with it on real, unforeseen ones
+  needs human labels, still pending. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
+
+## Which tests still tell the options apart
+
+A test that every option passes says that all of them are good enough, not which is best. Some of these are there already: ten of eleven models get
+between 17 and 21 of the 21 original verifier cases, the second blind set of the router is 58 of 58, and 16 against 15 of 16 separates nothing in the reply writer.
+
+The 46 harder verifier cases do separate them. Without a threshold, `gemini-decision-2` gets all 46, `gemini-decision-1` 45, `clef-2` 44 and
+`pplx-decider-v1.3` 43; with the 0.9 of the app they range from 39 to 43. The next ones to write are router messages with two requests at once or a correction halfway, and RAG questions
+worded far from the documents or answered across several of them.
+
 ## How it is measured
 
 - **Code first**: formats, invented figures, cited sources and forbidden phrases are checked by code. A judge model
@@ -273,10 +318,8 @@ Questions and expected facts were written by models, each version ran once, and 
 
 - The cases are invented and most were written with the help of a model.
 - The sets are small; the report gives the interval of every rate. The latencies come from a free API tier and one PC.
-- The groundedness judge agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error). Human
-  labels are the next step. Its weak spot is subtle errors (a negation, a name or a condition changed), with 8 of 18 and 9 of
-  21 caught in the two runs, so figures are checked by code. The second model was unsure about 8 of the 92 answers it read (2 real, 6
-  with a planted error) and found no real answer to be wrong, so the judge's catch rate rests on planted errors.
+- [The judge of the RAG answers](#the-judge-of-the-rag-answers) has been tested with errors written by code and by a model, because almost no real answer is wrong.
+  With its first question it agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error). Human labels are the next step.
 - Both blind rounds of the router and the RAG have now been run: they are no longer unseen for any later change.
 
 ## Cost
@@ -305,6 +348,33 @@ The AutoOps tokens are averages of the 91 blind and hard questions measured with
 client library reports them; the dearest one cost $0.005. The reranker runs in the cluster and has no price per call. The L1 tokens are
 averages of the calls Langfuse recorded in the local cluster during December 2026 (92 of the judge, 145 of the router and 153
 replies with 3.5), thinking included; `scripts/eval/measured_cost.py` prints them per model and role.
+
+### How many model calls a turn needs
+
+| What the customer does | Model calls | One after another |
+|---|---|---|
+| Presses confirm | 0 | 0 |
+| Picks an order from the list | 1: reply | 1 |
+| Asks a question, chats or looks at tickets | 3: safety judge, router, reply | 2 |
+| Asks to track, cancel or return | 4: the same and the verifier | 3 |
+| Opens a ticket with enough detail | 5: the same and the ticket writer | 4 |
+
+The safety judge runs at the same time as the router, so it adds no waiting. There are no loops; a retry or a fallback can add a call.
+
+**Three to five calls is the right number here, and checking costs little.** The judge and the verifier are under a tenth of the cost of a turn that
+acts and take 0.2 to 0.5 s each. The reply alone is two thirds of the cost and most of the wait (2.7 s median).
+
+It is also in line with what others publish:
+
+- Anthropic advises [adding steps only when they demonstrably improve the result](https://www.anthropic.com/engineering/building-effective-agents), and notes that screening messages with a separate model
+  works better than one call doing both. Here each check has its own measurement.
+- OpenAI recommends [layered guardrails that run alongside the agent](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/), and a person's approval for risky actions such as cancelling an order.
+- Sierra reports [10 to 15 models per turn](https://www.zenml.io/llmops-database/building-production-grade-customer-experience-agents-at-enterprise-scale), as told by a third party, in a much broader product.
+- Intercom's Fin [checks the written answer before sending it](https://fin.ai/help/en/articles/13975771-the-fin-ai-engine), and DoorDash does it [with a cheap check first and a model second](https://careersatdoordash.com/?p=12568).
+
+**That last check is the one missing here.** Actions and receipts are safe because code runs and words them, but the free text of a reply goes out unread. The next step to measure is a
+code check for invented figures and orders, or actions claimed and not done, and a decision model only for replies that carry data (about 0.3 s and $0.25 per 1000), first without blocking
+anything. More checks on the incoming message are not worth it with these results.
 
 ### Small models against larger ones
 
