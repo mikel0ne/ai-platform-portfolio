@@ -4,6 +4,7 @@
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
 #   and kubectl port-forward svc/reranker 8091:8080 -n infra
 #   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
+#   bash scripts/eval/remeasure.sh answers   the final answer with and without the reranker (rag_answer_effect.py); about 370 requests
 #   bash scripts/eval/remeasure.sh blind2    the second blind sets, measured once: another day, they do not fit in the same quota
 # With the Langfuse keys in ENV_FILE (infra/.env.local of the main checkout) and Langfuse up, the calls are also recorded there;
 # then measured_cost.py says what each one cost. LANGFUSE=off skips it.
@@ -55,6 +56,23 @@ rag() { # sets
   done
 }
 
+rag_answers() { # arm, how many candidates the reranker reads
+  RAG_EVAL=true RAG_EVAL_ARM=$1 RAG_EVAL_SET=synthetic RAG_RESULT_PREFIX=answers- RAG_EVAL_QUERIES="$(cygpath -m "$PWD" 2>/dev/null || pwd)/scripts/eval/out/rag/answer-queries.json" \
+    AUTOOPS_CRAG_RERANKCANDIDATES=$2 AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 \
+    RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest > scripts/eval/out/rag/answers.log 2>&1 \
+    && ! grep -q 'not measured, out of quota' scripts/eval/out/rag/answers.log
+}
+
+answers() { # both versions advance together, so a run cut short leaves complete pairs
+  local count
+  for count in 12 24 36 48 60 72; do
+    python3 scripts/eval/rag_answer_effect.py --queries "$count"
+    rag_answers horizon 10 && rag_answers no-reranker 0 || { echo "stopped at the first $count questions: run it again to resume" >&2; return 1; }
+    echo "$count questions with both versions"
+  done
+  python3 scripts/eval/rag_answer_effect.py --judge --env-file "$ENV_FILE" && python3 scripts/eval/rag_answer_effect.py
+}
+
 judge() { # sets. Cloudflare, free up to 10,000 neurons a day: what backs each answer, and what the judge misses
   local set
   for set in $1; do
@@ -74,6 +92,7 @@ for step in "${steps[@]}"; do
     blind2)
       [ -f "scripts/eval/results/router-java-blind2-$MODEL.json" ] || router router-blind-cases-v2.json "$VARIANT-blind2" blind2
       rag blind2; judge blind2 ;;
+    answers) answers ;;
     judge) judge "${RAG_SETS:-parts review hard blind}" ;;
     *) echo "unknown step: $step" >&2; exit 2 ;;
   esac

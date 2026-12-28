@@ -137,6 +137,17 @@ final class RagEvalSupport {
         }
     }
 
+    // RAG_EVAL_QUERIES: a JSON list of questions, measured in that order instead of the whole set.
+    static List<GoldenCase> chosen(List<GoldenCase> cases) throws IOException {
+        String file = System.getenv("RAG_EVAL_QUERIES");
+        if (file == null) {
+            return cases;
+        }
+        List<String> queries = JSON.readValue(Path.of(file).toFile(), new TypeReference<>() {
+        });
+        return queries.stream().map(q -> cases.stream().filter(c -> c.query().equals(q)).findFirst().orElseThrow()).toList();
+    }
+
     static String corpusCommit() throws IOException {
         Path file = work().resolve("commit.txt");
         return Files.exists(file) ? Files.readString(file).trim() : "unknown";

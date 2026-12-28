@@ -90,7 +90,7 @@ class RagEvalTest {
 
     @Test
     void retrieval_and_crag_meet_the_golden_set_thresholds() throws Exception {
-        List<GoldenCase> cases = RagEvalSupport.cases(RagEvalSupport.setName());
+        List<GoldenCase> cases = RagEvalSupport.chosen(RagEvalSupport.cases(RagEvalSupport.setName()));
         List<Map<String, Object>> rows = new ArrayList<>();
         List<Map<String, Object>> evidence = new ArrayList<>();
 
@@ -299,7 +299,7 @@ class RagEvalTest {
     }
 
     private void save(List<Map<String, Object>> rows, List<Map<String, Object>> evidence) throws IOException {
-        String name = "rag-" + RagEvalSupport.env("RAG_EVAL_ARM", "current") + "-" + RagEvalSupport.setName() + ".json";
+        String name = RagEvalSupport.env("RAG_RESULT_PREFIX", "rag-") + RagEvalSupport.env("RAG_EVAL_ARM", "current") + "-" + RagEvalSupport.setName() + ".json";
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("date", LocalDate.now().toString());
         result.put("set", RagEvalSupport.setName());

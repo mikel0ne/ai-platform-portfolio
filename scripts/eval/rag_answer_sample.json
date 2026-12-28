@@ -1,0 +1,555 @@
+{
+ "written": "2026-12-28",
+ "by": "modelo, leyendo la sección de cada pregunta, antes de generar ninguna respuesta",
+ "seed": 20261228,
+ "population": {
+  "moved": 24,
+  "both": 174,
+  "neither": 40
+ },
+ "design": {
+  "arms": "horizon (lo desplegado) y no-reranker (rerank-candidates 0); todo lo demás igual",
+  "strata": "según si la sección correcta está entre los 5 primeros en ranking-synthetic-embedding-2.json: moved, entra o sale al reordenar (se miden todas); both, está con y sin reranker (muestra al azar); neither, no está en ninguno (muestra al azar)",
+  "outcome": "evalkit.rag.outcome, el mismo criterio de las demás mediciones: datos esperados por código, respaldo y pertinencia por clef-2, que no sabe de qué versión es la respuesta",
+  "primary": "McNemar exacto bilateral sobre moved (24), alfa 0,05. Potencia 57 % si la mitad de los cambios de búsqueda llega a la respuesta, 74 % si llega el 60 %, 88 % si llega el 70 %",
+  "secondary": "pérdidas en both y neither, y efecto en las 238 ponderando cada estrato por su tamaño, con su intervalo del 95 %",
+  "stopping": "solo la cuota: el orden dentro de la lista ya es aleatorio y los resultados no se miran hasta el final"
+ },
+ "cases": [
+  {
+   "stratum": "moved",
+   "query": "¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?",
+   "facts": [
+    "weaviate",
+    "langchain4j|h[ií]brid"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?",
+   "facts": [
+    "0 r[ée]plicas|cero r[ée]plicas|\\ba (0|cero)\\b",
+    "conserva|no se (borra|elimina|pierde)|nunca se (borra|elimina)|mantien|persist"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?",
+   "facts": [
+    "openssl|siembra|genera[^.]*(autom|script|primera)|autom[^.]*genera|script[^.]*genera",
+    "reutiliza|Secret|\\.env\\.local"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?",
+   "facts": [
+    "SupportState",
+    "history|SCHEMA|enum|Intent|serializ"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?",
+   "facts": [
+    "hit",
+    "MRR"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué función cumple el nodo router al recibir una solicitud del usuario?",
+   "facts": [
+    "clasific|etiqueta|intenci[oó]n"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?",
+   "facts": [
+    "deploy\\.sh|create-secrets",
+    "\\.env\\.local"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?",
+   "facts": [
+    "--reset",
+    "ingest|reindex"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué versión de Java se requiere para compilar el proyecto?",
+   "facts": [
+    "\\b17\\b"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot?",
+   "facts": [
+    "setup-l1-copilot-db\\.sh"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?",
+   "facts": [
+    "CREATED|PAID|creado|pagado|checkCancellable"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?",
+   "facts": [
+    "clasific|intenci[oó]n",
+    "c[oó]digo|java"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?",
+   "facts": [
+    "\\bhosts\\b",
+    "add-copilot-host|127\\.0\\.0\\.1"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?",
+   "facts": [
+    "l[ií]mite|limits",
+    "memoria|memory",
+    "obligatori|declar|debe|siempre|512"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿En qué lenguaje se escriben los identificadores y parámetros de las herramientas?",
+   "facts": [
+    "ingl[eé]s"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué edad tiene Ana García?",
+   "facts": [
+    "\\b28\\b"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?",
+   "facts": [
+    "maxIterations|max-iterations|m[aá]xim|tope|l[ií]mite",
+    "suficien|sufficient|iteracion|iterations|cobertura|cubiert"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada?",
+   "facts": [
+    "estimatedDelivery|estimated_delivery"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?",
+   "facts": [
+    "salida estructurada|structured",
+    "few-shot|2\\.5-flash"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?",
+   "facts": [
+    "npm start|start\\.sh"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?",
+   "facts": [
+    "query_logs|pod_logs"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?",
+   "facts": [
+    "LANGFUSE_AUTOOPS"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?",
+   "facts": [
+    "\\btrue\\b",
+    "ORDER_CHOICE|elegir|elija|seleccion|clicable|listado"
+   ]
+  },
+  {
+   "stratum": "moved",
+   "query": "¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?",
+   "facts": [
+    "flyway"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?",
+   "facts": [
+    "DATEADD|INTERVAL|fechas|dialecto"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings?",
+   "facts": [
+    "--reset|vectorstore/drop"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué tipo de arquitectura se decidió construir para el producto?",
+   "facts": [
+    "MCP"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo se ejecuta la evaluación de AutoOps con Gemini y Weaviate?",
+   "facts": [
+    "RAG_EVAL",
+    "port-forward|RagEvalTest"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué plazo tengo para reclamar si un producto llega dañado?",
+   "facts": [
+    "3 años|tres años"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?",
+   "facts": [
+    "k8s",
+    "autoops-mcp|spring[- ]ai|spring boot"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?",
+   "facts": [
+    "formal",
+    "avatar",
+    "\\bage\\b|edad"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo se evalúa el rendimiento del router de L1 Copilot?",
+   "facts": [
+    "RouterEvalTest|golden"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿En qué momento se realiza el cargo por el pedido?",
+   "facts": [
+    "confirm"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se configura el certificado TLS para el acceso al servicio de atención al cliente usando Traefik?",
+   "facts": [
+    "mkcert|create secret tls|copilot-tls"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?",
+   "facts": [
+    "reint|retry|backoff",
+    "503|gemini-3\\.1|respaldo|fallback"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?",
+   "facts": [
+    "reformul|reescrib|rewrite"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?",
+   "facts": [
+    "\\.env\\.local"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?",
+   "facts": [
+    "\\bEND\\b|siempre (termina|llega|finaliza)"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?",
+   "facts": [
+    "elija|elegir|elecci[oó]n|ORDER_CHOICE|escog|seleccion|pregunt|desambigu"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Qué modelo se utiliza cuando el principal falla o no está disponible?",
+   "facts": [
+    "gemini-3\\.1-flash-lite"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo puedo levantar la demo de la aplicación usando solo el README?",
+   "facts": [
+    "clon|start\\.sh|spring-boot:run|npm start|deploy\\.sh"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?",
+   "facts": [
+    "ChatModelListener",
+    "NodeHook|WrapCall"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué pasa con las comprobaciones de salud mientras un servicio con arranque lento está iniciándose?",
+   "facts": [
+    "desactiv|deshabilit|no se ejecutan|suspend|no (act|empiez|comienz)"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo se mantiene el estado de la conversación entre diferentes turnos de chat?",
+   "facts": [
+    "checkpointer|BoundedMemorySaver|conversationId|thread"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster?",
+   "facts": [
+    "mvnw|maven|spring-boot:run"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración?",
+   "facts": [
+    "opentelemetry-sdk",
+    "opentelemetry-exporter-otlp"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué mensaje devuelve el sistema cuando se supera el límite de mensajes permitidos por minuto?",
+   "facts": [
+    "Too many messages|\\b429\\b"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?",
+   "facts": [
+    "kMax|kStep|k-max|k-step|ampl[ií]a|aumenta|sube|expand",
+    "reformul|reintent|iteraci"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?",
+   "facts": [
+    "query_logs|query_range|LokiGateway"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué tipo de objetos devuelven las tools al modelo de lenguaje para evitar problemas de recursión y campos no deseados?",
+   "facts": [
+    "\\brecords?\\b"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.",
+   "facts": [
+    "getRecentOrders|pedidos recientes|[uú]ltimos pedidos"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?",
+   "facts": [
+    "Streamable HTTP"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?",
+   "facts": [
+    "npm ci"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?",
+   "facts": [
+    "40 ?GB"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué base de datos se utiliza en el perfil de desarrollo para iniciar la aplicación sin dependencias externas?",
+   "facts": [
+    "\\bH2\\b"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?",
+   "facts": [
+    "spring boot"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?",
+   "facts": [
+    "kubectl get all"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes?",
+   "facts": [
+    "read-only|s[oó]lo lectura|RBAC|ninguna tool de escritura"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?",
+   "facts": [
+    "ticket|incidencia",
+    "descripci[oó]n|n[uú]mero|agente humano|confirm"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?",
+   "facts": [
+    "conversationId|threadId"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?",
+   "facts": [
+    "bloques|IntentPromptAssembler|concatena|ensambl",
+    "estado|AWAITING|foco"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?",
+   "facts": [
+    "query_logs",
+    "windowMinutes|ventana|ISO"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución?",
+   "facts": [
+    "RET-|c[oó]digo",
+    "almac[eé]n",
+    "transportista"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Cómo se configura la clave de API de Gemini para ejecutar pruebas con el modelo real?",
+   "facts": [
+    "GEMINI_API_KEY"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?",
+   "facts": [
+    "/api",
+    "Ingress"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué debe declarar una carga de trabajo que recibe tráfico?",
+   "facts": [
+    "readiness"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8?",
+   "facts": [
+    "prompt|CharsetGuard|file\\.encoding"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?",
+   "facts": [
+    "weaviate|vector",
+    "BM25|palabras clave|keyword|rerank|multi-?query"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda?",
+   "facts": [
+    "\\b429\\b"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?",
+   "facts": [
+    "edad",
+    "60|umbral|TreatmentPolicy"
+   ]
+  },
+  {
+   "stratum": "both",
+   "query": "¿Qué archivo contiene las pruebas para validar el router de la aplicación?",
+   "facts": [
+    "golden-router-cases"
+   ]
+  },
+  {
+   "stratum": "neither",
+   "query": "¿Qué sucede con el tráfico si Weaviate o el proveedor LLM fallan?",
+   "facts": [
+    "readiness",
+    "tr[aá]fico|balanceo|reinici"
+   ]
+  }
+ ]
+}
