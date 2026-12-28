@@ -170,7 +170,8 @@ aplicación (`gemini-embedding-2`, medido el 28-12-2026) el orden de los diseño
 195 entre cinco en vez de 177 (p < 0,001). La mejora llega a la respuesta: en las 24 preguntas donde cambia si la sección correcta está entre las
 cinco, las respuestas correctas pasan de 18 a 24 sin perder ninguna (p = 0,03); en las otras 48 medidas quedan a la par (gana 2, pierde 3). Con él, `alpha` 0,75 no mejora a 0,65 (132 y 191), así que se queda en 0,65. En las 33 difíciles
 la búsqueda ya lo encuentra casi todo y quedan a la par: 28 primeras en vez de 25, y 30 entre cinco en vez de 32. Las reformulaciones
-(`autoops.crag.multi-query-n`) siguen apagadas: no encontraban más y costaban una llamada.
+(`autoops.crag.multi-query-n`) siguen apagadas: medidas de nuevo con lo desplegado, no cambian nada en 90 preguntas sencillas, y en las dobles
+dejan las dos mitades en la misma frase. Lo que ayuda en esas es buscar cada parte por separado (`searchParts`, ADR-014).
 
 Estrategias, por orden de retorno:
 

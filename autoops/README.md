@@ -51,17 +51,20 @@ flowchart LR
     start((start)) --> mq[multiQuery<br/>hybrid search,<br/>optional variants]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((end))
+    grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
 - **Hybrid search** in Weaviate (vector + BM25), and **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) that decides the order of the first ten results. If it is down or slow, Gemini orders them; if that fails too, the search
   order stands. A Horizon that keeps failing is skipped for a while and the Gemini calls have a daily cap ([numbers](../docs/evaluation.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
-- **One rewrite per retry** with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
+- **A question that asks for two things is searched part by part.** One vector for both lets one hide the other, so the first retry searches and reranks
+  each missing part on its own, with no model call ([numbers](../docs/evaluation.md#two-questions-in-one)).
+- **One rewrite per retry** otherwise, with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
-- **Section auto-merging** after grading: small sections, or sections hit several times, are returned whole;
-  large ones return the hit with its neighbours, bounded to the section.
+- **Section auto-merging** after grading: a section of up to 8,000 characters is returned whole;
+  a larger one, each hit with its neighbours, bounded to the section.
 - **Four confidence levels** (`high | medium | low | none`). With `none` the chat says the docs do not cover it, in
   code and without calling the model.
 - **Citations written by code**: the model cites a fragment number and code turns it into the document, so a source
@@ -202,6 +205,7 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 | 010-011 | Multi-source ingestion (GitHub, Wiki.js) with hybrid chunking, and query-time section auto-merging instead of a stored neighbour window. |
 | 012 | Search weighs vectors more, and code writes the citations. |
 | 013 | A self-hosted reranker decides the order, with Gemini as its backup. |
+| 014 | The missing parts of a compound question are searched one by one. |
 
 ## Security notes
 

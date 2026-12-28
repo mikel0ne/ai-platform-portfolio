@@ -12,8 +12,8 @@ HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
 HUMAN_LABELS, MODEL_LABELS = HERE / "rag_labels_human.json", HERE / "rag_labels.json"
-SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "blind2": "rag-golden-blind-v2.json", "review": "rag-golden-review.json", "parts": "rag-golden-parts.json"}
-SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "blind2": "segundo conjunto ciego", "review": "fallos señalados al revisar", "parts": "preguntas de varias partes"}
+SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "blind2": "rag-golden-blind-v2.json", "review": "rag-golden-review.json", "parts": "rag-golden-parts.json", "compound": "rag-golden-compound.json"}
+SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "blind2": "segundo conjunto ciego", "review": "fallos señalados al revisar", "parts": "preguntas de varias partes", "compound": "dos preguntas en una"}
 CONFIDENCES = ("high", "medium", "low", "none")
 STAGES = (("first", "1.º en la búsqueda"), ("found", "Entre los 5 primeros"), ("kept", "Llega al redactor"), ("complete", "Llega completa"),
           ("trusted", "Confianza suficiente"), ("facts", "Dato correcto"), ("grounded", "Todo respaldado"), ("cited", "Cita la fuente"))

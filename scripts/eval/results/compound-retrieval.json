@@ -1,0 +1,2894 @@
+{
+ "date": "2026-12-28",
+ "embeddingModel": "gemini-embedding-2",
+ "corpusCommit": "2879d83",
+ "k": 5,
+ "cases": [
+  {
+   "query": "¿Qué proveedor de modelos usa AutoOps por defecto y qué campos trae la respuesta de POST /search?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Con qué chart de Helm se despliegan los servicios de AutoOps y qué permisos tiene su ServiceAccount en el clúster?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Con qué cliente consulta AutoOps la API de Kubernetes? ¿Y en qué ruta queda publicado el endpoint MCP?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué fichero define el namespace de AutoOps y qué tengo que añadir al hosts para abrirlo en el navegador?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué devuelve el login de la demo del copiloto y en qué estado se crea un ticket nuevo?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Por qué se usa H2 en desarrollo y dónde se guarda la clave real de Gemini?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuántas conversaciones guarda en memoria el copiloto y qué API de LangGraph4j se usa para definir los nodos?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "Necesito ver los logs del backend del copiloto y también restaurar un backup de su base de datos, ¿qué comandos uso?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Para qué se instaló Wiki.js y qué cabecera extra hay que mandar al enviar trazas a Langfuse?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuál es la cadena JDBC para conectarse a Postgres desde dentro del clúster, y cuántos días guarda Loki los logs?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué tamaño tiene el volumen de Postgres? ¿Cómo creo el proyecto de l1-copilot en Langfuse?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué endpoint usa la liveness y en qué formato hay que escribir los logs?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "Un pod se reinicia con OOMKilled, ¿qué hago? Y de paso, ¿cómo se configura el apagado ordenado?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuánta memoria pide un worker de procesamiento y en qué formato devolvemos los errores de una API?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuánto cuesta el envío express y en cuánto tiempo me devuelven el dinero si devuelvo algo?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Atendéis los sábados y cuánto dura la garantía de un producto?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Se pueden juntar dos cupones y qué motor de contenedores hay que elegir en Rancher Desktop?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿En qué estados le cede el turno al usuario el grafo del copiloto, y hasta cuándo se puede cancelar un pedido?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "El seguimiento de mi pedido lleva dos días sin moverse, ¿qué hago? ¿Y cómo vuelvo a la versión anterior del backend del copiloto?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué base de datos usa el perfil local del copiloto y con qué API de Loki habla AutoOps?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Quién califica los fragmentos en el RAG de AutoOps y qué parte del copiloto tiene la clave de la API de Gemini?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Por qué el registry y Postgres se instalan con scripts en vez de con Helm, y qué hace el nodo topK del bucle correctivo?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué datos devuelve AutoOps al diagnosticar un pod y qué modelo redacta la charla informal en el copiloto?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿En qué namespace corre Traefik y qué versión del BOM de OpenTelemetry se importa?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuánto ocupan en disco todas las imágenes de los stacks? ¿Qué usuario ejecuta la imagen del backend del copiloto?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué pasa si llamo al chat del copiloto con un token que no es válido, y a qué URL se mandan las trazas de Langfuse desde el clúster?",
+   "group": "written",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué tiene que comprobar la readiness y cuánta RAM hay que darle a la máquina virtual del clúster?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué parámetros acepta search_docs y por qué hay pods Ready que devuelven 503?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cuándo es obligatoria la startup probe? ¿Y qué campos trae la salida de diagnose_pod?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué versión de Langfuse está instalada y para qué sirven las probes en el estándar interno?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Está permitido desplegar pods BestEffort en producción y qué base de datos vectorial tenemos?",
+   "group": "written",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Por qué al desplegar una imagen nueva en Kubernetes no se reflejan los cambios y cómo se mantiene el pedido actual en la conversación cuando el usuario cambia de opinión?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo decide AutoOps qué modelo de lenguaje usar para generar la respuesta final al usuario y cómo puedo verificar si el frontend de L1 Copilot está funcionando correctamente?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué información devuelve la herramienta diagnose_pod al consultar el estado de un pod y qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué edad tiene Ana García y cómo se actualiza la clave de la API del modelo de lenguaje en AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué información contiene el campo 'reply' en la respuesta de la API de chat y qué versión mínima de Java se necesita para compilar el proyecto AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué debo hacer si al intentar acceder al chat me aparece un error 503 y qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se determina si un pedido está comprometido o propuesto por el sistema y puedo hablar con un agente humano en cualquier momento?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se gestionan las claves sensibles como la API de Gemini o las contraseñas de base de datos en el despliegue actual y cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo funciona el proceso de búsqueda cuando se detecta que la información inicial no es suficiente y qué mecanismo se usa para limitar la cantidad de consultas al endpoint de búsqueda?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo detener la aplicación L1 Copilot sin borrar los datos guardados y qué acción realiza el sistema cuando la sesión de usuario expira o se invalida?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo probar el estado de salud de la aplicación usando el proxy de entrada y qué token es necesario para acceder al endpoint de búsqueda en AutoOps?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo ver el estado actual de todos los recursos en los namespaces principales y qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración y cuál es el costo estimado por cada mil interacciones de atención al cliente usando el modelo Gemini 3.5 Flash-Lite?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se verifica el estado inicial de los pods después de desplegar la aplicación completa y cómo se configura la conexión a la base de datos para el perfil de producción en Kubernetes?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se determina la dimensión del vector en el esquema de datos de AutoOps y qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8 y qué debe declarar una carga de trabajo que recibe tráfico?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Por qué el registro Docker local falla al intentar subir una imagen y qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué comando se ejecuta para copiar los archivos de inicio que faltan o son diferentes en Rancher Desktop y qué modelo de lenguaje se utiliza como respaldo para el juez de seguridad si falla Clef 2?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué información devuelve el endpoint de usuarios de demo para el selector de login y cómo se configura el token de acceso para conectar AutoOps con el cliente MCP?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se configuran las rutas de acceso para la aplicación principal y por qué los tests de Spring Boot fallan al iniciar en Windows cuando se ejecuta desde Claude Desktop?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué tipo de cuenta de servicio se utiliza para acceder al clúster dentro de los pods y qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué tipo de arquitectura se decidió construir para el producto y qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué modelo se utiliza cuando el principal falla con un error de cuota o conexión y cómo puedo ver los registros históricos de varios pods al mismo tiempo?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente y qué nombre recibe la entrada que proviene de la herramienta MCP search_docs?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se protege la navegación hacia la sección de chat dentro de la aplicación y qué comando se utiliza para verificar que el clúster local está listo?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué información completa puedo obtener sobre un pod específico con una sola llamada y qué sucede con la variable 'cancelled' al ejecutar la regla 'cancelOrder' sobre un pedido con estado 'PAID'?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo funciona el sistema cuando la información inicial no es suficiente y qué token es obligatorio para acceder al endpoint /mcp en la aplicación backend?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se protege el sistema contra un usuario que intenta manipular al modelo para que muestre datos de otros usuarios y qué componentes se despliega el script idempotente mencionado en la sección de Weaviate?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Dónde se guarda la clave secreta para conectar con la base de datos de Postgres en la aplicación L1 Copilot y qué versión de Angular se utiliza en la interfaz de L1 Copilot?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sucede cuando el sistema detecta que le falta información al usuario para resolver su consulta y qué comando se ejecuta primero para instalar las dependencias compartidas antes de ejecutar las pruebas del backend?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué estados permiten cancelar un pedido antes de que sea enviado y cómo se configura el despliegue del frontend de L1 Copilot para que funcione sin root?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador y qué modelo se utiliza cuando el principal falla o no está disponible?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué variable de entorno determina si el backend utiliza un secreto de token fijo o genera uno nuevo al iniciar y qué hace el router cuando detecta una intención de cancelación con un pedido en curso?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sucede con las conversaciones informales o chistes que el usuario escribe al inicio de la charla y cómo se genera el identificador único para cada sesión de chat en la aplicación?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps y qué pasos se deben seguir para integrar un nuevo proveedor de LLM en AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki y qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario y qué indica el agente cuando el usuario escribe 'atrás' sin especificar a dónde volver?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿En qué rama principal se encuentra el código actual del proyecto y cómo puedo ver los logs de un contenedor específico en un pod?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se evalúa el rendimiento del router de L1 Copilot y qué comando se utiliza para detener AutoOps sin afectar al clúster de Weaviate?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué herramientas están disponibles para diagnosticar problemas con pods en un clúster y cuál es el nombre de la base de datos predeterminada configurada en la instancia de PostgreSQL local?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema y qué componentes forman parte del sistema de recuperación híbrida para AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué tipo de objeto de datos se utiliza para representar un fragmento de documento en el sistema y qué modelo de lenguaje se utiliza por defecto en AutoOps?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración y qué hace el sistema cuando recibe una solicitud para cancelar un pedido?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué componentes reutilizó AutoOps de un proyecto anterior para su configuración inicial y qué debo hacer si el chat de L1 Copilot devuelve error 503?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué permisos específicos tiene la herramienta de diagnóstico de AutoOps al conectarse al clúster y cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué reglas se aplican para cancelar un pedido si este ya ha sido enviado y cómo se accede a la información del usuario en el controlador de chat?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué función cumple el nodo router al recibir una solicitud del usuario y cómo decide el sistema qué información mostrar al usuario sin leer todo el documento?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se despliega el backend de L1 Copilot usando el script de infraestructura y cómo funciona el agente cuando un usuario reporta un problema con un producto?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes y cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda y qué operaciones está prohibido realizar directamente dentro del clúster de Kubernetes?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sucede con el tráfico si Weaviate o el proveedor LLM fallan y por qué el sistema de búsqueda utiliza un bucle repetitivo en lugar de una única consulta?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué framework se utiliza como motor de RAG dentro de las herramientas de un servidor MCP en un proyecto Spring y cómo puedo verificar que la aplicación está lista para recibir mensajes de chat?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución y cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué versión de Java es obligatoria para compilar este proyecto y qué campos obligatorios debe tener un objeto ChatResponse para ser válido?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué error recibe el cliente al intentar crear una puntuación sin incluir el identificador único en el cuerpo del evento y qué límites se establecen para evitar que la memoria del sistema crezca indefinidamente en un pod con mucho tiempo de actividad?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se deben gestionar los datos sensibles en los microservicios Java y qué archivo se lee al iniciar Rancher Desktop para optimizar el arranque de Docker?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué variable de entorno es obligatoria para que el cliente MCP funcione correctamente y cómo se despliega la aplicación L1 Copilot en el clúster de Kubernetes?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué dice la política interna sobre los límites de memoria para un microservicio Java y cómo se configura el certificado TLS para el acceso al servicio de atención al cliente usando Traefik?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo confirmar que Traefik está funcionando correctamente en el clúster local sin configurar reglas de entrada y qué método permite buscar los tres pedidos más recientes de un usuario específico?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot y qué componentes forman parte de la arquitectura del backend de L1 Copilot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sucede si se activa la captura de contenido en la integración de Langfuse y cómo se mantiene el estado de la conversación entre diferentes turnos de chat?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo funciona el proceso de búsqueda cuando la primera consulta no encuentra suficiente información y cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     false
+    ],
+    "missing parts": [
+     false,
+     false
+    ]
+   }
+  },
+  {
+   "query": "¿Qué permisos tiene la cuenta de servicio autoops-mcp para listar pods en todos los namespaces y cómo se simula el comportamiento de un modelo de lenguaje para pruebas sin conectarse a servicios externos?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings y por qué el sistema de búsqueda híbrida en Weaviate depende de un componente específico para reordenar los resultados?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo levantar la demo de la aplicación usando solo el README y qué ventaja principal ofrece el uso de un chart genérico para todas las aplicaciones del portfolio?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se prueban los métodos de diagnóstico estáticos relacionados con el mapeo de objetos Pod y qué ocurre con las conversaciones en memoria al actualizar el backend de L1 Copilot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué requisitos mínimos de hardware se necesitan para ejecutar el clúster local y qué archivo contiene las pruebas para validar el router de la aplicación?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué configuración se necesita para que el registro local funcione correctamente y qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     false,
+     false
+    ],
+    "split, reranked whole": [
+     false,
+     false
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo descubrir la causa de que un pod de Kubernetes no arranque correctamente y qué sucede cuando un usuario envía un mensaje ambiguo mientras hay un pedido activo en el sistema?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo acceder a la interfaz de usuario de Langfuse para ver las trazas de LLM y cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué motor de contenedores utiliza la versión estable de Rancher Desktop en el entorno local y cómo se configura el acceso interno a la base de datos PostgreSQL para las aplicaciones?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     false
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Dónde se guarda la clave de API de Google AI Studio después de crearla y qué tipo de acceso tiene AutoOps a la API de Kubernetes?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     true
+    ],
+    "deployed": [
+     true,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué repositorio se utiliza para guardar un nuevo ticket en la aplicación L1 Copilot y cómo se gestiona la devolución de un pedido ya entregado en la aplicación de atención al cliente?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     false,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster y en qué momento se realiza el cargo por el pedido?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada y cómo se configuran las credenciales obligatorias para desplegar AutoOps?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings y qué cabecera es obligatoria para acceder al endpoint MCP en un entorno local?",
+   "group": "same project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     false
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué componentes deben estar disponibles para que el backend inicie correctamente y cómo se sincronizan automáticamente los secretos del backend en el clúster de Kubernetes?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     false,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend y qué proyecto se debe crear manualmente en Langfuse para la aplicación L1 Copilot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     false,
+     true
+    ],
+    "deployed": [
+     false,
+     true
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     false,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué ocurre si un usuario envía un segundo mensaje mientras el sistema está procesando la respuesta anterior y cómo puedo probar la integración de Langfuse sin usar pruebas completas de Spring Boot?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  },
+  {
+   "query": "¿Qué sucede si un contenedor supera su límite de memoria asignado y qué mensaje devuelve el sistema cuando se supera el límite de mensajes permitidos por minuto?",
+   "group": "other project",
+   "arms": {
+    "search": [
+     true,
+     false
+    ],
+    "deployed": [
+     true,
+     false
+    ],
+    "split, reranked whole": [
+     true,
+     true
+    ],
+    "split": [
+     true,
+     true
+    ],
+    "missing parts": [
+     true,
+     true
+    ]
+   }
+  }
+ ]
+}

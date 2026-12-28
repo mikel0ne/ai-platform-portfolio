@@ -61,9 +61,9 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 - **Hybrid search** (BM25 + vectors) in Weaviate, and **a self-hosted cross-encoder** that orders the first ten results on CPU. If it is
   down or slow, Gemini orders them; if that fails too, the search order stands.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
-  "answered" by covering half of it. When the evidence falls short, one rewritten query with a wider `k`. The iteration
+  "answered" by covering half of it. When a part is missing, that part gets a search of its own; otherwise, one rewritten query with a wider `k`. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
-- **Section auto-merging**: small or repeatedly hit sections are returned whole, the rest as the hit plus its neighbours.
+- **Section auto-merging**: a section is returned whole, or as each hit plus its neighbours when it is too large.
 - **It says "I don't know"**: every answer carries a confidence (`high | medium | low | none`) and its sources. With `none` the chat says the
   documents do not cover it, from code, without calling the model.
 - **Citations written by code**: the model cites a fragment number and
@@ -75,6 +75,7 @@ flowchart LR
     start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
+    grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
 ```
 
@@ -94,7 +95,7 @@ Every search is a Langfuse trace with the CRAG nodes as spans:
 **What to look at**: [`CragGraph.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java) (the subgraph and
 its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java),
 [`ExpandNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/ExpandNode.java),
-[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 013 in
+[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 014 in
 [`adr.md`](autoops/docs/adr.md).
 
 ## 2. L1 Support Copilot
@@ -256,6 +257,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | The safety judge blocked ordinary customers | Two better prompts, each with its own threshold | 3 of 60 blocked, 51 of 60 attacks caught | 1 of 60 blocked, 49 of 60 caught |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
+| In a question that asks two things, one hides the other | Each missing part gets its own search | 3.1 LLM calls per question of that kind, 24 of 31 right | 2.5 calls, 25 right |
 | The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 35 of 35 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
 

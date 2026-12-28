@@ -97,6 +97,9 @@ detail. The numbers match.
   merge relevant chunks into their **section**, never the document, according to that size and to how many hits fell in it.
 - **Consequences.** A full reindex. In exchange: no duplicated text, no bleed between sections, a grader that judges clean text,
   and an expansion that is deterministic and bounded.
+- **Simplified later.** There were three sizes, and a very large section got less context than a medium one. Now a section of up to 8,000
+  characters is returned whole, and a larger one gives each hit with its neighbours. On the saved evidence the expected
+  facts were the same, for 6 to 8 % more text.
 
 ## ADR-012: the reranker votes, and code writes the citations
 
@@ -116,7 +119,9 @@ detail. The numbers match.
 
 ## ADR-013: a self-hosted reranker decides, with Gemini behind it
 
-- **Context.** The vote of `bge-reranker-base` added almost nothing (6 gained, 4 lost), that model is not trained for Spanish, and it depended on
+- **Context.** The first reranker, `ms-marco-MiniLM-L-6-v2`, came with the Weaviate module and was the natural starting point. The answers looked good, and only
+  an evaluation stage by stage showed that it pushed the right section down: it knows English, and these documents are in Spanish. The vote of
+  `bge-reranker-base` that replaced it added almost nothing (6 gained, 4 lost), that model is not trained for Spanish either, and it depended on
   the daily quota of a hosted service.
 - **Decision.**
   1. Horizon small, an open cross-encoder of 141 million parameters whose training languages include Spanish, runs in the cluster on
@@ -131,3 +136,16 @@ detail. The numbers match.
   go from 18 to 24 with none lost (p = .03). On the other 48 measured they stay level (2 gained, 3 lost).
 - **Consequences.** Ordering takes about 2.6 s per search on the laptop (p95 3.8 s), 650 MB of memory and up to four cores while it works. It answers one
   request at a time, so under load some searches are ordered by Gemini and spend its quota.
+
+## ADR-014: a compound question is searched part by part, and only when a part is missing
+
+- **Context.** A question that asks for two things becomes one vector, and the reranker reads it whole: one half hides the other. On 111 compound
+  questions both sections reached the model in 30. The rewrite recovered many of them, one more model call each time.
+- **Decision.** The first retry of a question of several parts gives each missing part its own search and its own reranking (three at most), with no
+  model call. The grader has already named the parts and said which are missing. A second retry rewrites, as before.
+- **Alternatives.** Splitting before the first search needs a model call on every question, most of which are single. Splitting by punctuation or by "and" breaks
+  with the language and with ordinary sentences. Query variants keep both halves in each sentence, so they do not separate them.
+- **Evidence.** With a grader that misses nothing, both sections reach the model in 81 of 111. In the whole loop, over 31 questions, model calls go from
+  3.1 to 2.5 per question, and right answers from 24 to 25 with none lost.
+- **Consequences.** A retry of a compound question costs up to three searches and three rerankings, about 2.6 s each on this laptop, instead of one model call and
+  one reranking. When the grader accepts half an answer as complete, nothing is searched.

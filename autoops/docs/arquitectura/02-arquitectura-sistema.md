@@ -243,9 +243,9 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
   2. **Metadato de jerarquía:** en ingesta se estampa `sectionChars` (tamaño total de la sección) en cada chunk,
      para que el bucle CRAG decida la expansión **sin consultar**.
   3. **Auto-merging de sección en `expand`** (patrón Parent-Document/Auto-Merging, doc 03 §3.2): los fragmentos
-     relevantes se agrupan por `(docId, section)` y, según `sectionChars` y la co-recuperación (≥2 hits), se
+     relevantes se agrupan por `(docId, section)` y, si `sectionChars` no pasa de 8.000, se
      fusionan a la **sección** (no al documento) vía `DocRetriever.fullSection(docId, section)`, uniendo los
-     núcleos sin solape. `documentoCompleto` se retira.
+     núcleos sin solape; de una sección mayor vuelve cada acierto con sus vecinos. `documentoCompleto` se retira.
 - **Consecuencias:** cambio de esquema (campo `sectionChars`) **y** de qué texto se almacena (núcleo, no ventana)
   → **reindexar desde cero** (mismo procedimiento que ADR-010). A cambio: sin duplicación de texto, sin bleed
   entre secciones, `grade` juzga el núcleo limpio, y la expansión es determinista y acotada a la sección.

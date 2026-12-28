@@ -1,0 +1,893 @@
+{
+  "date" : "2026-12-28",
+  "set" : "compound",
+  "arm" : "compound-after",
+  "model" : "gemini-3.1-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_multiquery.txt" : "f44d485d1a35",
+    "crag_grade.txt" : "c5ca9085feee",
+    "crag_rewrite.txt" : "3252a33dee7f",
+    "chat_answer.txt" : "056b10fc3c47"
+  },
+  "cases" : [ {
+    "query" : "¿Qué proveedor de modelos usa AutoOps por defecto y qué campos trae la respuesta de POST /search?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Credenciales del proveedor LLM", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)", "autoops/frontend/README.md · AutoOps search chat (frontend) > Contract", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > POST `/search`" ],
+    "answer" : "El proveedor de modelos por defecto de AutoOps es Google AI Studio (Gemini, capa gratuita) ([autoops/docs/infraestructura/01-prerrequisitos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/01-prerrequisitos.md#credenciales-del-proveedor-llm), [autoops/docs/arquitectura/06-abstraccion-llm.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/06-abstraccion-llm.md#06--abstracción-de-embeddings-y-llm-interno)).\n\nLa respuesta del endpoint `POST /search` contiene los siguientes campos ([autoops/frontend/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/frontend/README.md#contract), [autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#post-search)):\n*   `answer`: El texto redactado con la respuesta.\n*   `citations`: Una lista de objetos que incluyen `source`, `title`, `section`, `url`, `origin`, `score`, `docId`, `sectionChars` y `order`.\n*   `confidence`: Un valor que indica el nivel de confianza (`high`, `medium`, `low` o `none`).",
+    "latencyMs" : 40189,
+    "calls" : [ {
+      "in" : 1829,
+      "role" : "grade",
+      "ms" : 3292,
+      "out" : 212,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué proveedor de modelos usa AutoOps por defecto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué campos trae la respuesta de POST /search?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2326,
+      "role" : "grade",
+      "ms" : 6044,
+      "out" : 286,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué proveedor de modelos usa AutoOps por defecto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué campos trae la respuesta de POST /search?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1525,
+      "role" : "answer",
+      "ms" : 1584,
+      "out" : 127
+    } ]
+  }, {
+    "query" : "¿Con qué chart de Helm se despliegan los servicios de AutoOps y qué permisos tiene su ServiceAccount en el clúster?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 3. RBAC de AutoOps (lectura del clúster)", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 3. Decisiones de diseño" ],
+    "answer" : "Los servicios de AutoOps se despliegan utilizando el chart genérico `infra/charts/generic-app` ([autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos)).\n\nRespecto al `ServiceAccount` utilizado por el backend (`autoops-mcp`), este cuenta con permisos **estrictamente de lectura** sobre el clúster ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#3-rbac-de-autoops-lectura-del-clúster)). Sus capacidades específicas, definidas mediante un `ClusterRole`, incluyen:\n\n*   **Pods, logs y eventos**: `get` y `list` ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#3-rbac-de-autoops-lectura-del-clúster)).\n*   **Deployments, StatefulSets y DaemonSets**: `get` y `list` ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#3-rbac-de-autoops-lectura-del-clúster)).\n\nEl `ServiceAccount` no tiene permisos para modificar el clúster ni para leer `Secrets` ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#3-rbac-de-autoops-lectura-del-clúster)). El frontend no utiliza un `ServiceAccount` propio ([autoops/docs/infraestructura/05-despliegue-servicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#3-decisiones-de-diseño)).",
+    "latencyMs" : 20370,
+    "calls" : [ {
+      "in" : 2286,
+      "role" : "grade",
+      "ms" : 861,
+      "out" : 217,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Con qué chart de Helm se despliegan los servicios de AutoOps?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué permisos tiene su ServiceAccount en el clúster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2348,
+      "role" : "answer",
+      "ms" : 7006,
+      "out" : 157
+    } ]
+  }, {
+    "query" : "¿Con qué cliente consulta AutoOps la API de Kubernetes? ¿Y en qué ruta queda publicado el endpoint MCP?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 4. Registrar AutoOps en el cliente MCP", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 2. Implementación de una tool (Spring AI)", "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)", "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F4 — Despliegue en Kubernetes + integración con el cliente", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-008 — Transporte MCP Streamable HTTP", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)", "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 3. RBAC de AutoOps (lectura del clúster)" ],
+    "answer" : "AutoOps consulta la API de Kubernetes mediante el cliente **fabric8** (read-only) ([autoops/docs/arquitectura/03-tools-mcp.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/03-tools-mcp.md#2-implementación-de-una-tool-spring-ai), [autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#adr-008--transporte-mcp-streamable-http)).\n\nEl endpoint MCP se publica en la ruta `/mcp` ([autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#06--ingress-y-acceso-traefik), [autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#adr-008--transporte-mcp-streamable-http)).",
+    "latencyMs" : 48718,
+    "calls" : [ {
+      "in" : 2232,
+      "role" : "grade",
+      "ms" : 798,
+      "out" : 210,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Con qué cliente consulta AutoOps la API de Kubernetes?\",\n      \"coverage\": \"PARTIAL\"\n    },\n    {\n      \"part\": \"¿En qué ruta queda publicado el endpoint MCP?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3128,
+      "role" : "grade",
+      "ms" : 973,
+      "out" : 286,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Con qué cliente consulta AutoOps la API de Kubernetes?\",\n      \"coverage\": \"PARTIAL\"\n    },\n    {\n      \"part\": \"¿En qué ruta queda publicado el endpoint MCP?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 172,
+      "role" : "rewrite",
+      "ms" : 2278,
+      "out" : 42,
+      "output" : "¿Qué cliente o librería utiliza el servicio AutoOps para interactuar con el API server de Kubernetes y cuál es la ruta o path específico donde se expone el endpoint del protocolo MCP para la integración de servicios?"
+    }, {
+      "in" : 3964,
+      "role" : "grade",
+      "ms" : 1346,
+      "out" : 363,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 9,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 10,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 11,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Con qué cliente consulta AutoOps la API de Kubernetes?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿En qué ruta queda publicado el endpoint MCP?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3549,
+      "role" : "answer",
+      "ms" : 716,
+      "out" : 42
+    } ]
+  }, {
+    "query" : "¿Qué fichero define el namespace de AutoOps y qué tengo que añadir al hosts para abrirlo en el navegador?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 4,
+    "evidenceRank" : 4,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Resolución de nombres local", "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 3. Resolución del host", "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 1. Namespace", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)" ],
+    "answer" : "El fichero que define el namespace de AutoOps es `infra/namespace-autoops.yaml` ([autoops/docs/infraestructura/02-topologia-kubernetes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#1-namespace)).\n\nPara abrirlo en el navegador, debes añadir `127.0.0.1 autoops.local` al fichero `hosts` de tu sistema ([autoops/docs/infraestructura/01-prerrequisitos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/01-prerrequisitos.md#resolución-de-nombres-local)). En Windows, puedes realizar esta acción ejecutando como administrador el script `infra\\scripts\\add-host.ps1 -Hostname autoops.local` ([autoops/docs/infraestructura/01-prerrequisitos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/01-prerrequisitos.md#resolución-de-nombres-local), [autoops/docs/infraestructura/06-ingress-acceso.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/06-ingress-acceso.md#3-resolución-del-host)).",
+    "latencyMs" : 17321,
+    "calls" : [ {
+      "in" : 1716,
+      "role" : "grade",
+      "ms" : 6009,
+      "out" : 210,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué fichero define el namespace de AutoOps?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué tengo que añadir al hosts para abrirlo en el navegador?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1344,
+      "role" : "answer",
+      "ms" : 858,
+      "out" : 95
+    } ]
+  }, {
+    "query" : "¿Qué devuelve el login de la demo del copiloto y en qué estado se crea un ticket nuevo?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/README.md · L1 Support Copilot > API", "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Decisiones", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 4. Soporte técnico / incidencias — escalado (`SUPPORT`)", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`" ],
+    "answer" : "El login de la demo del copiloto devuelve un objeto con el token (`{ token }`) ([l1-copilot/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/README.md#api)).\n\nRespecto a la creación de un ticket, el proceso se realiza cuando hay material suficiente tras recopilar la información necesaria (pedido y descripción del problema); en ese momento se llama a `createTicket` y el ticket se marca como `resolved=true` ([l1-copilot/docs/arquitectura/01-vision-y-alcance.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/01-vision-y-alcance.md#4-soporte-técnico--incidencias--escalado-support), [l1-copilot/docs/arquitectura/04-grafo-langgraph.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/04-grafo-langgraph.md#tracking-cancel_check-cancel_exec-return_check-return_exec-support)).",
+    "latencyMs" : 50296,
+    "calls" : [ {
+      "in" : 1943,
+      "role" : "grade",
+      "ms" : 1586,
+      "out" : 213,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué devuelve el login de la demo del copiloto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿En qué estado se crea un ticket nuevo?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2607,
+      "role" : "grade",
+      "ms" : 33743,
+      "out" : 287,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué devuelve el login de la demo del copiloto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿En qué estado se crea un ticket nuevo?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1770,
+      "role" : "answer",
+      "ms" : 624,
+      "out" : 79
+    } ]
+  }, {
+    "query" : "¿Por qué se usa H2 en desarrollo y dónde se guarda la clave real de Gemini?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 3,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Requisitos no funcionales del prototipo", "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Backend local (Spring Boot) usando las mismas variables", "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-5: H2 en dev, PostgreSQL en despliegue", "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Configuración por perfiles" ],
+    "answer" : "Se utiliza H2 en desarrollo para permitir el arranque del sistema sin dependencias instaladas ([l1-copilot/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/02-arquitectura-sistema.md#adr-5-h2-en-dev-postgresql-en-despliegue)).\n\nRespecto a la clave de Gemini, la documentación indica que nunca deben guardarse valores reales en el repositorio ([l1-copilot/docs/arquitectura/07-organizacion-codigo.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/07-organizacion-codigo.md#configuración-por-perfiles)). En el entorno de desarrollo, la `GEMINI_API_KEY` se inyecta a través de variables de entorno (usando el plugin EnvFile, variables en la configuración de ejecución o mediante la shell) ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#backend-local-spring-boot-usando-las-mismas-variables)), mientras que en Kubernetes se gestiona a través de un `Secret` ([l1-copilot/docs/arquitectura/07-organizacion-codigo.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/07-organizacion-codigo.md#configuración-por-perfiles)).",
+    "latencyMs" : 45187,
+    "calls" : [ {
+      "in" : 2050,
+      "role" : "grade",
+      "ms" : 33515,
+      "out" : 208,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Por qué se usa H2 en desarrollo?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿dónde se guarda la clave real de Gemini?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1535,
+      "role" : "answer",
+      "ms" : 797,
+      "out" : 109
+    } ]
+  }, {
+    "query" : "¿Cuántas conversaciones guarda en memoria el copiloto y qué API de LangGraph4j se usa para definir los nodos?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Compilación, checkpointer y memoria conversacional", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos" ],
+    "answer" : "El copiloto guarda un máximo de 1000 conversaciones en memoria, con un límite de 10 checkpoints por conversación ([l1-copilot/docs/arquitectura/04-grafo-langgraph.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/04-grafo-langgraph.md#compilación-checkpointer-y-memoria-conversacional)). Para definir los nodos, se utiliza estrictamente la API de LangGraph4j (`org.bsc.langgraph4j`), específicamente `node_async` ([l1-copilot/docs/arquitectura/04-grafo-langgraph.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/04-grafo-langgraph.md#04--el-grafo-langgraph4j)).",
+    "latencyMs" : 8423,
+    "calls" : [ {
+      "in" : 1730,
+      "role" : "grade",
+      "ms" : 741,
+      "out" : 214,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuántas conversaciones guarda en memoria el copiloto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué API de LangGraph4j se usa para definir los nodos?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 995,
+      "role" : "answer",
+      "ms" : 503,
+      "out" : 64
+    } ]
+  }, {
+    "query" : "Necesito ver los logs del backend del copiloto y también restaurar un backup de su base de datos, ¿qué comandos uso?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 5,
+    "evidenceRank" : 5,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Backup y restauración de la BD del proyecto", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > Mantenimiento", "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Observabilidad", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 4. Verificación", "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > Comandos de supervivencia (referencia rápida)" ],
+    "answer" : "Para ver los logs del backend del copiloto y restaurar la base de datos, utiliza los siguientes comandos:\n\n**Logs del backend:**\nPara ver los logs en vivo del despliegue del backend:\n`kubectl logs -f deploy/l1-copilot-backend -n l1-copilot` ([l1-copilot/docs/infraestructura/08-operacion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/08-operacion.md#observabilidad), [l1-copilot/docs/infraestructura/02-cluster-local.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/02-cluster-local.md#comandos-de-supervivencia-referencia-rápida))\n\n**Restauración de la base de datos:**\nPara restaurar el backup de la base de datos `l1_copilot`, utiliza:\n`cat backup.sql | kubectl exec -i -n infra deploy/postgres -- psql -U appuser -d l1_copilot` ([l1-copilot/docs/infraestructura/08-operacion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/08-operacion.md#backup-y-restauración-de-la-bd-del-proyecto), [l1-copilot/docs/infraestructura/03-infra-compartida.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#mantenimiento))",
+    "latencyMs" : 13291,
+    "calls" : [ {
+      "in" : 1767,
+      "role" : "grade",
+      "ms" : 1902,
+      "out" : 208,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"ver los logs del backend del copiloto\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"restaurar un backup de su base de datos\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1394,
+      "role" : "answer",
+      "ms" : 599,
+      "out" : 138
+    } ]
+  }, {
+    "query" : "¿Para qué se instaló Wiki.js y qué cabecera extra hay que mandar al enviar trazas a Langfuse?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Endpoints para las aplicaciones", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 7. Wiki.js (wiki self-hosted, fuente RAG adicional)", "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 2. OTLP endpoint and attributes" ],
+    "answer" : "Wiki.js se instaló para sustituir al stub `ConfluenceSource` del backend de AutoOps, permitiendo que el RAG ingeste páginas de Wiki.js a través de su API GraphQL (`WikiJsSource`), además del repositorio Git ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#7-wikijs-wiki-self-hosted-fuente-rag-adicional)).\n\nAl enviar trazas a Langfuse, es necesario incluir la cabecera extra `x-langfuse-ingestion-version: 4`; de lo contrario, los datos pueden tardar hasta 10 minutos en aparecer ([infra/LANGFUSE-INTEGRATION.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/LANGFUSE-INTEGRATION.md#2-otlp-endpoint-and-attributes)).",
+    "latencyMs" : 27012,
+    "calls" : [ {
+      "in" : 2861,
+      "role" : "grade",
+      "ms" : 900,
+      "out" : 215,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Para qué se instaló Wiki.js?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué cabecera extra hay que mandar al enviar trazas a Langfuse?\",\n      \"coverage\": \"PARTIAL\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3413,
+      "role" : "grade",
+      "ms" : 1817,
+      "out" : 293,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Para qué se instaló Wiki.js?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué cabecera extra hay que mandar al enviar trazas a Langfuse?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1358,
+      "role" : "answer",
+      "ms" : 2960,
+      "out" : 103
+    } ]
+  }, {
+    "query" : "¿Cuál es la cadena JDBC para conectarse a Postgres desde dentro del clúster, y cuántos días guarda Loki los logs?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 3,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 6. Observabilidad — logs (Loki + Promtail + Grafana)", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Cadenas de conexión" ],
+    "answer" : "La cadena JDBC para conectarse a Postgres desde dentro del clúster es `jdbc:postgresql://postgres.infra.svc.cluster.local:5432/appdb` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#cadenas-de-conexión)). Por otro lado, Loki guarda los logs durante 7 días en el entorno local ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#6-observabilidad--logs-loki--promtail--grafana)).",
+    "latencyMs" : 13738,
+    "calls" : [ {
+      "in" : 2339,
+      "role" : "grade",
+      "ms" : 865,
+      "out" : 215,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuál es la cadena JDBC para conectarse a Postgres desde dentro del clúster?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Cuántos días guarda Loki los logs?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1487,
+      "role" : "answer",
+      "ms" : 429,
+      "out" : 60
+    } ]
+  }, {
+    "query" : "¿Qué tamaño tiene el volumen de Postgres? ¿Cómo creo el proyecto de l1-copilot en Langfuse?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Proyectos: uno sembrado, otro manual", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine)", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido" ],
+    "answer" : "El volumen de persistencia de PostgreSQL (`postgres-pvc`) tiene un tamaño de 1 Gi ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#3-postgresql-16-alpine), [l1-copilot/docs/infraestructura/03-infra-compartida.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#2-postgresql-compartido)).\n\nPara crear el proyecto `l1-copilot` en Langfuse, sigue estos pasos:\n\n1. Accede a `http://langfuse.local` utilizando las credenciales `admin@langfuse.local` y `LANGFUSE_ADMIN_PASSWORD` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#proyectos-uno-sembrado-otro-manual)).\n2. Dentro de la organización `Portfolio`, selecciona **New project** y asígnale el nombre `l1-copilot` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#proyectos-uno-sembrado-otro-manual)).\n3. Ve a los ajustes del proyecto, entra en **API Keys** y selecciona **Create new API key** ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#proyectos-uno-sembrado-otro-manual)).\n4. Añade las claves generadas (`LANGFUSE_L1COPILOT_PUBLIC_KEY` y `LANGFUSE_L1COPILOT_SECRET_KEY`) al archivo `infra/.env.local` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#proyectos-uno-sembrado-otro-manual)).",
+    "latencyMs" : 68139,
+    "calls" : [ {
+      "in" : 2950,
+      "role" : "grade",
+      "ms" : 809,
+      "out" : 216,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué tamaño tiene el volumen de Postgres?\",\n      \"coverage\": \"NOT_COVERED\"\n    },\n    {\n      \"part\": \"¿Cómo creo el proyecto de l1-copilot en Langfuse?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3582,
+      "role" : "grade",
+      "ms" : 43363,
+      "out" : 290,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué tamaño tiene el volumen de Postgres?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Cómo creo el proyecto de l1-copilot en Langfuse?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1277,
+      "role" : "answer",
+      "ms" : 4237,
+      "out" : 194
+    } ]
+  }, {
+    "query" : "¿Qué endpoint usa la liveness y en qué formato hay que escribir los logs?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Liveness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Logging" ],
+    "answer" : "El endpoint recomendado para la liveness probe es `GET /actuator/health/liveness` ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#liveness-probe)). Los logs deben escribirse a `stdout/stderr` en formato JSON estructurado, con un objeto por línea ([autoops/corpus/observabilidad-logging.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/observabilidad-logging.md#logging)).",
+    "latencyMs" : 7927,
+    "calls" : [ {
+      "in" : 1380,
+      "role" : "grade",
+      "ms" : 1086,
+      "out" : 206,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué endpoint usa la liveness?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿en qué formato hay que escribir los logs?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 703,
+      "role" : "answer",
+      "ms" : 824,
+      "out" : 48
+    } ]
+  }, {
+    "query" : "Un pod se reinicia con OOMKilled, ¿qué hago? Y de paso, ¿cómo se configura el apagado ordenado?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Síntomas y diagnóstico", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Correlación en un incidente" ],
+    "answer" : "Para los reinicios con **OOMKilled**, debes subir el `limits.memory` o revisar si existen fugas de memoria o un heap mal dimensionado ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#síntomas-y-diagnóstico)). Si el contenedor es una aplicación Java, recuerda que `requests.memory` debe ser igual a `limits.memory` y el heap debe dimensionarse con `-XX:MaxRAMPercentage=75.0` ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#requests-y-limits-de-memoria)). Además, puedes consultar los logs del arranque anterior (`previous`) para investigar el motivo del crash ([autoops/corpus/observabilidad-logging.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/observabilidad-logging.md#correlación-en-un-incidente)).\n\nPara configurar el apagado ordenado, debes establecer `server.shutdown=graceful` para drenar las peticiones en vuelo antes de terminar, además de declarar un `preStop` y un `terminationGracePeriodSeconds` acorde ([autoops/corpus/estandar-microservicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#salud-y-ciclo-de-vida)).",
+    "latencyMs" : 7363,
+    "calls" : [ {
+      "in" : 1319,
+      "role" : "grade",
+      "ms" : 703,
+      "out" : 213,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"AMBIGUOUS\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"Un pod se reinicia con OOMKilled, ¿qué hago?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿cómo se configura el apagado ordenado?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 746,
+      "role" : "answer",
+      "ms" : 944,
+      "out" : 154
+    } ]
+  }, {
+    "query" : "¿Cuánta memoria pide un worker de procesamiento y en qué formato devolvemos los errores de una API?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Contrato de API", "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Manejo de errores (RFC 7807)" ],
+    "answer" : "Un worker de procesamiento pide `requests` de 1Gi de memoria ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio)). Los errores de una API deben devolverse en formato `problem+json` (RFC 7807) ([autoops/corpus/estandar-microservicios.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#contrato-de-api)).",
+    "latencyMs" : 5843,
+    "calls" : [ {
+      "in" : 1539,
+      "role" : "grade",
+      "ms" : 821,
+      "out" : 211,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuánta memoria pide un worker de procesamiento?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿En qué formato devolvemos los errores de una API?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 903,
+      "role" : "answer",
+      "ms" : 483,
+      "out" : 43
+    } ]
+  }, {
+    "query" : "¿Cuánto cuesta el envío express y en cuánto tiempo me devuelven el dinero si devuelvo algo?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "El envío express tiene un coste de 6,95€ si el importe de la compra es inferior a 39€ ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega)).\n\nRespecto a las devoluciones, el reembolso se emite al método de pago original en un plazo de 5-7 días laborables desde que el paquete se recibe en el almacén, pudiendo tardar 2-3 días adicionales en reflejarse en tu banco según la entidad ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos)).",
+    "latencyMs" : 7689,
+    "calls" : [ {
+      "in" : 1734,
+      "role" : "grade",
+      "ms" : 932,
+      "out" : 212,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuánto cuesta el envío express?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿en cuánto tiempo me devuelven el dinero si devuelvo algo?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 934,
+      "role" : "answer",
+      "ms" : 566,
+      "out" : 92
+    } ]
+  }, {
+    "query" : "¿Atendéis los sábados y cuánto dura la garantía de un producto?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "answer" : "Sí, el equipo de soporte atiende los sábados de 10:00 a 14:00 (hora peninsular española) ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#atención-al-cliente)). Respecto a la garantía, todos los productos cuentan con una garantía legal de 3 años desde la fecha de entrega para defectos de fabricación ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#garantía-y-productos-defectuosos)).",
+    "latencyMs" : 12776,
+    "calls" : [ {
+      "in" : 1798,
+      "role" : "grade",
+      "ms" : 9694,
+      "out" : 207,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Atendéis los sábados?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿cuánto dura la garantía de un producto?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 600,
+      "role" : "answer",
+      "ms" : 1450,
+      "out" : 64
+    } ]
+  }, {
+    "query" : "¿Se pueden juntar dos cupones y qué motor de contenedores hay que elegir en Rancher Desktop?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 5,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > Nota: motor containerd en vez de moby", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Cómo lo usa Docker (host) y k3s (cluster)", "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 1. Instalar Rancher Desktop", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 1. Rancher Desktop", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Promociones y cupones" ],
+    "answer" : "Sobre los cupones, la documentación interna de la Tienda Online indica que no son acumulables entre sí, salvo que la promoción lo indique expresamente ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#promociones-y-cupones)).\n\nRespecto al motor de contenedores en Rancher Desktop, la documentación del proyecto `l1-copilot` recomienda elegir `dockerd (moby)` ([l1-copilot/docs/infraestructura/02-cluster-local.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/02-cluster-local.md#1-instalar-rancher-desktop)). Si, por el contrario, prefieres utilizar `containerd`, los builds deben realizarse con `nerdctl --namespace k8s.io build ...` ([l1-copilot/docs/infraestructura/02-cluster-local.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/02-cluster-local.md#nota-motor-containerd-en-vez-de-moby)).",
+    "latencyMs" : 12255,
+    "calls" : [ {
+      "in" : 1998,
+      "role" : "grade",
+      "ms" : 2262,
+      "out" : 213,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Se pueden juntar dos cupones?\",\n      \"coverage\": \"NOT_COVERED\"\n    },\n    {\n      \"part\": \"¿qué motor de contenedores hay que elegir en Rancher Desktop?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3125,
+      "role" : "grade",
+      "ms" : 819,
+      "out" : 288,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Se pueden juntar dos cupones?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué motor de contenedores hay que elegir en Rancher Desktop?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1631,
+      "role" : "answer",
+      "ms" : 1229,
+      "out" : 106
+    } ]
+  }, {
+    "query" : "¿En qué estados le cede el turno al usuario el grafo del copiloto, y hasta cuándo se puede cancelar un pedido?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Estados de un turno de conversación", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 2. Cancelación / modificación — transaccional (`CANCEL`)", "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`" ],
+    "answer" : "El grafo del copiloto cede el control al usuario en los estados `Clarifying` y `Confirming`, donde el estado queda checkpointeado hasta que el usuario retoma el turno en la siguiente interacción ([l1-copilot/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/02-arquitectura-sistema.md#estados-de-un-turno-de-conversación)).\n\nRespecto a la cancelación, un pedido solo puede cancelarse si se encuentra en estado `CREATED` o `PAID` (`isCancellable()`). Si el pedido ya ha sido enviado (`SHIPPED`), la solicitud es rechazada, y si ya ha sido entregado (`DELIVERED`), el agente reconduce el proceso hacia una devolución ([l1-copilot/docs/arquitectura/01-vision-y-alcance.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/01-vision-y-alcance.md#2-cancelación--modificación--transaccional-cancel), [l1-copilot/docs/arquitectura/05-tools-java.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/05-tools-java.md#orderservice)).",
+    "latencyMs" : 7826,
+    "calls" : [ {
+      "in" : 2118,
+      "role" : "grade",
+      "ms" : 887,
+      "out" : 214,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿En qué estados le cede el turno al usuario el grafo del copiloto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Hasta cuándo se puede cancelar un pedido?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1734,
+      "role" : "answer",
+      "ms" : 3863,
+      "out" : 123
+    } ]
+  }, {
+    "query" : "El seguimiento de mi pedido lleva dos días sin moverse, ¿qué hago? ¿Y cómo vuelvo a la versión anterior del backend del copiloto?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > Ciclo de actualización", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar", "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Actualizar componentes > Rollback con Helm" ],
+    "answer" : "Si el seguimiento de tu pedido no se actualiza durante más de 48 horas, puede tratarse de un retraso en el transportista; se recomienda esperar un día laborable más antes de contactar, ya que la información puede tardar en sincronizarse ([l1-copilot/backend/src/main/resources/faq.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#seguimiento-del-pedido)).\n\nPara volver a la versión anterior del backend del copiloto, debes ejecutar los siguientes comandos:\n\n1. Consultar el historial de versiones: `helm history l1-copilot-backend -n l1-copilot` ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#ciclo-de-actualización), [l1-copilot/docs/infraestructura/08-operacion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/08-operacion.md#rollback-con-helm)).\n2. Realizar el rollback indicando la revisión deseada: `helm rollback l1-copilot-backend <revision> -n l1-copilot` ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#ciclo-de-actualización), [l1-copilot/docs/infraestructura/08-operacion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/08-operacion.md#rollback-con-helm)).\n3. Verificar el estado: `helm status l1-copilot-backend -n l1-copilot` ([l1-copilot/docs/infraestructura/08-operacion.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/08-operacion.md#rollback-con-helm)).\n\nTen en cuenta que, debido a la estrategia `Recreate`, este proceso implica un corte de 30-60 segundos y la pérdida de las conversaciones en memoria ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#ciclo-de-actualización)).",
+    "latencyMs" : 100978,
+    "calls" : [ {
+      "in" : 2239,
+      "role" : "grade",
+      "ms" : 88577,
+      "out" : 222,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"El seguimiento de mi pedido lleva dos días sin moverse, ¿qué hago?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Cómo vuelvo a la versión anterior del backend del copiloto?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2233,
+      "role" : "grade",
+      "ms" : 905,
+      "out" : 295,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"El seguimiento de mi pedido lleva dos días sin moverse, ¿qué hago?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Cómo vuelvo a la versión anterior del backend del copiloto?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1397,
+      "role" : "answer",
+      "ms" : 3489,
+      "out" : 214
+    } ]
+  }, {
+    "query" : "¿Qué base de datos usa el perfil local del copiloto y con qué API de Loki habla AutoOps?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Servicio de observabilidad (Loki)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 2. Diagrama de componentes", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-009 — Logs agregados vía Loki (`query_logs`), complemento de `pod_logs`" ],
+    "answer" : "La documentación interna no cubre el uso de una base de datos para el perfil local del copiloto; de hecho, se especifica que no hay base de datos relacional de historial en el diseño actual ([autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#1-componentes-y-responsabilidades)).\n\nRespecto a Loki, AutoOps habla con la API `query_range` mediante el componente `LokiGateway` (`io.github.mikel0ne.autoops.observability`), utilizando HTTP plano a través de `RestClient` de Spring ([autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#servicio-de-observabilidad-loki), [autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#adr-009--logs-agregados-vía-loki-query_logs-complemento-de-pod_logs)).",
+    "latencyMs" : 18864,
+    "calls" : [ {
+      "in" : 2011,
+      "role" : "grade",
+      "ms" : 917,
+      "out" : 214,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"Qué base de datos usa el perfil local del copiloto\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"Con qué API de Loki habla AutoOps\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2775,
+      "role" : "grade",
+      "ms" : 8908,
+      "out" : 288,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué base de datos usa el perfil local del copiloto?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿con qué API de Loki habla AutoOps?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1347,
+      "role" : "answer",
+      "ms" : 669,
+      "out" : 100
+    } ]
+  }, {
+    "query" : "¿Quién califica los fragmentos en el RAG de AutoOps y qué parte del copiloto tiene la clave de la API de Gemini?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)", "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Credenciales del proveedor LLM", "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > Glosario rápido" ],
+    "answer" : "En el RAG de AutoOps, la calificación de los fragmentos la realiza el **LLM interno** del servidor, específicamente a través del bucle CRAG (Corrective RAG) utilizando la interfaz `ChatModel` ([autoops/docs/arquitectura/06-abstraccion-llm.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/06-abstraccion-llm.md#1-dónde-usa-autoops-un-modelo-y-dónde-no)).\n\nRespecto a la clave de la API de Gemini, esta se guarda en el archivo `infra/.env.local` (el cual está ignorado por git) y se sincroniza como un Secret de Kubernetes mediante el script `deploy.sh` ([autoops/docs/infraestructura/01-prerrequisitos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/01-prerrequisitos.md#credenciales-del-proveedor-llm)).",
+    "latencyMs" : 4372,
+    "calls" : [ {
+      "in" : 1857,
+      "role" : "grade",
+      "ms" : 1150,
+      "out" : 218,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Quién califica los fragmentos en el RAG de AutoOps?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué parte del copiloto tiene la clave de la API de Gemini?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1305,
+      "role" : "answer",
+      "ms" : 760,
+      "out" : 103
+    } ]
+  }, {
+    "query" : "¿Por qué el registry y Postgres se instalan con scripts en vez de con Helm, y qué hace el nodo topK del bucle correctivo?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-2: Infra compartida por scripts; aplicaciones por Helm", "l1-copilot/docs/infraestructura/README.md · Infraestructura — L1 Support Copilot", "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Objetivo", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)" ],
+    "answer" : "El registry y PostgreSQL se instalan con scripts porque son piezas que se despliegan una única vez por clúster y operan al margen de cualquier aplicación; el uso de scripts resulta más directo que un chart de Helm y permite un control detallado sobre la versión, el NodePort y los recursos ([l1-copilot/docs/infraestructura/01-vision-general.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/01-vision-general.md#d-2-infra-compartida-por-scripts-aplicaciones-por-helm)).\n\nPor su parte, el nodo `topK` del bucle correctivo recorta los resultados a `k` tras la fusión de candidatos y guarda dicho conjunto como `rawCandidates`. Dado que el reranking ocurre internamente durante la consulta de Weaviate, este nodo no realiza el reordenamiento, sino que se limita a realizar el recorte ([autoops/docs/arquitectura/03-tools-mcp.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/03-tools-mcp.md#3-el-núcleo-rag-correctivo-crag-con-langgraph4j), [autoops/docs/arquitectura/03-tools-mcp.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/03-tools-mcp.md#32-los-nodos-resumen)).",
+    "latencyMs" : 47083,
+    "calls" : [ {
+      "in" : 2155,
+      "role" : "grade",
+      "ms" : 940,
+      "out" : 221,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Por qué el registry y Postgres se instalan con scripts en vez de con Helm?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué hace el nodo topK del bucle correctivo?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3724,
+      "role" : "grade",
+      "ms" : 2095,
+      "out" : 295,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Por qué el registry y Postgres se instalan con scripts en vez de con Helm?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué hace el nodo topK del bucle correctivo?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2861,
+      "role" : "answer",
+      "ms" : 34107,
+      "out" : 140
+    } ]
+  }, {
+    "query" : "¿Qué datos devuelve AutoOps al diagnosticar un pod y qué modelo redacta la charla informal en el copiloto?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : false,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)", "README.md · AI Platform Portfolio > 3. AutoOps MCP server", "autoops/README.md · AutoOps MCP > The problem", "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución", "autoops/README.md · AutoOps MCP", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 7. Charla informal (`CHATTY`)", "l1-copilot/README.md · L1 Support Copilot > Design decisions" ],
+    "answer" : "Al diagnosticar un pod, AutoOps devuelve un dossier estructurado que contiene la fase, las condiciones, los eventos recientes, el número de reinicios y la cola de logs ([autoops/docs/arquitectura/01-vision-alcance.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/01-vision-alcance.md#flujo-de-usuario-cu-1-el-caso-central), [README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/README.md#3-autoops-mcp-server)).\n\nRespecto a la segunda parte de tu pregunta, la documentación interna de AutoOps no cubre qué modelo redacta la charla informal. Esta información se encuentra en la documentación del proyecto `l1-copilot`, el cual utiliza un modelo con una temperatura de 0.7 para la charla informal (`CHATTY`) ([l1-copilot/docs/arquitectura/01-vision-y-alcance.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/01-vision-y-alcance.md#7-charla-informal-chatty), [l1-copilot/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/README.md#design-decisions)).",
+    "latencyMs" : 45809,
+    "calls" : [ {
+      "in" : 1892,
+      "role" : "grade",
+      "ms" : 1171,
+      "out" : 215,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué datos devuelve AutoOps al diagnosticar un pod?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué modelo redacta la charla informal en el copiloto?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3260,
+      "role" : "grade",
+      "ms" : 2607,
+      "out" : 292,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué datos devuelve AutoOps al diagnosticar un pod?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué modelo redacta la charla informal en el copiloto?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 175,
+      "role" : "rewrite",
+      "ms" : 405,
+      "out" : 32,
+      "output" : "¿Qué modelo de lenguaje o arquitectura de IA utiliza el copiloto de AutoOps para generar respuestas en lenguaje natural y tono conversacional durante el diagnóstico de pods?"
+    }, {
+      "in" : 3606,
+      "role" : "grade",
+      "ms" : 1051,
+      "out" : 369,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 9,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 10,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 11,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué datos devuelve AutoOps al diagnosticar un pod?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué modelo redacta la charla informal en el copiloto?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2127,
+      "role" : "answer",
+      "ms" : 33385,
+      "out" : 109
+    } ]
+  }, {
+    "query" : "¿En qué namespace corre Traefik y qué versión del BOM de OpenTelemetry se importa?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 3. Dependencies", "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik" ],
+    "answer" : "Traefik corre en el namespace `kube-system` ([l1-copilot/docs/infraestructura/02-cluster-local.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/02-cluster-local.md#2-verificar-traefik)). La versión del BOM de OpenTelemetry que se importa es `1.68.0` ([infra/LANGFUSE-INTEGRATION.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/LANGFUSE-INTEGRATION.md#3-dependencies)).",
+    "latencyMs" : 56880,
+    "calls" : [ {
+      "in" : 1290,
+      "role" : "grade",
+      "ms" : 48250,
+      "out" : 212,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿En qué namespace corre Traefik?\",\n      \"coverage\": \"NOT_COVERED\"\n    },\n    {\n      \"part\": \"¿Qué versión del BOM de OpenTelemetry se importa?\",\n      \"coverage\": \"PARTIAL\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3000,
+      "role" : "grade",
+      "ms" : 1304,
+      "out" : 287,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿En qué namespace corre Traefik?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿qué versión del BOM de OpenTelemetry se importa?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 657,
+      "role" : "answer",
+      "ms" : 872,
+      "out" : 37
+    } ]
+  }, {
+    "query" : "¿Cuánto ocupan en disco todas las imágenes de los stacks? ¿Qué usuario ejecuta la imagen del backend del copiloto?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Docker: caché de build e imágenes", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 1. Imagen" ],
+    "answer" : "Todas las imágenes de los stacks ocupan 27,9 GB ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#docker-caché-de-build-e-imágenes)).\n\nLa imagen del backend del copiloto (`l1-copilot`) es ejecutada por un usuario no-root ([l1-copilot/docs/infraestructura/04-backend.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#1-imagen)).",
+    "latencyMs" : 6012,
+    "calls" : [ {
+      "in" : 2312,
+      "role" : "grade",
+      "ms" : 979,
+      "out" : 214,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuánto ocupan en disco todas las imágenes de los stacks?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué usuario ejecuta la imagen del backend del copiloto?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1870,
+      "role" : "answer",
+      "ms" : 609,
+      "out" : 44
+    } ]
+  }, {
+    "query" : "¿Qué pasa si llamo al chat del copiloto con un token que no es válido, y a qué URL se mandan las trazas de Langfuse desde el clúster?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 4,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Endpoints para las aplicaciones", "l1-copilot/README.md · L1 Support Copilot > API", "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 2. OTLP endpoint and attributes", "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Controlador" ],
+    "answer" : "Si llamas al chat del copiloto con un token que no es válido, el sistema devolverá un error 401 ([l1-copilot/README.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/README.md#api), [l1-copilot/docs/arquitectura/06-api-rest.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/06-api-rest.md#controlador)).\n\nRespecto a las trazas de Langfuse, desde el clúster se envían a la URL `http://langfuse-web.langfuse.svc.cluster.local:3000/api/public/otel` ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#endpoints-para-las-aplicaciones)). Adicionalmente, el exportador utiliza la ruta específica `<host>/api/public/otel/v1/traces` ([infra/LANGFUSE-INTEGRATION.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/LANGFUSE-INTEGRATION.md#2-otlp-endpoint-and-attributes)).",
+    "latencyMs" : 60426,
+    "calls" : [ {
+      "in" : 2927,
+      "role" : "grade",
+      "ms" : 33211,
+      "out" : 230,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué pasa si llamo al chat del copiloto con un token que no es válido?\",\n      \"coverage\": \"NOT_COVERED\"\n    },\n    {\n      \"part\": \"¿A qué URL se mandan las trazas de Langfuse desde el clúster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 3230,
+      "role" : "grade",
+      "ms" : 928,
+      "out" : 303,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué pasa si llamo al chat del copiloto con un token que no es válido?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿A qué URL se mandan las trazas de Langfuse desde el clúster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1904,
+      "role" : "answer",
+      "ms" : 3569,
+      "out" : 111
+    } ]
+  }, {
+    "query" : "¿Qué tiene que comprobar la readiness y cuánta RAM hay que darle a la máquina virtual del clúster?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Clúster local", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Errores frecuentes" ],
+    "answer" : "La readiness probe debe comprobar las dependencias críticas, tales como la base de datos, el broker y los servicios aguas abajo de los que dependa la petición ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)).\n\nPara la máquina virtual del clúster, se deben asignar al menos 6 GB de RAM ([autoops/docs/infraestructura/01-prerrequisitos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/01-prerrequisitos.md#clúster-local)).",
+    "latencyMs" : 8624,
+    "calls" : [ {
+      "in" : 1343,
+      "role" : "grade",
+      "ms" : 843,
+      "out" : 212,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué tiene que comprobar la readiness?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Cuánta RAM hay que darle a la máquina virtual del clúster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 746,
+      "role" : "answer",
+      "ms" : 507,
+      "out" : 57
+    } ]
+  }, {
+    "query" : "¿Qué parámetros acepta search_docs y por qué hay pods Ready que devuelven 503?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 3,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Errores frecuentes", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 2. Fallos típicos y diagnóstico", "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.1 Documentación" ],
+    "answer" : "La herramienta `search_docs` acepta los siguientes parámetros:\n* `query`: de tipo String.\n* `k`: de tipo entero, con un valor por defecto de 5 y un tope definido por `autoops.crag.k-max` ([autoops/docs/arquitectura/03-tools-mcp.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/03-tools-mcp.md#11-documentación)).\n\nRespecto a los pods que se encuentran en estado \"Ready\" pero devuelven 503, la documentación interna indica dos causas posibles dependiendo del contexto:\n* En el caso general de los pods, ocurre porque la *readiness probe* no está comprobando las dependencias críticas ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#errores-frecuentes)).\n* En el caso específico de `/search`, ocurre porque el modelo falla o se ha agotado su cuota ([autoops/docs/infraestructura/07-operacion-troubleshooting.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#2-fallos-típicos-y-diagnóstico)).",
+    "latencyMs" : 12233,
+    "calls" : [ {
+      "in" : 1770,
+      "role" : "grade",
+      "ms" : 1020,
+      "out" : 211,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué parámetros acepta search_docs?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Por qué hay pods Ready que devuelven 503?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1488,
+      "role" : "answer",
+      "ms" : 2680,
+      "out" : 146
+    } ]
+  }, {
+    "query" : "¿Cuándo es obligatoria la startup probe? ¿Y qué campos trae la salida de diagnose_pod?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 4,
+    "evidenceRank" : 3,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `diagnose_pod`", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Errores frecuentes", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Startup probe", "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)" ],
+    "answer" : "La startup probe es obligatoria para servicios con arranque lento, como aquellos que requieren cargar cachés, realizar migraciones o ejecutar una JVM grande ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#startup-probe)).\n\nLa salida de la tool `diagnose_pod` incluye los siguientes campos:\n* `phase`: Fase actual del pod ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `ready`: Estado de disponibilidad (booleano) ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `reason`: Motivo del estado ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `conditions`: Lista de condiciones del pod (tipo, estado y motivo) ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `containers`: Información de los contenedores (nombre, imagen, reinicios, estado y motivo del estado) ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `events`: Lista de eventos (tipo, motivo, mensaje y tiempo transcurrido) ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).\n* `logs`: Cola de logs del contenedor ([autoops/docs/arquitectura/05-contratos-api-datos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#diagnose_pod)).",
+    "latencyMs" : 8876,
+    "calls" : [ {
+      "in" : 1551,
+      "role" : "grade",
+      "ms" : 1081,
+      "out" : 208,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"AMBIGUOUS\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Cuándo es obligatoria la startup probe?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué campos trae la salida de diagnose_pod?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 996,
+      "role" : "answer",
+      "ms" : 791,
+      "out" : 171
+    } ]
+  }, {
+    "query" : "¿Qué versión de Langfuse está instalada y para qué sirven las probes en el estándar interno?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado)", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Liveness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Errores frecuentes" ],
+    "answer" : "La versión de Langfuse instalada es la **4.83.0** ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#8-langfuse-trazas-de-llm-autoalojado)).\n\nRespecto al estándar interno, las probes sirven para que Kubernetes pueda distinguir entre si el proceso vive, si puede recibir tráfico o si todavía está arrancando ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#guía-interna-de-probes-liveness-readiness-startup)). Sus funciones específicas son:\n\n*   **Liveness probe**: Detecta procesos colgados (como deadlocks o bucles infinitos) que no se recuperan solos, provocando el reinicio del contenedor ante fallos sostenidos ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#liveness-probe)).\n*   **Readiness probe**: Determina si el pod puede recibir tráfico comprobando dependencias críticas; si estas fallan, el pod se marca como \"no Ready\" para salir del balanceo sin reiniciar el contenedor ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)).\n*   **Startup probe**: (Implícita en errores frecuentes) Ayuda a evitar reinicios prematuros durante el arranque del pod ([autoops/corpus/guia-probes.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#errores-frecuentes)).",
+    "latencyMs" : 26038,
+    "calls" : [ {
+      "in" : 2360,
+      "role" : "grade",
+      "ms" : 12527,
+      "out" : 213,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué versión de Langfuse está instalada?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Para qué sirven las probes en el estándar interno?\",\n      \"coverage\": \"NOT_COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 2253,
+      "role" : "grade",
+      "ms" : 986,
+      "out" : 285,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 6,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 7,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 8,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué versión de Langfuse está instalada?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Para qué sirven las probes en el estándar interno?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1259,
+      "role" : "answer",
+      "ms" : 1013,
+      "out" : 183
+    } ]
+  }, {
+    "query" : "¿Está permitido desplegar pods BestEffort en producción y qué base de datos vectorial tenemos?",
+    "category" : "compound",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Clases de calidad de servicio (QoS)", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Weaviate", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)" ],
+    "answer" : "No, el uso de pods *BestEffort* está prohibido en producción ([autoops/corpus/politica-recursos.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#clases-de-calidad-de-servicio-qos)).\n\nRespecto a la base de datos vectorial, utilizamos Weaviate, una base vectorial única para el RAG que sustituye al diseño anterior con PostgreSQL/pgvector ([autoops/docs/arquitectura/02-arquitectura-sistema.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/02-arquitectura-sistema.md#weaviate)). Esta instancia se encuentra en el namespace `infra` y es compartida por todo el portfolio ([infra/INFRA.md](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#5-weaviate-base-vectorial-compartida)).",
+    "latencyMs" : 11220,
+    "calls" : [ {
+      "in" : 1830,
+      "role" : "grade",
+      "ms" : 774,
+      "out" : 208,
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Está permitido desplegar pods BestEffort en producción?\",\n      \"coverage\": \"COVERED\"\n    },\n    {\n      \"part\": \"¿Qué base de datos vectorial tenemos?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "in" : 1059,
+      "role" : "answer",
+      "ms" : 1119,
+      "out" : 77
+    } ]
+  } ]
+}

@@ -13,7 +13,10 @@ The summary is in the [root README](../README.md#evaluation); every case, with i
   led to a wrong action.
 - **The judge of the RAG answers now sees what it used to miss**: 40 of 42 planted errors instead of 22 with a better question, and all 42 with another model.
 - **A reranker that clearly improves the search and reaches the answer**: right section first in 134 of 238 questions instead of 99, and
-  right answers from 18 to 24 of 24 where it decides what the model sees.
+  right answers from 18 to 24 of 24 where it decides what the model sees. The one that came with the vector store looked fine until
+  [each stage was measured on its own](#the-story-of-the-reranker).
+- **Two questions in one no longer hide each other**: the part that is missing gets [a search of its own](#two-questions-in-one), with a fifth fewer model calls
+  and no answer lost.
 - **A third fewer model calls per RAG answer, with the same quality**, by removing the steps that did not earn their cost.
 - **Cheap models are enough**: 103 of 106 blind messages understood and 70 of 77 blind questions answered right, at $4.4 per 1000 turns
   and $2 per 1000 searches.
@@ -182,6 +185,20 @@ use the second retry, 34 ask for something the documents do not cover, and a sec
 the memory limit of the AutoOps backend; with one, the answer is "not covered". Losing an answer that exists is worse than the extra calls,
 so the cap stays at two.
 
+## The story of the reranker
+
+- **The start.** The first version enabled the reranker module of Weaviate with its usual model, `ms-marco-MiniLM-L-6-v2`. It was a reasonable choice:
+  the database integrates it, it runs on CPU, and reranking is the standard advice to improve a RAG. The answers looked good.
+- **The finding.** The evaluation then went stage by stage: what the search finds, what the reranker does with it, what the grader keeps, what the answer
+  says. That is where it showed: on the 33 hard questions the search alone put the right section first in 23, and with the reranker, in 16. The
+  model was trained in English and the documents are in Spanish. The corrective loop was making up for it, so the whole looked healthy.
+- **The search for another.** It was switched off. A hosted model took its place, with only a vote, and added almost nothing (6 gained, 4 lost). Then five options were
+  compared on the same candidates: two small multilingual models, a much larger one, the hosted one and a general-purpose LLM.
+- **The result.** Horizon small, trained in Spanish among other languages, orders as well as a model four times its size on disk and six times slower, with no quota. It
+  decides, with Gemini behind it.
+
+An end-to-end score says whether the system works. Only a score per stage says which part is helping.
+
 ## How the search was chosen
 
 30 designs over 238 questions generated from the repository's documents, each with one right section. The comparison
@@ -263,6 +280,52 @@ relevance by `clef-2`, which is not told the version.
   was in the top five in only 3: another section often holds the same fact, or a retry finds it.
 
 Questions and expected facts were written by models, each version ran once, and the reranker had no Gemini backup.
+
+### Where it still loses
+
+It takes the right section out of first place in 11 of the 238 questions and puts it there in 46. The losses have no cause to fix: they are near ties. In
+9 of the 11 the two sections are less than 0.75 points apart, when the usual margin of its good corrections is 2.2. Mixing its score with the
+order of the search (28 combinations) never beat it. Four other ways of writing the passage, two of them reading long ones in windows, gave between 135 and 138 first and no
+more in the top five, which is within chance. None was adopted.
+
+The pattern that does matter is another one: a question that asks for two things.
+
+## Two questions in one
+
+"Which client reads the Kubernetes API, and where is the MCP endpoint?" becomes a single vector, somewhere between the two. The reranker reads it whole
+too, and favours one half. On 111 questions with a right section for each half (31 written by hand and 80
+joined by code from the generated ones), only one of the two reached the model in 63.
+
+| Both sections reach the model | Written by hand (31) | Joined, same project (31) | Joined, other project (49) | All (111) |
+|---|---|---|---|---|
+| One search, no reranker | 16 | 9 | 7 | 32 |
+| One search, reranked with the whole question (until now) | 13 | 11 | 6 | 30 |
+| One search per part, reranked with the whole question | 20 | 13 | 20 | 53 |
+| One search and one reranking per part | 25 | 17 | 27 | 69 |
+| **First the whole question, then each missing part on its own** (now) | **26** | **20** | **35** | **81** |
+
+The last row adds up to three fragments to the five of the others, as every retry does. Splitting from the start and reading the same eight gives 76.
+
+The grader already splits the question into its parts and says which are missing, in any language and with no extra call. So the first retry of a compound question
+searches each missing part instead of rewriting the question. Single questions are not affected: the grader split none of the 72 measured.
+
+**In the answer, the main gain is work saved.** The 31 written questions went through the whole loop before and after, with `gemini-3.1-flash-lite`:
+
+| | Before | Now |
+|---|---|---|
+| Right answers | 24 | 25 (1 gained, none lost) |
+| Both sections reach the writer | 21 | 22 |
+| Model calls per question | 3.1 | 2.5 |
+| Model calls, in the 13 that need a retry | 4.6 | 3.3 |
+
+The rewrite was already recovering most of the missing halves, at one more call and often a second round. The table of sections above assumes a grader that
+never misses a gap. The real one sometimes accepts half the evidence as enough, and then nothing is searched: in five of the six answers still marked wrong it
+had called everything covered (in one of the five, the answer is right in words the check does not accept). That is the next thing to improve. The production model
+has not repeated this comparison yet, and waiting times are not compared because the laptop was running other measurements.
+
+**Why the query variants stay off.** They were first measured with few compound questions, so they were measured again on these. A variant says the same thing
+in other words, with both halves still in one sentence: with the reranker, both sections reach the model in 16 of the 31 instead of 13, against 25 with
+one search per part. On 90 single questions they change nothing (56 first instead of 57), for one more call. Splitting is the part of that idea that works, and it needs no call.
 
 ## The judge of the RAG answers
 

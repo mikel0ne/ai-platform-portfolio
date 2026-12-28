@@ -20,6 +20,17 @@ BGE v2 m3, mucho mayor, siendo unas seis veces más rápido.
 Gemini acierta más que Horizon, pero gasta una petición por búsqueda de una cuota compartida. Ordenar pasajes es una tarea
 muy específica para la que hay modelos pequeños: se prefiere uno propio, sin cuota, y Gemini queda para cuando falle.
 
+## Cómo se llegó hasta aquí
+
+- **El primero.** La primera versión activó el módulo de reranking de Weaviate con su modelo habitual, `ms-marco-MiniLM-L-6-v2`. Era una elección razonable:
+  viene integrado con la base de datos, corre en CPU y reordenar es lo que se recomienda para mejorar un RAG. Las respuestas parecían buenas.
+- **El hallazgo.** Después se evaluó cada etapa por separado, no solo el conjunto: qué encuentra la búsqueda, qué hace con ello el reranker, qué da por bueno el
+  evaluador y qué dice la respuesta. Ahí se vio: en las 33 preguntas difíciles la búsqueda sola ponía la sección correcta la primera en 23, y con el reranker en 16.
+  El modelo se entrenó en inglés y los documentos están en español. El bucle correctivo lo compensaba, y por eso el conjunto parecía sano.
+- **La búsqueda de otro.** Se apagó. Lo sustituyó `bge-reranker-base`, alojado en Cloudflare y con solo un voto, que apenas aportaba (gana 6, pierde 4). Entonces se compararon
+  las opciones de este documento con los mismos candidatos.
+- **El resultado.** Horizon small, entrenado también en español, ordena como un modelo mucho mayor, en la sexta parte de tiempo y sin cuota.
+
 ## Comprobación del diseño desplegado
 
 Sobre las 238 preguntas sintéticas publicadas, con otro modelo de embeddings (`gemini-embedding-001`, no el de la
@@ -72,6 +83,24 @@ para los datos y `clef-2`, sin saber la versión, para el respaldo y la pertinen
   en la que cambia la búsqueda, y las dos pérdidas de la muestra de 36 representan a 174. Los veredictos se han dejado como salieron.
 - El bucle correctivo es una buena red: sin Horizon, 18 de las 24 ya salían bien aunque solo en 3 estuviera la sección entre las cinco, porque el
   dato suele estar también en otra sección o lo encuentra un reintento.
+
+## Dónde sigue fallando
+
+Quita del primer puesto la sección correcta en 11 de las 238 preguntas y la pone en 46. Las 11 no tienen una causa común que arreglar: son casi empates. En 9 las dos
+secciones quedan a menos de 0,75 puntos, cuando el margen habitual de sus aciertos es de 2,2. Se probó a corregirlo, sin mejora:
+
+| Prueba | 1.ª | Entre las 5 |
+|---|---|---|
+| **Como está: título, sección y texto** | **134** | **195** |
+| Sección y texto | 136 | 195 |
+| Ruta, sección y texto | 138 | 193 |
+| Como está, y los pasajes largos por ventanas | 135 | 194 |
+| Ruta, sección y texto, por ventanas | 137 | 193 |
+
+Las diferencias caben en el azar (p ≥ 0,42). Mezclar su puntuación con el orden de la búsqueda (28 combinaciones) tampoco lo supera.
+
+Lo que sí le perjudica de forma clara es **una pregunta que pide dos cosas**: la lee entera y favorece una mitad. De 111 preguntas dobles, las dos secciones llegan al modelo en 30; buscando y
+reordenando por separado cada parte que falta, en 81. Es lo que hace ahora el bucle ([medición](evaluation.md#two-questions-in-one)).
 
 ## Método
 
