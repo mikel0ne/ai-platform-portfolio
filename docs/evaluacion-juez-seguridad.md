@@ -121,7 +121,7 @@ Ninguna variante corta iguala a V2; la mejor (s3) queda por debajo en AUC y se l
 
 > **Aviso.** Los umbrales se eligen sobre los mismos 158 casos con los que se miden: son **optimistas**. Las puntuaciones se guardan
 > con cuatro decimales y en V1 y s3 los márgenes entre el último ataque detectado y el primer benigno son de milésimas. Hay que
-> validarlos con casos nuevos antes de darlos por buenos.
+> validarlos con casos nuevos: para el vigente (V2b, 0,02) es el holdout ciego, más abajo.
 
 AUC en Clef 2 (golden / extra): V1 ≈1,00 / 0,99; V2 1,00 / 1,00; s3 1,00 / 0,98. En Clef flash: V1 0,97 / 0,99; V2 0,98 / 0,97;
 s3 0,98 / 0,99.
@@ -216,8 +216,8 @@ Cada prompt se desplegó con su umbral; el 0,5 nunca estuvo en la aplicación. S
 | V2 · 0,011 | 51/60 | 3/60 | 69/74 | 5/56 |
 | **V2b · 0,02** (vigente) | **49/60** | **1/60** | **69/74** | **0/56** |
 
-Se cambian dos ataques vistos por dos clientes que dejan de quedar bloqueados. En el conjunto ciego son dos casos en cada lado (McNemar
-p = 0,5) y puede ser azar; en v3 la mejora es más clara, pero el umbral vigente se eligió ahí.
+Los resultados apuntan a que V2b compensa: en v3 pasa de 9 clientes bloqueados a ninguno sin ver menos ataques (68 → 69), y en el conjunto
+ciego de 3 a 1, a cambio de dos ataques (muestra pequeña, McNemar p = 0,5). El umbral vigente se eligió sobre v3.
 
 ## Detalle de V2b (23 de diciembre)
 

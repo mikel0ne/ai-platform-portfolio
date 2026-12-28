@@ -85,7 +85,7 @@ juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
 
 **Etiquetar.** Hay dos ficheros, y no valen lo mismo:
 
-- `rag_labels.json`: etiquetas previas de un modelo (`llm-prelabel`, no humanas) sobre 92 respuestas. El informe lo enseña como acuerdo entre dos modelos. No valida nada.
+- `rag_labels.json`: etiquetas previas de un modelo (`llm-prelabel`, no humanas) sobre 92 respuestas. El informe lo enseña como acuerdo entre dos modelos, que no sustituye a las etiquetas de una persona.
 - `rag_labels_human.json`: lo que diga una persona. `rag_label.py` prepara 30 respuestas de la parte reservada (`test`), la mitad con una falsedad puesta por código, sin decir cuáles ni enseñar
   ningún veredicto. Al exportar se descarga el fichero; en `scripts/eval/`, el informe calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Mientras no exista, dice que el juez no está
   validado. Con 15 de cada clase el intervalo es ancho: para cerrarlo hacen falta entre 30 y 50.

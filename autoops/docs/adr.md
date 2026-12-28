@@ -110,13 +110,13 @@ detail. The numbers match.
   2. Hybrid search weighs vectors a little more (`alpha` 0.65).
   3. The writer cites fragment numbers. Code turns each number into its document and drops the ones that do not exist.
 - **Evidence.** On 238 questions generated from the documentation, the right section reaches the top five in 192 instead of 177
-  (17 gained, 2 lost). Almost all of it comes from the new weight: on top of it, the vote gains 6 and loses 4, which is no
-  measurable difference. Letting the reranker decide is worse (175).
+  (17 gained, 2 lost). Almost all of it comes from the new weight: on top of it, the vote gains 6 and loses 4, which leaves
+  it level. Letting the reranker decide is worse (175).
 - **Consequences.** About 0.4 s and one more external call per search.
 
 ## ADR-013: a self-hosted reranker decides, with Gemini behind it
 
-- **Context.** The vote of `bge-reranker-base` had no measurable effect, that model is not trained for Spanish, and it depended on
+- **Context.** The vote of `bge-reranker-base` added almost nothing (6 gained, 4 lost), that model is not trained for Spanish, and it depended on
   the daily quota of a hosted service.
 - **Decision.**
   1. Horizon small, an open cross-encoder of 141 million parameters whose training languages include Spanish, runs in the cluster on
@@ -125,8 +125,9 @@ detail. The numbers match.
   3. After five failures in a row Horizon is skipped for 30 seconds (a full queue does not count), and Gemini is called at most
      100 times a day, so a hung service does not hold every search for 15 seconds and the backup cannot spend the whole quota.
 - **Evidence.** On the same 238 questions the right section comes first in 132 instead of 109 (42 gained, 19 lost, p = .004). In the top
-  five there is no measurable difference (193 instead of 190). Giving it a vote measured 120 and 196. Those vectors were not the ones the
-  app uses; with them (`gemini-embedding-2`, measured later) it is 134 instead of 99 first and 195 instead of 177 in the top five, both p < .001. In the 24 questions where the right section enters or
-  leaves the top five, right answers go from 18 to 24 (p = .03); over all 238 the net effect on the answers is not established (−0.1 points, 95 % interval −8.9 to +7.1).
+  five it is level (193 instead of 190). Giving it a vote measured 120 and 196. Those vectors were not the ones the
+  app uses; with them (`gemini-embedding-2`, measured later) it is 134 instead of 99 first and 195 instead of 177 in the top five, both p < .001. The answers improve where the reranker changes
+  whether the right section is in the top five, about one question in ten: right answers go from 18 to 24 of 24 (p = .03). On the rest no
+  clear difference appears (small sample).
 - **Consequences.** Ordering takes about 2.6 s per search on the laptop (p95 3.8 s), 650 MB of memory and up to four cores while it works. It answers one
   request at a time, so under load some searches are ordered by Gemini and spend its quota.

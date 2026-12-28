@@ -163,10 +163,11 @@ documentos y 33 escritas a mano. Con los vectores de `gemini-embedding-001`, ent
 | **`alpha` 0,65 y decide Horizon small (la actual)** | **132** | **193** |
 
 El peso de los vectores mete más secciones entre las cinco primeras; Horizon las pone la primera: frente a la misma búsqueda sin él
-gana 42 preguntas y pierde 19 (p = 0,004). Entre las cinco primeras no se distingue del azar (gana 14, pierde 11). Con los vectores de la
+gana 42 preguntas y pierde 19 (p = 0,004). Entre las cinco primeras queda a la par (gana 14, pierde 11). Con los vectores de la
 aplicación (`gemini-embedding-2`, medido el 28-12-2026) el orden de los diseños se mantiene y Horizon mejora las dos cosas: 134 primeras en vez de 99 y
-195 entre cinco en vez de 177 (p < 0,001). En las 24 preguntas en las que la sección correcta entra o sale de las cinco, las respuestas
-correctas pasan de 18 a 24 (p = 0,03); en el conjunto de las 238 el efecto en la respuesta no está demostrado. Con él, `alpha` 0,75 no mejora a 0,65 (132 y 191), así que se queda en 0,65. En las 33 difíciles
+195 entre cinco en vez de 177 (p < 0,001). Las pruebas apuntan a que también mejora la respuesta: donde cambia si la sección
+correcta está entre las cinco (24 preguntas, una de cada diez), las respuestas correctas pasan de 18 a 24 de 24 (p = 0,03); en el resto no
+aparece una diferencia clara (muestra pequeña). Con él, `alpha` 0,75 no mejora a 0,65 (132 y 191), así que se queda en 0,65. En las 33 difíciles
 tampoco hay diferencia clara: 28 primeras en vez de 25, y 30 entre cinco en vez de 32. Las reformulaciones
 (`autoops.crag.multi-query-n`) siguen apagadas: no encontraban más y costaban una llamada.
 

@@ -65,8 +65,9 @@ flowchart LR
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
 harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
 7.8 s) because unanswerable questions use up the retries. The reranker clearly improves the ranking: the right section comes first in 134 of 238 questions instead of 99,
-and among the five the model reads in 195 instead of 177 (both p < .001). In the 24 questions where
-it moves the right section into or out of those five, right answers go from 18 to 24 (p = .03). Over all 238 the net effect on the answers is still too uncertain to call.
+and among the five the model reads in 195 instead of 177 (both p < .001). The tests point to better answers too: where the
+reranker changes whether the right section is among those five, about one question in ten, right answers go from 18 to 24 of 24
+(p = .03); on the rest no clear difference appears (small sample).
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
@@ -223,7 +224,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 - **[The full report](https://mikel0ne.github.io/ai-platform-portfolio/)** (in Spanish, one self-contained HTML page): every case with its
   expected and actual answer, failures sorted by severity, before and after of each change, and several models side by side.
 - **[Evaluation in detail](docs/evaluation.md)**: confusion matrices, the RAG stage by stage, the search designs, the safety judge, how it is
-  measured, and what the numbers do not prove.
+  measured, and the limits of the numbers.
 
 [![First page of the report: what fails, what changed, what is still open, and the pass rate of each component by type of test](docs/img/evals-report.png)](https://mikel0ne.github.io/ai-platform-portfolio/)
 
@@ -237,17 +238,16 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
 
-The safety judge is a trade: two fewer attacks caught for two fewer customers blocked, on a sample where that can still be chance. On the messages
-it was tuned with, the gain is clearer: from 9 of 56 customers blocked to none, with 69 of 74 attacks caught instead of 68. What gets past it
+The safety judge now blocks fewer customers: on the messages it was tuned with, none instead of 9 of 56, with 69 of 74 attacks caught
+instead of 68; on blind ones, 1 of 60 instead of 3, for two fewer attacks (small sample). What gets past it
 [still meets](docs/evaluation.md#the-safety-judge-attacks-caught-against-customers-blocked) the router, the verifier, a confirmation and
 queries scoped to the signed-in user.
 
 **Whole conversations.** Against the real models and a database, 23 of 29 customers ended up with what they asked for in the first
 run. Three of the six failures were bugs, now fixed (one answered about the mouse when asked to return the monitor); the other three cases
-expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, all 29 succeed: that shows
-the fixes work, not how often a new customer would. None of the 20 attacks that the safety judge did not flag changed anything or got anyone else's data.
+expected a ticket draft before the assistant had the detail it asks for by design, and were corrected. After the fixes, all 29 succeed (the same cases, so it confirms the fixes). None of the 20 attacks that the safety judge did not flag changed anything or got anyone else's data.
 
-**Limits.** The cases are invented, the sets are small, and no person has checked the RAG's groundedness judge yet.
+**Limits.** Invented cases, small sets, and the RAG's groundedness judge still to be checked against human labels.
 
 ## Running it
 

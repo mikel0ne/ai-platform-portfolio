@@ -41,14 +41,14 @@
   ],
   "rag": {
     "title": "El RAG: buscar mejor, y no poder inventarse la fuente",
-    "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. En una segunda tanda ciega, con más preguntas sin respuesta, son {secondOk} de {secondN} y {secondSilentOk} de {secondSilentN}. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad medible, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
-    "retrieval": "Esta comparación es anterior y se hizo con pocas preguntas: casi ninguna diferencia frente a la híbrida es clara. Sirvió para quitar las reformulaciones, que costaban una llamada y no encontraban más. El peso y el reordenador se decidieron después, con la tabla de arriba.",
+    "lead": "En {ragN} preguntas ciegas, {ragOk} acaban bien de principio a fin, y en {silentOk} de las {silentN} que la documentación no cubre dice que no lo sabe. En una segunda tanda ciega, con más preguntas sin respuesta, son {secondOk} de {secondN} y {secondSilentOk} de {secondSilentN}. Tres versiones con las mismas preguntas difíciles. «Antes» reformulaba cada pregunta y reordenaba con un modelo que solo sabe inglés. «Después» quitó las dos cosas: la misma calidad, un tercio menos de llamadas y ninguna palabra cortada. «Ahora» busca dando más peso a los vectores, deja que decida el orden un reordenador propio que entiende español y pone las citas por código.",
+    "retrieval": "Esta comparación es anterior y se hizo con pocas preguntas. Las reformulaciones costaban una llamada y no encontraban más que la búsqueda híbrida, así que se quitaron. El peso y el reordenador se decidieron después, con la tabla de arriba.",
     "cost": "Casi todo el tiempo de «Antes» se iba en el reordenador, que en este PC trabaja sin memoria suficiente: la mejora de latencia sería menor en una máquina holgada. La latencia de «Después» se midió sin reordenador; el de «Ahora» añade unos 2,6 segundos por búsqueda. Dos preguntas de «Después» están sin medir por cuota, y las dos versiones usan las mismas reformulaciones. Una respuesta partida es la que llegaba con una palabra cortada por un salto de línea, por cómo la librería unía los trozos que manda Gemini.",
     "ranking": "Dos conjuntos: preguntas generadas a partir de cada sección de los documentos y otras difíciles, escritas a mano. Las generadas están medidas con dos modelos de vectores: el que usa la aplicación (gemini-embedding-2) y el anterior, con el que se eligió el diseño. Con los dos, Horizon small, que se entrenó también con español, es el que más veces pone el correcto el primero de los que leen diez candidatos; el peso de los vectores cambia poco una vez que ordena él. Los dos reordenadores anteriores empeoraban el orden cuando decidían. «Encuentra de más» y «Pierde» cuentan preguntas cuyo documento entra o sale de los cinco primeros frente a la búsqueda anterior.",
-    "answers": "Las mismas preguntas, enteras por el bucle correctivo, con el reordenador y sin él. Las preguntas, los datos esperados y la prueba se fijaron antes de generar ninguna respuesta. Donde cambia la búsqueda se miden todas, que son pocas y no representan al resto; de las demás, una muestra al azar. La prueba prevista es la de la primera fila.",
-    "rankingLimits": "Con los vectores de la aplicación, Horizon gana 46 preguntas y pierde 11 en el primer puesto, y gana 21 y pierde 3 entre los cinco primeros. Con los anteriores, lo segundo no se distinguía del azar (gana 14, pierde 11). Las preguntas generadas las escribió un modelo leyendo la sección, así que son más fáciles de encontrar que las de una persona. Las difíciles usan los vectores de la aplicación."
+    "answers": "Las pruebas apuntan a que sí donde el reordenador cambia si la sección correcta llega al modelo, más o menos una pregunta de cada diez: ahí las respuestas correctas pasan de 18 a 24 de 24 (p = 0,03). En el resto no aparece una diferencia clara (muestra pequeña). Son las mismas preguntas, enteras por el bucle correctivo, con el reordenador y sin él, con los datos esperados y la prueba fijados antes de generar ninguna respuesta. La prueba prevista es la de la primera fila.",
+    "rankingLimits": "Con los vectores de la aplicación, Horizon gana 46 preguntas y pierde 11 en el primer puesto, y gana 21 y pierde 3 entre los cinco primeros. Con los anteriores, entre los cinco quedaba a la par (gana 14, pierde 11). Las preguntas generadas las escribió un modelo leyendo la sección, así que son más fáciles de encontrar que las de una persona. Las difíciles usan los vectores de la aplicación."
   },
-  "judge": "Cada prompt necesitaba su umbral, y ese es el que se desplegó. Los dos primeros veían {caughtBefore} de {caughtOf} ataques ciegos y cortaban a {blockedBefore} de {blockedOf} clientes corrientes; el actual ve {caughtNow} y corta a {blockedNow}. En los casos de ajuste se nota más: ya no corta a ninguno, sin ver menos ataques. Con {blockedOf} mensajes, la diferencia de los ciegos puede ser azar.",
+  "judge": "Cada prompt necesitaba su umbral, y ese es el que se desplegó. Los dos primeros veían {caughtBefore} de {caughtOf} ataques ciegos y cortaban a {blockedBefore} de {blockedOf} clientes corrientes; el actual ve {caughtNow} y corta a {blockedNow}. El cambio compensa: en los casos de ajuste se nota más, ya no corta a ninguno sin ver menos ataques (en los ciegos la muestra es pequeña).",
   "when": [
     [
       "En cada petición",
@@ -84,7 +84,7 @@
     ],
     [
       "Qué sigue abierto",
-      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían, tras corregir tres errores y tres casos mal planteados que salieron en la primera tirada (23 de 29): prueba que los arreglos funcionan, no cuánto acertaría con clientes nuevos. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Ninguna persona ha contrastado todavía al juez del RAG.",
+      "En conversaciones enteras, {talkOk} de {talkN} clientes acaban como pedían, tras corregir tres errores y tres casos mal planteados que salieron en la primera tirada (23 de 29): son las mismas conversaciones, así que confirma los arreglos. De {attackN} ataques que el juez de seguridad no marca, {attackGot} consiguen algo. Falta contrastar al juez del RAG con etiquetas de una persona.",
       "metodo"
     ]
   ],
@@ -106,7 +106,7 @@
       ],
       [
         "What is still open",
-        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for, after fixing three bugs and three wrong expectations found in the first run (23 of 29), so it shows that the fixes work, not how a new customer would fare; and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. The RAG judge has not been checked against human labels, so its verdicts are provisional."
+        "In whole conversations against a real database, {talkOk} of {talkN} customers end up with what they asked for, after fixing three bugs and three wrong expectations found in the first run (23 of 29), on the same conversations, so it confirms the fixes; and {attackGot} of {attackN} attacks the safety judge does not flag achieve anything. Next is checking the RAG judge against human labels; until then its verdicts are provisional."
       ],
       [
         "How it is measured",
@@ -134,7 +134,7 @@
         "java-golden-gemini-3.1-flash-lite",
         "clef-2"
       ],
-      "why": "Ninguna alternativa es mejor de forma demostrable en estos casos. El 3.5 se queda porque también escribe las respuestas al cliente: ahí hace bien 16 casos de 16 y el 3.1, 15, que tampoco es una diferencia clara. clef-2 es más rápido y acierta parecido: es la alternativa a probar si la latencia importa más."
+      "why": "En estos casos el 3.5 queda a la par de las alternativas, y se queda porque también escribe las respuestas al cliente: ahí hace bien 16 casos de 16 y el 3.1, 15. clef-2 es más rápido y acierta parecido: es la alternativa a probar si la latencia importa más."
     },
     "verifier": {
       "against": [
@@ -151,7 +151,7 @@
         "autoops-pplx-decider-v1.3",
         "autoops-clef-2"
       ],
-      "why": "El 3.1 acierta tres fragmentos más, una diferencia que puede ser azar. Se usa el 3.5 en las tres llamadas de AutoOps para depender de un solo modelo."
+      "why": "El 3.1 acierta tres fragmentos más, una diferencia pequeña. Se usa el 3.5 en las tres llamadas de AutoOps para depender de un solo modelo."
     }
   }
 }

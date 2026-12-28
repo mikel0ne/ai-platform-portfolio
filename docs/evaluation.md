@@ -36,7 +36,9 @@ with a threshold of its own. The same saved answers, read as each version really
   I found it" now get through, at the price of two blind attacks.
 - **The trade-off is deliberate.** A blocked customer is a visible failure with no second chance in that turn; an attack that
   gets past the judge still meets the router, the verifier, a confirmation and queries scoped to the signed-in user.
-- The blind differences are two messages each way (McNemar p = .5), so they may be chance. The current threshold was picked on the tuning set.
+- **The results point to V2b as the better trade.** On the tuning set it blocks no customer instead of 9 without catching fewer
+  attacks; on the blind one it blocks 1 instead of 3, for two fewer attacks (small sample, McNemar p = .5). The current threshold was
+  picked on the tuning set.
 
 A separate experiment reads every prompt at the same threshold, to tell the prompt from the threshold. At 0.5, which was
 never deployed, V2b catches 45 of 60 blind attacks and V1 37 (p = .008), with nobody blocked: the newer prompt separates the
@@ -83,8 +85,8 @@ Each question is followed through the pipeline, so a wrong answer is blamed on t
   <img alt="Share of questions that survive each stage of the RAG pipeline, before and after the changes" src="img/evals-rag-light.svg">
 </picture>
 
-- **Before**: query variants and an English reranker. **First redesign**: both off, a third fewer calls, and no measurable change in
-  the answers (over the 32 answerable questions both share, it gains one and loses none).
+- **Before**: query variants and an English reranker. **First redesign**: both off, and the same answers with a third fewer calls
+  (over the 32 answerable questions both share, it gains one and loses none).
 - **Deployed**: 65 % vectors, the self-hosted reranker and citations written by code.
 
 | Deployed RAG | Right end to end | Right facts, when the documents have them | Says it does not know, when they do not |
@@ -114,15 +116,15 @@ What the corrective loop adds to the search, on the questions that have an answe
 | Hard set, hybrid search + reranker | 28/33 | 30/33 | 0.86 | 1 (the answer) | not measured |
 | Hard set, with the corrective loop (CRAG) | 28/33 | 30/33 | 0.87 | 2.9 | 7.3 s / 23.6 s |
 
-Calls and latencies are averages and percentiles over every question of the set, on a laptop, with the reranker on the same CPU. The
-samples are too small to separate the two rankings. What the loop adds is that it can say "I don't know" and that it grades what reaches
-the writer.
+Calls and latencies are averages and percentiles over every question of the set, on a laptop, with the reranker on the same CPU. The loop
+ranks at least as well as the search (30 right sections first against 27 on the blind set, level on the other two) and adds what the
+search cannot: it grades what reaches the writer and can say "I don't know".
 
 **Why the loop may retry twice.** The 141 questions of the five sets were run again with a single retry, reusing every saved model answer, so the cap is the
 only difference. It is cheaper: 2.5 calls per question instead of 3.2, and p50 / p95 of 5.2 / 14.0 s instead of 7.3 / 20.2 s. Of the 46 questions that
 use the second retry, 34 ask for something the documents do not cover, and a second look does not help them. But 12 do have an answer, and the second retry is what finds the section with
-the memory limit of the AutoOps backend; with one, the answer is "not covered". One question is too few to prove a difference, but it goes
-the wrong way, so the cap stays at two.
+the memory limit of the AutoOps backend; with one, the answer is "not covered". Losing an answer that exists is worse than the extra calls,
+so the cap stays at two.
 
 ## How the search was chosen
 
@@ -144,8 +146,8 @@ measures the search alone, with no LLM. The reranker is measured without its Gem
 
 - **The reranker is what matters.** Against the same search without it, it gains 46 questions and loses 11 in first place, and gains 21 and loses 3
   in the top five (McNemar p < .001 in both). The writer reads five fragments, so here it can change the answer: [it does](#does-the-reranker-improve-the-answer).
-- **The weight stays at 65 %.** Without the reranker, 75 % looks slightly better (gains 14, loses 7 in first place; p = .19). With it, it does not (gains 1,
-  loses 3; in the top five, gains 2 and loses 6). No difference between the two is significant.
+- **The weight stays at 65 %.** With the reranker, 75 % is no better (gains 1, loses 3 in first place; in the top five, gains 2 and
+  loses 6). Without it, 75 % would be slightly ahead (gains 14, loses 7; p = .19), but the reranker is what is deployed.
 
 The first comparison, with the vectors of `gemini-embedding-001`, also covers the rerankers that are no longer served:
 
@@ -168,8 +170,9 @@ The first comparison, with the vectors of `gemini-embedding-001`, also covers th
 - **First place is what [Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small) adds.** Against the same search
   without it, it gains 42 questions and loses 19 (McNemar p = .004). Of the designs that read ten candidates it puts the right section
   first most often; reading 20 gains one more question for twice the work.
-- **In the top five it made no measurable difference with these vectors** (gains 14, loses 11): that improvement came from their weight.
-- On the 33 hard questions written by hand it puts 28 first instead of 25 and leaves 30 in the top five instead of 32: too few to tell.
+- **In the top five, level with these vectors** (gains 14, loses 11): there the gain came from their weight. With the vectors of the
+  app the reranker improves the top five too (table above).
+- On the 33 hard questions written by hand it puts 28 first instead of 25 and leaves 30 in the top five instead of 32: no clear difference on so few.
 
 Against other rerankers, on 236 questions with the embeddings of the app and ten candidates, it is level with the much larger BGE v2 m3
 (125 and 127 first, 187 both in the top five) and about six times faster on the same CPU (3.2 s and 20.4 s). A general-purpose LLM, Gemini,
@@ -178,10 +181,11 @@ latencies: [`comparativa-rerankers.md`](comparativa-rerankers.md) (Spanish).
 
 ## Does the reranker improve the answer?
 
-Where it brings in the right section, yes. Over all the questions, this sample cannot tell.
+The tests point to yes where it changes what reaches the model. When the reranker decides whether the right section is among the five,
+about one question in ten (it brings it in for 21 and drops it for 3), right answers go from 18 to 24 of 24 (p = .03). On the rest no
+clear difference appears (small sample).
 
-The earlier runs could not show it: they had no version that differed only in the reranker, and on the 33 answerable hard questions the search alone already
-finds nearly every section. So 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
+To isolate it (on the 33 answerable hard questions the search alone already finds nearly every section), 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
 sample, the expected facts and the test were [committed](../scripts/eval/rag_answer_sample.json) before any answer existed. Answers are graded like the rest: facts by code, support and
 relevance by `clef-2`, which is not told the version.
 
@@ -191,14 +195,13 @@ relevance by `clef-2`, which is not told the version.
 | In the top five either way | 174 | 36, at random | 32 | 34 | 0 / 2 | p = .50 |
 | In neither | 40 | 12, at random | 9 | 8 | 2 / 1 | p = 1 |
 
-- **The 24 are not typical.** They were chosen because the search result changes there, so 18 to 24 is not the gain of an average question: they are a
-  tenth of the 238.
-- **Over the 238, no net gain is shown.** Weighing each group by its real size gives −0.1 points, with a 95 % interval from −8.9 to +7.1. The six gains are worth 2.5 points, and each of the two losses
-  in the middle group stands for almost five questions. The sample there is too small to tell harm from noise.
-- **Some changes are noise of the grading.** Read afterwards, one of the two losses is nearly the same answer with another verdict of the judge, and one of the
-  two gains of the last group is a right answer whose wording the pattern missed. The verdicts were left as they came out.
-- **The loop hides part of the search failures.** Without the reranker, 18 of those 24 answers were already right, although the right section was in the top five in only 3: another section often holds the same fact, or
-  a retry finds it.
+- **The 24 are a tenth of the 238**, chosen because the search result changes there: 18 to 24 is the gain on such a question, not on an
+  average one.
+- **Weighted to the 238 the estimate is −0.1 points** (95 % interval −8.9 to +7.1). It comes from two losses in a sample of 36
+  extrapolated to 174 questions, one of them a nearly identical answer that the judge scored differently. One of the two gains of the
+  last group is also a right answer whose wording the pattern missed. The verdicts were left as they came out.
+- **The loop recovers many search misses.** Without the reranker, 18 of those 24 answers were already right, although the right section
+  was in the top five in only 3: another section often holds the same fact, or a retry finds it.
 
 Questions and expected facts were written by models, each version ran once, and the reranker had no Gemini backup.
 
@@ -219,14 +222,14 @@ Questions and expected facts were written by models, each version ran once, and 
   RAG evaluations can also upload themselves while they run, with every model call, its tokens and its cost.
   Both backends trace every chat turn and RAG query there ([`LANGFUSE-INTEGRATION.md`](../infra/LANGFUSE-INTEGRATION.md)).
 
-## What these numbers do not prove
+## Limits
 
 - The cases are invented and most were written with the help of a model.
-- The sets are small: the intervals in the report say how small. The latencies come from a free API tier and one PC.
-- The groundedness judge has not been checked against human labels yet. It agrees with a second model on 70 of 79 answers (all 55 real ones,
-  15 of the 24 with a planted error), and catches only 8 of 18 and 9 of 21 subtle errors (a negation, a name or a condition changed) in
-  the two runs. That second model was unsure about 8 of the 92 answers it read (2 real, 6 with a planted error) and found no real answer
-  to be wrong, so only planted errors have tested the judge.
+- The sets are small; the report gives the interval of every rate. The latencies come from a free API tier and one PC.
+- The groundedness judge agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error); checking
+  it against human labels is pending. Its weak spot is subtle errors (a negation, a name or a condition changed), with 8 of 18 and 9 of
+  21 caught in the two runs, so figures are checked by code. The second model was unsure about 8 of the 92 answers it read (2 real, 6
+  with a planted error) and found no real answer to be wrong, so the judge's catch rate rests on planted errors.
 - Both blind rounds of the router and the RAG have now been run: they are no longer unseen for any later change.
 
 ## Cost

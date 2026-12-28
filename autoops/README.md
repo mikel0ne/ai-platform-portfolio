@@ -173,7 +173,7 @@ Against real models, all opt-in:
 - `RagRetrievalEvalTest` compares search designs: hit@1, hit@5, MRR and whether every needed section arrives;
 - `RagEvalTest` runs the whole pipeline and saves each answer with its evidence, confidence and calls;
 - [`rag_judge_eval.py`](../scripts/eval/rag_judge_eval.py) checks that every claim is backed by the documents. Figures
-  are checked by code, because the judge missed half of the altered ones. It has not been checked against human labels yet.
+  are checked by code, which covers what the judge misses (half of the altered ones). Human labels are the next check of the judge.
 
 **Estimated cost** on the paid Gemini tier (free tier today): about $0.002 per search with Gemini 3.5
 Flash-Lite, retries included ($0.005 the dearest of 91 measured questions), and roughly 25% less with 3.1: about $2 per 1000 searches.
