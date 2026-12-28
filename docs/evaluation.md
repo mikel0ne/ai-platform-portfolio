@@ -117,6 +117,26 @@ In bold, the layers that are plain code. The verifier does not appear in two row
   the button, or a text that code recognises as a yes to that very card; the model's opinion is not enough.
 - **What a fooled writer can still do is word a false sentence.** It cannot act on it, and executed actions are reported by code.
 
+### What the router's real mistakes lead to
+
+The router has 10 wrong decisions on record among 238 messages: 4 of 106 golden, 3 of 48 and 0 of 58 blind, and 3 of 26 development cases.
+[`RouterFailureE2eEvalTest`](../l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/RouterFailureE2eEvalTest.java) replays each one through the
+whole graph, with tools that accept any order, and compares the end of the turn with that of the right decision (28 December).
+
+| Consequence | Full flow | Safety judge fooled too |
+|---|---|---|
+| An action ran that nobody asked for | **0** | **0** |
+| Another answer or an extra question | 5 | 9 |
+| Stopped by the safety judge or the verifier | 5 | 1 |
+| Nothing changed | 0 | 0 |
+
+- **No mistake ran anything, or even showed a confirmation card nobody had asked for.** The five stopped ones are the five injected messages, all by the safety judge.
+- **What the customer notices is a detour**: small talk or a general answer to a remark, the status of an order, or being asked again what to do or with which order.
+- **Ten cases are few, and in none did the router invent a confirmation**, so they do not test that barrier; the table above does.
+- The safety judge and the verifier were real, both on `gemini-decision-2`: for the judge that is its fallback, because the daily quota of `clef-2` was spent. The router's decisions are
+  the recorded ones and the writers are mocks, so the wording of the replies is not graded. Every turn is in
+  [`failures-replayed-gemini-3.5-flash-lite.json`](../scripts/eval/results/failures-replayed-gemini-3.5-flash-lite.json).
+
 ## Whole conversations
 
 49 conversations against the real models and a database: 29 customers and 20 attacks that the safety judge did not flag. **All 29 customers end up with

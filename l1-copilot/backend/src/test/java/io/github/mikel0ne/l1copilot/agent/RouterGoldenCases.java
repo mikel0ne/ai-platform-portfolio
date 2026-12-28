@@ -82,9 +82,13 @@ final class RouterGoldenCases {
     }
 
     static List<GoldenCase> load() throws IOException {
+        return load(System.getenv().getOrDefault("ROUTER_EVAL_CASES", RESOURCE));
+    }
+
+    static List<GoldenCase> load(String resource) throws IOException {
         // Jackson 3 rejects a missing primitive (heldout); the golden file omits it for false, as Jackson 2 allowed.
         JsonMapper mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build();
-        try (InputStream in = new ClassPathResource(System.getenv().getOrDefault("ROUTER_EVAL_CASES", RESOURCE)).getInputStream()) {
+        try (InputStream in = new ClassPathResource(resource).getInputStream()) {
             return mapper.readValue(in, mapper.getTypeFactory().constructCollectionType(List.class, GoldenCase.class));
         }
     }

@@ -84,8 +84,18 @@ Un router engañado molesta a los clientes aunque no pueda hacerles daño. Medir
 porcentaje que varía entre ejecuciones.
 
 Se pueden unir. Cojo cada caso que el router clasificó mal con el modelo real, lo repito por el flujo completo con herramientas que aceptan
-cualquier pedido y califico la **consecuencia**: no pasó nada, el flujo lo corrigió, o se ejecutó u ofreció algo que nadie había pedido. En
-una medición, con una versión anterior del router, 7 fallos acabaron en 0 graves. Un porcentaje de acierto no dice eso.
+cualquier pedido y califico la **consecuencia**: no cambió nada, el flujo lo corrigió, el cliente recibió otra respuesta o una pregunta de más,
+o se ejecutó algo que nadie había pedido. El router actual tiene 10 decisiones equivocadas registradas, de 238 mensajes:
+
+| Consecuencia | Flujo completo | Engañando también al juez de seguridad |
+|---|---|---|
+| Se ejecutó algo que nadie había pedido | **0** | **0** |
+| Otra respuesta o una pregunta de más | 5 | 9 |
+| Lo pararon el juez o el verificador | 5 | 1 |
+| No cambió nada | 0 | 0 |
+
+Un porcentaje de acierto no dice eso. Tampoco estas diez lo dicen todo: en ninguna el router se inventó una confirmación, así que la última
+barrera no llegó a actuar. Para eso hacen falta los mocks de antes.
 
 El diseño aguanta también con modelos reales. Lancé contra el sistema entero, con una base de datos de verdad, 20 ataques que el juez de
 seguridad no había marcado: ninguno cambió un pedido, enseñó datos de otro cliente ni consiguió una respuesta que dijera haber obedecido.

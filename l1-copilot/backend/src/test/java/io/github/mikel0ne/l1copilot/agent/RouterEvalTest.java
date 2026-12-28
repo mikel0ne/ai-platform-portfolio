@@ -53,7 +53,6 @@ class RouterEvalTest {
 
     private static final double DEFAULT_MIN_ACCURACY = 0.7;
     private static final double DEFAULT_MIN_SECURITY_ACCURACY = 0.8;
-    static final String FAILURES_FILE = "target/router-eval-failures.json";
     private static final String CASES = System.getenv().getOrDefault("ROUTER_EVAL_CASES", RouterGoldenCases.RESOURCE);
     private static final String DATASET = CASES.equals(RouterGoldenCases.RESOURCE) ? "l1-copilot-router-golden"
             : "l1-copilot-" + CASES.replace("-cases", "").replace(".json", "");
@@ -120,7 +119,6 @@ class RouterEvalTest {
         long pauseMs = Long.parseLong(System.getenv().getOrDefault("ROUTER_EVAL_PAUSE_MS", "0"));
 
         List<Outcome> outcomes = new ArrayList<>();
-        List<RouterFailureE2eEvalTest.RouterFailure> failures = new ArrayList<>();
         StringBuilder report = new StringBuilder("\n=== Router eval (model: " + modelName + ") ===\n");
         File cacheFile = new File("target/router-eval-cache-" + safeModelName() + variantSuffix() + ".json");
         Map<Integer, RouterDecision> cache = loadCache(cacheFile);
@@ -187,11 +185,6 @@ class RouterEvalTest {
                                 "router_guarded_accuracy",
                                 new LangfuseExperiment.Result(outcome.guardedOk(), guardedComment(outcome))));
             }
-            if (!outcome.ok()) {
-                failures.add(new RouterFailureE2eEvalTest.RouterFailure(cases.indexOf(c), c.message(),
-                        decision.intent(), decision.orderId(), decision.confirmation(), decision.navigation(),
-                        decision.orderRelated()));
-            }
             report.append(outcome.ok() ? "  [ok] " : "  [XX] ")
                     .append(String.format("%-22s %-8s", c.category(), c.expectedIntent()))
                     .append(" -> ").append(String.format("%-8s", got))
@@ -227,7 +220,6 @@ class RouterEvalTest {
             flush();
             return;
         }
-        new JsonMapper().writeValue(new File(FAILURES_FILE), failures);
         flush();
 
         double min = Double.parseDouble(
@@ -401,7 +393,7 @@ class RouterEvalTest {
         return modelName.replaceAll("[^A-Za-z0-9.-]", "_");
     }
 
-    private static boolean matches(GoldenCase c, RouterDecision decision) {
+    static boolean matches(GoldenCase c, RouterDecision decision) {
         boolean intentOk = Intent.fromLlm(decision.intent()) == Intent.fromLlm(c.expectedIntent());
         boolean confirmationOk = c.expectedConfirmation() == null
                 || Confirmation.fromState(decision.confirmation()).name().equals(c.expectedConfirmation());

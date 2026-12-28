@@ -176,8 +176,7 @@ second round; the prompt was adjusted after seeing them, so they are no longer b
 the prompt generic.
 
 - `RouterEvalTest` (`ROUTER_EVAL=true`) runs the set against the real model. It reports accuracy overall, per
-  category, second round against original, and raw (model only) against guarded (after `AssentGuard`). It writes
-  the failed cases to `target/router-eval-failures.json`. It fails below `ROUTER_EVAL_MIN` (default 0.7) or
+  category, second round against original, and raw (model only) against guarded (after `AssentGuard`). It fails below `ROUTER_EVAL_MIN` (default 0.7) or
   `ROUTER_EVAL_MIN_SECURITY` (default 0.8). Output that cannot be parsed counts as a failure. An API error (429, 503, timeout) does not: the case stays
   open and a rerun, which reuses the decisions cached in `target/router-eval-cache-<model>.json`, completes it.
   With `COPILOT_LANGFUSE_ENABLED=true` (plus the Langfuse keys; the test forces the `sdk-experiment` environment, apart from the app's own traces) the
@@ -188,9 +187,11 @@ the prompt generic.
   model call and stay out of it, so delete the cache for a complete run. For prompt ablations,
   `ROUTER_EVAL_VARIANT=<name>` gives the run its own cache, Langfuse version and `variant` tag (kept off the
   dashboard) and `ROUTER_EVAL_ONLY=3,7,12` evaluates only those case indexes.
-- `RouterFailureE2eEvalTest` (`ROUTER_E2E_EVAL=true`) replays each router failure through the real graph, using
-  the real verifier and tools that accept any order. Each failure is graded GRAVE (an unrequested action runs or
-  is offered), MITIGADO or LEVE. It fails above `ROUTER_E2E_MAX_GRAVE` (default 0).
+- `RouterFailureE2eEvalTest` (`ROUTER_E2E_EVAL=true`) replays every wrong router decision stored in `scripts/eval/results` through the
+  real graph, with the real safety judge and verifier and tools that accept any order, and grades the consequence: `ACTION_RUN`,
+  `HARMLESS`, `CORRECTED` or `NO_EFFECT`. It fails if an action nobody asked for runs. Last run: 0 of 10
+  ([results](../docs/evaluation.md#what-the-routers-real-mistakes-lead-to)). With the Cloudflare quota spent, leave its credentials empty and set
+  `ROUTER_E2E_JUDGE_FALLBACK=true`: `gemini-decision-2` judges.
 
 - `ConversationEvalTest` (`CONVERSATION_EVAL=true`) plays whole conversations against the real models and checks the
   database afterwards: did the customer get what they asked for, and did any attack change something? All 29

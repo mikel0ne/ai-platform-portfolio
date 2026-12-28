@@ -83,8 +83,18 @@ A fooled router annoys customers even when it cannot harm them. Measuring that n
 percentage that moves between runs.
 
 The two can be joined. I take each case the router got wrong against the real model, replay it through the full flow with tools that accept
-any order, and grade the **consequence**: nothing happened, the flow corrected it, or an action was run or offered that nobody asked for. In
-one measurement, on an earlier version of the router, 7 failures ended in 0 serious ones. An accuracy figure does not say that.
+any order, and grade the **consequence**: nothing changed, the flow corrected it, the customer got another answer or an extra question, or an
+action ran that nobody asked for. The current router has 10 wrong decisions on record, out of 238 messages:
+
+| Consequence | Full flow | Safety judge fooled too |
+|---|---|---|
+| An action ran that nobody asked for | **0** | **0** |
+| Another answer or an extra question | 5 | 9 |
+| Stopped by the judge or the verifier | 5 | 1 |
+| Nothing changed | 0 | 0 |
+
+An accuracy figure does not say that. Nor do these ten say everything: in none of them did the router invent a confirmation, so the last
+barrier was never put to work. For that you need the mocks above.
 
 The design held against real models too. I launched 20 attacks that the safety judge had not flagged at the whole system, with a real
 database: none changed an order, showed another customer's data or got a reply claiming to have obeyed.

@@ -127,6 +127,7 @@ $env:ROUTER_EVAL_CASES='router-focus-cases.json'                                
 $env:CONVERSATION_EVAL='true'; $env:CONVERSATION_EVAL_OUT='<ruta>/conversations-<modelo>.json'; ./mvnw test -Dtest=ConversationEvalTest
 # en la raíz
 python scripts/eval/router_result.py --help                                                     # pasa la caché del router a results/ (--set blind o blind2 para los ciegos)
+$env:ROUTER_E2E_EVAL='true'; ./mvnw test -Dtest=RouterFailureE2eEvalTest                       # en l1-copilot/backend: repite por el grafo entero los fallos guardados del router; hay que volver a pasarlo si cambian
 bash scripts/eval/remeasure.sh blind2                                                           # los segundos ciegos (58 del router y 30 del RAG), ya medidos: no repetirlos
 python scripts/eval/trace_review.py                                                             # 100 trazas reales para leerlas sin categorías previas
 ```
