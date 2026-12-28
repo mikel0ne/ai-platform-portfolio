@@ -1,5 +1,6 @@
 {
  "read": 100,
+ "second": {"date": "2026-12-28", "by": "llm-prelabel", "pass": 53, "fail": 46, "open": 1, "human": 3},
  "by": "llm-prelabel",
  "date": "2026-12-24",
  "period": [

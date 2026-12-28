@@ -11,7 +11,9 @@ from evalkit import checks, load, stats
 HERE = Path(__file__).resolve().parents[1]
 RESOURCES = de.AUTOOPS / "backend/src/test/resources"
 ARMS = HERE / "evalkit/rag_arms.json"
-HUMAN_LABELS, MODEL_LABELS = HERE / "rag_labels_human.json", HERE / "rag_labels.json"
+HUMAN_LABELS, MODEL_LABELS, SECOND_READING = HERE / "rag_labels_human.json", HERE / "rag_labels.json", HERE / "rag_labels_second_reading.json"
+# Below this many good or bad answers, correcting a rate by the mistakes of the judge promises a precision the labels do not have.
+ENOUGH_LABELS = 10
 SETS = {"golden": "rag-golden-set.json", "hard": "rag-golden-hard.json", "blind": "rag-golden-blind.json", "blind2": "rag-golden-blind-v2.json", "review": "rag-golden-review.json", "parts": "rag-golden-parts.json", "compound": "rag-golden-compound.json"}
 SET_LABELS = {"golden": "conjunto original", "hard": "conjunto difícil", "blind": "conjunto ciego", "blind2": "segundo conjunto ciego", "review": "fallos señalados al revisar", "parts": "preguntas de varias partes", "compound": "dos preguntas en una"}
 CONFIDENCES = ("high", "medium", "low", "none")
@@ -273,11 +275,11 @@ def quarrel(results):
 
 def judge_against_human(pairs, observed):
     """How the judge does against (human says supported, judge says supported) pairs, and the share of supported answers
-    once its known mistakes are discounted. `observed` is what it says of the real answers. None when it is no better than chance."""
+    once its known mistakes are discounted. `observed` is what it says of the real answers. None when it is no better than chance or the labels are few."""
     accepts = stats.rate(sum(g for h, g in pairs if h), sum(h for h, _ in pairs))
     catches = stats.rate(sum(not g for h, g in pairs if not h), sum(not h for h, _ in pairs))
     return {"n": len(pairs), "accepts": accepts, "catches": catches, "observed": observed,
-            "corrected": stats.corrected_rate(observed["hits"], observed["n"], accepts["hits"], accepts["n"], catches["hits"], catches["n"])}
+            "corrected": stats.corrected_rate(observed["hits"], observed["n"], accepts["hits"], accepts["n"], catches["hits"], catches["n"]) if min(accepts["n"], catches["n"]) >= ENOUGH_LABELS else None}
 
 
 def split_of(key):
@@ -315,6 +317,16 @@ def human_agreement(results, path=HUMAN_LABELS):
     return out or None
 
 
+def human_reading(path=HUMAN_LABELS, second=SECOND_READING):
+    """What the person read, how much of it carried an error put there by code, and where a model that read the same answers differs."""
+    if not path.is_file():
+        return None
+    labels, other = load.read_json(path)["labels"], load.read_json(second)["labels"]
+    clear = {key: x["label"] for key, x in labels.items() if x["label"] in ("yes", "no")}
+    return {"prepared": len(other), "read": len(labels), "unsure": len(labels) - len(clear), "clear": len(clear), "planted": sum("-planted" in key for key in clear),
+            "wrong": sum(x == "no" for x in clear.values()), "wrongPlanted": sum(x == "no" and "-planted" in key for key, x in clear.items()), "modelDiffers": sum(other[key]["label"] != x for key, x in clear.items())}
+
+
 def model_agreement(results, path=MODEL_LABELS):
     """How often each judge says the same as another model that read the same answers. Two models agreeing proves neither right."""
     rows, out = judged_labels(results, path), {}
@@ -334,5 +346,5 @@ def build(results):
     arms = load.read_json(ARMS)
     runs = [r for r in load_runs(results) if r["arm"] in {a["id"] for a in arms["arms"]}]
     current = arms["deployed"] if any(r["arm"] == arms["deployed"] for r in runs) else arms["current"]
-    return {"runs": runs, "arms": arms["arms"], "current": current, "deployed": arms["deployed"], "rankings": load_rankings(results, arms["rankings"]["labels"], arms["rankings"]["chosen"]), "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "exam": second_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "agreement": model_agreement(results), "quarrel": quarrel(results),
+    return {"runs": runs, "arms": arms["arms"], "current": current, "deployed": arms["deployed"], "rankings": load_rankings(results, arms["rankings"]["labels"], arms["rankings"]["chosen"]), "retrieval": load_retrieval(results, arms["retrieval"]["labels"], arms["retrieval"]["chosen"]), "planted": planted_exam(results), "exam": second_exam(results), "reviewBelow": REVIEW_BELOW, "human": human_agreement(results), "humanReading": human_reading(), "agreement": model_agreement(results), "quarrel": quarrel(results),
             "stages": STAGES, "critical": sorted(CRITICAL)}

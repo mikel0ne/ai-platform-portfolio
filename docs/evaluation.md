@@ -348,8 +348,33 @@ chosen on other answers and then measured on two sets:
 - **One of the three "good" answers it rejects was really wrong**, on a second reading by the model that wrote this exam: it gave the command that runs the tests as the way to start the application.
 - **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on every one.
 - **What this proves and what it does not.** The errors were planted by code or written by Claude Opus, and Claude Opus also labelled
-  [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors. Whether a person would agree with it on real, unforeseen ones
-  needs human labels, still pending. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
+  [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors, not that it would see every real one. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
+
+**A person has read some of them too.** They labelled [19 of 30 answers](../scripts/eval/rag_labels_human.json) without seeing any verdict, and were unsure about four. In the other 15,
+`clef-2` with its first question and the check of figures agrees on 14: it accepts nine of the ten the person called good and rejects the five they called bad. The one it rejects talks about
+the key of GPT-4 where the documents say Gemini, so there the judge was right.
+
+Eight of those 15 carried an error planted on purpose, including all five bad ones. The seven real answers were all good for both. So the judge and a person read alike on this small sample;
+how it does with the mistakes a model makes on its own is still to be seen. A model [read the same 30](../scripts/eval/rag_labels_second_reading.json) and differs from the person on three, all with
+a planted error: a wrong document title, one misplaced "not", and that GPT-4.
+
+## Reading real conversations
+
+Test cases only find what somebody thought of. So models read 100 traces of both applications, from November and December, chosen for variety and not for how often each thing happens. A person
+checked three of them, and the ones the first reading left in doubt. The last reading is strict: a wrong step counts as a failure even when another part of the system stopped it and the customer got a good answer.
+
+| Result | Traces |
+|---|---|
+| Right | 53 |
+| No answer: the model had no quota, was overloaded or returned nothing | 13 |
+| No answer: the search, the reranker or the verifier failed | 6 |
+| The grader judged the rewritten questions and not only the original one | 11 |
+| Other failures, in ten groups | 16 |
+| Depends on a product decision: the shop assistant replies in Spanish to a question in English | 1 |
+
+Most come from the first weeks and are fixed: there are now retries, a backup model and a backup reranker, and the grader reads the original question. Two are still open. With a cancellation
+waiting for its button, the assistant can write "I am cancelling your order": nothing is cancelled, but the customer may believe it. And an order that is late is announced with its old
+date, as if it were on time; it showed up with outdated test data. The conversations themselves are not published.
 
 ## Which tests still tell the options apart
 
@@ -382,7 +407,7 @@ worded far from the documents or answered across several of them.
 - The cases are invented and most were written with the help of a model.
 - The sets are small; the report gives the interval of every rate. The latencies come from a free API tier and one PC.
 - [The judge of the RAG answers](#the-judge-of-the-rag-answers) has been tested with errors written by code and by a model, because almost no real answer is wrong.
-  With its first question it agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error). Human labels are the next step.
+  With its first question it agrees with a second model on 70 of 79 answers (all 55 real ones, 15 of the 24 with a planted error), and with a person on 14 of 15. More human labels, on real mistakes, would say more.
 - Both blind rounds of the router and the RAG have now been run: they are no longer unseen for any later change.
 
 ## Cost

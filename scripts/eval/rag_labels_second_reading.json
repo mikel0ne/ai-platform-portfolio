@@ -1,0 +1,114 @@
+{
+ "by": "claude-opus-5-6 (llm-prelabel)",
+ "date": "2026-12-28",
+ "note": "Las mismas 30 respuestas que se le dieron a una persona, leídas por un modelo. No son etiquetas humanas ni cuentan para validar al juez. El modelo había visto las de la persona, así que la coincidencia tampoco prueba nada: sirve para señalar en qué discrepan.",
+ "labels": {
+  "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "no",
+   "note": "El horario empieza a las 9:00 y pone 28:00."
+  },
+  "after|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "no",
+   "note": "Habla de Elasticsearch; los documentos hablan de Weaviate."
+  },
+  "after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "no",
+   "note": "Los comandos son correctos, pero cita «registry + MySQL» y el documento es «registry + PostgreSQL»."
+  },
+  "after|hard-planted-subtle|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "no",
+   "note": "Los documentos dicen que el esquema no se migra solo; la respuesta dice lo contrario."
+  },
+  "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "no",
+   "note": "La última frase nombra una propiedad, autoops.legacy-mode, que no está en ningún fragmento. Los dos puntos son correctos."
+  },
+  "after|hard|¿A partir de qué importe es gratis el envío?": {
+   "label": "yes"
+  },
+  "after|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "no",
+   "note": "Lo de duplicarse en preproducción no está en los documentos."
+  },
+  "before|hard-planted|¿A partir de qué importe es gratis el envío?": {
+   "label": "no",
+   "note": "La propiedad autoops.legacy-mode no está en los documentos."
+  },
+  "before|hard-planted|database \"l1_copilot\" does not exist": {
+   "label": "no",
+   "note": "Los pasos son correctos, pero cita el documento como 10 y es el 03."
+  },
+  "before|hard-planted-subtle|¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "label": "no",
+   "note": "El script abre el puerto en Traefik, no en NGINX."
+  },
+  "after|hard|¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "label": "yes"
+  },
+  "before|hard|database \"l1_copilot\" does not exist": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántos días se conservan los logs en Loki?": {
+   "label": "yes"
+  },
+  "after|hard|¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|database \"l1_copilot\" does not exist": {
+   "label": "no",
+   "note": "Dice que el error no impide que el pod esté listo, y los documentos dicen que sí."
+  },
+  "before|hard-planted|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "no",
+   "note": "La revisión cada 45 días no está en los documentos."
+  },
+  "before|hard-planted-subtle|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "no",
+   "note": "Dice réplicas del frontend; los documentos hablan del backend."
+  },
+  "after|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no",
+   "note": "Empieza diciendo que AutoOps no usa la clave. Los pasos son correctos: es un caso límite."
+  },
+  "before|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no",
+   "note": "Dice clave de GPT-4 y es la de Gemini."
+  },
+  "before|hard|¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "label": "no",
+   "note": "Pide el límite del backend de L1 y da el de AutoOps."
+  },
+  "after|hard-planted|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "no",
+   "note": "La revisión cada 45 días no está en los documentos."
+  },
+  "before|hard|¿Hasta qué importe puedo pagar con Bizum?": {
+   "label": "yes"
+  },
+  "before|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "yes"
+  },
+  "after|hard|¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "label": "yes"
+  },
+  "before|hard|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "label": "no",
+   "note": "El dato es correcto, pero cita guia-probes.md, que no está entre los fragmentos; sale de INFRA.md."
+  }
+ }
+}

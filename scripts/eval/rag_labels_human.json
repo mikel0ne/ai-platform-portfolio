@@ -1,0 +1,63 @@
+{
+ "by": "human",
+ "date": "2026-12-28",
+ "labels": {
+  "before|hard-planted|Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "label": "no"
+  },
+  "after|hard|¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "label": "no"
+  },
+  "after|hard-planted-subtle|¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "unsure"
+  },
+  "after|hard|¿A partir de qué importe es gratis el envío?": {
+   "label": "yes"
+  },
+  "after|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard-planted|¿Cuánto me cobran por el envío de una devolución?": {
+   "label": "no"
+  },
+  "after|hard-planted-subtle|Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "label": "unsure"
+  },
+  "before|hard-planted|¿A partir de qué importe es gratis el envío?": {
+   "label": "no"
+  },
+  "before|hard-planted|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "no"
+  },
+  "before|hard-planted-subtle|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "unsure"
+  },
+  "after|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard-planted-subtle|¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "label": "yes"
+  },
+  "before|hard|¿Hasta qué importe puedo pagar con Bizum?": {
+   "label": "yes"
+  },
+  "before|hard|Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "label": "yes"
+  },
+  "before|hard|¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "label": "yes"
+  },
+  "before|hard|¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "label": "unsure"
+  }
+ }
+}

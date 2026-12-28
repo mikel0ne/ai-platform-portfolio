@@ -93,8 +93,9 @@ juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
 
 - `rag_labels.json`: etiquetas previas de un modelo (`llm-prelabel`, no humanas) sobre 92 respuestas. El informe lo enseña como acuerdo entre dos modelos, que no sustituye a las etiquetas de una persona.
 - `rag_labels_human.json`: lo que diga una persona. `rag_label.py` prepara 30 respuestas de la parte reservada (`test`), la mitad con una falsedad puesta por código, sin decir cuáles ni enseñar
-  ningún veredicto. Al exportar se descarga el fichero; en `scripts/eval/`, el informe calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Mientras no exista, dice que el juez no está
-  validado. Con 15 de cada clase el intervalo es ancho: para cerrarlo hacen falta entre 30 y 50.
+  ningún veredicto. Al exportar se descarga el fichero; en `scripts/eval/`, el informe calcula cuántas respuestas malas caza el juez y cuántas buenas respeta. Hoy hay 19 etiquetas (10 sí, 5 no, 4 dudas) de las
+  30 que se prepararon antes de medir la versión `horizon`: pocas para dar una cifra de acierto, así que con menos de 10 buenas o 10 malas el informe no corrige nada con ellas. Para cerrarlo hacen falta entre 30 y 50 de cada clase.
+- `rag_labels_second_reading.json`: esas mismas 30, leídas por un modelo que ya había visto las etiquetas de la persona. Solo sirve para señalar en qué discrepan; no cuenta como etiqueta humana.
 
 **Segundo examen del juez.** `rag_judge_exam.py` tiene cuatro partes: `dev`, con la que se eligió la pregunta estricta; `test`, respuestas nuevas con una palabra cambiada; `natural`
 (`rag_judge_hard_cases.json`), 25 errores escritos y 20 paráfrasis correctas; y `prepared`, las 30 de `rag_label.py` con las etiquetas de `rag_labels_opus.json`, que son de un modelo.

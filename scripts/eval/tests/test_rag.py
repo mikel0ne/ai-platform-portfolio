@@ -145,6 +145,21 @@ class JudgeTest(unittest.TestCase):
         for judge in built["agreement"]["judges"].values():
             self.assertEqual(judge["n"], judge["yesYes"] + judge["yesNo"] + judge["noYes"] + judge["noNo"])
 
+    def test_few_labels_give_no_corrected_rate(self):
+        pairs = [(True, True)] * 10 + [(False, False)] * 5
+        self.assertIsNone(rag.judge_against_human(pairs, {"hits": 42, "n": 42})["corrected"])
+
+    def test_the_second_reading_is_a_model_and_covers_what_the_person_read(self):
+        human, second = load.read_json(rag.HUMAN_LABELS), load.read_json(rag.SECOND_READING)
+        self.assertEqual("human", human["by"])
+        self.assertIn("llm", second["by"])
+        self.assertLessEqual(human["labels"].keys(), second["labels"].keys())
+        reading = rag.human_reading()
+        self.assertEqual(reading["read"], reading["clear"] + reading["unsure"])
+        differs = {key for key, x in human["labels"].items() if x["label"] != "unsure" and x["label"] != second["labels"][key]["label"]}
+        self.assertEqual(len(differs), reading["modelDiffers"])
+        self.assertTrue(all("-planted" in key for key in differs), "the report says that all of them carry a planted error")
+
     def test_the_set_for_a_person_is_blind_and_held_out(self):
         items = [{"key": f"after|hard|{kind}{i}", "kind": kind, "answer": "x"} for kind in ("rejected", "accepted", "planted") for i in range(60)]
         chosen = rag_label.held_out(items, 40, 10)
