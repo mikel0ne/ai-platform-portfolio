@@ -8,9 +8,8 @@ import java.time.Duration;
 @ConfigurationProperties("autoops.reranker")
 public record RerankerProperties(@DefaultValue("http://localhost:8091") String url,
                                  @DefaultValue("15s") Duration timeout,
-                                 @DefaultValue("gemini-3.1-flash-lite") String backupModel,
-                                 @DefaultValue("10s") Duration backupTimeout,
+                                 @DefaultValue("gemini-decision-2") String decisionModel,
+                                 @DefaultValue("3s") Duration decisionTimeout,
                                  @DefaultValue("5") int failureThreshold,
-                                 @DefaultValue("30s") Duration cooldown,
-                                 @DefaultValue("100") int backupDailyCap) {
+                                 @DefaultValue("30s") Duration cooldown) {
 }

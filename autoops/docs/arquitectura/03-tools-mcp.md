@@ -146,7 +146,7 @@ flowchart TB
     topK --> grade[grade<br/>LLM: veredicto por fragmento<br/>+ cobertura por subpregunta]
     grade -->|ok: todo cubierto, o iter agotadas| expand[expand<br/>auto-merging de sección]
     grade -->|parts: falta parte de una pregunta compuesta · iter = 0| searchParts[searchParts<br/>una búsqueda y una reordenación<br/>por parte que falta]
-    grade -->|retry: cobertura incompleta · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
+    grade -->|retry: cobertura incompleta o nota baja · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
     searchParts --> topK
     rewrite --> retrieve
     expand --> END((END))
@@ -176,14 +176,16 @@ dejan las dos mitades en la misma frase. Lo que ayuda en esas es buscar cada par
 Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
-2. **Reranking** — `RerankingRetriever` da los `rerank-candidates` primeros resultados (título, sección y texto) y la pregunta
-   original a un reranker, y su orden es el definitivo. `FallbackReranker` prueba dos: **Horizon small**, un cross-encoder
-   desplegado en el clúster (`infra/components/reranker`), y **Gemini** (`gemini-3.1-flash-lite`, prompt `rerank.txt`) si el primero está
-   caído, da error, tiene la cola llena o tarda más de 15 s. Tras 5 fallos seguidos (tiempo agotado, conexión o 5xx; la cola llena, un 503, no
-   cuenta, y cualquier respuesta reinicia la cuenta) Horizon se salta durante 30 s y luego una sola llamada lo prueba
-   (`autoops.reranker.failure-threshold` y `cooldown`). El respaldo tiene un tope de 100 llamadas al día (`backup-daily-cap`, hora del
-   Pacífico, en memoria). Si fallan los dos o se agota el tope, queda el orden de la búsqueda. Hay una llamada por
-   vuelta del bucle, nunca varias en paralelo dentro de una consulta.
+2. **Reranking** — `RerankingRetriever` da los primeros resultados (título, sección y texto) y la pregunta
+   original a un reranker, y su orden es el definitivo. Son 10 en la primera búsqueda (`rerank-candidates`), 20 en el primer reintento y 30 en el
+   segundo (`rerank-candidates-step`), más los de la vuelta anterior, sin recortar antes de ordenar. `FallbackReranker` prueba dos: **`gemini-decision-2`** (API de decisiones de
+   Gemini: una llamada por reordenación, una pregunta sí/no por fragmento, y P(sí) es la puntuación) y **Horizon small**, un cross-encoder
+   desplegado en el clúster (`infra/components/reranker`), si el primero da 429, tarda más de 3 s o falla; el salto es inmediato, sin
+   reintentos. Tras 5 fallos seguidos (tiempo agotado, conexión o 5xx; un 429 o un 503 no cuentan) un reranker se salta durante 30 s y
+   luego una sola llamada lo prueba (`autoops.reranker.failure-threshold` y `cooldown`). Si fallan los dos, queda el orden de la búsqueda.
+   Las notas de `gemini-decision-2` se guardan en el estado y solo se puntúan los fragmentos nuevos; Horizon, en cambio, los puntúa todos, porque
+   sus notas no son comparables (ADR-016). Hay una llamada por vuelta del bucle (una por parte en `searchParts`), nunca varias en paralelo dentro de una consulta. El texto de la petición es el medido
+   (ADR-015): cambiarlo invalida las cifras. `autoops.reranker.decision-model` vacío deja solo Horizon.
 3. **Multi-query + RRF (opcional, apagado), solo en la primera vuelta** — `multiQuery` abre un abanico de hasta `multiQueryN`
    variantes de la consulta (la original + reformulaciones del LLM), recupera las variantes **en paralelo** y
    las fusiona con *Reciprocal Rank Fusion* antes de `topK`/`grade` (§3.2bis). No se reabre en los
@@ -192,7 +194,7 @@ Estrategias, por orden de retorno:
 4. **Calificador por fragmento y por parte de la pregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
    fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`), separa la pregunta en las partes que la componen y da la cobertura
    (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada una. El resultado es *suficiente* solo si **todas** las partes están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
-   mitad. Si no lo es y quedan iteraciones, busca por separado las partes que faltan (`searchParts`) o, si la pregunta es una sola o ya se
+   mitad. Si no lo es, o si la mejor nota de `gemini-decision-2` no llega a 0,5 (`min-decision-score`), y quedan iteraciones, busca por separado las partes que faltan (`searchParts`) o, si la pregunta es una sola o ya se
    han buscado, **reformula** la consulta hacia lo que falta (una reformulación por reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
    candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un fragmento bueno que no vuelva
    a salir en el nuevo top-k.
@@ -203,7 +205,7 @@ Estrategias, por orden de retorno:
    al LLM**: abstenerse es una decisión del código.
 7. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
    proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
-   número que no existe se borra. La respuesta sigue el idioma de la pregunta.
+   número que no existe se borra. La respuesta es siempre en español.
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero
@@ -223,7 +225,10 @@ public class CragState extends AgentState {
     public List<DocChunk> rawCandidates();   // top-k antes de calificar; respaldo si nada es relevante
     public List<Coverage> coverage();        // COVERED | PARTIAL | NOT_COVERED por parte de la pregunta
     public List<String> missingParts();      // las partes sin cubrir, que guían la reformulación
-    public double bestScore();               // solo para logs
+    public double bestScore();               // de la búsqueda; solo para logs
+    public Map<String, Double> scores();     // P(sí) de gemini-decision-2 por fragmento, para la pregunta original
+    public double decisionScore();           // la mejor de esta vuelta; NaN si no ordenó gemini-decision-2
+    public boolean accepted();               // una vuelta anterior ya lo dio todo por cubierto
     public boolean sufficient();
     public int iterations();
 }
@@ -235,8 +240,8 @@ public class CragState extends AgentState {
   §3.2bis.
 - **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25) sobre `currentQuery()`. Solo se usa en los reintentos (entra desde `rewrite`); la primera vuelta la hace
   `multiQuery`. **Fusiona** (RRF, deduplicando por fuente+sección+texto: `DocChunk` no tiene id propio) los
-  resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos, y con el reranker activo reordena
-  el conjunto contra la pregunta original.
+  resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos, y con el reranker activo ordena
+  el conjunto entero contra la pregunta original.
 - **`topK`** — los candidatos llegan ya ordenados; este nodo recorta a `k` y
   guarda ese top-k también como `rawCandidates`.
 - **`grade`** — el **LLM interno** evalúa en una sola llamada (prompt `crag_grade.txt`, salida estructurada vía
@@ -246,9 +251,11 @@ public class CragState extends AgentState {
   `sufficient` es verdadero cuando todas las partes están `COVERED`.
   **Solo la última vuelta filtra de verdad** `candidates` a los fragmentos `SUFFICIENT`/`AMBIGUOUS` (los demás nunca
   llegan a `AnswerComposer`): en las vueltas intermedias se conservan todos, para que un fragmento mal calificado
-  una vez se reevalúe en el reintento. Deliberadamente sin atajo por `bestScore`: el score del reranker no es un
+  una vez se reevalúe en el reintento. Una nota alta nunca evita la calificación: el score no es un
   proxy fiable de relevancia (en producción se vio un fragmento irrelevante con score muy alto y uno relevante con
-  score muy bajo).
+  score muy bajo). Una nota baja sí pide otra búsqueda, aunque el calificador esté conforme, y solo si ordenó
+  `gemini-decision-2`. Lo que ya había aceptado se conserva: si el reintento encuentra otra respuesta completa, van las dos; si no
+  la encuentra, o falla la búsqueda o el calificador, queda la aceptada.
 - **`expand`** — solo si `sufficient`. Aplica **auto-merging acotado a la sección** (patrón
   Parent-Document/Auto-Merging): agrupa los fragmentos por `(docId, section)` y decide por grupo de forma
   **determinista y sin consultar**, usando `sectionChars` (el tamaño de la sección, que ya viaja con cada
@@ -257,12 +264,12 @@ public class CragState extends AgentState {
   (`DocRetriever.neighboursInSection`, fetch dirigido por rango de `order`), unidos en su orden y sin repetir. Solo se
   consulta Weaviate con lookups filtrados por índice, no búsquedas semánticas. No actúa si `grade` no dio el visto bueno.
 - **`searchParts`** — en el primer reintento de una pregunta de **varias partes**, busca y reordena **cada parte que falta por
-  separado** (3 como mucho, con `rerank-candidates` candidatos cada una), sin llamar al LLM: las partes ya las ha separado `grade`. Un solo
+  separado** (3 como mucho, con 20 candidatos cada una), sin llamar al LLM: las partes ya las ha separado `grade`. Un solo
   vector para dos cosas, y un reranker que lee la pregunta entera, favorecen a una de ellas y tapan la otra. Van primero los
   fragmentos que ya se habían dado por buenos y detrás los de cada parte, por turnos. Si con eso tampoco basta, el
   segundo reintento reescribe como siempre.
-- **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular/expandir la consulta, una
-  sola reformulación secuencial (incorpora sinónimos del dominio y se centra en las partes sin cubrir) **y aumenta `k`**
+- **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular la consulta, una
+  sola reformulación secuencial (pregunta lo mismo con otras palabras, sin añadir temas; recibe las partes sin cubrir) **y aumenta `k`**
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No
   abre un abanico de variantes — eso solo ocurre una vez, en `multiQuery`.
 
@@ -304,12 +311,12 @@ ráfagas.
 ```java
 return new StateGraph<>(CragState::new)
         .addNode("multiQuery", node_async(multiQuery))
-        .addNode("retrieve",   node_async(new RetrieveNode(retriever)))
+        .addNode("retrieve",   node_async(new RetrieveNode(retriever, props)))
         .addNode("topK",       node_async(new TopKNode()))
         .addNode("grade",      node_async(grade))
         .addNode("expand",     node_async(new ExpandNode(retriever)))
         .addNode("rewrite",    node_async(rewrite))
-        .addNode("searchParts", node_async(new SearchPartsNode(retriever, props.rerankCandidates(), props.kStep(), props.kMax())))
+        .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
         .addEdge(START, "multiQuery")
         .addEdge("multiQuery", "topK")
@@ -319,7 +326,8 @@ return new StateGraph<>(CragState::new)
         // El tope de iteraciones vive en la arista: el grafo termina diga lo que diga el calificador.
         .addConditionalEdges("grade",
                 edge_async(s -> {
-                    if (s.sufficient()) return "ok";
+                    if (s.ungraded()) return "ok";
+                    if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
                     if (s.iterations() >= props.maxIterations()) return "ok";
                     return SearchPartsNode.applies(s) ? "parts" : "retry";
                 }),
@@ -336,7 +344,7 @@ El grafo se compila de forma perezosa (la primera búsqueda), para no exigir la 
 Puntos finos:
 
 - **El tope de iteraciones vive en el edge**, no en los nodos: el grafo garantiza la terminación.
-- La decisión del edge es **pura** (solo lee `sufficient`/`iterations` del estado) → trivial de testear con
+- La decisión del edge es **pura** (solo lee el estado) → trivial de testear con
   un `ChatModel` falso.
 - Si la cobertura no llega a ser completa al agotar las iteraciones, se devuelve **lo que haya**: los fragmentos
   confirmados o, si ninguno lo es, los mejores candidatos descartados (`RagResult.evidence()`); la respuesta

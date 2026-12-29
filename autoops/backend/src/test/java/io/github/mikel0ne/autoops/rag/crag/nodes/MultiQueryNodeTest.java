@@ -3,6 +3,7 @@ package io.github.mikel0ne.autoops.rag.crag.nodes;
 import dev.langchain4j.service.output.OutputParsingException;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
+import io.github.mikel0ne.autoops.rag.Ranking;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
 import io.github.mikel0ne.autoops.rag.crag.llm.QueryVariantGenerator.QueryVariants;
 import org.junit.jupiter.api.Test;
@@ -53,9 +54,9 @@ class MultiQueryNodeTest {
             }
 
             @Override
-            public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
-                reranked.add(question + " " + k);
-                return chunks;
+            public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
+                reranked.add(question);
+                return Ranking.unscored(chunks);
             }
 
             @Override
@@ -89,7 +90,7 @@ class MultiQueryNodeTest {
 
         node.apply(state("original"));
 
-        assertThat(reranked).containsExactly("original 5");
+        assertThat(reranked).containsExactly("original");
     }
 
     @Test
@@ -100,6 +101,13 @@ class MultiQueryNodeTest {
         node.apply(state("original"));
 
         assertThat(reranked).isEmpty();
+    }
+
+    @Test
+    void no_variants_at_all_degrade_to_the_original_query() {
+        var node = new MultiQueryNode(retriever(), (q, n) -> null, 3, 20);
+
+        assertThat(node.apply(state("original")).get("candidates")).isEqualTo(List.of(CHUNK));
     }
 
     @Test

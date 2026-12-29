@@ -56,6 +56,9 @@ final class EvalModels implements BeanPostProcessor {
     private long waitedMs;
     private long replayedMs;
     private long lastCall;
+    // RAG_EVAL_MAX_CALLS: the share of the daily quota this run may spend, retries included.
+    private final int maxCalls = Integer.parseInt(RagEvalSupport.env("RAG_EVAL_MAX_CALLS", "2147483647"));
+    private int calls;
 
     EvalModels(Path cache, String chatModelName, String embeddingModelName) {
         this.cache = cache;
@@ -190,6 +193,10 @@ final class EvalModels implements BeanPostProcessor {
 
         private ObjectNode ask(ChatRequest request) {
             for (int attempt = 1; ; attempt++) {
+                if (calls++ >= maxCalls) {
+                    // Read as a spent daily quota: the case is reported as not measured and a later run resumes it.
+                    throw new IllegalStateException("model unavailable: call budget reached (PerDay)");
+                }
                 pace();
                 long start = System.currentTimeMillis();
                 try {

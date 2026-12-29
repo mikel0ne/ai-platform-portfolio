@@ -25,7 +25,7 @@ El cerebro de recuperación, compartido por la tool `search_docs` y por el chat:
   el `Chunker` los trocea (heading + recursivo; cada chunk almacena su núcleo + `sectionChars`) → embeddings →
   Weaviate (ver ADR-010/011).
 - **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **bucle correctivo
-  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, busca por separado lo que falta de una pregunta compuesta o reformula la consulta, y reintenta). Un cross-encoder propio (Horizon small) decide el orden, con Gemini de respaldo; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
+  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, o la mejor nota del reordenador es baja, busca por separado lo que falta de una pregunta compuesta o reformula la consulta, y reintenta). `gemini-decision-2` decide el orden, con un cross-encoder propio (Horizon small) de respaldo; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
   con **LangGraph4j** (ver [03-tools-mcp.md](03-tools-mcp.md) §3).
 
 ### Servicio Kubernetes (read-only, fabric8)
@@ -153,7 +153,8 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
 - **Razones:** el usuario quiere un RAG que **valide si los resultados son buenos** y reaccione. La calificación
   la hace el LLM interno (juzga si los chunks responden a la pregunta; el score crudo del reranker/híbrido no
   es un proxy fiable, así que no decide por sí solo); la reformulación también usa el LLM interno, y cada
-  reintento además **amplía `k`** (recupera más candidatos, no solo cambia las palabras de la consulta).
+  reintento además **amplía `k`** y los candidatos de la búsqueda (10, 20 y 30). Una nota baja de `gemini-decision-2` también
+  provoca un reintento (ADR-016).
 - **Consecuencias:** el servidor incorpora un LLM pequeño de uso **interno** (calificar/reformular), distinto
   del razonamiento del cliente.
 
@@ -216,8 +217,8 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
      [05-contratos-api-datos.md](05-contratos-api-datos.md) §4.
   5. **`taskType` distinto en indexar vs consultar:** `GeminiModelConfig` expone dos beans `EmbeddingModel`
      (`RETRIEVAL_DOCUMENT` al indexar, `RETRIEVAL_QUERY` al buscar — detalle en
-     [06-abstraccion-llm.md](06-abstraccion-llm.md) §1/§3), porque Google AI Studio asimetriza el embedding
-     según el uso.
+     [06-abstraccion-llm.md](06-abstraccion-llm.md) §1/§3). **Superado:** `gemini-embedding-2` ignora el `taskType` y
+     lee la tarea en el propio texto (`EmbeddingInput`, [ADR-016](../adr.md)).
 - **Decisión explícita fuera de alcance:** leer el **código fuente** de un servicio (para diagnóstico cuando
   el error viene de "su" repo) **no** entra en esta ingesta. Prosa y código se trocean distinto, el embedding
   de prosa rinde peor sobre código, y sobre todo el diagnóstico quiere el código **tal y como está desplegado

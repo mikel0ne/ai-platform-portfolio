@@ -43,11 +43,10 @@ public class MultiQueryNode implements NodeAction<CragState> {
     @Override
     public Map<String, Object> apply(CragState state) {
         String original = state.currentQuery();
-        int k = state.k();
-        int pool = Math.max(k, rerankCandidates);
+        int pool = Math.max(state.k(), rerankCandidates);
         // The fan-out runs on the first pass only; retries use a single rewritten query to bound LLM cost.
         if (n <= 1) {
-            return Map.of(CragState.CANDIDATES, ranked(original, retriever.candidates(original, pool), k));
+            return ranked(state, retriever.candidates(original, pool));
         }
 
         QueryVariants generated = generate(original, n - 1);
@@ -56,11 +55,11 @@ public class MultiQueryNode implements NodeAction<CragState> {
         searches.addAll(distinct(generated.variants(), original, n - 1));
 
         List<DocChunk> fused = RrfFusion.merge(searchAll(searches, pool)).stream().limit(pool).toList();
-        return Map.of(CragState.CANDIDATES, ranked(original, fused, k));
+        return ranked(state, fused);
     }
 
-    private List<DocChunk> ranked(String question, List<DocChunk> found, int k) {
-        return rerankCandidates > 0 ? retriever.rerank(question, found, k) : found;
+    private Map<String, Object> ranked(CragState state, List<DocChunk> found) {
+        return rerankCandidates > 0 ? RankedCandidates.of(state, retriever, found) : Map.of(CragState.CANDIDATES, found);
     }
 
     // Futures are joined in variant order, so fusion sees the same input as a sequential loop and the first
@@ -82,7 +81,12 @@ public class MultiQueryNode implements NodeAction<CragState> {
 
     private QueryVariants generate(String query, int count) {
         try {
-            return generator.generate(query, count);
+            QueryVariants generated = generator.generate(query, count);
+            if (generated == null) {
+                log.warn("Empty query variants, searching with the original query only");
+                return new QueryVariants(List.of());
+            }
+            return generated;
         } catch (OutputParsingException e) {
             log.warn("Unparseable query variants, searching with the original query only: {}", e.getMessage());
             return new QueryVariants(List.of());

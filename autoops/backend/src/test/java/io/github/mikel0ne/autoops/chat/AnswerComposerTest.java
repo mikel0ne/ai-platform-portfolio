@@ -61,7 +61,7 @@ class AnswerComposerTest {
     }
 
     @Test
-    void without_a_model_to_write_it_points_at_the_documents_found() {
+    void without_a_model_to_write_it_says_the_service_is_unavailable_and_lists_nothing() {
         ChatModel down = new ChatModel() {
             @Override
             public ChatResponse chat(ChatRequest request) {
@@ -71,7 +71,70 @@ class AnswerComposerTest {
         var composer = new AnswerComposer(provider(down), prompts, LangfuseTestTracing.noop());
         var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.LOW, List.of());
 
-        assertThat(composer.compose("¿qué probes hay?", rag)).isEqualTo(AnswerComposer.NO_WRITER);
+        assertThat(composer.compose("¿qué probes hay?", rag))
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+    }
+
+    @Test
+    void a_search_whose_grading_failed_is_not_reported_as_uncovered_nor_written() {
+        var chat = new CapturingChatModel();
+        var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
+        var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.LOW, List.of(), true);
+
+        assertThat(composer.compose("¿qué probes hay?", rag))
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+        assertThat(chat.lastPrompt).isNull();
+    }
+
+    private AnswerComposer.Answer writtenAs(String text, Confidence confidence) {
+        ChatModel writer = new ChatModel() {
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                return ChatResponse.builder().aiMessage(AiMessage.builder().text(text).build()).build();
+            }
+        };
+        var composer = new AnswerComposer(provider(writer), prompts, LangfuseTestTracing.noop());
+        return composer.compose("¿qué probes hay?", new RagResult(List.of(chunk("contenido", 0.9)), 0, confidence, List.of()));
+    }
+
+    @Test
+    void a_valid_citation_keeps_the_confidence_of_the_search() {
+        assertThat(writtenAs("Hay readiness [1].", Confidence.HIGH))
+                .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.HIGH, List.of(chunk("contenido", 0.9)), true));
+        assertThat(writtenAs("Hay readiness [1].", Confidence.MEDIUM).confidence()).isEqualTo(Confidence.MEDIUM);
+    }
+
+    @Test
+    void an_answer_that_cites_nothing_is_not_backed() {
+        assertThat(writtenAs("Hay readiness.", Confidence.HIGH).confidence()).isEqualTo(Confidence.LOW);
+    }
+
+    @Test
+    void a_citation_of_a_fragment_that_does_not_exist_does_not_back_the_answer() {
+        assertThat(writtenAs("Hay readiness [7].", Confidence.HIGH))
+                .isEqualTo(new AnswerComposer.Answer("Hay readiness.", Confidence.LOW, List.of(), false));
+    }
+
+    @Test
+    void an_empty_answer_of_the_writer_is_an_unavailable_service() {
+        assertThat(writtenAs(null, Confidence.HIGH))
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+    }
+
+    @Test
+    void a_writer_that_declines_leaves_no_confidence_and_no_sources() {
+        assertThat(writtenAs("[0] La documentación interna no cubre esto [1].", Confidence.HIGH))
+                .isEqualTo(new AnswerComposer.Answer("La documentación interna no cubre esto.", Confidence.NONE, List.of(), false));
+        assertThat(writtenAs("[0]", Confidence.HIGH))
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.NOT_COVERED, Confidence.NONE, List.of(), false));
+    }
+
+    @Test
+    void the_abstention_of_the_grader_lists_no_sources() {
+        var composer = new AnswerComposer(provider(new CapturingChatModel()), prompts, LangfuseTestTracing.noop());
+        var rag = new RagResult(List.of(), 2, Confidence.NONE, List.of(chunk("descartado", 0.3)));
+
+        assertThat(composer.compose("consulta rara", rag).sources()).isEmpty();
     }
 
     @Test
@@ -80,7 +143,7 @@ class AnswerComposerTest {
         var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
         var rag = new RagResult(List.of(chunk("contenido bueno", 0.9)), 0, Confidence.HIGH, List.of());
 
-        String answer = composer.compose("¿qué probes hay?", rag);
+        String answer = composer.compose("¿qué probes hay?", rag).text();
 
         assertThat(answer).isEqualTo("respuesta redactada");
         assertThat(chat.lastPrompt).doesNotContain("AVISO");
@@ -114,7 +177,7 @@ class AnswerComposerTest {
         var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
         var rag = new RagResult(List.of(), 2, Confidence.NONE, List.of(chunk("evaluado como no relevante", 0.3)));
 
-        String answer = composer.compose("consulta rara", rag);
+        String answer = composer.compose("consulta rara", rag).text();
 
         assertThat(answer).isEqualTo(AnswerComposer.NOT_COVERED);
         assertThat(chat.lastPrompt).isNull();
@@ -126,19 +189,19 @@ class AnswerComposerTest {
         var composer = new AnswerComposer(provider(chat), prompts, LangfuseTestTracing.noop());
         var rag = RagResult.empty(0);
 
-        String answer = composer.compose("consulta sin nada", rag);
+        String answer = composer.compose("consulta sin nada", rag).text();
 
         assertThat(answer).isEqualTo(AnswerComposer.NOT_COVERED);
         assertThat(chat.lastPrompt).isNull();
     }
 
     @Test
-    void abstains_in_the_language_of_the_question() {
+    void abstains_in_spanish_whatever_the_language_of_the_question() {
         var composer = new AnswerComposer(provider(new CapturingChatModel()), prompts, LangfuseTestTracing.noop());
 
-        assertThat(composer.compose("What is the price of the enterprise plan?", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED_ENGLISH);
-        assertThat(composer.compose("¿Cuánto cuesta el plan enterprise?", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED);
-        assertThat(composer.compose("database \"orders\" does not exist", RagResult.empty(0))).isEqualTo(AnswerComposer.NOT_COVERED);
+        assertThat(composer.compose("What is the price of the enterprise plan?", RagResult.empty(0)).text()).isEqualTo(AnswerComposer.NOT_COVERED);
+        assertThat(composer.compose("¿Cuánto cuesta el plan enterprise?", RagResult.empty(0)).text()).isEqualTo(AnswerComposer.NOT_COVERED);
+        assertThat(composer.compose("database \"orders\" does not exist", RagResult.empty(0)).text()).isEqualTo(AnswerComposer.NOT_COVERED);
     }
 
     @Test
@@ -148,6 +211,6 @@ class AnswerComposerTest {
 
         composer.compose("¿qué límite tiene L1?", new RagResult(List.of(chunk("1Gi", 0.9)), 0, Confidence.HIGH, List.of()));
 
-        assertThat(chat.lastPrompt).contains("[1] fuente.md · section\n1Gi").contains("en el idioma en que está escrita la pregunta");
+        assertThat(chat.lastPrompt).contains("[1] fuente.md · section\n1Gi").contains("Responde en español");
     }
 }

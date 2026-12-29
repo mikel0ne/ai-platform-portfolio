@@ -35,8 +35,8 @@ public class RewriteNode implements NodeAction<CragState> {
 
     private String rewrite(String prompt, String current) {
         try {
-            String rewritten = chatModel.chat(prompt).trim();
-            return rewritten.isBlank() ? current : rewritten;
+            String rewritten = chatModel.chat(prompt);
+            return rewritten == null || rewritten.isBlank() ? current : rewritten.trim();
         } catch (LangChain4jException e) {
             log.warn("Rewriting model unavailable, widening the same search: {}", e.getClass().getSimpleName());
             return current;

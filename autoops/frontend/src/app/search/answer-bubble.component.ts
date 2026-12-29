@@ -39,10 +39,13 @@ import { Origin, SearchMessage } from '../core/models';
 
         @if (msg.citations && msg.citations.length > 0) {
           <div class="citations">
-            <div class="citations-head">{{ msg.confidence === 'none' ? 'Lo más parecido encontrado' : 'Fuentes' }}</div>
+            <div class="citations-head">{{ citationsHead() }}</div>
             @for (citation of msg.citations; track $index) {
               <div class="citation">
                 <div class="citation-row">
+                  @if (msg.cited) {
+                    <span class="cite-number">{{ $index + 1 }}</span>
+                  }
                   <span class="cite-origin" [class]="'origin-' + citation.origin">
                     {{ originLabel(citation.origin) }}
                   </span>
@@ -163,6 +166,12 @@ import { Origin, SearchMessage } from '../core/models';
       gap: 0.4rem;
       min-width: 0;
     }
+    .cite-number {
+      flex-shrink: 0;
+      min-width: 1.1em;
+      font-weight: 700;
+      color: #656d76;
+    }
     .cite-origin {
       flex-shrink: 0;
       font-size: 0.62rem;
@@ -208,6 +217,10 @@ export class AnswerBubbleComponent {
     wikijs: 'Wiki',
     'markdown-local': 'Local',
   };
+
+  citationsHead(): string {
+    return this.msg.cited ? 'Fuentes' : 'Documentos encontrados, sin comprobar';
+  }
 
   originLabel(origin: Origin): string {
     return AnswerBubbleComponent.ORIGIN_LABEL[origin] ?? origin;

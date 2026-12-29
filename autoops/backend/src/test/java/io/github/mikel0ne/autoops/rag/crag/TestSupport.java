@@ -9,11 +9,13 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
+import io.github.mikel0ne.autoops.rag.Ranking;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +96,51 @@ final class TestSupport {
                     .filter(c -> c.section().equals(section))
                     .filter(c -> Math.abs(c.order() - order) <= radius)
                     .toList();
+        }
+    }
+
+    // Orders like the decision model, with a fixed score for each text; without scores, like any other reranker.
+    static final class ScoringRetriever implements DocRetriever {
+        private final Map<String, Double> scores;
+        private final List<List<String>> found;
+        final List<Integer> limits = new ArrayList<>();
+        final List<String> asked = new ArrayList<>();
+        boolean failAfterFirst;
+
+        @SafeVarargs
+        ScoringRetriever(Map<String, Double> scores, List<String>... found) {
+            this.scores = scores;
+            this.found = List.of(found);
+        }
+
+        @Override
+        public List<DocChunk> candidates(String query, int limit) {
+            if (failAfterFirst && !limits.isEmpty()) {
+                throw new IllegalStateException("weaviate down");
+            }
+            List<String> texts = found.get(Math.min(limits.size(), found.size() - 1));
+            limits.add(limit);
+            return texts.stream().map(text -> new DocChunk(text, "T", "s.md", "S", "", "test", 0.5, "", 0, 0)).toList();
+        }
+
+        @Override
+        public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
+            if (scores.isEmpty()) {
+                return Ranking.unscored(chunks);
+            }
+            asked.add(question + " x" + chunks.stream().filter(c -> !known.containsKey(c.contentId())).count());
+            return new Ranking(chunks.stream().sorted(Comparator.comparing((DocChunk c) -> scores.get(c.text())).reversed()).toList(),
+                    chunks.stream().collect(Collectors.toMap(DocChunk::contentId, c -> scores.get(c.text()))));
+        }
+
+        @Override
+        public List<DocChunk> fullSection(String docId, String section) {
+            return List.of();
+        }
+
+        @Override
+        public List<DocChunk> neighboursInSection(String docId, String section, int order, int radius) {
+            return List.of();
         }
     }
 

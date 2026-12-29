@@ -50,11 +50,13 @@ public class RagService {
                 .limit(MAX_DISCARDED)
                 .toList();
 
-        log.debug("search_docs: query='{}' k={} iterations={} bestScore={} coverage={} confidence={}",
-                query, effectiveK, iterations, state.bestScore(), coverage, confidence);
+        log.debug("search_docs: query='{}' k={} iterations={} bestScore={} decisionScore={} coverage={} confidence={}",
+                query, effectiveK, iterations, state.bestScore(), state.decisionScore(), coverage, confidence);
 
         publishTelemetry(effectiveK, chunks.size(), iterations, confidence, coverage);
-        return new RagResult(chunks, iterations, confidence, discarded);
+        // Without a verdict of its own to keep, a failed grading says nothing about what the documentation covers.
+        boolean unjudged = state.ungraded() && (!state.judged() || confidence == Confidence.NONE);
+        return new RagResult(chunks, iterations, confidence, discarded, unjudged);
     }
 
     // The node spans come from the global hook of CragGraph; this one groups them under "crag".

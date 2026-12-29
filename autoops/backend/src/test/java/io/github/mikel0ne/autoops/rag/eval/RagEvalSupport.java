@@ -10,9 +10,10 @@ import dev.langchain4j.model.openai.OpenAiChatModel;
 import io.github.mikel0ne.autoops.rag.Chunk;
 import io.github.mikel0ne.autoops.rag.Chunker;
 import io.github.mikel0ne.autoops.rag.DocChunk;
+import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.autoops.rag.WeaviateGateway;
 import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
-import io.github.mikel0ne.autoops.rag.rerank.Reranker;
+import io.github.mikel0ne.autoops.rag.rerank.FallbackReranker;
 import io.github.mikel0ne.autoops.rag.source.SourceDocument;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
 import io.opentelemetry.api.trace.Tracer;
@@ -49,7 +50,7 @@ final class RagEvalSupport {
     private static final Pattern H1 = Pattern.compile("(?m)^#\\s+(.+)$");
     private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json", "blind", "rag-golden-blind.json",
             "blind2", "rag-golden-blind-v2.json", "review", "rag-golden-review.json", "parts", "rag-golden-parts.json", "compound", "rag-golden-compound.json",
-            "synthetic", "rag-synthetic.json");
+            "synthetic", "rag-synthetic.json", "vague", "rag-golden-vague.json");
 
     private RagEvalSupport() {
     }
@@ -73,24 +74,17 @@ final class RagEvalSupport {
                     .listeners(List.of(new LangfuseChatModelListener(langfuseTracer, "eval", true))).build();
         }
 
-        // The deployed reranker without its backup: its scores are saved, so a run can be repeated.
+        // The deployed reranker alone, without its backup. Its scores are saved, so a run can be repeated.
         @Bean
         @Primary
-        Reranker cachedReranker(WeaviateGateway gateway, EvalModels models) {
-            CachedReranking cached = reranking(gateway, models);
-            return (question, chunks) -> {
-                try {
-                    return cached.rerank(question, chunks, chunks.size());
-                } catch (RuntimeException e) {
-                    // An Error, because the product survives any exception here and would be measured without its reranker.
-                    throw new AssertionError("reranker unavailable: " + e.getMessage(), e);
-                }
-            };
+        FallbackReranker cachedReranker(WeaviateGateway gateway, EvalModels models) {
+            return reranking(gateway, models).orFail();
         }
     }
 
     static CachedReranking reranking(WeaviateGateway gateway, EvalModels models) {
-        return new CachedReranking(gateway, models, work().resolve("cache").resolve("rerank-horizon"), env("RAG_RERANKER_URL", "http://127.0.0.1:8091"));
+        return new CachedReranking(gateway, models, work().resolve("cache").resolve("rerank-decision2-scores"), env("GEMINI_API_KEY", "none"),
+                env("AUTOOPS_RERANKER_DECISIONMODEL", "gemini-decision-2"));
     }
 
     // Rerankers of earlier designs are no longer served: a new run keeps what they measured on the same corpus and vectors.
@@ -100,11 +94,17 @@ final class RagEvalSupport {
             return arms;
         }
         JsonNode saved = JSON.readTree(file.toFile());
-        if (saved.path("corpusCommit").asText().equals(corpusCommit()) && saved.path("embeddingModel").asText("gemini-embedding-2").equals(embeddingModel)) {
+        if (saved.path("corpusCommit").asText().equals(corpusCommit()) && saved.path("embeddingModel").asText("gemini-embedding-2").equals(embeddingModel)
+                && saved.path("embeddingFormat").asText().equals(embeddingFormat(embeddingModel))) {
             saved.path("cases").forEach(row -> arms.put(row.path("query").asText(), JSON.convertValue(row.path("arms"), new TypeReference<LinkedHashMap<String, Object>>() {
             })));
         }
         return arms;
+    }
+
+    // What the question is embedded with around its words: vectors of two formats are not comparable. Empty for the plain text.
+    static String embeddingFormat(String embeddingModel) {
+        return EmbeddingInput.query(embeddingModel, "").strip();
     }
 
     static Path scripts() {

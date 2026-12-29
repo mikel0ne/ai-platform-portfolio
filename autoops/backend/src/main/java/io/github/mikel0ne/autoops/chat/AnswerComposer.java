@@ -31,15 +31,24 @@ public class AnswerComposer {
     private final LangfuseTracing tracing;
 
     static final String NOT_COVERED = "La documentación interna no cubre esta consulta.";
-    static final String NOT_COVERED_ENGLISH = "The internal documentation does not cover this question.";
 
-    static final String NO_WRITER = "Ahora mismo no puedo redactar la respuesta. Estos son los documentos que ha encontrado la búsqueda, sin comprobar.";
-    static final String NO_WRITER_ENGLISH = "I cannot write the answer right now. These are the documents the search found, unchecked.";
+    static final String UNAVAILABLE = "Ahora mismo no puedo responder: el servicio de IA no responde o ha agotado su cuota. Inténtalo de nuevo más tarde.";
 
-    public String compose(String query, RagResult rag) {
+    /**
+     * The confidence is the final one: what the search found, lowered when the text cites none of it. The sources are the
+     * cited ones, in the order of their footnotes. None means the documentation has no answer, whether the grader or the
+     * writer says so; a null confidence means the models did not answer. Neither lists anything.
+     */
+    public record Answer(String text, Confidence confidence, List<DocChunk> sources, boolean cited) {
+    }
+
+    public Answer compose(String query, RagResult rag) {
+        if (rag.unjudged()) {
+            return unavailable();
+        }
         // Abstaining is decided here, not by the writer: it never sees chunks the grader rejected.
         if (rag.confidence() == Confidence.NONE || rag.chunks().isEmpty()) {
-            return QuestionLanguage.of(query) == QuestionLanguage.ENGLISH ? NOT_COVERED_ENGLISH : NOT_COVERED;
+            return notCovered();
         }
         List<DocChunk> base = rag.chunks();
         Span span = tracing.child("compose", LangfuseAttributes.TYPE_CHAIN);
@@ -51,19 +60,39 @@ public class AnswerComposer {
                     "warning", warning(rag.confidence()),
                     "query", query,
                     "context", context));
-            String answer = Citations.resolve(chatModel.getObject().chat(prompt), base);
-            tracing.output(span, answer);
-            return answer;
+            String written = chatModel.getObject().chat(prompt);
+            if (written == null || written.isBlank()) {
+                log.warn("Writing model answered without text");
+                return unavailable();
+            }
+            Citations.Resolved answer = Citations.resolve(written, base);
+            if (answer.declined()) {
+                Answer declined = answer.text().isEmpty() ? notCovered() : new Answer(answer.text(), Confidence.NONE, List.of(), false);
+                tracing.output(span, declined.text());
+                return declined;
+            }
+            tracing.output(span, answer.text());
+            // An uncited text shows no sources: listing them would present it as backed by them.
+            boolean cited = !answer.sources().isEmpty();
+            return new Answer(answer.text(), cited ? rag.confidence() : Confidence.LOW, answer.sources(), cited);
         } catch (LangChain4jException e) {
-            log.warn("Writing model unavailable, pointing at the documents found: {}", e.getClass().getSimpleName());
+            log.warn("Writing model unavailable: {}", e.getClass().getSimpleName());
             tracing.fail(span, e);
-            return QuestionLanguage.of(query) == QuestionLanguage.ENGLISH ? NO_WRITER_ENGLISH : NO_WRITER;
+            return unavailable();
         } catch (RuntimeException e) {
             tracing.fail(span, e);
             throw e;
         } finally {
             span.end();
         }
+    }
+
+    private static Answer unavailable() {
+        return new Answer(UNAVAILABLE, null, List.of(), false);
+    }
+
+    private static Answer notCovered() {
+        return new Answer(NOT_COVERED, Confidence.NONE, List.of(), false);
     }
 
     private static String warning(Confidence confidence) {

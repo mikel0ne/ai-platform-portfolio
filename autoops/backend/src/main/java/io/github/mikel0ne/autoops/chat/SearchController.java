@@ -39,9 +39,11 @@ public class SearchController {
             tracing.traceMetadata(root, "front", "search");
             RagResult rag = ragService.search(request.query(), 0);
 
-            String answer = answerComposer.compose(request.query(), rag);
-            tracing.output(root, answer);
-            return new SearchResponse(answer, groupBySection(rag.evidence()), rag.confidence());
+            AnswerComposer.Answer answer = answerComposer.compose(request.query(), rag);
+            tracing.traceMetadata(root, "answer_confidence",
+                    answer.confidence() == null ? "unavailable" : answer.confidence().code());
+            tracing.output(root, answer.text());
+            return new SearchResponse(answer.text(), groupBySection(answer.sources()), answer.confidence(), answer.cited());
         } catch (RuntimeException e) {
             tracing.fail(root, e);
             throw e;

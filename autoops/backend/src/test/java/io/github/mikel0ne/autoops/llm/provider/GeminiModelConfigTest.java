@@ -1,12 +1,15 @@
 package io.github.mikel0ne.autoops.llm.provider;
 
 import io.github.mikel0ne.autoops.config.CacheProperties;
+import io.github.mikel0ne.autoops.config.LlmFallbackProperties;
 import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.config.LlmRetryProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
+import io.github.mikel0ne.platform.commons.resilience.FallbackChatModel;
 import io.github.mikel0ne.platform.commons.resilience.RetryPolicy;
 import io.github.mikel0ne.platform.commons.resilience.RetryingChatModel;
 import io.opentelemetry.api.OpenTelemetry;
+import dev.langchain4j.model.chat.ChatModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -22,14 +25,22 @@ import static org.mockito.Mockito.mock;
 class GeminiModelConfigTest {
 
     @Test
-    void every_chat_call_goes_through_the_shared_retry_policy() {
-        var model = new GeminiModelConfig().chatModel(
-                new LlmProperties("gemini", "test-key", "gemini-x", "embedding-x", null, null, null, null),
+    void a_model_that_is_its_own_backup_only_retries() {
+        assertThat(chatModel("gemini-backup")).isInstanceOf(RetryingChatModel.class);
+    }
+
+    @Test
+    void any_other_model_has_the_backup_behind_it() {
+        assertThat(chatModel("gemini-x")).isInstanceOf(FallbackChatModel.class);
+    }
+
+    private static ChatModel chatModel(String name) {
+        return new GeminiModelConfig().chatModel(
+                new LlmProperties("gemini", "test-key", name, "embedding-x", null, null, null, null),
                 mock(CacheProperties.class), null, new LlmRetryProperties(4, Duration.ofSeconds(2),
                         Duration.ofSeconds(20), Duration.ofSeconds(70)),
+                new LlmFallbackProperties(true, "gemini-backup", 3, Duration.ofMinutes(5)),
                 OpenTelemetry.noop().getTracer("test"), mock(LangfuseProperties.class));
-
-        assertThat(model).isInstanceOf(RetryingChatModel.class);
     }
 
     @Test

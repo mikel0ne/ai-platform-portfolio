@@ -3,10 +3,12 @@ package io.github.mikel0ne.autoops.rag.eval;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.service.AiServices;
+import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.Chunk;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
+import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.autoops.rag.WeaviateGateway;
 import io.github.mikel0ne.autoops.rag.WeaviateProperties;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
@@ -40,8 +42,8 @@ class RagRetrievalEvalTest {
     private static final int K = RagEvalSupport.K;
     private static final int MAX_CHARS = 2000;
     private static final int OVERLAP_CHARS = 200;
-    // What gets the "title > section" prefix: nothing, only the embedded text, or the stored text as well.
-    private static final String PLAIN = "RagEvalPlain";
+    // What the vector reads: the deployed text; "title > section" before it (the same as deployed with gemini-embedding-2); or the stored text prefixed.
+    private static final String PLAIN = "RagEvalTitled";
     private static final String CONTEXT_VECTOR = "RagEvalContextVector";
     private static final String CONTEXT_TEXT = "RagEvalContextText";
     // The same corpus plus out/rag/corpus-extra: documents about to be published, such as a translation of indexed ones.
@@ -61,6 +63,8 @@ class RagRetrievalEvalTest {
     @Autowired
     private LangfuseTracing tracing;
     @Autowired
+    private LlmProperties llm;
+    @Autowired
     private EvalModels models;
 
     // Another embedding model needs indexes of its own: RAG_CLASS_SUFFIX keeps them apart.
@@ -75,14 +79,14 @@ class RagRetrievalEvalTest {
     private WeaviateGateway gateway(String className, double alpha) {
         return new WeaviateGateway(client, embeddings, queryEmbeddings,
                 new WeaviateProperties(weaviate.scheme(), weaviate.host(), weaviate.port(), indexName(className), CONTEXT_VECTOR.equals(className)),
-                new CragProperties(K, 2, alpha, 3, 12, 3), tracing);
+                new CragProperties(K, 2, alpha, 3, 12, 3), tracing, llm);
     }
 
     @Test
     @EnabledIfEnvironmentVariable(named = "RAG_INDEX", matches = ".+")
     void builds_the_experimental_indexes() throws Exception {
         List<Chunk> chunks = RagEvalSupport.corpusChunks("corpus", MAX_CHARS, OVERLAP_CHARS);
-        List<Chunk> prefixed = chunks.stream().map(c -> new Chunk(WeaviateGateway.contextual(c), c.docId(), c.title(), c.source(),
+        List<Chunk> prefixed = chunks.stream().map(c -> new Chunk(EmbeddingInput.contextual(c), c.docId(), c.title(), c.source(),
                 c.section(), c.url(), c.origin(), c.order(), c.hash(), c.sectionChars())).toList();
         List<Chunk> extended = new ArrayList<>(chunks);
         extended.addAll(RagEvalSupport.corpusChunks("corpus-extra", MAX_CHARS, OVERLAP_CHARS));
@@ -141,6 +145,7 @@ class RagRetrievalEvalTest {
         result.put("set", RagEvalSupport.setName());
         result.put("k", K);
         result.put("embeddingModel", embeddingModel);
+        result.put("embeddingFormat", RagEvalSupport.embeddingFormat(embeddingModel));
         result.put("corpusCommit", RagEvalSupport.corpusCommit());
         result.put("cases", rows);
         RagEvalSupport.write(file, result);
@@ -163,7 +168,7 @@ class RagRetrievalEvalTest {
                     new Design(RagEvalSupport.reranking(search, models), (q, v) -> search.candidates(q, K)));
         }
         for (double alpha : new double[]{0.65, 0.75}) {
-            addRerankings(arms, "horizon, alpha " + alpha + ": ", RagEvalSupport.reranking(gateway(PLAIN, alpha), models));
+            addRerankings(arms, "decision-2, alpha " + alpha + ": ", RagEvalSupport.reranking(gateway(PLAIN, alpha), models));
         }
         return arms;
     }
@@ -186,12 +191,13 @@ class RagRetrievalEvalTest {
         arms.put("keyword", new Design(keyword, (q, v) -> keyword.candidates(q, K)));
         arms.put("vector", new Design(vector, (q, v) -> vector.candidates(q, K)));
         arms.put("hybrid", new Design(plain, (q, v) -> plain.candidates(q, K)));
-        arms.put("horizon: hybrid+rerank@5", new Design(plain, (q, v) -> top(plain, q)));
-        arms.put("horizon: hybrid+rerank@20", new Design(plain, (q, v) -> plain.rerank(q, plain.candidates(q, 20), K)));
-        arms.put("horizon: variants+rerank@5", new Design(plain, (q, v) -> first(RrfFusion.merge(v.stream().map(x -> top(plain, x)).toList()), K)));
+        arms.put("decision-2: hybrid+rerank@5", new Design(plain, (q, v) -> top(plain, q)));
+        arms.put("decision-2: hybrid+rerank@10 (deployed)", new Design(plain, (q, v) -> plain.rerank(q, plain.candidates(q, 10), K)));
+        arms.put("decision-2: hybrid+rerank@20", new Design(plain, (q, v) -> plain.rerank(q, plain.candidates(q, 20), K)));
+        arms.put("decision-2: variants+rerank@5", new Design(plain, (q, v) -> first(RrfFusion.merge(v.stream().map(x -> top(plain, x)).toList()), K)));
         arms.put("variants, no rerank", new Design(plain, (q, v) -> first(fused(plain, v, 20), K)));
         for (int candidates : new int[]{10, 20}) {
-            arms.put("horizon: variants@" + candidates + "+rerank once", new Design(plain, (q, v) -> plain.rerank(q, fused(plain, v, candidates), K)));
+            arms.put("decision-2: variants@" + candidates + "+rerank once", new Design(plain, (q, v) -> plain.rerank(q, fused(plain, v, candidates), K)));
         }
         for (String index : List.of(CONTEXT_VECTOR, CONTEXT_TEXT)) {
             CachedReranking contextual = retriever(index, 0.5);
@@ -199,11 +205,11 @@ class RagRetrievalEvalTest {
             arms.put(label + ": hybrid", new Design(contextual, (q, v) -> contextual.candidates(q, K)));
             arms.put(label + ": variants, no rerank", new Design(contextual, (q, v) -> first(fused(contextual, v, 20), K)));
             if (index.equals(CONTEXT_VECTOR)) {
-                arms.put("horizon: " + label + ": variants@20+rerank once", new Design(contextual, (q, v) -> contextual.rerank(q, fused(contextual, v, 20), K)));
+                arms.put("decision-2: " + label + ": variants@20+rerank once", new Design(contextual, (q, v) -> contextual.rerank(q, fused(contextual, v, 20), K)));
             }
         }
         CachedReranking extended = retriever(EXTRA, 0.5);
-        arms.put("horizon: extra documents: variants@20+rerank once", new Design(extended, (q, v) -> extended.rerank(q, fused(extended, v, 20), K)));
+        arms.put("decision-2: extra documents: variants@20+rerank once", new Design(extended, (q, v) -> extended.rerank(q, fused(extended, v, 20), K)));
         return arms;
     }
 

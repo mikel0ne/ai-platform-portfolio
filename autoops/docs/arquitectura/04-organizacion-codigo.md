@@ -133,7 +133,7 @@ io.github.mikel0ne.autoops
 │   ├── WeaviateConfig.java          # bean WeaviateClient (cliente raw, ver ADR-005)
 │   ├── WeaviateGateway.java         # esquema + ingesta + búsqueda híbrida (query GraphQL a mano)
 │   ├── WeaviateProperties.java
-│   ├── rerank/                      # RerankingRetriever + FallbackReranker: Horizon (clúster) y, si falla, Gemini
+│   ├── rerank/                      # RerankingRetriever + FallbackReranker: gemini-decision-2 y, si falla, Horizon (clúster)
 │   └── crag/                        # bucle correctivo (LangGraph4j)
 │       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax/multiQueryN/retrievalParallelism
 │       ├── ChunkVerdict.java  Coverage.java
@@ -177,7 +177,6 @@ src/main/resources/
     ├── crag_multiquery.txt          # variantes de la consulta (primera vuelta)
     ├── crag_rewrite.txt             # reformular/expandir consulta
     ├── crag_grade.txt               # calificar relevancia (GradeNode, siempre vía LLM)
-    ├── rerank.txt                   # ordenar los resultados con Gemini cuando Horizon no contesta
     └── chat_answer.txt              # redacción del chat
 
 frontend/src/app/

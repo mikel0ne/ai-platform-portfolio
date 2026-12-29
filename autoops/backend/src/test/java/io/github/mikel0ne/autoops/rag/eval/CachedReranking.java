@@ -1,42 +1,53 @@
 package io.github.mikel0ne.autoops.rag.eval;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.mikel0ne.autoops.config.HttpClientProperties;
+import io.github.mikel0ne.autoops.config.RestClients;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
-import io.github.mikel0ne.autoops.rag.rerank.HorizonReranker;
-import lombok.RequiredArgsConstructor;
+import io.github.mikel0ne.autoops.rag.Ranking;
+import io.github.mikel0ne.autoops.rag.rerank.FallbackReranker;
+import io.github.mikel0ne.autoops.rag.rerank.GeminiDecisionReranker;
+import io.github.mikel0ne.autoops.rag.rerank.Reranker;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 
-// The reranker of the cluster, asked directly: it scores each (question, chunk) pair on its own, so a pair
-// that several designs share is scored once. On CPU each one takes about a second.
-@RequiredArgsConstructor
+// The deployed reranker, asked as the product asks it. It scores the chunks of a request together, so what is
+// saved are the scores of each whole request. Without it the run stops: the backup is not what is measured.
 final class CachedReranking implements DocRetriever {
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    private static final int BATCH = 5;
+    private static final long MIN_INTERVAL_MS = 4_000;
+    private static final int MAX_ATTEMPTS = 5;
+    private static long lastCall;
 
-    private record Score(double value, long ms) {
+    private record Saved(List<Double> scores, long ms) {
     }
 
     private final DocRetriever delegate;
     private final EvalModels models;
     private final Path cache;
-    private final String url;
+    private final String model;
+    private final Reranker reranker;
+    private final FallbackReranker order = new FallbackReranker(List.of(probability(this::score)));
     private int scored;
+
+    CachedReranking(DocRetriever delegate, EvalModels models, Path cache, String apiKey, String model) {
+        this.delegate = delegate;
+        this.models = models;
+        this.cache = cache;
+        this.model = model;
+        this.reranker = new GeminiDecisionReranker(apiKey, model,
+                RestClients.builder(new HttpClientProperties(Duration.ofSeconds(5), Duration.ofSeconds(60))));
+    }
 
     int takeScored() {
         int count = scored;
@@ -60,67 +71,87 @@ final class CachedReranking implements DocRetriever {
     }
 
     @Override
-    public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
-        scored += chunks.size();
-        List<Score> scores = new ArrayList<>();
-        for (int i = 0; i < chunks.size(); i += BATCH) {
-            scores.addAll(scores(question, chunks.subList(i, Math.min(i + BATCH, chunks.size())).stream().map(HorizonReranker::passage).toList()));
-        }
-        List<Map.Entry<DocChunk, Score>> pairs = new ArrayList<>();
-        for (int i = 0; i < chunks.size(); i++) {
-            pairs.add(Map.entry(chunks.get(i), scores.get(i)));
-        }
-        return pairs.stream().sorted(Comparator.comparingDouble((Map.Entry<DocChunk, Score> p) -> p.getValue().value()).reversed())
-                .limit(k).map(Map.Entry::getKey).toList();
+    public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
+        return order.rank(question, chunks, known);
     }
 
-    private List<Score> scores(String question, List<String> texts) {
+    List<Double> score(String question, List<DocChunk> chunks) {
+        scored += chunks.size();
+        String key = chunks.stream().map(c -> c.title() + "|" + c.section() + "\n" + c.text()).collect(Collectors.joining("\n\n"));
+        Path file = cache.resolve(EvalModels.sha(model + "|" + question + "|" + key) + ".json");
         try {
-            List<String> missing = texts.stream().distinct().filter(t -> !Files.exists(file(question, t))).toList();
-            long measured = 0;
-            if (!missing.isEmpty()) {
-                long start = System.currentTimeMillis();
-                JsonNode answer = ask(question, missing);
-                measured = System.currentTimeMillis() - start;
-                Files.createDirectories(cache);
-                for (int i = 0; i < missing.size(); i++) {
-                    Files.writeString(file(question, missing.get(i)), JSON.writeValueAsString(Map.of(
-                            "score", answer.path("scores").path(i).asDouble(), "ms", measured / missing.size())));
-                }
+            if (Files.exists(file)) {
+                Saved saved = JSON.readValue(file.toFile(), Saved.class);
+                models.replayed(saved.ms());
+                return saved.scores();
             }
-            List<Score> scores = new ArrayList<>();
-            long total = 0;
-            for (String text : texts) {
-                JsonNode saved = JSON.readTree(file(question, text).toFile());
-                scores.add(new Score(saved.path("score").asDouble(), saved.path("ms").asLong()));
-                total += saved.path("ms").asLong();
-            }
-            models.replayed(total - measured);
-            return scores;
+            long start = System.currentTimeMillis();
+            Saved answer = ask(question, chunks);
+            // The quota pauses are not time the user would have waited.
+            models.replayed(answer.ms() - (System.currentTimeMillis() - start));
+            Files.createDirectories(cache);
+            Files.writeString(file, JSON.writeValueAsString(answer));
+            return answer.scores();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    private JsonNode ask(String question, List<String> texts) throws IOException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url + "/rerank")).timeout(Duration.ofMinutes(10))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(Map.of("query", question, "documents", texts))))
-                .build();
-        try {
-            HttpResponse<String> response = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build().send(request, HttpResponse.BodyHandlers.ofString());
-            JsonNode body = JSON.readTree(response.body());
-            if (response.statusCode() != 200 || body.path("scores").size() != texts.size()) {
-                throw new IOException("reranker answered HTTP " + response.statusCode());
+    private Saved ask(String question, List<DocChunk> chunks) {
+        for (int attempt = 1; ; attempt++) {
+            pause(lastCall + MIN_INTERVAL_MS - System.currentTimeMillis());
+            lastCall = System.currentTimeMillis();
+            try {
+                List<Double> scores = reranker.score(question, chunks);
+                return new Saved(scores, System.currentTimeMillis() - lastCall);
+            } catch (RuntimeException e) {
+                if (attempt == MAX_ATTEMPTS || String.valueOf(e.getMessage()).contains("PerDay")) {
+                    throw e;
+                }
+                pause(15_000L * attempt);
             }
-            return body;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(e);
         }
     }
 
-    private Path file(String question, String text) {
-        return cache.resolve(EvalModels.sha(question + "|" + text) + ".json");
+    // A failure is an Error: the product survives any exception here and would be measured without its reranker.
+    FallbackReranker orFail() {
+        return new FallbackReranker(List.of(probability((question, chunks) -> {
+            try {
+                return score(question, chunks);
+            } catch (RuntimeException e) {
+                throw new AssertionError("reranker unavailable: " + e.getMessage(), e);
+            }
+        })));
+    }
+
+    private static Reranker probability(BiFunction<String, List<DocChunk>, List<Double>> scores) {
+        return new Reranker() {
+            @Override
+            public List<Double> score(String question, List<DocChunk> chunks) {
+                return scores.apply(question, chunks);
+            }
+
+            @Override
+            public boolean probability() {
+                return true;
+            }
+
+            @Override
+            public String name() {
+                return "CachedReranking";
+            }
+        };
+    }
+
+    private static void pause(long ms) {
+        if (ms <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
     }
 }

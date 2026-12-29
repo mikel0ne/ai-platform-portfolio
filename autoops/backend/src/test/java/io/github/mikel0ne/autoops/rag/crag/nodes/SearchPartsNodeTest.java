@@ -3,6 +3,7 @@ package io.github.mikel0ne.autoops.rag.crag.nodes;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
 import io.github.mikel0ne.autoops.rag.crag.Coverage;
+import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
 import org.junit.jupiter.api.Test;
 
@@ -43,16 +44,16 @@ class SearchPartsNodeTest {
     }
 
     private final PartRetriever retriever = new PartRetriever();
-    private final SearchPartsNode node = new SearchPartsNode(retriever, 10, 3, 12);
+    private final SearchPartsNode node = new SearchPartsNode(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1, 1, 10, 10, 0.5));
 
     @Test
     void what_was_already_good_goes_first_and_the_parts_take_turns() {
         Map<String, Object> delta = node.apply(state(0, List.of("b", "c"), Coverage.COVERED, Coverage.PARTIAL, Coverage.NOT_COVERED));
 
-        assertThat(texts(delta)).containsExactly("good", "b9", "c9", "b8", "c8", "b7", "c7", "b6");
-        assertThat(retriever.rerankedFor).containsExactly("b x10", "c x10");
+        assertThat(texts(delta)).containsExactly("good", "b19", "c19", "b18", "c18", "b17", "c17", "b16");
+        assertThat(retriever.rerankedFor).containsExactly("b x20", "c x20");
         assertThat(delta).containsEntry(CragState.K, 8).containsEntry(CragState.ITERATIONS, 1)
-                .containsEntry(CragState.CURRENT_QUERY, "b; c");
+                .containsEntry(CragState.CURRENT_QUERY, "b; c").containsEntry(CragState.DECISION_SCORE, Double.NaN);
     }
 
     @Test

@@ -6,7 +6,8 @@
 # they are reached through a temporary port-forward and need AUTOOPS_ADMIN_TOKEN.
 #
 # Usage:
-#   ./infra/scripts/ingest-autoops.sh            # incremental ingestion of the Git repo
+#   ./infra/scripts/ingest-autoops.sh            # Git repo and Wiki.js: embeds every document again and
+#                                                  # replaces it in place (enough when only the embedded text changes)
 #   ./infra/scripts/ingest-autoops.sh --reset    # empties Weaviate and reindexes from scratch (required
 #                                                  # after changing the embedding model or the schema)
 #
@@ -54,6 +55,10 @@ curl -fsS -X POST -H "X-Admin-Token: ${AUTOOPS_ADMIN_TOKEN}" "http://localhost:$
   -H 'Content-Type: application/json' \
   && echo
 ok "Git repo ingested"
+
+step "Ingesting the configured sources (Wiki.js)..."
+curl -fsS -X POST -H "X-Admin-Token: ${AUTOOPS_ADMIN_TOKEN}" "http://localhost:${LOCAL_PORT}/admin/ingest" && echo && ok "Configured sources ingested" \
+  || echo "    [!]  Configured sources not ingested: their earlier vectors, if any, stay"
 
 step "Checking objects in class AutoopsDocChunk (shared Weaviate)..."
 kubectl port-forward svc/weaviate "18088:8080" -n infra >/dev/null 2>&1 &

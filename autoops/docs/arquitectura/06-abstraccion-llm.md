@@ -15,9 +15,10 @@ El servidor solo usa modelos en dos puntos **internos**:
 | **LLM interno** del bucle CRAG (`multiQuery`, `grade`, `rewrite`) | `ChatModel` | Generar variantes de la consulta, calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
 
-Indexar y consultar usan **dos beans distintos del mismo modelo**, no uno solo: Google AI Studio asimetriza el
-embedding según el `taskType` (`RETRIEVAL_DOCUMENT` vs `RETRIEVAL_QUERY`), y usar el correcto en cada lado
-mejora la recuperación sin coste (mismo modelo, mismo precio, misma dimensión — ver §3).
+Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que sirve para otros
+modelos de Google pero que `gemini-embedding-2` **ignora**. Este lee la tarea en el propio texto, y se lo pone `EmbeddingInput`: la pregunta va como
+`task: search result | query: …` y el fragmento como `title: <ruta de encabezados> | text: …` (`none` si no hay título). El texto guardado y la
+búsqueda por palabras no cambian. Medidas en el [ADR-016](../adr.md).
 
 La tool MCP `search_docs` **no redacta**: devuelve chunks. Por eso el LLM del servidor es pequeño y de uso
 acotado; no es el cerebro del producto.
@@ -127,8 +128,14 @@ propio…) con el modelo de `chat-model-name`; los embeddings siguen en Gemini, 
 consulta falla, `WeaviateGateway` busca solo con BM25 (`alpha` 0) y marca el span con `keywordOnly`, en lugar de
 responder 503.
 
-**Sin modelo de chat, los documentos sin comprobar.** Si no contesta el evaluador, la búsqueda devuelve lo que encontró con confianza
-`low`, o lo que aprobó la vuelta anterior; si no contesta el redactor, `/search` lo dice y enseña esos documentos. Los errores que sí salen,
+**Modelo de respaldo.** Si `chat-model-name` se queda sin cuota o no está disponible, la misma petición va a
+`autoops.llm-fallback.model` (por defecto `gemini-3.1-flash-lite`), con los reintentos de `llm-retry`; con un
+cortacircuitos, como en L1 (`FallbackChatModel`, en `platform-commons`). Si el principal ya es ese modelo, como en
+local, no hay respaldo.
+
+**Sin modelo de chat.** Si no contesta el calificador de fragmentos, `search_docs` devuelve lo que encontró con confianza
+`low`, o lo que aprobó la vuelta anterior. `/search`, si no hay veredicto que conservar o no contesta el redactor, avisa de
+que el servicio no está disponible, sin fuentes; nunca dice que la documentación no lo cubre. Los errores que sí salen,
 por HTTP o por MCP, llevan un mensaje propio (`PublicError`): nunca el del proveedor.
 
 ## 4. Añadir un proveedor nuevo (receta)
@@ -142,7 +149,7 @@ Ejemplo: Azure OpenAI. Total: 1 dependencia + 1 clase + configuración. Cero cam
    idénticos — la abstracción no obliga a la asimetría, solo la deja disponible cuando el proveedor la soporta.
 3. **Configuración** (despliegue): `AUTOOPS_LLM_PROVIDER=azure-openai`, claves en el Secret y model names en el
    YAML.
-4. **Atención a los embeddings**: si el modelo de embeddings cambia de dimensión (la de `gemini-embedding-2`
+4. **Atención a los embeddings**: si el modelo nuevo lee la tarea en el texto, su formato va en `EmbeddingInput`, y si cambia el formato hay que volver a ingestar. Si el modelo de embeddings cambia de dimensión (la de `gemini-embedding-2`
    no es la misma que la de `text-embedding-3-small`, p. ej.), hay que **recrear la clase `AutoopsDocChunk` de
    Weaviate** con la nueva dimensión y **re-ingestar** el corpus. El LLM interno, en cambio, es intercambiable
    sin migración.

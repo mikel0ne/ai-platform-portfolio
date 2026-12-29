@@ -53,10 +53,11 @@ mano. Forma lógica:
 La **dimensión del vector** la fija el primer embedding insertado (no está prefijada porque `vectorizer: none`).
 El modelo es **Gemini `gemini-embedding-2`** (el free tier real; `text-embedding-004` **no** está disponible
 en esta API/key). Si se cambia de modelo, recrear la clase y **re-ingestar** (`ingest-autoops.sh --reset`).
+Si solo cambia el texto que se embebe (ADR-016), basta `ingest-autoops.sh`, sin vaciar: cada ingesta calcula otra vez todos los vectores.
 
 ## 3. Reranking
 
-Weaviate busca y **otro servicio ordena**: `reranker` (ns `infra`), con el modelo Horizon small
+Weaviate busca y **otro ordena**: `gemini-decision-2` y, de respaldo, el servicio `reranker` (ns `infra`), con el modelo Horizon small
 ([`Horizon-Labs/multilingual-reranker-small`](https://huggingface.co/Horizon-Labs/multilingual-reranker-small), Apache-2.0, entrenado
 en más de 40 idiomas, español incluido) sobre ONNX Runtime y solo CPU. Revisión del modelo, dependencias y sumas de los ficheros
 están fijadas en `infra/components/reranker/`.
@@ -65,8 +66,9 @@ están fijadas en `infra/components/reranker/`.
   los mismos núcleos y todas llegarían tarde. Deja dos en espera (`MAX_WAITING`) y a las demás les contesta 503 al momento.
 - Ordenar 10 fragmentos en el portátil: p50 2,6 s y p95 3,8 s; ocupa unos 650 MB de RAM. Los pares ya puntuados se recuerdan, así que otra vuelta del
   bucle correctivo solo paga los fragmentos nuevos.
-- Si está caído, falla, tiene la cola llena o tarda más de 15 s (`autoops.reranker.timeout`), ordena Gemini con la misma clave de AutoOps; si
-  tampoco contesta, queda el orden de la búsqueda. El log del backend dice quién ordenó (`HorizonReranker ordered 10 chunks in ...`).
+- Solo ordena cuando `gemini-decision-2` no contesta (429, más de 3 s, error) o no hay `GEMINI_API_KEY`. Si Horizon está caído, falla, tiene
+  la cola llena o tarda más de 15 s (`autoops.reranker.timeout`), queda el orden de la búsqueda. El log del backend dice quién ordenó
+  (`GeminiDecisionReranker ordered 10 chunks in ...`).
 - En local: `kubectl port-forward svc/reranker 8091:8080 -n infra`.
 
 ```powershell

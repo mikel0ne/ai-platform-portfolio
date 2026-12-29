@@ -40,6 +40,7 @@ describe('SearchStore', () => {
         score: 0.83,
       }],
       confidence: 'high',
+      cited: true,
     };
     req.flush(body);
 
@@ -49,6 +50,7 @@ describe('SearchStore', () => {
     expect(answer.from).toBe('agent');
     expect(answer.text).toBe('Las probes readiness deben…');
     expect(answer.confidence).toBe('high');
+    expect(answer.cited).toBeTrue();
     expect(answer.citations?.[0].source).toBe('estandar-microservicios.md');
   });
 

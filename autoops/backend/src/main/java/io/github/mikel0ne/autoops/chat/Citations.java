@@ -3,53 +3,77 @@ package io.github.mikel0ne.autoops.chat;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 
 import java.util.Arrays;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Turns the fragment numbers the writer cites into the documents they belong to. The model only picks a number, so it cannot
- * misspell a title, copy the example of the prompt or name a document it never saw.
+ * Turns the fragment numbers the writer cites into footnote numbers, one per cited source in order of appearance. The model
+ * only picks a number, so it cannot misspell a title, copy the example of the prompt or name a document it never saw.
  */
 final class Citations {
 
     private static final Pattern CODE = Pattern.compile("(?s)```.*?(?:```|\\z)|`[^`\\n]*`");
     private static final Pattern NUMBERS = Pattern.compile("[ \\t]*((?:\\[\\d{1,2}(?:\\s*,\\s*\\d{1,2})*][ \\t]*)+)");
+    // What the writer opens with when no fragment answers anything of the question.
+    private static final Pattern DECLINED = Pattern.compile("^\\W*?\\[0]");
+    private static final String SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
     private Citations() {
     }
 
-    static String resolve(String answer, List<DocChunk> chunks) {
+    /** The sources go in the order of their footnote numbers. A declined answer has none. */
+    record Resolved(String text, List<DocChunk> sources, boolean declined) {
+    }
+
+    static Resolved resolve(String answer, List<DocChunk> chunks) {
+        boolean declined = DECLINED.matcher(answer).find();
+        // Without a list of sources a footnote would point nowhere, so a declined answer keeps none.
+        List<DocChunk> citable = declined ? List.of() : chunks;
+        Map<String, DocChunk> cited = new LinkedHashMap<>();
         StringBuilder out = new StringBuilder();
         int from = 0;
         Matcher code = CODE.matcher(answer);
         while (code.find()) {
-            out.append(resolveProse(answer.substring(from, code.start()), chunks)).append(code.group());
+            out.append(resolveProse(answer.substring(from, code.start()), citable, cited)).append(code.group());
             from = code.end();
         }
-        return out.append(resolveProse(answer.substring(from), chunks)).toString().strip();
+        String text = out.append(resolveProse(answer.substring(from), citable, cited)).toString().strip();
+        return new Resolved(text, List.copyOf(cited.values()), declined);
     }
 
-    private static String resolveProse(String text, List<DocChunk> chunks) {
-        return NUMBERS.matcher(text).replaceAll(match -> Matcher.quoteReplacement(named(match, text, chunks)));
+    private static String resolveProse(String text, List<DocChunk> chunks, Map<String, DocChunk> cited) {
+        return NUMBERS.matcher(text).replaceAll(match -> Matcher.quoteReplacement(footnotes(match, text, chunks, cited)));
     }
 
-    private static String named(MatchResult match, String text, List<DocChunk> chunks) {
-        Set<String> documents = Arrays.stream(match.group(1).split("\\D+")).filter(number -> !number.isEmpty()).map(Integer::parseInt)
-                .filter(number -> number >= 1 && number <= chunks.size()).map(number -> link(chunks.get(number - 1)))
-                .collect(Collectors.toCollection(LinkedHashSet::new));
+    private static String footnotes(MatchResult match, String text, List<DocChunk> chunks, Map<String, DocChunk> cited) {
+        String notes = Arrays.stream(match.group(1).split("\\D+")).filter(number -> !number.isEmpty()).map(Integer::parseInt)
+                .filter(number -> number >= 1 && number <= chunks.size())
+                .map(number -> footnote(chunks.get(number - 1), cited))
+                .distinct().sorted().map(number -> link(number, cited))
+                .collect(Collectors.joining(" "));
         boolean wordFollows = match.end() < text.length() && Character.isLetterOrDigit(text.charAt(match.end()));
         String after = wordFollows ? " " : "";
-        String before = match.start() > 0 && text.charAt(match.start() - 1) == '\n' ? "" : " ";
-        return documents.isEmpty() ? after : before + "(" + String.join(", ", documents) + ")" + after;
+        // "![" would turn the link into an image
+        boolean afterBang = match.start() > 0 && text.charAt(match.start() - 1) == '!';
+        return notes.isEmpty() ? after : (afterBang ? " " : "") + notes + after;
     }
 
-    private static String link(DocChunk chunk) {
-        boolean linked = chunk.url() != null && !chunk.url().isBlank();
-        return linked ? "[" + chunk.source() + "](" + chunk.url() + ")" : chunk.source();
+    // The same key as the list of sources shown beside the answer, so both carry the same number.
+    private static int footnote(DocChunk chunk, Map<String, DocChunk> cited) {
+        String key = chunk.source() + " | " + chunk.section();
+        cited.putIfAbsent(key, chunk);
+        return List.copyOf(cited.keySet()).indexOf(key) + 1;
+    }
+
+    private static String link(int number, Map<String, DocChunk> cited) {
+        String note = String.valueOf(number).chars().mapToObj(digit -> String.valueOf(SUPERSCRIPTS.charAt(digit - '0')))
+                .collect(Collectors.joining());
+        String url = List.copyOf(cited.values()).get(number - 1).url();
+        return url == null || url.isBlank() ? note : "[" + note + "](" + url + ")";
     }
 }

@@ -13,6 +13,7 @@ import io.github.mikel0ne.autoops.rag.RagResult;
 import io.github.mikel0ne.autoops.rag.RagService;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -22,6 +23,8 @@ import static io.github.mikel0ne.autoops.rag.crag.TestSupport.variants;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CragLoopTest {
+
+    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 1, 1, 10, 10, 0.5);
 
     private final PromptLoader prompts = new PromptLoader();
 
@@ -74,6 +77,17 @@ class CragLoopTest {
         assertThat(result.chunks()).isNotEmpty();
         assertThat(result.confidence()).isEqualTo(Confidence.LOW);
         assertThat(result.iterations()).isZero();
+        assertThat(result.unjudged()).isTrue();
+    }
+
+    @Test
+    void gradings_that_cannot_be_read_on_any_round_are_not_an_abstention() {
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 1, 0.5, 3, 12, 1),
+                List.of("not json", "not json"), List.of("reescrita")).search("probes", 5);
+
+        assertThat(result.confidence()).isEqualTo(Confidence.LOW);
+        assertThat(result.chunks()).isNotEmpty();
+        assertThat(result.unjudged()).isTrue();
     }
 
     @Test
@@ -88,6 +102,7 @@ class CragLoopTest {
         assertThat(result.iterations()).isEqualTo(1);
         assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
         assertThat(result.chunks()).isNotEmpty();
+        assertThat(result.unjudged()).isFalse();
     }
 
     @Test
@@ -184,7 +199,7 @@ class CragLoopTest {
     @Test
     void multi_query_fan_out_only_on_first_pass_is_fused_with_rrf() {
         var retriever = new TestSupport.FakeRetriever(0.9, 0.5, 0.5);
-        var props = new CragProperties(2, 2, 0.5, 3, 12, 3, 1, null);
+        var props = new CragProperties(2, 2, 0.5, 3, 12, 3, 1, null, null, null);
         var chat = new TestSupport.ScriptedChatModel(
                 List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of(),
                 List.of(variants("variante uno", "variante dos")));
@@ -367,6 +382,102 @@ class CragLoopTest {
         assertThat(retriever.receivedQueries).containsExactly("a y b", "parte 2", "b con otras palabras");
         assertThat(result.iterations()).isEqualTo(2);
         assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
+    }
+
+    @Test
+    void a_low_decision_score_searches_again_although_the_grader_is_satisfied_and_both_findings_stay() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("dudoso", 0.2, "bueno", 0.9), List.of("dudoso"), List.of("bueno"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), grades("SUFFICIENT", "INSUFFICIENT")), List.of("reescrita"))
+                .search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("bueno", "dudoso");
+        assertThat(retriever.limits).containsExactly(10, 20);
+    }
+
+    @Test
+    void a_low_score_retry_that_finds_nothing_better_leaves_the_accepted_answer_as_it_was() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3, "otro", 0.1), List.of("aceptado"), List.of("otro"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), grades("INSUFFICIENT", "INSUFFICIENT"),
+                grades("INSUFFICIENT", "INSUFFICIENT")), List.of("r1", "r2")).search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(2);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+        assertThat(result.unjudged()).isFalse();
+        assertThat(retriever.limits).containsExactly(10, 20, 30);
+    }
+
+    @Test
+    void a_low_score_retry_with_unreadable_gradings_keeps_the_accepted_answer() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3, "otro", 0.1), List.of("aceptado"), List.of("otro"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), "not json", "not json"), List.of("r1", "r2")).search("q", 5);
+
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+    }
+
+    @Test
+    void a_low_score_retry_whose_search_or_grader_fails_keeps_the_accepted_answer() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3), List.of("aceptado"));
+        retriever.failAfterFirst = true;
+        var scripted = new TestSupport.ScriptedChatModel(List.of(grades("SUFFICIENT")), List.of("r1"));
+        ChatModel downAfterRewrite = new ChatModel() {
+            private int calls;
+
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                if (++calls > 2) {
+                    throw new RateLimitException("quota exceeded");
+                }
+                return scripted.chat(request);
+            }
+        };
+        var graph = new CragGraph(retriever, TestSupport.provider(downAfterRewrite), SCORED, prompts, LangfuseTestTracing.noop());
+
+        RagResult result = new RagService(graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+        assertThat(result.unjudged()).isFalse();
+    }
+
+    @Test
+    void without_a_score_of_the_decision_model_only_the_grader_decides() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of(), List.of("a"), List.of("b"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT")), List.of()).search("q", 5);
+
+        assertThat(result.iterations()).isZero();
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+    }
+
+    @Test
+    void a_score_at_the_threshold_does_not_search_again() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("a", 0.5), List.of("a"), List.of("b"));
+
+        assertThat(service(retriever, SCORED, List.of(grades("SUFFICIENT")), List.of()).search("q", 5).iterations()).isZero();
+    }
+
+    @Test
+    void a_retry_orders_every_merged_chunk_and_scores_only_the_new_ones_against_the_original_question() {
+        List<String> first = IntStream.range(0, 10).mapToObj(i -> "viejo" + i).toList();
+        List<String> second = IntStream.range(0, 20).mapToObj(i -> i < 3 ? "viejo" + i : "nuevo" + i).toList();
+        Map<String, Double> scores = new HashMap<>();
+        first.forEach(text -> scores.put(text, 0.1));
+        second.forEach(text -> scores.putIfAbsent(text, 0.2));
+        scores.put("nuevo19", 0.9);
+        var retriever = new TestSupport.ScoringRetriever(scores, first, second);
+
+        RagResult result = service(retriever, SCORED, List.of(grades("INSUFFICIENT"), grades("SUFFICIENT")), List.of("reescrita")).search("q", 5);
+
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("nuevo19");
+        assertThat(retriever.asked).containsExactly("q x10", "q x17");
     }
 
     private static DocChunk chunk(String text, double score, int sectionChars, int order) {

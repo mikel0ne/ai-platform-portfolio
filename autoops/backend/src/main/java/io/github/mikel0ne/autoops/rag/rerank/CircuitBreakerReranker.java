@@ -11,8 +11,9 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Skips a reranker for a cool-down after consecutive failures, then lets a single call try it again. A 503 is the reranker
- * saying its queue is full and a 4xx is a fault of the request: neither counts as a failure nor clears the ones counted.
+ * Skips a reranker for a cool-down after consecutive failures, then lets a single call try it again. A 503 (Horizon's queue is
+ * full, Gemini is overloaded) and a 4xx (a fault of the request, or a spent quota) neither count as a failure nor clear the
+ * ones counted: they answer at once.
  */
 @Slf4j
 class CircuitBreakerReranker implements Reranker {
@@ -34,12 +35,12 @@ class CircuitBreakerReranker implements Reranker {
     }
 
     @Override
-    public List<DocChunk> rank(String question, List<DocChunk> chunks) {
+    public List<Double> score(String question, List<DocChunk> chunks) {
         boolean probe = admit();
         try {
-            List<DocChunk> ranked = delegate.rank(question, chunks);
+            List<Double> scores = delegate.score(question, chunks);
             succeeded();
-            return ranked;
+            return scores;
         } catch (HttpServerErrorException.ServiceUnavailable | HttpClientErrorException notAFailure) {
             throw notAFailure;
         } catch (RuntimeException failure) {
@@ -50,6 +51,11 @@ class CircuitBreakerReranker implements Reranker {
                 endProbe();
             }
         }
+    }
+
+    @Override
+    public boolean probability() {
+        return delegate.probability();
     }
 
     @Override

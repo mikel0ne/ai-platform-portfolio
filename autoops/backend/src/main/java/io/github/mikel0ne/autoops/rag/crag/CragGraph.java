@@ -80,7 +80,7 @@ public class CragGraph implements DisposableBean {
         ExecutorService executor = Executors.newFixedThreadPool(props.retrievalParallelism(), new RetrievalThreadFactory());
         retrievalExecutor = executor;
         ChatModel tolerant = ControlCharTolerantChatModel.joining(llm);
-        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations());
+        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations(), props.minDecisionScore());
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
         MultiQueryNode multiQuery = new MultiQueryNode(
@@ -90,13 +90,12 @@ public class CragGraph implements DisposableBean {
             return new StateGraph<>(CragState::new)
                     .addWrapCallNodeHook(nodeSpanHook(tracing))
                     .addNode("multiQuery", node_async(multiQuery))
-                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
+                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props)))
                     .addNode("topK", node_async(new TopKNode()))
                     .addNode("grade", node_async(grade))
                     .addNode("expand", node_async(new ExpandNode(retriever)))
                     .addNode("rewrite", node_async(rewrite))
-                    .addNode("searchParts", node_async(new SearchPartsNode(
-                            retriever, props.rerankCandidates(), props.kStep(), props.kMax())))
+                    .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
                     .addEdge(START, "multiQuery")
                     .addEdge("multiQuery", "topK")
@@ -106,7 +105,8 @@ public class CragGraph implements DisposableBean {
                     // The iteration cap lives on the edge, which guarantees termination whatever the grader says.
                     .addConditionalEdges("grade",
                             edge_async(s -> {
-                                if (s.sufficient() || s.ungraded()) return "ok";
+                                if (s.ungraded()) return "ok";
+                                if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
                                 if (s.iterations() >= props.maxIterations()) return "ok";
                                 return SearchPartsNode.applies(s) ? "parts" : "retry";
                             }),

@@ -1,0 +1,825 @@
+[
+ {
+  "query": "oye, el buscador ese listo de AutoOps, ¿cómo está montado por debajo?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/README.md",
+  "sections": [
+   "AutoOps MCP — Documentación de Arquitectura > Decisiones marco (fijadas)"
+  ],
+  "facts": [
+   "weaviate",
+   "langchain4j|h[ií]brid"
+  ]
+ },
+ {
+  "query": "si apago todo para que no me chupe el portátil, ¿pierdo lo que había montado?",
+  "category": "roundabout",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Arranque y parada bajo demanda (`scripts/stack/`)"
+  ],
+  "facts": [
+   "0 r[ée]plicas|cero r[ée]plicas|\\ba (0|cero)\\b",
+   "conserva|no se (borra|elimina|pierde)|nunca se (borra|elimina)|mantien|persist"
+  ]
+ },
+ {
+  "query": "autoops claves de donde salen y quien las usa",
+  "category": "telegraphic",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Secretos y claves (`infra/.env.local`, no versionado)"
+  ],
+  "facts": [
+   "openssl|siembra|genera[^.]*(autom|script|primera)|autom[^.]*genera|script[^.]*genera",
+   "reutiliza|Secret|\\.env\\.local"
+  ]
+ },
+ {
+  "query": "que nesecito para armar el grafo de sopoerte con langraph4j",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 3 — El grafo (el corazón; reservar la sesión más larga)"
+  ],
+  "facts": [
+   "SupportState",
+   "history|SCHEMA|enum|Intent|serializ"
+  ]
+ },
+ {
+  "query": "¿cómo sabéis si el buscador está encontrando bien las cosas?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F5 — Extras (opcionales, en orden de retorno)"
+  ],
+  "facts": [
+   "hit",
+   "MRR"
+  ]
+ },
+ {
+  "query": "cuando escribo algo en el chat, lo primero que lo mira ¿qué hace con ello?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-3: El LLM clasifica, el código decide"
+  ],
+  "facts": [
+   "clasific|etiqueta|intenci[oó]n"
+  ]
+ },
+ {
+  "query": "l1 claves secretas desplegar como llegan",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md",
+  "sections": [
+   "07 — Secretos y configuración > Reglas"
+  ],
+  "facts": [
+   "deploy\\.sh|create-secrets",
+   "\\.env\\.local"
+  ]
+ },
+ {
+  "query": "cambie el modleo de embedings, como rehago la base de vectores",
+  "category": "typos",
+  "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+  "sections": [
+   "07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)"
+  ],
+  "facts": [
+   "--reset",
+   "ingest|reindex"
+  ]
+ },
+ {
+  "query": "¿con qué java compilo esto?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/07-organizacion-codigo.md",
+  "sections": [
+   "07 — Organización del código > Dependencias Maven principales"
+  ],
+  "facts": [
+   "\\b17\\b"
+  ]
+ },
+ {
+  "query": "la primera vez, ¿cómo dejo lista la base del asistente de tienda?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/03-infra-compartida.md",
+  "sections": [
+   "03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`"
+  ],
+  "facts": [
+   "setup-l1-copilot-db\\.sh"
+  ]
+ },
+ {
+  "query": "pedido x cancelar se puede o no como lo miro",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/05-tools-java.md",
+  "sections": [
+   "05 — Tools Java > Catálogo de herramientas"
+  ],
+  "facts": [
+   "CREATED|PAID|creado|pagado|checkCancellable"
+  ]
+ },
+ {
+  "query": "lo de cancelar, ¿lo decide la IA o el programa?",
+  "category": "colloquial",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > The problem"
+  ],
+  "facts": [
+   "clasific|intenci[oó]n",
+   "c[oó]digo|java"
+  ]
+ },
+ {
+  "query": "quiero entrar a la app con un nomrbe propio en local en vez de localhots, como",
+  "category": "typos",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Decisiones de infraestructura > D-5: Traefik único con host `l1-copilot.local`"
+  ],
+  "facts": [
+   "\\bhosts\\b",
+   "add-copilot-host|127\\.0\\.0\\.1"
+  ]
+ },
+ {
+  "query": "¿hay alguna norma de la casa sobre cuánta RAM máxima ponerle a un servicio en java?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/05-contratos-api-datos.md",
+  "sections": [
+   "05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > POST `/search`"
+  ],
+  "facts": [
+   "l[ií]mite|limits",
+   "memoria|memory",
+   "obligatori|declar|debe|siempre|512"
+  ]
+ },
+ {
+  "query": "herramientas nombres y argumentos ¿español o ingles?",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/04-organizacion-codigo.md",
+  "sections": [
+   "04 — Organización del código > 4. Convenciones transversales"
+  ],
+  "facts": [
+   "ingl[eé]s"
+  ]
+ },
+ {
+  "query": "¿cuántos años tiene la Ana García esa?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/03-modelo-datos.md",
+  "sections": [
+   "03 — Modelo de datos > Esquema y datos de prueba > `data-h2.sql` (seed de demo; espejo de `data-postgresql.sql`)"
+  ],
+  "facts": [
+   "\\b28\\b"
+  ]
+ },
+ {
+  "query": "el buscador no puede estar dando vueltas eternamente, ¿qué le hace parar?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.3 Construcción del grafo"
+  ],
+  "facts": [
+   "maxIterations|max-iterations|m[aá]xim|tope|l[ií]mite",
+   "suficien|sufficient|iteracion|iterations|cobertura|cubiert"
+  ]
+ },
+ {
+  "query": "order donde se guarda cuando llega el paquete campo",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/03-modelo-datos.md",
+  "sections": [
+   "03 — Modelo de datos > Entidades JPA"
+  ],
+  "facts": [
+   "estimatedDelivery|estimated_delivery"
+  ]
+ },
+ {
+  "query": "el roter se equiboca con flash lite, que hago",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Riesgos y mitigaciones"
+  ],
+  "facts": [
+   "salida estructurada|structured",
+   "few-shot|2\\.5-flash"
+  ]
+ },
+ {
+  "query": "ya tengo el back en marcha, ¿y ahora cómo veo la demo con la pantalla?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 5 — Frontend Angular"
+  ],
+  "facts": [
+   "npm start|start\\.sh"
+  ]
+ },
+ {
+  "query": "se me ha roto algo en autoops hace un rato, ¿dónde miro qué soltó ese contenedor?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/05-contratos-api-datos.md",
+  "sections": [
+   "05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `query_logs`"
+  ],
+  "facts": [
+   "query_logs|pod_logs"
+  ]
+ },
+ {
+  "query": "variables entorno claves autoops empiezan por",
+  "category": "telegraphic",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 5. Configuration"
+  ],
+  "facts": [
+   "LANGFUSE_AUTOOPS"
+  ]
+ },
+ {
+  "query": "que significa lo de ordersSelecteble",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > DTOs"
+  ],
+  "facts": [
+   "\\btrue\\b",
+   "ORDER_CHOICE|elegir|elija|seleccion|clicable|listado"
+  ]
+ },
+ {
+  "query": "¿qué se usa para ir cambiando las tablas sin tirar de script a mano?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+  "sections": [
+   "08 — Operación del clúster > Mejoras \"v2\" (apuntadas, no implementadas)"
+  ],
+  "facts": [
+   "flyway"
+  ]
+ },
+ {
+  "query": "¿por qué veo los sql repetidos, uno para cada motor?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/03-modelo-datos.md",
+  "sections": [
+   "03 — Modelo de datos > Esquema y datos de prueba"
+  ],
+  "facts": [
+   "DATEADD|INTERVAL|fechas|dialecto"
+  ]
+ },
+ {
+  "query": "reset vectores autoops despues cambiar embeddings como",
+  "category": "telegraphic",
+  "source": "autoops/docs/infraestructura/03-weaviate.md",
+  "sections": [
+   "03 — Weaviate (base vectorial del RAG) > 5. Acceso local (debug) y reset"
+  ],
+  "facts": [
+   "--reset|vectorstore/drop"
+  ]
+ },
+ {
+  "query": "al final el producto, ¿qué clase de cosa es lo que se ha construido?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-001 — El producto es un servidor MCP, no un copiloto"
+  ],
+  "facts": [
+   "MCP"
+  ]
+ },
+ {
+  "query": "como lanzo la evalucion de autoops con gemnini y weviate",
+  "category": "typos",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP > Evaluation"
+  ],
+  "facts": [
+   "RAG_EVAL",
+   "port-forward|RagEvalTest"
+  ]
+ },
+ {
+  "query": "me ha llegado roto, ¿cuánto tiempo tengo para quejarme?",
+  "category": "roundabout",
+  "source": "l1-copilot/backend/src/main/resources/faq.md",
+  "sections": [
+   "Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos"
+  ],
+  "facts": [
+   "3 años|tres años"
+  ]
+ },
+ {
+  "query": "mcp server en kubernetes que hace falta proyecto config",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F0 — Esqueleto del servidor MCP"
+  ],
+  "facts": [
+   "k8s",
+   "autoops-mcp|spring[- ]ai|spring boot"
+  ]
+ },
+ {
+  "query": "en la pantalla de entrar, ¿qué datos manda la lista de usuarios de prueba?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > Endpoints > `GET /api/copilot/users` — usuarios de demo"
+  ],
+  "facts": [
+   "formal",
+   "avatar",
+   "\\bage\\b|edad"
+  ]
+ },
+ {
+  "query": "¿cómo comprobáis que el que reparte los mensajes acierta?",
+  "category": "roundabout",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > Evaluation"
+  ],
+  "facts": [
+   "RouterEvalTest|golden"
+  ]
+ },
+ {
+  "query": "cuando se cobra el peddo",
+  "category": "typos",
+  "source": "l1-copilot/backend/src/main/resources/faq.md",
+  "sections": [
+   "Preguntas frecuentes — Tienda Online > Métodos de pago"
+  ],
+  "facts": [
+   "confirm"
+  ]
+ },
+ {
+  "query": "https traefik atencion al cliente certificado como",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md",
+  "sections": [
+   "06 — Ingress y acceso (Traefik) > (Opcional) TLS local"
+  ],
+  "facts": [
+   "mkcert|create secret tls|copilot-tls"
+  ]
+ },
+ {
+  "query": "¿y si el modelo de google se cae a mitad de una petición?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/05-tools-java.md",
+  "sections": [
+   "05 — Tools Java > Manejo de errores"
+  ],
+  "facts": [
+   "reint|retry|backoff",
+   "503|gemini-3\\.1|respaldo|fallback"
+  ]
+ },
+ {
+  "query": "si a la primera no aparece nada que sirva, ¿se rinde?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F1 — Núcleo RAG con bucle correctivo (CRAG)"
+  ],
+  "facts": [
+   "reformul|reescrib|rewrite"
+  ]
+ },
+ {
+  "query": "secretos todos los proyectos un solo fichero cual",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md",
+  "sections": [
+   "07 — Secretos y configuración > Camino recomendado: `infra/.env.local` sincronizado por `deploy.sh`"
+  ],
+  "facts": [
+   "\\.env\\.local"
+  ]
+ },
+ {
+  "query": "¿cómo os aseguráis de que ningún mensaje se queda a medias sin respuesta?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-2: Un turno HTTP = una invocación del grafo"
+  ],
+  "facts": [
+   "\\bEND\\b|siempre (termina|llega|finaliza)"
+  ]
+ },
+ {
+  "query": "compré varias cosas hace poco y digo «mi pedido» sin más, ¿qué hace?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva"
+  ],
+  "facts": [
+   "elija|elegir|elecci[oó]n|ORDER_CHOICE|escog|seleccion|pregunt|desambigu"
+  ]
+ },
+ {
+  "query": "si fala el modelo principal cual entra de repusto",
+  "category": "typos",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > Design decisions"
+  ],
+  "facts": [
+   "gemini-3\\.1-flash-lite"
+  ]
+ },
+ {
+  "query": "solo tengo el readme, ¿cómo arranco la demo?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 6 — Demo y documentación de cierre"
+  ],
+  "facts": [
+   "clon|start\\.sh|spring-boot:run|npm start|deploy\\.sh"
+  ]
+ },
+ {
+  "query": "spans java sin spring que piezas",
+  "category": "telegraphic",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 1. Approach"
+  ],
+  "facts": [
+   "ChatModelListener",
+   "NodeHook|WrapCall"
+  ]
+ },
+ {
+  "query": "mi servicio tarda un montón en encender, ¿le van a estar tomando el pulso mientras tanto?",
+  "category": "roundabout",
+  "source": "autoops/corpus/guia-probes.md",
+  "sections": [
+   "Guía interna de probes (liveness, readiness, startup) > Startup probe"
+  ],
+  "facts": [
+   "desactiv|deshabilit|no se ejecutan|suspend|no (act|empiez|comienz)"
+  ]
+ },
+ {
+  "query": "si sigo hablando, ¿cómo se acuerda de lo que le dije antes?",
+  "category": "colloquial",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > Agent graph"
+  ],
+  "facts": [
+   "checkpointer|BoundedMemorySaver|conversationId|thread"
+  ]
+ },
+ {
+  "query": "autoops arrancar en mi maquina sin k8s",
+  "category": "telegraphic",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP > Running it"
+  ],
+  "facts": [
+   "mvnw|maven|spring-boot:run"
+  ]
+ },
+ {
+  "query": "libreiras de opentelmetry minimas",
+  "category": "typos",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 3. Dependencies"
+  ],
+  "facts": [
+   "opentelemetry-sdk",
+   "opentelemetry-exporter-otlp"
+  ]
+ },
+ {
+  "query": "¿qué te contesta si le mandas mensajes como un loco?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > Manejo de errores (RFC 7807)"
+  ],
+  "facts": [
+   "Too many messages|\\b429\\b"
+  ]
+ },
+ {
+  "query": "cuando no encuentra bastante a la primera, ¿cómo va abriendo el abanico en los siguientes intentos?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.1 El estado del subgrafo"
+  ],
+  "facts": [
+   "kMax|kStep|k-max|k-step|ampl[ií]a|aumenta|sube|expand",
+   "reformul|reintent|iteraci"
+  ]
+ },
+ {
+  "query": "logs antiguos loki otros pods como saco",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Servicio de observabilidad (Loki)"
+  ],
+  "facts": [
+   "query_logs|query_range|LokiGateway"
+  ]
+ },
+ {
+  "query": "las tools que debuelven al modleo para no liarla con recursion",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/03-modelo-datos.md",
+  "sections": [
+   "03 — Modelo de datos > DTOs de salida de las tools"
+  ],
+  "facts": [
+   "\\brecords?\\b"
+  ]
+ },
+ {
+  "query": "el cliente no se sabe el número de pedido, ¿cómo encuentro su paquete?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)"
+  ],
+  "facts": [
+   "getRecentOrders|pedidos recientes|[uú]ltimos pedidos"
+  ]
+ },
+ {
+  "query": "dejo una sesión abierta un rato sin tocar y a los pocos minutos se corta, ¿cómo se evita en autoops?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F4 — Despliegue en Kubernetes + integración con el cliente"
+  ],
+  "facts": [
+   "Streamable HTTP"
+  ]
+ },
+ {
+  "query": "dockerfile front dependencias comando",
+  "category": "telegraphic",
+  "source": "autoops/docs/infraestructura/04-dockerizacion.md",
+  "sections": [
+   "04 — Dockerización > 2. Dockerfile del frontend"
+  ],
+  "facts": [
+   "npm ci"
+  ]
+ },
+ {
+  "query": "cuanto disco quedo configrado tras reinicio limpio del daemon",
+  "category": "typos",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Configuración del lado de Rancher Desktop (fuera del repo)"
+  ],
+  "facts": [
+   "40 ?GB"
+  ]
+ },
+ {
+  "query": "para programar sin montar Postgres, ¿qué base tira?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-5: H2 en dev, PostgreSQL en despliegue"
+  ],
+  "facts": [
+   "\\bH2\\b"
+  ]
+ },
+ {
+  "query": "l1 backend hecho de que",
+  "category": "telegraphic",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > Repository layout"
+  ],
+  "facts": [
+   "spring boot"
+  ]
+ },
+ {
+  "query": "quiero un vistazo de todo lo que hay levantado del asistente de tienda, ¿qué tecleo?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/02-cluster-local.md",
+  "sections": [
+   "02 — Clúster local (Rancher Desktop + k3s) > Comandos de supervivencia (referencia rápida)"
+  ],
+  "facts": [
+   "kubectl get all"
+  ]
+ },
+ {
+  "query": "¿cómo me fío de que esto no me va a tocar nada del clúster?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 4. Atributos de calidad y cómo se abordan"
+  ],
+  "facts": [
+   "read-only|s[oó]lo lectura|RBAC|ninguna tool de escritura"
+  ]
+ },
+ {
+  "query": "un cliente dice que el cacharro le falla, ¿qué hace el asistente?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Las habilidades (Skills) > 4. Soporte técnico / incidencias — escalado (`SUPPORT`)"
+  ],
+  "facts": [
+   "ticket|incidencia",
+   "descripci[oó]n|n[uú]mero|agente humano|confirm"
+  ]
+ },
+ {
+  "query": "probar que recuerda contexto dos mensajes mismo id como",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md",
+  "sections": [
+   "06 — Ingress y acceso (Traefik) > 3. Smoke test extremo a extremo"
+  ],
+  "facts": [
+   "conversationId|threadId"
+  ]
+ },
+ {
+  "query": "¿qué texto se le pasa exactamente al modelo para que adivine qué quiere el usuario?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción"
+  ],
+  "facts": [
+   "bloques|IntentPromptAssembler|concatena|ensambl",
+   "estado|AWAITING|foco"
+  ]
+ },
+ {
+  "query": "logs de todo junto para cruzar namespaces",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-009 — Logs agregados vía Loki (`query_logs`), complemento de `pod_logs`"
+  ],
+  "facts": [
+   "query_logs",
+   "windowMinutes|ventana|ISO"
+  ]
+ },
+ {
+  "query": "que pone en la etiquta de devolucion",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > Endpoints > `GET /api/copilot/returns/{id}` — etiqueta de devolución"
+  ],
+  "facts": [
+   "RET-|c[oó]digo",
+   "almac[eé]n",
+   "transportista"
+  ]
+ },
+ {
+  "query": "¿dónde meto la clave de gemini para probar con el modelo de verdad?",
+  "category": "colloquial",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > Running it"
+  ],
+  "facts": [
+   "GEMINI_API_KEY"
+  ]
+ },
+ {
+  "query": "traefik front y api l1 reglas",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md",
+  "sections": [
+   "06 — Ingress y acceso (Traefik) > 1. Reglas de enrutado"
+  ],
+  "facts": [
+   "/api",
+   "Ingress"
+  ]
+ },
+ {
+  "query": "si quiero que a un servicio le entren peticiones, ¿qué está obligado a tener puesto?",
+  "category": "roundabout",
+  "source": "autoops/corpus/guia-probes.md",
+  "sections": [
+   "Guía interna de probes (liveness, readiness, startup) > Readiness probe"
+  ],
+  "facts": [
+   "readiness"
+  ]
+ },
+ {
+  "query": "el backend no arranca y dice algo del charset utf8 por que",
+  "category": "typos",
+  "source": "autoops/docs/infraestructura/04-dockerizacion.md",
+  "sections": [
+   "04 — Dockerización > 1. Dockerfile del backend"
+  ],
+  "facts": [
+   "prompt|CharsetGuard|file\\.encoding"
+  ]
+ },
+ {
+  "query": "el buscador híbrido ese, ¿de qué está hecho?",
+  "category": "colloquial",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > 1. Corrective RAG"
+  ],
+  "facts": [
+   "weaviate|vector",
+   "BM25|palabras clave|keyword|rerank|multi-?query"
+  ]
+ },
+ {
+  "query": "si pregunto demasiado rápido al buscador, ¿qué me devuelve?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/05-contratos-api-datos.md",
+  "sections": [
+   "05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario)"
+  ],
+  "facts": [
+   "\\b429\\b"
+  ]
+ },
+ {
+  "query": "tu o usted como lo decide",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `respond` — redacción única de la respuesta"
+  ],
+  "facts": [
+   "edad",
+   "60|umbral|TreatmentPolicy"
+  ]
+ },
+ {
+  "query": "donde estan los tets del router",
+  "category": "typos",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > Evaluation"
+  ],
+  "facts": [
+   "golden-router-cases"
+  ]
+ },
+ {
+  "query": "si se cae la base de vectores o el proveedor de IA, ¿siguen entrando peticiones?",
+  "category": "colloquial",
+  "source": "autoops/docs/infraestructura/05-despliegue-servicios.md",
+  "sections": [
+   "05 — Despliegue de los servicios > 3. Decisiones de diseño"
+  ],
+  "facts": [
+   "readiness",
+   "tr[aá]fico|balanceo|reinici"
+  ]
+ }
+]
