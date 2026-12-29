@@ -465,8 +465,10 @@ def load_cases(results, role):
             if role == "responder":
                 output = checks.Output(role, unit["text"], context=checks.responder_context(prompt_case_eval.responder_user(case)))
             else:
-                output = checks.Output(role, unit["text"], checks.parse_object(unit["text"]), {"subject": "string", "description": "string"},
-                                       {"raw": case["raw"], **{k: case[k] for k in ("must", "mustNot", "empty") if k in case}})
+                fields = checks.parse_object(unit["text"])
+                schema = {"subject": "string", "description": "string", **({"problemDescribed": "boolean"} if "problemDescribed" in (fields or {}) else {})}
+                output = checks.Output(role, unit["text"], fields, schema,
+                                       {"raw": case["raw"], **{k: case[k] for k in ("must", "mustNot", "empty", "described") if k in case}})
             outputs.append({"group": f"{version_behind(data['model'])} · {label}", "model": version_behind(data["model"]), "current": not label.startswith("propuesta"), "case": case["id"], "kind": case.get("kind"), "message": case.get("message") or case.get("raw"),
                             "output": output, "ms": unit.get("ms")})
     return outputs

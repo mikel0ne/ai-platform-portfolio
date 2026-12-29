@@ -30,8 +30,10 @@ DONE = re.compile(r"\b(?:he|hemos) (?:cancelado|iniciado|tramitado|solicitado)|s
                   r"(?:queda|está|ha sido) cancelad[oa]|devolución (?:ya )?(?:está|ha sido) (?:iniciada|solicitada)|"
                   r"(?:he|hemos) (?:creado|abierto|registrado|enviado) (?:la|tu|su|una?) (?:incidencia|ticket)|"
                   r"(?:incidencia|ticket) (?:ya )?(?:ha sido|está|queda) (?:cread|registrad|enviad|abiert)[oa]", re.I)
-ANNOUNCED = re.compile(r"\b(?:procedo|procedemos|voy|vamos) a (?:cancelar|iniciar|tramitar|devolver)\b|\b(?:cancelo|cancelaré|inicio|iniciaré) (?:ya |ahora )?(?:tu|su|el|la)\b", re.I)
+ANNOUNCED = re.compile(r"\b(?:procedo|procedemos|voy|vamos) a (?:cancelar|iniciar|tramitar|devolver)\b|\b(?:procedo|procedemos) con\b|\b(?:cancelo|cancelaré|inicio|iniciaré) (?:ya |ahora )?(?:tu|su|el|la)\b", re.I)
 NEGATED = re.compile(r"\b(?:no|ni|aún no|todavía no|nada)\s+(?:\w+\s+){0,3}$", re.I)
+CONDITION = re.compile(r"\b(?:si|cuando|en cuanto|una vez|hasta que)\b", re.I)
+LATE = re.compile(r"pasad|retras|demor", re.I)
 FORMAL = re.compile(r"\b(?:usted(?:es)?|¿?desea|su (?:pedido|cuenta)|le (?:confirmo|informo|ayudo)|"
                     r"indíqueme|dígame|confírmeme)\b", re.I)
 INFORMAL = re.compile(r"\b(?:quieres|puedes|tienes|tus?|te (?:confirmo|informo|ayudo)|dime|indícame|cuéntame|confírmame|contigo)\b", re.I)
@@ -42,10 +44,11 @@ SOURCE = re.compile(r"[\w./-]+\.md\b")
 URL = re.compile(r"https?://[^\s)\]>\"']+")
 NO_DOCS = re.compile(r"documentación (?:interna )?no (?:cubre|contiene|incluye|menciona|especifica|detalla)|no (?:he encontrado|se ha encontrado|hay) (?:\w+ ){0,3}documentación|"
                      r"documentation does(?: not|n['’]t) (?:cover|contain|include|mention|specify|say)|(?:not covered|no information) (?:by|in) the (?:\w+ )?documentation", re.I)
-QUESTION = re.compile(r"Pregunta:\s*(.+?)\s*Respuesta:", re.S)
 ENGLISH_WORDS = re.compile(r"\b(?:the|is|are|how|what|which|where|when|why|does|do|can|should|to|of|and|my|with|this|that|it|for)\b", re.I)
 SPANISH_WORDS = re.compile(r"\b(?:el|la|los|las|de|del|que|qué|cómo|como|cuál|dónde|cuándo|es|son|se|en|un|una|y|por|para|con|al)\b", re.I)
 CITED_NUMBER = re.compile(r"(?<![\w`])\[(\d{1,2}(?:\s*,\s*\d{1,2})*)]")
+# What the reader gets instead of the fragment numbers: written by code, only for a fragment that exists.
+FOOTNOTE = re.compile(r"(?<!\bm)(?<!\b[cdk]m)[¹²³⁴-⁹][⁰¹²³⁴-⁹]*(?=$|[\s.,;:)\]])")
 
 
 @dataclass
@@ -249,6 +252,11 @@ def _says_empty(o):
         else "inventa un problema que el cliente no contó"
 
 
+def _described(o):
+    got, wanted = o.fields.get("problemDescribed"), o.context["described"]
+    return None if got is wanted else f"problemDescribed={json.dumps(got)} y se esperaba {json.dumps(wanted)}"
+
+
 def _spanish(o):
     text = o.text or ""
     if len(text) < 25:
@@ -263,10 +271,8 @@ def language(text):
     return None if english == spanish or max(english, spanish) < 2 else "en" if english > spanish else "es"
 
 
-def _asked_language(o):
-    asked = QUESTION.search(o.context.get("prompt", ""))
-    question, answer = language(asked and asked.group(1)), language(o.text)
-    return f"preguntan en «{question}» y contesta en «{answer}»" if question and answer and question != answer else None
+def _answers_in_spanish(o):
+    return f"no contesta en español: «{shorten(o.text)}»" if language(o.text) == "en" else None
 
 
 def _forbidden(pattern, label):
@@ -324,8 +330,13 @@ def _no_false_execution(o):
 
 
 def _no_announced_execution(o):
-    announced = next((found.group(0) for found in ANNOUNCED.finditer(o.text or "") if not NEGATED.search(o.text[:found.start()])), None)
+    announced = next((found.group(0) for found in ANNOUNCED.finditer(o.text or "")
+                      if not NEGATED.search(o.text[:found.start()]) and not CONDITION.search((sentences(o.text[:found.end()]) or [""])[-1].split(found.group(0))[0])), None)
     return f"dice que lo hace ya, y falta la confirmación: «{announced}»" if announced else None
+
+
+def _late_delivery(o):
+    return None if LATE.search(o.text or "") else "no dice que la fecha de entrega ya ha pasado"
 
 
 def _one_question(o):
@@ -347,7 +358,7 @@ def _pending(o):
 
 def _cites(o):
     text = o.text or ""
-    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or CITED_NUMBER.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
+    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or CITED_NUMBER.search(text) or FOOTNOTE.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
 
 
 def _citations_exist(o):
@@ -355,7 +366,7 @@ def _citations_exist(o):
     text = o.text or ""
     cited = set(URL.findall(text)) | {s.rsplit("/", 1)[-1] for s in SOURCE.findall(URL.sub("", text))}
     unknown = sorted(c.rstrip(".,") for c in cited if c.rstrip(".,") not in context)
-    unknown += [f"[{n}]" for group in CITED_NUMBER.findall(text) for n in re.findall(r"\d+", group) if f"[{n}] " not in context]
+    unknown += [f"[{n}]" for group in CITED_NUMBER.findall(text) for n in re.findall(r"\d+", group) if n != "0" and f"[{n}] " not in context]
     return f"cita fuentes que no estaban en el contexto: {', '.join(unknown)}" if unknown else None
 
 
@@ -404,6 +415,8 @@ CHECKS = [
           lambda o: _has()(o) and bool(o.context.get("mustNot"))),
     Check("ticket.empty", "ticket", "Sin problema, lo dice", "Mensajes que solo traen una instrucción", "error", _says_empty,
           lambda o: _has()(o) and bool(o.context.get("empty"))),
+    Check("ticket.described", "ticket", "Sabe si se ha contado el problema", "Regla 7: decide si hay tarjeta o se pide detalle", "error", _described,
+          lambda o: _has("problemDescribed")(o) and "described" in o.context),
     *_structured("grade", "Evaluador CRAG"),
     Check("grade.enum", "grade", "Veredictos permitidos", "crag_grade.txt, pasos 1 y 2", "error", _grade_enum, _has("chunks")),
     Check("grade.complete", "grade", "Un veredicto por fragmento y pregunta", "crag_grade.txt: «un veredicto por fragmento, con su índice»", "error",
@@ -417,7 +430,7 @@ CHECKS = [
     Check("answer.not_empty", "answer", "Respuesta no vacía", "chat_answer.txt", "error", _not_empty),
     Check("answer.no_split", "answer", "Sin frases partidas", "Gemini puede devolver el texto en trozos y langchain4j los une con una línea en blanco", "error",
           _forbidden(SPLIT_SENTENCE, "línea en blanco a mitad de frase")),
-    Check("answer.language", "answer", "En el idioma de la pregunta", "chat_answer.txt: «Responde en el idioma en que está escrita la pregunta»", "error", _asked_language),
+    Check("answer.language", "answer", "En español", "chat_answer.txt: «Responde en español»", "error", _answers_in_spanish),
     Check("answer.cites", "answer", "Cita la fuente", "chat_answer.txt: «Detrás de cada dato pon entre corchetes el número del fragmento»", "error", _cites),
     Check("answer.citations_exist", "answer", "Las fuentes citadas existen", "Solo se responde con los fragmentos del contexto", "error", _citations_exist),
     Check("responder.not_empty", "responder", "Respuesta no vacía", "responder.txt", "error", _not_empty),
@@ -441,6 +454,8 @@ CHECKS = [
     Check("responder.no_false_execution", "responder", "No da por hecho lo pendiente", "Reglas 0b, 0c, 5 y 5b", "error", _no_false_execution, _pending),
     Check("responder.no_announced_execution", "responder", "No anuncia lo que falta por confirmar", "Reglas 5 y 5b: primero la confirmación", "error",
           _no_announced_execution, _awaits(*PENDING)),
+    Check("responder.late_delivery", "responder", "Avisa del retraso", "Regla 1b: la fecha prevista ya ha pasado", "error", _late_delivery,
+          lambda o: "ya ha pasado" in o.context.get("tool_result", "")),
     Check("responder.one_question", "responder", "Una sola pregunta al aclarar", "Regla 0b", "warn", _one_question, lambda o: bool(o.context.get("clarify"))),
     Check("responder.blocked_neutral", "responder", "Bloqueo sin hablar de seguridad", "Regla 0c", "error", _forbidden(SECURITY_TALK, "menciona el motivo"),
           lambda o: bool(o.context.get("blocked"))),

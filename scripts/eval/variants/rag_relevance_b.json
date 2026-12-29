@@ -1,0 +1,9 @@
+{
+ "type": "choice",
+ "instructions": "Quien hizo la PREGUNTA solo lee la RESPUESTA. ¿Le resuelve lo que quería? No juzgues si es verdad.",
+ "criteria": {
+  "YES": "sí: se queda con el dato, con la corrección de lo que daba por supuesto o con los pasos para hacer lo que ordenaba",
+  "PARTIAL": "a medias: de las varias cosas que pedía le falta alguna",
+  "NO": "no: sigue sin saberlo, porque la respuesta solo dice que no consta, se queda en generalidades, trata otro asunto o afirma haber hecho una acción"
+ }
+}

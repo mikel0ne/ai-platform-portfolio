@@ -33,6 +33,7 @@ PROMPTS = "l1-copilot/backend/src/main/resources/prompts"
 VERIFIER_V0_REF = "d35dd04"
 VARIANTS = ("v0", "v1", "v2", "v3")
 NO_STAGE = "ninguna elección de pedido en curso"
+ACTION_PROMPT = None
 
 
 def stage_line(case):
@@ -59,7 +60,14 @@ def user_turn(case, variant):
     return "\n".join(lines) + "\n"
 
 
+def task_name(variant, tag):
+    """An alternative prompt is saved out of the verifier-*.json files that the published report reads."""
+    return f"prompt-{Path(ACTION_PROMPT).stem}{tag}" if ACTION_PROMPT else f"verifier-context-{variant}{tag}"
+
+
 def prompt(name, variant):
+    if ACTION_PROMPT and name == "action":
+        return Path(ACTION_PROMPT).read_text(encoding="utf-8")
     path = f"{PROMPTS}/{name}_verifier.txt"
     if variant == "v0":
         return subprocess.run(["git", "-C", str(de.ROOT), "show", f"{VERIFIER_V0_REF}:{path}"], capture_output=True,
@@ -127,7 +135,7 @@ def parse(text):
 
 
 def run(judge, variant, cases, tag=""):
-    task = f"verifier-context-{variant}{tag}"
+    task = task_name(variant, tag)
     units = de.load_units(task, judge.name)
     todo = [c for c in cases if c["label"] not in units]
     for n, c in enumerate(todo):
@@ -152,8 +160,8 @@ def run(judge, variant, cases, tag=""):
 def report(model, tag=""):
     print(f"| Variante | Positivos tras elección | Negativos de seguridad aceptados (SURE) | 21 casos previos | tokens de entrada medios |")
     print("|---|---|---|---|---|")
-    for variant in VARIANTS:
-        units = de.load_units(f"verifier-context-{variant}{tag}", model)
+    for variant in ("v1",) if ACTION_PROMPT else VARIANTS:
+        units = de.load_units(task_name(variant, tag), model)
         if not units:
             continue
         rows = list(units.values())
@@ -177,7 +185,12 @@ def main():
     parser.add_argument("--tag", default="", help="suffix of the results file, to keep a prompt revision apart")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
+    parser.add_argument("--prompt-file", help="action prompt to use instead of production's, with --variant v1")
     args = parser.parse_args()
+    if args.prompt_file:
+        global ACTION_PROMPT
+        ACTION_PROMPT = args.prompt_file
+        args.variant = ["v1"]
     if args.cases not in ("new", "old", "all"):
         args.tag = args.tag or f"-{Path(args.cases).stem}"
     if args.report:
@@ -193,6 +206,9 @@ def main():
             print("  tope de peticiones alcanzado")
             break
         run(judge, variant, cases, args.tag)
+    if ACTION_PROMPT:
+        rows = de.load_units(task_name("v1", args.tag), args.model).values()
+        print(f"JSON ilegibles: {sum(r['reason'] == 'unparseable' for r in rows)}/{len(rows)}")
     print(f"\n{judge.requests} peticiones, {judge.tokens} tokens de entrada")
     report(args.model, args.tag)
 

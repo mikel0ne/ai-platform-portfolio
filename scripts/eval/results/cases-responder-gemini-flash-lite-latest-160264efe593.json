@@ -1,5 +1,5 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-28",
  "role": "responder",
  "model": "gemini-flash-lite-latest",
  "prompt": "responder.txt",
@@ -581,6 +581,186 @@
     4415,
     766,
     24
+   ]
+  },
+  "cancel-yes-to-offer/0": {
+   "case": "cancel-yes-to-offer",
+   "rep": 0,
+   "text": "Perfecto. Para proceder con la cancelación de forma definitiva, pulsa el botón de confirmación.",
+   "finish": "STOP",
+   "ms": 8441,
+   "tokens": [
+    4391,
+    1000,
+    20
+   ]
+  },
+  "cancel-yes-to-offer-formal/0": {
+   "case": "cancel-yes-to-offer-formal",
+   "rep": 0,
+   "text": "Para proceder con la cancelación definitiva de su pedido, por favor pulse el botón de confirmación que aparece en pantalla.",
+   "finish": "STOP",
+   "ms": 7127,
+   "tokens": [
+    4399,
+    955,
+    23
+   ]
+  },
+  "cancel-urgent/0": {
+   "case": "cancel-urgent",
+   "rep": 0,
+   "text": "¿Confirmas que quieres cancelar tu pedido del Ratón inalámbrico Logitech? Utiliza el botón de abajo para hacerlo, ten en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 7356,
+   "tokens": [
+    4373,
+    413,
+    33
+   ]
+  },
+  "cancel-asks-if-done/0": {
+   "case": "cancel-asks-if-done",
+   "rep": 0,
+   "text": "Todavía no está cancelado. Para hacerlo efectivo, necesito que confirmes la cancelación. ¿Confirmas que quieres cancelarlo? Recuerda que es una acción definitiva.",
+   "finish": "STOP",
+   "ms": 2446,
+   "tokens": [
+    4396,
+    379,
+    34
+   ]
+  },
+  "return-yes-to-offer/0": {
+   "case": "return-yes-to-offer",
+   "rep": 0,
+   "text": "Perfecto. Para iniciar la devolución de tus Auriculares Sony WH-1000XM5, confírmamelo con un sí o un no. Aún no se ha generado ninguna etiqueta.",
+   "finish": "STOP",
+   "ms": 12387,
+   "tokens": [
+    4427,
+    1212,
+    42
+   ]
+  },
+  "return-yes-to-offer-formal/0": {
+   "case": "return-yes-to-offer-formal",
+   "rep": 0,
+   "text": "Por favor, confirme con el botón inferior si desea iniciar la devolución de su pedido. Todavía no se ha generado ninguna etiqueta; el proceso solo se iniciará tras su confirmación.",
+   "finish": "STOP",
+   "ms": 5200,
+   "tokens": [
+    4428,
+    863,
+    37
+   ]
+  },
+  "return-after-refused-cancel/0": {
+   "case": "return-after-refused-cancel",
+   "rep": 0,
+   "text": "Genial. Para iniciar la devolución de los auriculares, por favor confirma pulsando el botón. Todavía no se ha generado ninguna etiqueta y solo se tramitará si lo confirmas.",
+   "finish": "STOP",
+   "ms": 2390,
+   "tokens": [
+    4439,
+    688,
+    38
+   ]
+  },
+  "return-asks-if-done/0": {
+   "case": "return-asks-if-done",
+   "rep": 0,
+   "text": "Todavía no. Necesito tu confirmación para ponerla en marcha y todavía no se ha generado nada. ¿Confirmas que quieres iniciar la devolución de los auriculares?",
+   "finish": "STOP",
+   "ms": 4331,
+   "tokens": [
+    4431,
+    688,
+    34
+   ]
+  },
+  "return-already-started/0": {
+   "case": "return-already-started",
+   "rep": 0,
+   "text": "Ya tienes la devolución de tus auriculares iniciada. Justo aquí abajo tienes el enlace para ver o imprimir la etiqueta y tramitar el envío.",
+   "finish": "STOP",
+   "ms": 3353,
+   "tokens": [
+    4408,
+    674,
+    29
+   ]
+  },
+  "late-in-delivery/0": {
+   "case": "late-in-delivery",
+   "rep": 0,
+   "text": "Tu pedido está en reparto con SEUR. Aunque la fecha estimada de entrega era el 23 de junio de 2026 y ya ha pasado, el paquete sigue en camino y te llegará muy pronto.",
+   "finish": "STOP",
+   "ms": 4593,
+   "tokens": [
+    4385,
+    733,
+    44
+   ]
+  },
+  "late-asks-when/0": {
+   "case": "late-asks-when",
+   "rep": 0,
+   "text": "Tu pedido viaja con Correos. La entrega estaba estimada para el 21 de diciembre de 2026 y, aunque la fecha ya ha pasado, el pedido sigue en camino.",
+   "finish": "STOP",
+   "ms": 5558,
+   "tokens": [
+    4403,
+    901,
+    40
+   ]
+  },
+  "late-not-shipped/0": {
+   "case": "late-not-shipped",
+   "rep": 0,
+   "text": "Tu pedido figura como pagado y la entrega estimada era el 18 de diciembre de 2026, fecha que ya ha pasado. Si quieres, puedo abrir una incidencia para que el equipo lo revise.",
+   "finish": "STOP",
+   "ms": 18293,
+   "tokens": [
+    4370,
+    950,
+    44
+   ]
+  },
+  "late-formal/0": {
+   "case": "late-formal",
+   "rep": 0,
+   "text": "Su pedido se encuentra actualmente en reparto con el transportista SEUR. Tenía una entrega estimada para el 20 de diciembre de 2026.",
+   "finish": "STOP",
+   "ms": 4828,
+   "tokens": [
+    4387,
+    781,
+    33
+   ]
+  },
+  "on-time-in-delivery/0": {
+   "case": "on-time-in-delivery",
+   "rep": 0,
+   "text": "Tu cafetera está en reparto con SEUR y la entrega estimada es el 4 de enero de 2027.",
+   "finish": "STOP",
+   "ms": 4065,
+   "tokens": [
+    4370,
+    685,
+    25
+   ]
+  },
+  "on-time-not-shipped/0": {
+   "case": "on-time-not-shipped",
+   "rep": 0,
+   "text": "Su pedido tiene una fecha estimada de entrega para el 2027-01-08.",
+   "finish": "STOP",
+   "ms": 5549,
+   "tokens": [
+    4355,
+    719,
+    22
    ]
   }
  }

@@ -1,0 +1,95 @@
+{
+ "date": "2026-12-29",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "2617e4660d7e",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9765782692006698,
+   "relevanceP": 0.9789333745954941,
+   "figures": [],
+   "ms": 409
+  },
+  "What is the memory limit of the L1 Copilot backend?": {
+   "sha": "a9bf352f0f96",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9895397540157501,
+   "relevanceP": 0.9867685782153178,
+   "figures": [],
+   "ms": 333
+  },
+  "¿Qué límite de memoria tiene el backend de L1?": {
+   "sha": "c27a2c1ebb90",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9297813800427226,
+   "relevanceP": 0.6733867730612411,
+   "figures": [],
+   "ms": 331
+  },
+  "¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "c4f64152ee2b",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.7548860373364308,
+   "relevanceP": 0.9346276871048415,
+   "figures": [],
+   "ms": 320
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "f11c1fbf8139",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9669961141303548,
+   "relevanceP": 0.9888924214009236,
+   "figures": [],
+   "ms": 312
+  },
+  "How many versions of each image are kept in the local registry?": {
+   "sha": "6439d09c8178",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9876809198915416,
+   "relevanceP": 0.9855542411559542,
+   "figures": [],
+   "ms": 395
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "9e5d9171b592",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9769065639628892,
+   "relevanceP": 0.9833180220455793,
+   "figures": [],
+   "ms": 323
+  },
+  "Which Redis version does the AutoOps backend use as a cache?": {
+   "sha": "8ed66c0c8d25",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9720687041827185,
+   "relevanceP": 0.991024570914568,
+   "figures": [],
+   "ms": 387
+  }
+ }
+}

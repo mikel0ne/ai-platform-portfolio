@@ -1,0 +1,36 @@
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
+@@ -76,6 +76,10 @@
+         if (parts.isEmpty()) {
+             parts = List.of(new PartGrade(state.query(), ceiling));
+         }
++        // The model may keep related chunks and still call the only part NOT_COVERED, which would silence the writer.
++        if (parts.size() == 1 && ceiling != Coverage.NOT_COVERED && parts.get(0).coverage() == Coverage.NOT_COVERED) {
++            parts = List.of(new PartGrade(parts.get(0).part(), Coverage.PARTIAL));
++        }
+         List<Coverage> coverage = parts.stream().map(part -> supported(part.coverage(), ceiling)).toList();
+         List<String> missing = parts.stream().filter(part -> supported(part.coverage(), ceiling) != Coverage.COVERED)
+                 .map(PartGrade::part).filter(Objects::nonNull).toList();
+diff --git a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
+--- a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
++++ b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
+@@ -73,6 +73,18 @@
+     }
+ 
+     @Test
++    void a_single_part_with_a_related_chunk_is_partial_even_if_the_model_says_not_covered() {
++        var node = new GradeNode((q, c) -> new GradeResult(
++                List.of(new ChunkGrade(1, ChunkVerdict.AMBIGUOUS), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
++                List.of(new PartGrade("q", Coverage.NOT_COVERED))), 0);
++
++        Map<String, Object> out = node.apply(state(0));
++
++        assertThat(out.get("coverage")).isEqualTo(List.of(Coverage.PARTIAL));
++        assertThat(out.get("candidates")).isEqualTo(List.of(A));
++    }
++
++    @Test
+     void chunks_missing_from_the_grading_count_as_insufficient() {
+         var node = new GradeNode((q, c) -> new GradeResult(null, null), 0);
+ 

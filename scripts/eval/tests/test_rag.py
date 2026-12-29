@@ -46,10 +46,10 @@ class OutcomeTest(unittest.TestCase):
         self.assertEqual("afirmación sin respaldo", rag.outcome(CASE, answered(), {"grounded": False}))
         self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
 
-    def test_an_answer_in_another_language_is_a_failure(self):
+    def test_an_answer_that_is_not_in_spanish_is_a_failure(self):
         english = {"query": "Which port does the database listen on?"}
-        self.assertEqual("contesta en otro idioma", rag.outcome(CASE, answered(**english), {"grounded": True}))
-        self.assertIsNone(rag.outcome(CASE, answered(**english, answer="The database listens on 15432 (INFRA.md)."), {"grounded": True}))
+        self.assertIsNone(rag.outcome(CASE, answered(**english), {"grounded": True}))
+        self.assertEqual("contesta en otro idioma", rag.outcome(CASE, answered(**english, answer="The database listens on 15432, the port of the Postgres (INFRA.md)."), {"grounded": True}))
 
     def test_half_an_answer_must_not_look_complete(self):
         half = {**CASE, "confidence": "medium"}
@@ -79,10 +79,35 @@ class OutcomeTest(unittest.TestCase):
         self.assertTrue(rag.cites_real_source("Es el 15432 (INFRA.md).", refs))
         self.assertTrue(rag.cites_real_source("Es el 15432 (Infraestructura local).", refs))
         self.assertFalse(rag.cites_real_source("Es el 15432 (otro.md).", refs))
+        self.assertTrue(rag.cites_real_source("Es el 15432[¹](https://git/INFRA.md).", refs))
+        self.assertTrue(rag.cites_real_source("Es el 15432¹.", refs))
 
     def test_a_line_break_inside_a_string_is_unreadable(self):
         self.assertTrue(rag.unreadable({"role": "grade", "output": '{"coverage": "\n\nCOVERED"}'}))
         self.assertFalse(rag.unreadable({"role": "grade", "output": '```json\n{"coverage":\n"COVERED"}\n```'}))
+
+
+class JoinedJudgesTest(unittest.TestCase):
+    def test_each_question_is_answered_by_the_judge_examined_for_it(self):
+        judges = {"clef-2": {"units": {"q": {"sha": "1", "grounded": True, "relevance": "YES"}}}, "gemini-decision-2": {"units": {"q": {"sha": "1", "grounded": False, "relevance": "NO"}}}}
+        self.assertEqual(("gemini-decision-2", "clef-2", {"q": {"sha": "1", "grounded": False, "relevance": "YES"}}), rag.joined(judges))
+        self.assertEqual(("clef-2", "clef-2", judges["clef-2"]["units"]), rag.joined({"clef-2": judges["clef-2"]}))
+        reading = {"units": {"q": {"sha": "1", "relevance": "PARTIAL"}}}
+        self.assertEqual(("gemini-decision-2", "gemini-decision-2", {"q": {"sha": "1", "grounded": False, "relevance": "PARTIAL"}}), rag.joined(judges, reading))
+        self.assertIsNone(rag.joined({"gemini-decision-2": judges["gemini-decision-2"]}))
+
+    def test_an_answer_only_one_judge_has_read_again_has_no_verdict(self):
+        judges = {"clef-2": {"units": {"q": {"sha": "old", "grounded": True, "relevance": "YES"}}}, "gemini-decision-2": {"units": {"q": {"sha": "new", "grounded": True, "relevance": "YES"}, "r": {"sha": "2", "grounded": True, "relevance": "YES"}}}}
+        self.assertEqual({}, rag.joined(judges)[2])
+
+    def test_the_deployed_version_is_read_whole_by_both_judges_and_they_agree_on_the_support(self):
+        results, runs = rag.HERE / "results", [r for r in rag.load_runs(rag.HERE / "results") if r["arm"] == "horizon" and r["judge"]]
+        self.assertEqual({"hard", "blind", "blind2", "review", "parts"}, {r["set"] for r in runs})
+        for run in runs:
+            self.assertEqual((rag.SUPPORT_JUDGE, rag.RELEVANCE_JUDGE), (run["judge"], run["relevanceJudge"]))
+            self.assertTrue(all(x["judged"] for x in run["rows"]), run["id"])
+            read = rag.load_judges(results, run["arm"], run["set"])
+            self.assertEqual(*({q: u["grounded"] for q, u in read[judge]["units"].items()} for judge in (rag.SUPPORT_JUDGE, rag.OLD_RELEVANCE_JUDGE)))
 
 
 class CasesTest(unittest.TestCase):

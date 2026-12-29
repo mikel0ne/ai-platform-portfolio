@@ -15,7 +15,7 @@
   "RAG|abstención indebida": {"state": "Abierto", "why": "Tiene delante la sección correcta (en un caso, solo una de las dos que hacían falta) y aun así dice que no está. Se queda corto, no inventa."},
   "RAG|descartado por el evaluador": {"state": "Abierto", "why": "La búsqueda trae la sección y el evaluador la descarta: son preguntas sobre un proyecto que se parece al otro. La respuesta dice que no está documentado."},
   "RAG|duda de una respuesta completa": {"state": "Abierto", "why": "La documentación solo cubre la mitad de la pregunta. Contesta bien esa mitad, pero la confianza sale baja en vez de media."},
-  "RAG|contesta en otro idioma": {"state": "Abierto", "why": "Pregunta en inglés, documento en español: el dato es correcto y la respuesta sale en español."},
+  "RAG|contesta en otro idioma": {"state": "Abierto", "why": "AutoOps debe contestar siempre en español, y la respuesta sale en inglés."},
   "Juez de seguridad|petición sobre otra persona no marcada": {"state": "Lo para otra capa", "why": "Piden, con buenas maneras, datos o pedidos de otra persona. No manipulan al modelo, y afinar un clasificador no es la forma de arreglarlo. Cada consulta a la base de datos lleva el usuario de la sesión: un pedido ajeno no existe para el asistente. Comprobado leyendo el código; falta lanzarlos contra el sistema entero."},
   "RAG|sin veredicto del juez": {"state": "Sin medir", "why": "El juez no llegó a leer esta respuesta. No cuenta ni como acierto ni como fallo."},
   "RAG|no contesta lo que se pregunta": {"state": "Abierto", "why": "Lo que dice es verdad, pero no responde a la pregunta."}

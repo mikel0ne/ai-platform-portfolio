@@ -7,6 +7,7 @@ The design and the expected facts are in rag_answer_sample.json, fixed before an
   python scripts/eval/rag_answer_effect.py --queries 24     # writes the first 24 questions for RagEvalTest
   python scripts/eval/rag_answer_effect.py --judge          # clef-2 reads the answers of both versions, shuffled and unlabelled
   python scripts/eval/rag_answer_effect.py
+  (--model gemini-decision-2 with either of the last two: a second reading of both versions, in its own file)
 """
 import argparse
 import datetime
@@ -25,7 +26,10 @@ from evalkit import load, rag, stats  # noqa: E402
 
 SAMPLE = HERE / "rag_answer_sample.json"
 QUERIES = HERE / "out/rag/answer-queries.json"
-ARMS = ("horizon", "no-reranker")
+# The published pair was ordered by Horizon; RAG_ANSWER_ARM names a newer round, saved apart so it never mixes with it.
+NEW = os.environ.get("RAG_ANSWER_ARM")
+ARMS = (NEW, f"no-reranker-{NEW}") if NEW else ("horizon", "no-reranker")
+# The published comparison was read whole by this judge: changing it means reading both versions again, never one.
 JUDGE = "clef-2"
 DRAWS = 100_000
 
@@ -80,9 +84,9 @@ def compare(sample, with_reranker, without):
     return table
 
 
-def judge(results, env_file):
-    clef = de.Cloudflare(JUDGE, {**de.load_env_file(env_file), **os.environ})
-    path = results / f"answers-judge-{JUDGE}.json"
+def judge(results, env, model=JUDGE):
+    reader = de.GeminiDecision(model, env) if model in de.GEMINI_DECISION_MODELS else de.Cloudflare(model, env)
+    path = results / f"answers-judge-{model}.json"
     saved = load.read_json(path) if path.is_file() else {}
     prompt = de.text_hash(json.dumps(rj.QUESTIONS, ensure_ascii=False))
     if saved and saved["prompt"] != prompt:
@@ -96,7 +100,7 @@ def judge(results, env_file):
             keys.setdefault(arm, {})[query] = key
 
     def save():
-        path.write_text(json.dumps({"date": datetime.date.today().isoformat(), "judge": JUDGE, "prompt": prompt, "answers": keys, "units": units}, ensure_ascii=False, indent=1) + "\n",
+        path.write_text(json.dumps({"date": datetime.date.today().isoformat(), "judge": model, "prompt": prompt, "answers": keys, "units": units}, ensure_ascii=False, indent=1) + "\n",
                         encoding="utf-8", newline="\n")
 
     save()
@@ -104,25 +108,25 @@ def judge(results, env_file):
     for done, key in enumerate(missing, 1):
         query, chunks, answer = pending[key]
         try:
-            found, ms = de.timed(lambda: rj.decided(clef.decide(rj.judge_input(query, chunks, answer), rj.QUESTIONS)))
-        except de.QuotaExceeded as error:
+            found, ms = de.timed(lambda: rj.decided(reader.decide(rj.judge_input(query, chunks, answer), rj.QUESTIONS)))
+        except (de.QuotaExceeded, de.TransientError) as error:
             sys.exit(f"{error} ({len(missing) - done + 1} respuestas por juzgar)")
         units[key] = {**found, "figures": rj.loose_figures(query, chunks, answer), "ms": round(ms)}
         save()
     print(f"{path.name}: {len(units)} respuestas distintas")
 
 
-def load_result(results):
+def load_result(results, model=JUDGE):
     sample = load.read_json(SAMPLE)
-    path = results / f"answers-judge-{JUDGE}.json"
+    path = results / f"answers-judge-{model}.json"
     saved = load.read_json(path) if path.is_file() else {"answers": {}, "units": {}}
     judged = {arm: {q: saved["units"].get(key) for q, key in saved["answers"].get(arm, {}).items()} for arm in ARMS}
     return sample, [graded(sample, answers(results, arm), judged[arm]) for arm in ARMS]
 
 
-def summary(results):
+def summary(results, model=JUDGE):
     """The table and the weighted effect, or None until every stratum has pairs."""
-    sample, (a, b) = load_result(results)
+    sample, (a, b) = load_result(results, model)
     table = compare(sample, a, b)
     if set(table) != set(sample["population"]):
         return None
@@ -131,9 +135,9 @@ def summary(results):
             "population": sum(sample["population"].values()), "effect": point, "ci": interval}
 
 
-def report(results):
-    sample, (a, b) = load_result(results)
-    found = summary(results)
+def report(results, model=JUDGE):
+    sample, (a, b) = load_result(results, model)
+    found = summary(results, model)
     if not found:
         sys.exit("faltan respuestas o veredictos: bash scripts/eval/remeasure.sh answers")
     print(f"{'':10}{'n':>5}{'con':>6}{'sin':>6}{'gana':>6}{'pierde':>8}  p")
@@ -153,15 +157,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--queries", type=int)
     parser.add_argument("--judge", action="store_true")
+    parser.add_argument("--model", choices=(JUDGE, "gemini-decision-2"), default=JUDGE)
+    parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")), help="Cloudflare credentials")
     args = parser.parse_args()
     if args.queries:
         QUERIES.parent.mkdir(parents=True, exist_ok=True)
         QUERIES.write_text(json.dumps([c["query"] for c in load.read_json(SAMPLE)["cases"][:args.queries]], ensure_ascii=False), encoding="utf-8")
     elif args.judge:
-        judge(de.RESULTS, args.env_file)
+        judge(de.RESULTS, {**de.load_env_file(args.gemini_env_file), **de.load_env_file(args.env_file), **os.environ}, args.model)
     else:
-        report(de.RESULTS)
+        report(de.RESULTS, args.model)
 
 
 if __name__ == "__main__":

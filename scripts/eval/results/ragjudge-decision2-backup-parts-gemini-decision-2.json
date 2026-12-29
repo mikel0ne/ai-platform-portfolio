@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-29",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?": {
+   "sha": "23179451c561",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9817719394858824,
+   "relevanceP": 0.9353899070832968,
+   "figures": [],
+   "ms": 521
+  },
+  "¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "cb132e0f5bac",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9835199792488168,
+   "relevanceP": 0.9865847725410533,
+   "figures": [],
+   "ms": 532
+  },
+  "¿Cuánta memoria y cuánta CPU pide una API Java estándar?": {
+   "sha": "6336df655a84",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9786080875600522,
+   "relevanceP": 0.991762251658813,
+   "figures": [],
+   "ms": 339
+  },
+  "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "f72d9a8435a4",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9903870000719812,
+   "relevanceP": 0.9946395921356562,
+   "figures": [],
+   "ms": 448
+  },
+  "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "84e8263977f8",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9929321259051304,
+   "relevanceP": 0.9936680369236136,
+   "figures": [],
+   "ms": 449
+  },
+  "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "2fba9fa3572d",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9931079591550369,
+   "relevanceP": 0.9940183855176183,
+   "figures": [],
+   "ms": 393
+  },
+  "¿Cuánto tarda el envío estándar en península?": {
+   "sha": "dab1bf964069",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.993163532355645,
+   "relevanceP": 0.988238881590001,
+   "figures": [],
+   "ms": 471
+  }
+ }
+}

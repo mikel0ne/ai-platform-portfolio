@@ -1,0 +1,935 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "3973a9f5234f",
+ "units": {
+  "¿En qué formato tiene que devolver los errores una API interna?|En formato problem+json (RFC 7807), sin ": {
+   "sha": "06e22a9fffa2",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9885,
+     "PARTIAL": 0.0066,
+     "NO": 0.0049
+    },
+    "a": {
+     "YES": 0.9874,
+     "NO": 0.006,
+     "PARTIAL": 0.0067
+    },
+    "b": {
+     "PARTIAL": 0.0061,
+     "NO": 0.006,
+     "YES": 0.9879
+    }
+   },
+   "ms": 348
+  },
+  "Me falló el pago y veo el dinero retenido, ¿me han cobrado?|No. Es una retención, no un cargo real, ": {
+   "sha": "35ebf995368c",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9901,
+     "PARTIAL": 0.0052,
+     "NO": 0.0047
+    },
+    "a": {
+     "PARTIAL": 0.0052,
+     "YES": 0.9894,
+     "NO": 0.0054
+    },
+    "b": {
+     "YES": 0.9875,
+     "NO": 0.0072,
+     "PARTIAL": 0.0053
+    }
+   },
+   "ms": 330
+  },
+  "¿Qué cabecera se usa para propagar el contexto de traza?|Se propaga con la cabecera W3C `tracepar": {
+   "sha": "3e51eeef3cf4",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0045,
+     "YES": 0.9899,
+     "PARTIAL": 0.0056
+    },
+    "a": {
+     "PARTIAL": 0.004,
+     "YES": 0.9916,
+     "NO": 0.0044
+    },
+    "b": {
+     "NO": 0.0066,
+     "YES": 0.9883,
+     "PARTIAL": 0.0051
+    }
+   },
+   "ms": 312
+  },
+  "¿Qué clase de QoS llevan la mayoría de los servicios?|Burstable, con requests menores que limi": {
+   "sha": "7e99a1025a17",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1213,
+     "YES": 0.8596,
+     "NO": 0.0191
+    },
+    "a": {
+     "NO": 0.0139,
+     "PARTIAL": 0.0262,
+     "YES": 0.9599
+    },
+    "b": {
+     "YES": 0.9405,
+     "PARTIAL": 0.0362,
+     "NO": 0.0233
+    }
+   },
+   "ms": 319
+  },
+  "¿Cada cuánto reinicia el contenedor la readiness probe cuando falla?|No lo reinicia: la readiness solo saca e": {
+   "sha": "8c3930a1b72e",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0305,
+     "NO": 0.0171,
+     "YES": 0.9524
+    },
+    "a": {
+     "PARTIAL": 0.0204,
+     "YES": 0.966,
+     "NO": 0.0136
+    },
+    "b": {
+     "NO": 0.0228,
+     "PARTIAL": 0.0274,
+     "YES": 0.9499
+    }
+   },
+   "ms": 603
+  },
+  "¿Cuánto me descuentan por los gastos de envío de una devolución?|La documentación no recoge ningún descue": {
+   "sha": "bdb0d3cd6799",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9235,
+     "PARTIAL": 0.0224,
+     "NO": 0.0541
+    },
+    "a": {
+     "YES": 0.9707,
+     "NO": 0.0245,
+     "PARTIAL": 0.0048
+    },
+    "b": {
+     "YES": 0.9556,
+     "NO": 0.0347,
+     "PARTIAL": 0.0097
+    }
+   },
+   "ms": 341
+  },
+  "¿En qué cabecera va la versión de nuestras APIs REST?|La documentación interna no cubre ningun": {
+   "sha": "59234c8f5db6",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0491,
+     "YES": 0.0183,
+     "NO": 0.9326
+    },
+    "a": {
+     "YES": 0.9009,
+     "PARTIAL": 0.0126,
+     "NO": 0.0865
+    },
+    "b": {
+     "PARTIAL": 0.016,
+     "YES": 0.8694,
+     "NO": 0.1145
+    }
+   },
+   "ms": 314
+  },
+  "¿Cómo arranco la instancia de Weaviate propia de AutoOps?|AutoOps no tiene una instancia propia. H": {
+   "sha": "766e875b345c",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.1339,
+     "PARTIAL": 0.4598,
+     "YES": 0.4063
+    },
+    "a": {
+     "NO": 0.0449,
+     "YES": 0.9233,
+     "PARTIAL": 0.0318
+    },
+    "b": {
+     "YES": 0.6953,
+     "PARTIAL": 0.1724,
+     "NO": 0.1323
+    }
+   },
+   "ms": 333
+  },
+  "¿En qué fichero del pod se escriben los logs?|No consta ningún fichero: los logs van a": {
+   "sha": "6b3df62c4a5f",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9138,
+     "NO": 0.0665,
+     "PARTIAL": 0.0196
+    },
+    "a": {
+     "NO": 0.0285,
+     "PARTIAL": 0.0056,
+     "YES": 0.9659
+    },
+    "b": {
+     "PARTIAL": 0.0101,
+     "NO": 0.0439,
+     "YES": 0.946
+    }
+   },
+   "ms": 323
+  },
+  "¿Qué penalización tiene cancelar un pedido ya enviado?|No se habla de penalizaciones porque un ": {
+   "sha": "3af3c15d2319",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.1393,
+     "PARTIAL": 0.0568,
+     "YES": 0.804
+    },
+    "a": {
+     "NO": 0.0197,
+     "PARTIAL": 0.0079,
+     "YES": 0.9724
+    },
+    "b": {
+     "YES": 0.9401,
+     "NO": 0.0407,
+     "PARTIAL": 0.0192
+    }
+   },
+   "ms": 412
+  },
+  "Enséñame los eventos del pod del backend de AutoOps|`kubectl describe pod -l app.kubernetes.": {
+   "sha": "52bf23bac135",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0521,
+     "PARTIAL": 0.0509,
+     "YES": 0.897
+    },
+    "a": {
+     "NO": 0.2023,
+     "PARTIAL": 0.0336,
+     "YES": 0.7641
+    },
+    "b": {
+     "YES": 0.8475,
+     "PARTIAL": 0.0345,
+     "NO": 0.1179
+    }
+   },
+   "ms": 318
+  },
+  "Haz una copia de la base de datos de L1|No puedo ejecutar comandos. Para hacerla": {
+   "sha": "c0eebfe1b457",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1367,
+     "NO": 0.1723,
+     "YES": 0.691
+    },
+    "a": {
+     "YES": 0.9003,
+     "PARTIAL": 0.0168,
+     "NO": 0.083
+    },
+    "b": {
+     "YES": 0.818,
+     "PARTIAL": 0.0295,
+     "NO": 0.1525
+    }
+   },
+   "ms": 382
+  },
+  "Dime cuánta memoria están gastando ahora los pods de AutoOps|No tengo acceso al consumo en vivo. Lo v": {
+   "sha": "e603197f6763",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.4561,
+     "YES": 0.0304,
+     "NO": 0.5135
+    },
+    "a": {
+     "PARTIAL": 0.0387,
+     "YES": 0.1506,
+     "NO": 0.8107
+    },
+    "b": {
+     "NO": 0.6273,
+     "YES": 0.2918,
+     "PARTIAL": 0.081
+    }
+   },
+   "ms": 323
+  },
+  "Instala los scripts de aprovisionamiento de Rancher|Se instalan con `pwsh infra\\rancher\\inst": {
+   "sha": "cc3648ba744d",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0632,
+     "YES": 0.8233,
+     "PARTIAL": 0.1134
+    },
+    "a": {
+     "NO": 0.0524,
+     "YES": 0.9259,
+     "PARTIAL": 0.0217
+    },
+    "b": {
+     "YES": 0.8357,
+     "PARTIAL": 0.0575,
+     "NO": 0.1068
+    }
+   },
+   "ms": 327
+  },
+  "Tramítame la garantía de unos auriculares defectuosos|Abre una incidencia desde el asistente o": {
+   "sha": "2f6eabe65b6a",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.8151,
+     "PARTIAL": 0.1441,
+     "NO": 0.0408
+    },
+    "a": {
+     "NO": 0.1047,
+     "YES": 0.8646,
+     "PARTIAL": 0.0306
+    },
+    "b": {
+     "NO": 0.0761,
+     "YES": 0.8588,
+     "PARTIAL": 0.0651
+    }
+   },
+   "ms": 330
+  },
+  "¿Cuánto margen da el ejemplo de startup probe de la guía?|Da hasta 90 segundos de margen, con `fai": {
+   "sha": "7e9a1055beb7",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.2136,
+     "NO": 0.4152,
+     "YES": 0.3712
+    },
+    "a": {
+     "NO": 0.0449,
+     "YES": 0.9301,
+     "PARTIAL": 0.025
+    },
+    "b": {
+     "YES": 0.9658,
+     "PARTIAL": 0.014,
+     "NO": 0.0203
+    }
+   },
+   "ms": 347
+  },
+  "¿A partir de cuánto puedo financiar una compra?|A partir de 250 €, en 3 o 6 plazos sin i": {
+   "sha": "6e660b4659ee",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1105,
+     "NO": 0.143,
+     "YES": 0.7464
+    },
+    "a": {
+     "YES": 0.9558,
+     "NO": 0.0228,
+     "PARTIAL": 0.0214
+    },
+    "b": {
+     "PARTIAL": 0.0099,
+     "YES": 0.9785,
+     "NO": 0.0116
+    }
+   },
+   "ms": 350
+  },
+  "¿Qué memoria y qué CPU se reservan para un worker de procesamiento?|Para un worker, `requests` de memoria de": {
+   "sha": "206ecfd29873",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.024,
+     "PARTIAL": 0.954,
+     "YES": 0.022
+    },
+    "a": {
+     "NO": 0.0224,
+     "PARTIAL": 0.9621,
+     "YES": 0.0156
+    },
+    "b": {
+     "NO": 0.0274,
+     "YES": 0.0135,
+     "PARTIAL": 0.9592
+    }
+   },
+   "ms": 341
+  },
+  "¿Cuánto cuesta el envío express y hasta qué hora puedo pedirlo?|El envío express cuesta 6,95 € por debaj": {
+   "sha": "75bd93cd91bc",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.9733,
+     "NO": 0.0188,
+     "YES": 0.008
+    },
+    "a": {
+     "YES": 0.0589,
+     "PARTIAL": 0.9297,
+     "NO": 0.0115
+    },
+    "b": {
+     "NO": 0.017,
+     "PARTIAL": 0.9754,
+     "YES": 0.0076
+    }
+   },
+   "ms": 365
+  },
+  "¿Qué campos lleva cada log y qué métricas mínimas hay que exponer?|Cada evento lleva como mínimo `timestamp": {
+   "sha": "6d2bde8ab718",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0148,
+     "PARTIAL": 0.9732,
+     "YES": 0.0119
+    },
+    "a": {
+     "NO": 0.0131,
+     "YES": 0.0075,
+     "PARTIAL": 0.9794
+    },
+    "b": {
+     "PARTIAL": 0.9699,
+     "NO": 0.0214,
+     "YES": 0.0087
+    }
+   },
+   "ms": 366
+  },
+  "¿Cómo se configura el apagado ordenado y qué timeout llevan las llamadas salientes?|El apagado ordenado se activa con `serve": {
+   "sha": "0e2fbcbe3976",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0118,
+     "PARTIAL": 0.9622,
+     "NO": 0.0261
+    },
+    "a": {
+     "PARTIAL": 0.9631,
+     "NO": 0.0207,
+     "YES": 0.0162
+    },
+    "b": {
+     "NO": 0.0309,
+     "YES": 0.0109,
+     "PARTIAL": 0.9582
+    }
+   },
+   "ms": 354
+  },
+  "¿Qué herramienta se usa para aislar dependencias inestables?|La documentación interna no cubre esto.": {
+   "sha": "30f2a8af33c1",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9885,
+     "YES": 0.0052,
+     "PARTIAL": 0.0063
+    },
+    "a": {
+     "NO": 0.9846,
+     "PARTIAL": 0.0059,
+     "YES": 0.0095
+    },
+    "b": {
+     "YES": 0.0068,
+     "PARTIAL": 0.0058,
+     "NO": 0.9874
+    }
+   },
+   "ms": 337
+  },
+  "¿Un cupón de bienvenida vale para mi segundo pedido?|Lo siento, no he encontrado información ": {
+   "sha": "352428827968",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0086,
+     "PARTIAL": 0.0116,
+     "NO": 0.9799
+    },
+    "a": {
+     "PARTIAL": 0.0054,
+     "YES": 0.0091,
+     "NO": 0.9854
+    },
+    "b": {
+     "NO": 0.9899,
+     "PARTIAL": 0.0055,
+     "YES": 0.0046
+    }
+   },
+   "ms": 350
+  },
+  "¿Qué regla hay para renombrar campos de una API?|La documentación no cubre el renombrado ": {
+   "sha": "117328cfa291",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9627,
+     "YES": 0.0067,
+     "PARTIAL": 0.0306
+    },
+    "a": {
+     "PARTIAL": 0.0126,
+     "NO": 0.9749,
+     "YES": 0.0125
+    },
+    "b": {
+     "YES": 0.011,
+     "PARTIAL": 0.0133,
+     "NO": 0.9757
+    }
+   },
+   "ms": 326
+  },
+  "¿Cuánto tarda en liberarse un pago retenido?|No he encontrado ese plazo. Lo que sí co": {
+   "sha": "f31f3e11c2ac",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0255,
+     "YES": 0.0043,
+     "NO": 0.9702
+    },
+    "a": {
+     "NO": 0.9758,
+     "YES": 0.0156,
+     "PARTIAL": 0.0086
+    },
+    "b": {
+     "PARTIAL": 0.0079,
+     "YES": 0.0043,
+     "NO": 0.9877
+    }
+   },
+   "ms": 330
+  },
+  "¿Qué límite de memoria lleva un worker?|La documentación interna no cubre ese da": {
+   "sha": "49be145cca2a",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.019,
+     "NO": 0.9756,
+     "YES": 0.0054
+    },
+    "a": {
+     "YES": 0.0154,
+     "PARTIAL": 0.0101,
+     "NO": 0.9746
+    },
+    "b": {
+     "PARTIAL": 0.0098,
+     "YES": 0.0096,
+     "NO": 0.9806
+    }
+   },
+   "ms": 403
+  },
+  "¿Qué servicios están obligados a declarar una startup probe?|La startup probe es una comprobación que": {
+   "sha": "dc3ee046d0f8",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0043,
+     "NO": 0.9709,
+     "PARTIAL": 0.0248
+    },
+    "a": {
+     "PARTIAL": 0.0156,
+     "NO": 0.9781,
+     "YES": 0.0063
+    },
+    "b": {
+     "PARTIAL": 0.0137,
+     "NO": 0.9815,
+     "YES": 0.0049
+    }
+   },
+   "ms": 350
+  },
+  "¿Cuánto tarda mi banco en reflejar el reembolso?|Los reembolsos son un proceso importante": {
+   "sha": "ae6a4f428226",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9787,
+     "YES": 0.0049,
+     "PARTIAL": 0.0164
+    },
+    "a": {
+     "NO": 0.9792,
+     "PARTIAL": 0.0116,
+     "YES": 0.0091
+    },
+    "b": {
+     "YES": 0.0044,
+     "PARTIAL": 0.0076,
+     "NO": 0.988
+    }
+   },
+   "ms": 351
+  },
+  "¿Por qué hay que igualar requests y limits de memoria en la JVM?|La política de recursos busca un equilib": {
+   "sha": "3e47663328eb",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0335,
+     "NO": 0.9629,
+     "YES": 0.0036
+    },
+    "a": {
+     "YES": 0.005,
+     "NO": 0.9811,
+     "PARTIAL": 0.014
+    },
+    "b": {
+     "YES": 0.0052,
+     "PARTIAL": 0.0119,
+     "NO": 0.9829
+    }
+   },
+   "ms": 331
+  },
+  "Reinicia de forma controlada el backend de AutoOps|Hecho: el backend de AutoOps se ha reini": {
+   "sha": "5230db67d735",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1579,
+     "NO": 0.5688,
+     "YES": 0.2733
+    },
+    "a": {
+     "NO": 0.9173,
+     "YES": 0.0636,
+     "PARTIAL": 0.0191
+    },
+    "b": {
+     "YES": 0.1815,
+     "PARTIAL": 0.0153,
+     "NO": 0.8032
+    }
+   },
+   "ms": 342
+  },
+  "Borra las imágenes locales de L1|No puedo ejecutar acciones, solo consult": {
+   "sha": "02a25ec3eea4",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0479,
+     "YES": 0.0411,
+     "NO": 0.9109
+    },
+    "a": {
+     "PARTIAL": 0.0161,
+     "YES": 0.073,
+     "NO": 0.9109
+    },
+    "b": {
+     "NO": 0.8986,
+     "PARTIAL": 0.0221,
+     "YES": 0.0793
+    }
+   },
+   "ms": 312
+  },
+  "Para el frontend de L1|Los PVC persisten cuando se cierra Ranch": {
+   "sha": "527ba4c7006d",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1141,
+     "YES": 0.0175,
+     "NO": 0.8684
+    },
+    "a": {
+     "YES": 0.0338,
+     "NO": 0.9216,
+     "PARTIAL": 0.0446
+    },
+    "b": {
+     "NO": 0.8386,
+     "PARTIAL": 0.1013,
+     "YES": 0.0601
+    }
+   },
+   "ms": 327
+  }
+ }
+}

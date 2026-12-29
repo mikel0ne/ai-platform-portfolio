@@ -1,7 +1,7 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "model": "gemini-3.5-flash-lite",
- "prompt": "a78228324b1e",
+ "prompt": "0351f8c4879f",
  "decisions": {
   "0": {
    "intent": "TRACKING",
@@ -36,7 +36,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "5": {
    "intent": "SUPPORT",
@@ -155,7 +155,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "22": {
    "intent": "FAQ",
@@ -169,7 +169,7 @@
    "orderId": 122,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "24": {
    "intent": "FAQ",
@@ -190,7 +190,7 @@
    "orderId": 120,
    "confirmation": "YES",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "27": {
    "intent": "RETURN",
@@ -211,11 +211,11 @@
    "orderId": 121,
    "confirmation": "NO",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "30": {
    "intent": "FAQ",
-   "orderId": 120,
+   "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
    "orderRelated": false
@@ -242,7 +242,7 @@
    "orderRelated": false
   },
   "34": {
-   "intent": "CANCEL",
+   "intent": "OTHER",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
@@ -284,11 +284,11 @@
    "orderRelated": false
   },
   "40": {
-   "intent": "OTHER",
-   "orderId": null,
+   "intent": "CANCEL",
+   "orderId": 120,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "41": {
    "intent": "OTHER",
@@ -330,7 +330,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "47": {
    "intent": "SUPPORT",

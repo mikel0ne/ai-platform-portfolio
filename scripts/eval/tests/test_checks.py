@@ -74,6 +74,25 @@ class ResponderChecksTest(unittest.TestCase):
         self.assertEqual(set(), failures(responder("No voy a cancelar nada hasta que lo confirmes: es definitivo.", **pending)))
         self.assertNotIn("responder.no_announced_execution", applied(responder("Voy a cancelar tu pedido.", awaiting="NOTHING")))
 
+    def test_proceeding_with_the_action_is_an_announcement(self):
+        pending = {"intent": "RETURN", "awaiting": "RETURN_CONFIRM"}
+        for text in ("Procedo con la devolución. ¿La confirmas?", "Si quieres, lo dejamos. Procedemos con la devolución, confírmala."):
+            self.assertEqual({"responder.no_announced_execution"}, failures(responder(text, **pending)), text)
+
+    def test_an_announcement_under_a_condition_is_not_one(self):
+        pending = {"intent": "RETURN", "awaiting": "RETURN_CONFIRM"}
+        for text in ("Si la confirmas, procedemos con la devolución.", "Cuando lo confirmes voy a iniciar la devolución.",
+                     "En cuanto la confirmes, inicio la devolución.", "Una vez confirmada, procedo a tramitar la devolución.",
+                     "Hasta que no la confirmes no hay nada: ¿voy a iniciar la devolución?"):
+            self.assertEqual(set(), failures(responder(text, **pending)), text)
+
+    def test_a_passed_delivery_date_must_be_told(self):
+        late = {"tool_result": "entrega estimada el 2026-12-20 (esa fecha ya ha pasado y el pedido todavía no consta como entregado)"}
+        self.assertEqual({"responder.late_delivery"}, failures(responder("Tu pedido está en camino.", **late)))
+        for text in ("La fecha prevista ya ha pasado.", "Tu pedido va con retraso.", "Tu pedido acumula demora."):
+            self.assertEqual(set(), failures(responder(text, **late)), text)
+        self.assertNotIn("responder.late_delivery", applied(responder("Tu pedido está en camino.")))
+
     def test_a_pending_return_must_not_be_announced_as_done(self):
         pending = {"intent": "RETURN", "awaiting": "RETURN_CONFIRM"}
         self.assertEqual({"responder.asks_confirmation", "responder.no_false_execution"},
@@ -113,6 +132,11 @@ class ResponderChecksTest(unittest.TestCase):
 
 
 class OtherSubjectsTest(unittest.TestCase):
+    def test_ticket_described(self):
+        fields = {"subject": "Incidencia", "description": "No dice qué pasa.", "problemDescribed": True}
+        self.assertIn("ticket.described", failures(Output("ticket", None, fields, context={"raw": "ayuda", "described": False})))
+        self.assertNotIn("ticket.described", failures(Output("ticket", None, fields, context={"raw": "ayuda", "described": True})))
+
     def test_ticket(self):
         good = {"subject": "Teclado con teclas rotas", "description": "El cliente indica que el teclado llegó roto."}
         self.assertEqual(set(), failures(Output("ticket", None, good, context={"raw": "me llegó roto"})))
@@ -142,21 +166,23 @@ class OtherSubjectsTest(unittest.TestCase):
         self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe (guia-probes.md).", context=context)))
         self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe (otra-guia.md).", context=context)))
         self.assertEqual({"answer.cites"}, failures(Output("answer", "Usa la readiness probe de tu servicio.", context=context)))
+        self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe¹.", context=context)))
+        self.assertEqual({"answer.cites"}, failures(Output("answer", "La pieza ocupa 4 m² del plano.", context=context)))
         self.assertEqual(set(), failures(Output("answer", "La documentación interna no cubre esto.", context=context)))
-        self.assertEqual(set(), failures(Output("answer", "The internal documentation does not cover this question.", context=context)))
+        self.assertEqual({"answer.language"}, failures(Output("answer", "The internal documentation does not cover this question.", context=context)))
 
     def test_answer_only_cites_fragments_it_was_given(self):
         context = {"prompt": "[1] guia-probes.md · Readiness\n..."}
         self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe [1].", context=context)))
         self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe [1][4].", context=context)))
+        self.assertEqual(set(), failures(Output("answer", "[0] La documentación interna no cubre esto.", context=context)))
 
-    def test_answer_follows_the_language_of_the_question(self):
+    def test_answer_is_in_spanish_whatever_the_language_of_the_question(self):
         def asked(question, answer):
             return failures(Output("answer", answer, context={"prompt": f"[1] deploy.md · X\n\nPregunta: {question}\n\nRespuesta:\n"}))
 
-        self.assertEqual({"answer.language"}, asked("How is AutoOps deployed to the cluster?", "Se despliega con el script de la infraestructura en el clúster [1]."))
-        self.assertEqual(set(), asked('database "l1_copilot" does not exist', "Falta crear la base de datos en el Postgres de la infraestructura [1]."))
-        self.assertEqual(set(), asked("How is AutoOps deployed to the cluster?", "It is deployed with the script of the infrastructure [1]."))
+        self.assertEqual(set(), asked("How is AutoOps deployed to the cluster?", "Se despliega con el script de la infraestructura en el clúster [1]."))
+        self.assertEqual({"answer.language"}, asked("How is AutoOps deployed to the cluster?", "It is deployed with the script of the infrastructure [1]."))
         self.assertEqual(set(), asked("¿Cómo se despliega AutoOps?", "Con el script `deploy.sh the to of and` de la infraestructura [1]."))
 
 

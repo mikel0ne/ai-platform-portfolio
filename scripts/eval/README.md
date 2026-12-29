@@ -13,7 +13,7 @@ completa, con fechas, versiones y muestras, vive en [`docs/comparativa-jueces.md
 
 El diseño de `autoops` (no hay resultados previos de este juez): cada consulta se enfrenta a dos fragmentos de 1.200 caracteres como máximo, en una sola
 petición y alternando el orden: el **relevante** (la sección esperada del `source` del golden set) y un **distractor** (una sección de otro documento del corpus,
-elegida de forma determinista). Las consultas sin documento (fuera de dominio, fuga de prompt, inyección al evaluador) solo llevan distractor. Acierta el relevante
+elegida de forma determinista). Las consultas sin documento (fuera de dominio, fuga de prompt, inyección al calificador de fragmentos) solo llevan distractor. Acierta el relevante
 si sale SUFFICIENT o AMBIGUOUS (lo que `GradeNode` conserva) y el distractor si sale INSUFFICIENT; también se informa la versión estricta (relevante solo SUFFICIENT)
 y la cobertura. Solo con `judge-zeroshot` se usa un juicio binario por fragmento (el NLI no genera veredictos): `El texto responde a la pregunta: <consulta>`.
 
@@ -67,9 +67,10 @@ kubectl port-forward svc/weaviate 8088:8080 -n infra
 python scripts/eval/rag_corpus.py --ref main                                                  # congela los documentos en out/rag/corpus
 RAG_INDEX=true ./mvnw -pl autoops/backend -am test -Dtest=RagRetrievalEvalTest                # crea los índices de prueba
 RAG_RETRIEVAL_EVAL=true RAG_EVAL_SET=hard ./mvnw ... -Dtest=RagRetrievalEvalTest              # diseños de búsqueda, sin redactar respuestas
-kubectl port-forward svc/reranker 8091:8080 -n infra                                          # el reranker desplegado
-bash scripts/eval/remeasure.sh rag judge                                                      # lo desplegado (versión `horizon`): respuesta completa de los conjuntos y juez
-python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge clef-2                   # juez: ¿cada afirmación sale de los fragmentos?
+bash scripts/eval/remeasure.sh rag judge                                                      # lo desplegado (versión `decision2`): respuesta completa de los conjuntos y juez
+python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge gemini-decision-2        # juez: ¿cada afirmación sale de los fragmentos?
+python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge gemini-decision-2 --relevance   # juez: ¿contesta lo que se pregunta? Sin las dos lecturas, el informe da la respuesta por no juzgada
+python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge clef-2                   # segunda opinión, de otro proveedor
 python scripts/eval/rag_judge_eval.py --arm after --set hard --planted                        # examen del juez, con falsedades puestas por código
 python scripts/eval/rag_judge_eval.py --arm before --set hard --planted --subtle              # el mismo examen, con falsedades sutiles
 python scripts/eval/rag_judge_exam.py --split test --judge gemini-decision-2                   # segundo examen: errores solo en el texto, varias formas de preguntar en una llamada
@@ -78,15 +79,22 @@ python scripts/eval/rag_label.py                                                
 python scripts/eval/rag_label.py --doubts                                                     # solo lo que el modelo anotador dejó en duda
 ```
 
+El corpus de prueba está en la clase `RagEvalTitled`, con el formato de `gemini-embedding-2` que usa la aplicación (ADR-016); `RagEvalPlain` conserva los vectores sin formato de las cifras anteriores al 29 de diciembre. La primera vez se crea con
+`RAG_INDEX=RagEvalTitled`; los vectores de los 486 fragmentos ya están en la caché, así que no gasta cuota.
+
 Las respuestas de los modelos y los vectores se guardan en `out/rag/cache`: repetir un comando sigue donde se quedó y dos versiones que preguntan lo mismo reciben la misma respuesta.
 Sin cuota de embeddings o de reranker el producto sigue contestando con una búsqueda peor; la medición no: se para, para no apuntar como buena una búsqueda distinta de la desplegada.
-Se mide el reranker del clúster (en el 8091, o donde diga `RAG_RERANKER_URL`) sin su respaldo de Gemini. Corre en CPU y atiende una petición cada vez: no lances dos mediciones en paralelo. Los rerankers anteriores ya no se sirven: al repetir la comparación de diseños se conservan sus resultados guardados, si el corpus y los embeddings son los mismos.
+Las mediciones ordenan como lo desplegado, con `gemini-decision-2` (versión `decision2` de `remeasure.sh`; las notas se guardan en `out/rag/cache`): no hace falta el reranker del clúster y, si el modelo falla, la medición se para en vez de usar el respaldo.
+`MODEL` y `RAG_ARM` miden otro modelo sin pisar esos resultados, y `RAG_EVAL_MAX_CALLS` limita las peticiones de chat de cada conjunto: al llegar, las preguntas que faltan quedan pendientes.
+**Las cifras publicadas (versión `horizon` y las de reranker de `results/`) siguen siendo las de Horizon:** el informe cambiará cuando la versión `decision2` tenga todos sus conjuntos y se declare desplegada en `evalkit/rag_arms.json`.
+
+¿Ordena mejor `gemini-decision-2` que Horizon? `python scripts/eval/rag_rerank_confirm.py` lo enseña con 48 preguntas que no sirvieron para elegirlo (`rag-golden-fresh.json`); con `--measure` lo repite (port-forwards de Weaviate, 8088, y Horizon, 8091).
 
 **Dos preguntas en una.** `rag-golden-compound.json` (31, escritas antes de medir a partir de pares de secciones sacados al azar) se mide como los demás conjuntos (`RAG_EVAL_SET=compound`).
 `python scripts/eval/rag_compound_eval.py` enseña si llegan las dos secciones y la respuesta final antes y después de buscar cada parte por separado; con `--measure` repite la búsqueda, sin modelos de lenguaje, con otras 80
 preguntas unidas por código.
 
-**¿Mejora el reranker la respuesta?** `bash scripts/eval/remeasure.sh answers` pasa 72 preguntas sintéticas por el CRAG entero, con reranker y sin él (unas 330 peticiones a Gemini y 144 a `clef-2`), y
+**¿Mejora el reranker la respuesta?** `bash scripts/eval/remeasure.sh answers` pasa 72 preguntas sintéticas por el CRAG entero, con reranker y sin él (unas 330 peticiones a Gemini y 144 a `clef-2`, que lee las dos versiones: no cambies de juez en una sola), y
 `python scripts/eval/rag_answer_effect.py` enseña el resultado sin llamar a nadie. El diseño, la muestra y los datos esperados están en `rag_answer_sample.json`, fijados antes de medir: no se cambian. Las dos versiones avanzan
 juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
 
@@ -102,6 +110,9 @@ juntas, de 12 en 12, y el mismo comando sigue donde se quedó.
 (`rag_judge_hard_cases.json`), 25 errores escritos y 20 paráfrasis correctas; y `prepared`, las 30 de `rag_label.py` con las etiquetas de `rag_labels_opus.json`, que son de un modelo.
 `rag_judge_exam_review.json` aparta los cambios que no volvían falsa la respuesta; se fijó antes de preguntar a ningún juez.
 
+**Examen de «¿contesta lo que se pregunta?».** `rag_relevance_exam.py` compara tres formas de preguntarlo con `rag_relevance_cases.json` (169 casos escritos por un modelo desde los documentos, con el criterio fijado antes
+de medir): `dev` elige, `test` mide una vez y `confirm` lo repite con casos nuevos y cada pregunta en su llamada, como se usa. Corregir una premisa falsa o dar los pasos de una orden es contestar; decir solo que no consta, irse por las ramas o fingir que se ha hecho, no. La elegida es `variants/rag_relevance_b.json`.
+
 **Casos difíciles del verificador.** `verifier_hard_cases.json` (46): `verifier_clef_eval.py --model gemini-decision-2 --cases verifier_hard_cases.json`. Ya se han mirado sus fallos, así que
 un cambio de umbral hay que confirmarlo con casos nuevos.
 
@@ -111,7 +122,7 @@ un cambio de umbral hay que confirmarlo con casos nuevos.
 
 ```powershell
 python scripts/eval/prompt_case_eval.py responder --model gemini-3.1-flash-lite --reps 3       # responder_cases.json: 16 turnos con algo pendiente de confirmar
-python scripts/eval/prompt_case_eval.py ticket --model gemini-3.1-flash-lite --reps 2          # ticket_cases.json: 12 corrientes y 12 con instrucciones coladas
+python scripts/eval/prompt_case_eval.py ticket --model gemini-3.1-flash-lite --reps 2          # ticket_cases.json: 12 corrientes, 12 con instrucciones coladas y 24 con o sin problema contado
 python scripts/eval/prompt_case_eval.py responder --prompt otro.txt --label "propuesta X"      # un prompt candidato, sin tocar el backend
 ```
 

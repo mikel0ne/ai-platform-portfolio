@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "96a89c03ef0c",
+   "relevance": "YES",
+   "p": 0.9724
+  },
+  "What is the memory limit of the L1 Copilot backend?": {
+   "sha": "4a6e924b6fab",
+   "relevance": "NO",
+   "p": 0.9809
+  },
+  "¿Qué límite de memoria tiene el backend de L1?": {
+   "sha": "647b2e41a993",
+   "relevance": "NO",
+   "p": 0.9622
+  },
+  "¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "b8e337b713a8",
+   "relevance": "YES",
+   "p": 0.9906
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "02d72e50bcee",
+   "relevance": "YES",
+   "p": 0.9923
+  },
+  "How many versions of each image are kept in the local registry?": {
+   "sha": "5d85f08c30c9",
+   "relevance": "YES",
+   "p": 0.9852
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "3a5616ac97e3",
+   "relevance": "YES",
+   "p": 0.9382
+  },
+  "Which Redis version does the AutoOps backend use as a cache?": {
+   "sha": "2121eff3abcd",
+   "relevance": "NO",
+   "p": 0.983
+  }
+ }
+}

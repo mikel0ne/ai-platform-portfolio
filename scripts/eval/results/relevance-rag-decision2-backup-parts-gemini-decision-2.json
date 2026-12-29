@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-29",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?": {
+   "sha": "23179451c561",
+   "relevance": "PARTIAL",
+   "p": 0.9533
+  },
+  "¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "cb132e0f5bac",
+   "relevance": "YES",
+   "p": 0.9862
+  },
+  "¿Cuánta memoria y cuánta CPU pide una API Java estándar?": {
+   "sha": "6336df655a84",
+   "relevance": "YES",
+   "p": 0.9917
+  },
+  "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "f72d9a8435a4",
+   "relevance": "YES",
+   "p": 0.9937
+  },
+  "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "84e8263977f8",
+   "relevance": "YES",
+   "p": 0.9926
+  },
+  "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "2fba9fa3572d",
+   "relevance": "YES",
+   "p": 0.9948
+  },
+  "¿Cuánto tarda el envío estándar en península?": {
+   "sha": "dab1bf964069",
+   "relevance": "YES",
+   "p": 0.9929
+  }
+ }
+}

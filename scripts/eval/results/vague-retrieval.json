@@ -1,0 +1,1209 @@
+{
+ "date": "2026-12-28",
+ "corpusCommit": "2879d83",
+ "cases": [
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 1. Estructura del repositorio",
+    "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 1. Estructura del repositorio",
+    "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Componentes",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)"
+   ],
+   "rounds": [],
+   "query": "oye, el buscador ese listo de AutoOps, ¿cómo está montado por debajo?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza",
+    "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Parar sin perder nada / arrancar de nuevo",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Arranque y parada bajo demanda (`scripts/stack/`)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Arranque y parada bajo demanda (`scripts/stack/`)",
+    "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > Nota: motor containerd en vez de moby"
+   ],
+   "rounds": [],
+   "query": "si apago todo para que no me chupe el portátil, ¿pierdo lo que había montado?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 2. Secrets",
+    "autoops/docs/arquitectura/README.md · AutoOps MCP — Documentación de Arquitectura",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)",
+    "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Credenciales del proveedor LLM",
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 3. RBAC de AutoOps (lectura del clúster)"
+   ],
+   "rounds": [
+    {
+     "kind": "parts",
+     "text": "quien usa las claves de autoops",
+     "k": 8,
+     "searchRank": 0,
+     "rank": 0,
+     "top": [
+      "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 2. Secrets",
+      "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)",
+      "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Credenciales del proveedor LLM",
+      "autoops/docs/arquitectura/README.md · AutoOps MCP — Documentación de Arquitectura",
+      "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Topología"
+     ]
+    }
+   ],
+   "query": "autoops claves de donde salen y quien las usa",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 3 — El grafo (el corazón; reservar la sesión más larga)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Construcción del grafo",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Observabilidad y testing del grafo",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Construcción del grafo",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Compilación, checkpointer y memoria conversacional"
+   ],
+   "rounds": [],
+   "query": "que nesecito para armar el grafo de sopoerte con langraph4j",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 4. El chat reutiliza el mismo núcleo",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario)",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-007 — RAG correctivo (CRAG) con subgrafo LangGraph4j",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 3. Reranking (activo)"
+   ],
+   "rounds": [],
+   "query": "¿cómo sabéis si el buscador está encontrando bien las cosas?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Acciones explícitas de la interfaz (deterministas, sin LLM)",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Extensión futura: streaming (SSE)",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución"
+   ],
+   "rounds": [],
+   "query": "cuando escribo algo en el chat, lo primero que lo mira ¿qué hace con ello?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 5,
+   "top": [
+    "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Camino recomendado: `infra/.env.local` sincronizado por `deploy.sh`",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Flujo Secret → variable de entorno",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno",
+    "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Reglas"
+   ],
+   "rounds": [],
+   "query": "l1 claves secretas desplegar como llegan",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Weaviate",
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-005 — Weaviate como vector store (no pgvector), con cliente raw en vez de `WeaviateEmbeddingStore`"
+   ],
+   "rounds": [
+    {
+     "kind": "parts",
+     "text": "cambie el modleo de embedings | como rehago la base de vectores",
+     "k": 8,
+     "searchRank": 0,
+     "rank": 0,
+     "top": [
+      "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)",
+      "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)",
+      "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 3. Reranking (activo)",
+      "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)",
+      "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Weaviate"
+     ]
+    }
+   ],
+   "query": "cambie el modleo de embedings, como rehago la base de vectores",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Punto de partida",
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Árbol de paquetes (estado real)",
+    "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 2. `pom.xml`: dependencias clave",
+    "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Herramientas necesarias",
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Árbol de paquetes (estado real)"
+   ],
+   "rounds": [],
+   "query": "¿con qué java compilo esto?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `schema-h2.sql` (estructura; espejo de `schema-postgresql.sql`)",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "guía de configuración inicial y despliegue base de microservicios para el asistente de tienda, incluyendo requisitos de infraestructura, políticas de recursos, configuración de probes y estándares de observabilidad para el entorno de desarrollo.",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `schema-h2.sql` (estructura; espejo de `schema-postgresql.sql`)",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online",
+      "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "procedimiento de bootstrapping y despliegue inicial de microservicios para el asistente de tienda, incluyendo configuración de recursos (limits/requests), definición de liveness y readiness probes, integración con estándares de observabilidad (logs, métricas, tracing) y requisitos de infraestructura para el entorno de desarrollo.",
+     "k": 11,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `schema-h2.sql` (estructura; espejo de `schema-postgresql.sql`)",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online",
+      "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos"
+     ]
+    }
+   ],
+   "query": "la primera vez, ¿cómo dejo lista la base del asistente de tienda?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Cancelación de pedidos",
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Ciclo de vida del pedido y reglas de negocio",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 2. Cancelación / modificación — transaccional (`CANCEL`)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`"
+   ],
+   "rounds": [],
+   "query": "pedido x cancelar se puede o no como lo miro",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 2. Cancelación / modificación — transaccional (`CANCEL`)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-3: El LLM clasifica, el código decide",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `respond` — redacción única de la respuesta"
+   ],
+   "rounds": [],
+   "query": "lo de cancelar, ¿lo decide la IA o el programa?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Resolución de nombres local",
+    "l1-copilot/docs/infraestructura/README.md · Infraestructura — L1 Support Copilot > TL;DR (cuando todo está construido)",
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-5: Traefik único con host `l1-copilot.local`",
+    "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 3. Resolución del host",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > 1. Reglas de enrutado"
+   ],
+   "rounds": [],
+   "query": "quiero entrar a la app con un nomrbe propio en local en vez de localhots, como",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria",
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 5. Consumo de recursos",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de CPU",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits)"
+   ],
+   "rounds": [],
+   "query": "¿hay alguna norma de la casa sobre cuánta RAM máxima ponerle a un servicio en java?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java",
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Convenciones",
+    "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 4. Convenciones transversales",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Catálogo de herramientas",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > Resto de tools K8s"
+   ],
+   "rounds": [],
+   "query": "herramientas nombres y argumentos ¿español o ingles?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `GET /api/copilot/users` — usuarios de demo",
+    "l1-copilot/frontend/src/assets/avatars/README.md · Demo avatars",
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `data-h2.sql` (seed de demo; espejo de `data-postgresql.sql`)",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega"
+   ],
+   "rounds": [],
+   "query": "¿cuántos años tiene la Ana García esa?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 8,
+   "top": [
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-007 — RAG correctivo (CRAG) con subgrafo LangGraph4j",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido) > Navegación jerárquica: `BACK_TO_LIST`, `BACK_TO_MENU` y `BACK`",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 4. El chat reutiliza el mismo núcleo"
+   ],
+   "rounds": [],
+   "query": "el buscador no puede estar dando vueltas eternamente, ¿qué le hace parar?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "especificación técnica campo persistencia estado entrega orden microservicio order-service trazabilidad evento recepción paquete base de datos schema",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido",
+      "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Ciclo de vida del pedido y reglas de negocio"
+     ]
+    }
+   ],
+   "query": "order donde se guarda cuando llega el paquete campo",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Riesgos y mitigaciones",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)",
+    "README.md · AI Platform Portfolio > Evaluation",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > Intención residual (`OTHER`)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Qué modelo gasta cada componente y cuántas llamadas por turno"
+   ],
+   "rounds": [],
+   "query": "el roter se equiboca con flash lite, que hago",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > 3. Smoke test extremo a extremo",
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 6 — Demo y documentación de cierre",
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 5 — Frontend Angular",
+    "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Arranque en desarrollo",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 4. Verificación"
+   ],
+   "rounds": [],
+   "query": "ya tengo el back en marcha, ¿y ahora cómo veo la demo con la pantalla?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos",
+    "autoops/README.md · AutoOps MCP > The problem",
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 6. Limpieza",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "¿Dónde consultar los logs, trazas y eventos de diagnóstico de un contenedor en AutoOps tras un fallo o reinicio inesperado según los estándares de observabilidad?",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos",
+      "autoops/README.md · AutoOps MCP > The problem",
+      "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 6. Limpieza",
+      "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades",
+      "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)"
+     ]
+    }
+   ],
+   "query": "se me ha roto algo en autoops hace un rato, ¿dónde miro qué soltó ese contenedor?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 2. Secrets",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Fuente de verdad única para Secrets (local + K8s)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Flujo Secret → variable de entorno",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Secretos y claves (`infra/.env.local`, no versionado)",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)"
+   ],
+   "rounds": [],
+   "query": "variables entorno claves autoops empiezan por",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido) > Navegación jerárquica: `BACK_TO_LIST`, `BACK_TO_MENU` y `BACK`",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Catálogo de herramientas"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "¿Cuál es la definición, propósito y criterios de implementación del campo o atributo ordersSelectable dentro de los estándares de diseño de APIs y modelos de datos de nuestros microservicios?",
+     "k": 8,
+     "searchRank": 6,
+     "rerankedByRewrite": 1,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido) > Navegación jerárquica: `BACK_TO_LIST`, `BACK_TO_MENU` y `BACK`",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Catálogo de herramientas"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "Definición, propósito, reglas de negocio y criterios de implementación del atributo ordersSelectable en los modelos de datos y contratos de API de nuestros microservicios.",
+     "k": 11,
+     "searchRank": 6,
+     "rerankedByRewrite": 1,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido) > Navegación jerárquica: `BACK_TO_LIST`, `BACK_TO_MENU` y `BACK`",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Catálogo de herramientas"
+     ]
+    }
+   ],
+   "query": "que significa lo de ordersSelecteble",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Script genérico: `infra/scripts/deploy.sh --project <p>`",
+    "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Actualizar componentes",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Estrategia de Secrets: evolución futura",
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-2: Infra compartida por scripts; aplicaciones por Helm",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Script genérico: `infra/scripts/deploy.sh --project <p>`"
+   ],
+   "rounds": [],
+   "query": "¿qué se usa para ir cambiando las tablas sin tirar de script a mano?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba",
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-5: H2 en dev, PostgreSQL en despliegue",
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-4: El esquema de la BD del proyecto se aplica con un script propio",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta"
+   ],
+   "rounds": [],
+   "query": "¿por qué veo los sql repetidos, uno para cada motor?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 5. Acceso local (debug) y reset",
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)",
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 2. La clase `AutoopsDocChunk`"
+   ],
+   "rounds": [],
+   "query": "reset vectores autoops despues cambiar embeddings como",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-001 — El producto es un servidor MCP, no un copiloto",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Construcción del grafo",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Requisitos no funcionales del prototipo",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 5. Testing",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Qué es el L1 Support Copilot"
+   ],
+   "rounds": [],
+   "query": "al final el producto, ¿qué clase de cosa es lo que se ha construido?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)",
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F4 — Despliegue en Kubernetes + integración con el cliente",
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)",
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 6. Limpieza"
+   ],
+   "rounds": [],
+   "query": "como lanzo la evalucion de autoops con gemnini y weviate",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 2,
+   "top": [
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Cancelación de pedidos",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)"
+   ],
+   "rounds": [],
+   "query": "me ha llegado roto, ¿cuánto tiempo tengo para quejarme?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F0 — Esqueleto del servidor MCP",
+    "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 4. Registrar AutoOps en el cliente MCP",
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F4 — Despliegue en Kubernetes + integración con el cliente",
+    "autoops/README.md · AutoOps MCP",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)"
+   ],
+   "rounds": [],
+   "query": "mcp server en kubernetes que hace falta proyecto config",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 2,
+   "top": [
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `data-h2.sql` (seed de demo; espejo de `data-postgresql.sql`)",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `GET /api/copilot/users` — usuarios de demo",
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 1 — Dominio y datos",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > 3. Smoke test extremo a extremo",
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba"
+   ],
+   "rounds": [],
+   "query": "en la pantalla de entrar, ¿qué datos manda la lista de usuarios de prueba?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.4 Conectividad y diferida",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-2: Un turno HTTP = una invocación del grafo",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación"
+   ],
+   "rounds": [],
+   "query": "¿cómo comprobáis que el que reparte los mensajes acierta?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online",
+    "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`"
+   ],
+   "rounds": [],
+   "query": "cuando se cobra el peddo",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > (Opcional) TLS local",
+    "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik",
+    "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)",
+    "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 1. Traefik ya está",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik)"
+   ],
+   "rounds": [
+    {
+     "kind": "parts",
+     "text": "Configuración de HTTPS en Traefik para el proyecto de atención al cliente (atención al cliente)",
+     "k": 8,
+     "searchRank": 6,
+     "rank": 1,
+     "top": [
+      "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > (Opcional) TLS local",
+      "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 1. Traefik ya está",
+      "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik",
+      "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)",
+      "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 2. El Ingress lo monta un script genérico"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "Configuración de certificados TLS/SSL, terminación HTTPS y middleware de seguridad en Traefik para el microservicio de atención al cliente, incluyendo gestión de secretos, resolución de certificados (Let's Encrypt o internos) y endpoints de configuración.",
+     "k": 11,
+     "searchRank": 1,
+     "rerankedByRewrite": 2,
+     "mergedRank": 1,
+     "rank": 1,
+     "top": [
+      "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > (Opcional) TLS local",
+      "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik",
+      "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik)",
+      "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 1. Traefik ya está",
+      "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik)"
+     ]
+    }
+   ],
+   "query": "https traefik atencion al cliente certificado como",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 4,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Qué modelo gasta cada componente y cuántas llamadas por turno",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Manejo de errores",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Concurrencia y timeouts"
+   ],
+   "rounds": [],
+   "query": "¿y si el modelo de google se cae a mitad de una petición?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 4. El chat reutiliza el mismo núcleo"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "políticas de reintentos, estrategias de retry, configuración de backoff exponencial, manejo de fallos en microservicios y tolerancia a errores en llamadas síncronas o asíncronas.",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Manejo de errores",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "políticas de reintentos, estrategias de retry, configuración de backoff exponencial, manejo de fallos en microservicios, tolerancia a errores, límites de reintentos, número máximo de intentos, circuit breaker, configuración de retries ante fallos de red o timeout, buenas prácticas para evitar bucles de reintentos infinitos.",
+     "k": 11,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+      "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Manejo de errores",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+      "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)"
+     ]
+    }
+   ],
+   "query": "si a la primera no aparece nada que sirva, ¿se rinde?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 3,
+   "top": [
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Fuente de verdad única para Secrets (local + K8s)",
+    "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Reglas",
+    "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Camino recomendado: `infra/.env.local` sincronizado por `deploy.sh`",
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 2. Secrets",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno"
+   ],
+   "rounds": [],
+   "query": "secretos todos los proyectos un solo fichero cual",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 4,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Concurrencia y timeouts",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-2: Un turno HTTP = una invocación del grafo",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Estados de un turno de conversación"
+   ],
+   "rounds": [],
+   "query": "¿cómo os aseguráis de que ningún mensaje se queda a medias sin respuesta?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 6,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > Identificar el pedido como paso previo también en SUPPORT",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "¿Cuál es el flujo de procesamiento, la lógica de resolución de intención (intent resolution) y la respuesta del sistema ante la consulta ambigua «mi pedido» en el contexto del asistente de voz o chatbot de atención al cliente?",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > Identificar el pedido como paso previo también en SUPPORT",
+      "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Flujo de una petición extremo a extremo",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+      "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "¿Cómo gestiona el motor de NLU y el orquestador de servicios la resolución de entidades faltantes o ambigüedad en la intención de consulta de pedidos cuando el usuario no especifica un identificador único, incluyendo el flujo de fallback, la lógica de desambiguación mediante preguntas aclaratorias y la recuperación de contexto de sesión?",
+     "k": 11,
+     "searchRank": 7,
+     "rerankedByRewrite": 5,
+     "mergedRank": 10,
+     "rank": 9,
+     "top": [
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > Identificar el pedido como paso previo también en SUPPORT",
+      "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Flujo de una petición extremo a extremo",
+      "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+      "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)",
+      "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido"
+     ]
+    }
+   ],
+   "query": "compré varias cosas hace poco y digo «mi pedido» sin más, ¿qué hace?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Qué modelo gasta cada componente y cuántas llamadas por turno",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Concurrencia y timeouts",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > Intención residual (`OTHER`)"
+   ],
+   "rounds": [],
+   "query": "si fala el modelo principal cual entra de repusto",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 6 — Demo y documentación de cierre",
+    "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Arranque en desarrollo",
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Punto de partida",
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 7 — Despliegue en Kubernetes",
+    "l1-copilot/docs/arquitectura/README.md · Arquitectura — L1 Support Copilot > Stack resumido"
+   ],
+   "rounds": [],
+   "query": "solo tengo el readme, ¿cómo arranco la demo?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 1. Approach",
+    "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 3. Paquetes (`io.github.mikel0ne.autoops`)",
+    "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java",
+    "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Estructura y configuración",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-004 — Spring AI para el protocolo MCP; LangChain4j para el RAG"
+   ],
+   "rounds": [],
+   "query": "spans java sin spring que piezas",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 2,
+   "top": [
+    "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe",
+    "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Startup probe",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Clases de calidad de servicio (QoS)",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de CPU",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio"
+   ],
+   "rounds": [],
+   "query": "mi servicio tarda un montón en encender, ¿le van a estar tomando el pulso mientras tanto?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Flujo de una petición extremo a extremo",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Ambigüedad con contexto: aclarar, no volver al menú",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Digresión FAQ/CHATTY con retorno (dialog-stack de 1 nivel)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > `chatty`: la charla informal no es negocio"
+   ],
+   "rounds": [],
+   "query": "si sigo hablando, ¿cómo se acuerda de lo que le dije antes?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Topología",
+    "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 1. Namespace",
+    "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real)"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "ejecución local de autoops fuera de kubernetes configuración de entorno de desarrollo local para autoops sin orquestador k8s requisitos para correr autoops en máquina local sin dependencias de cluster k8s guía de despliegue local de autoops para desarrollo y pruebas sin k8s",
+     "k": 8,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC",
+      "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Topología",
+      "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 1. Namespace",
+      "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación",
+      "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real)"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "guía configuración entorno desarrollo local autoops ejecución binario fuera de cluster kubernetes requisitos dependencias locales para correr autoops sin orquestador k8s despliegue local para pruebas y debugging de autoops sin entorno k8s",
+     "k": 11,
+     "searchRank": 0,
+     "rerankedByRewrite": 0,
+     "mergedRank": 0,
+     "rank": 0,
+     "top": [
+      "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F4 — Despliegue en Kubernetes + integración con el cliente",
+      "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC",
+      "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Topología",
+      "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC > 1. Namespace",
+      "autoops/docs/arquitectura/README.md · AutoOps MCP — Documentación de Arquitectura"
+     ]
+    }
+   ],
+   "query": "autoops arrancar en mi maquina sin k8s",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Métricas",
+    "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Síntomas y diagnóstico",
+    "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)",
+    "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Trazas"
+   ],
+   "rounds": [
+    {
+     "kind": "rewrite",
+     "text": "implementación de librerías de OpenTelemetry con configuración mínima, dependencias esenciales para instrumentación ligera y mejores prácticas para reducir el overhead en microservicios.",
+     "k": 8,
+     "searchRank": 2,
+     "rerankedByRewrite": 1,
+     "mergedRank": 5,
+     "rank": 1,
+     "top": [
+      "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 3. Dependencies",
+      "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Métricas",
+      "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas",
+      "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Síntomas y diagnóstico",
+      "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)"
+     ]
+    },
+    {
+     "kind": "rewrite",
+     "text": "guía de implementación de OpenTelemetry con dependencias mínimas, configuración de instrumentación ligera, reducción de overhead y mejores prácticas para microservicios con bajo impacto en rendimiento.",
+     "k": 11,
+     "searchRank": 7,
+     "rerankedByRewrite": 3,
+     "mergedRank": 2,
+     "rank": 1,
+     "top": [
+      "infra/LANGFUSE-INTEGRATION.md · Langfuse integration > 3. Dependencies",
+      "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas > Métricas",
+      "autoops/corpus/observabilidad-logging.md · Observabilidad: logging, métricas y trazas",
+      "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Síntomas y diagnóstico",
+      "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)"
+     ]
+    }
+   ],
+   "query": "libreiras de opentelmetry minimas",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Concurrencia y timeouts",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `respond` — redacción única de la respuesta",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-2: Un turno HTTP = una invocación del grafo",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación"
+   ],
+   "rounds": [],
+   "query": "¿qué te contesta si le mandas mensajes como un loco?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2bis Multi-query + RRF en la primera vuelta",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j > 3.2 Los nodos (resumen)"
+   ],
+   "rounds": [],
+   "query": "cuando no encuentra bastante a la primera, ¿cómo va abriendo el abanico en los siguientes intentos?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 4,
+   "top": [
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F3 — Tool de logs",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-009 — Logs agregados vía Loki (`query_logs`), complemento de `pod_logs`",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.3 Observabilidad (Loki)",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Servicio de observabilidad (Loki)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools"
+   ],
+   "rounds": [],
+   "query": "logs antiguos loki otros pods como saco",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > DTOs de salida de las tools",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.2 Kubernetes (todas de solo lectura)",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > Resto de tools K8s"
+   ],
+   "rounds": [],
+   "query": "las tools que debuelven al modleo para no liarla con recursion",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `resolve_order` — desambiguación proactiva"
+   ],
+   "rounds": [],
+   "query": "el cliente no se sabe el número de pedido, ¿cómo encuentro su paquete?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 6. Limpieza",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-008 — Transporte MCP Streamable HTTP",
+    "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos"
+   ],
+   "rounds": [],
+   "query": "dejo una sesión abierta un rato sin tocar y a los pocos minutos se corta, ¿cómo se evita en autoops?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 2. Dockerfile del frontend",
+    "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 1. Dockerfile del backend",
+    "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 1. Imagen",
+    "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 1. Imagen"
+   ],
+   "rounds": [],
+   "query": "dockerfile front dependencias comando",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Configuración del lado de Rancher Desktop (fuera del repo)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Configuración del lado de Rancher Desktop (fuera del repo)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Docker: caché de build e imágenes",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Cadenas de conexión"
+   ],
+   "rounds": [],
+   "query": "cuanto disco quedo configrado tras reinicio limpio del daemon",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 6,
+   "top": [
+    "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido",
+    "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Credenciales",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Cadenas de conexión",
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-4: El esquema de la BD del proyecto se aplica con un script propio"
+   ],
+   "rounds": [],
+   "query": "para programar sin montar Postgres, ¿qué base tira?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/07-organizacion-codigo.md · 07 — Organización del código > Punto de partida",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 1. Imagen",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar",
+    "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > Ciclo de actualización"
+   ],
+   "rounds": [],
+   "query": "l1 backend hecho de que",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 5,
+   "top": [
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > Catálogo de herramientas",
+    "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > Comandos de supervivencia (referencia rápida)"
+   ],
+   "rounds": [],
+   "query": "quiero un vistazo de todo lo que hay levantado del asistente de tienda, ¿qué tecleo?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 8,
+   "top": [
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > El problema",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > Criterios de éxito",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-006 — Acceso de solo lectura al clúster",
+    "l1-copilot/docs/infraestructura/08-operacion.md · 08 — Operación del clúster > Limpieza"
+   ],
+   "rounds": [],
+   "query": "¿cómo me fío de que esto no me va a tocar nada del clúster?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 8,
+   "top": [
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > El problema",
+    "autoops/docs/arquitectura/01-vision-alcance.md · 01 — Visión y alcance > La solución > Flujo de usuario (CU-1, el caso central)",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente",
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F2 — Tools de Kubernetes (read-only)"
+   ],
+   "rounds": [],
+   "query": "un cliente dice que el cacharro le falla, ¿qué hace el asistente?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Lógica de conversación",
+    "l1-copilot/docs/arquitectura/09-plan-implementacion.md · 09 — Plan de implementación > Fase 4 — API REST",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-2: Un turno HTTP = una invocación del grafo",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `POST /api/copilot/chat` — turno de conversación",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)"
+   ],
+   "rounds": [],
+   "query": "probar que recuerda contexto dos mensajes mismo id como",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-009 — Logs agregados vía Loki (`query_logs`), complemento de `pod_logs`",
+    "autoops/docs/arquitectura/07-roadmap-implementacion.md · 07 — Roadmap de implementación > F3 — Tool de logs",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.3 Observabilidad (Loki)",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 6. Observabilidad — logs (Loki + Promtail + Grafana)",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Servicio de observabilidad (Loki)"
+   ],
+   "rounds": [],
+   "query": "logs de todo junto para cruzar namespaces",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > `GET /api/copilot/returns/{id}` — etiqueta de devolución",
+    "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 3. Devolución — transaccional (`RETURN`)",
+    "l1-copilot/docs/arquitectura/05-tools-java.md · 05 — Tools Java > `OrderService`",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `tracking`, `cancel_check`, `cancel_exec`, `return_check`, `return_exec`, `support`",
+    "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos"
+   ],
+   "rounds": [],
+   "query": "que pone en la etiquta de devolucion",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 3. Implementación por proveedor: un `@Configuration` condicional",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Backend local (Spring Boot) usando las mismas variables",
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 1. Dónde usa AutoOps un modelo (y dónde no)",
+    "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 5. El proveedor falso para tests",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-003 — Proveedor LLM/embeddings abstraído; por defecto Gemini"
+   ],
+   "rounds": [],
+   "query": "¿dónde meto la clave de gemini para probar con el modelo de verdad?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 2,
+   "top": [
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-5: Traefik único con host `l1-copilot.local`",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > 1. Reglas de enrutado",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik)",
+    "l1-copilot/docs/infraestructura/06-ingress-y-acceso.md · 06 — Ingress y acceso (Traefik) > Troubleshooting",
+    "infra/INFRA.md · Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Routing `/api` → backend, `/` → frontend (mismo host)"
+   ],
+   "rounds": [],
+   "query": "traefik front y api l1 reglas",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe",
+    "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida",
+    "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Clases de calidad de servicio (QoS)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 2. Implementación de una tool (Spring AI)",
+    "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup)"
+   ],
+   "rounds": [],
+   "query": "si quiero que a un servicio le entren peticiones, ¿qué está obligado a tener puesto?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 1,
+   "top": [
+    "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 1. Dockerfile del backend",
+    "l1-copilot/docs/infraestructura/02-cluster-local.md · 02 — Clúster local (Rancher Desktop + k3s) > Comandos de supervivencia (referencia rápida)",
+    "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-4: El esquema de la BD del proyecto se aplica con un script propio",
+    "l1-copilot/docs/arquitectura/08-frontend-angular.md · 08 — Frontend Angular > Arranque en desarrollo",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 4. Conexión desde AutoOps"
+   ],
+   "rounds": [],
+   "query": "el backend no arranca y dice algo del charset utf8 por que",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 0,
+   "top": [
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j",
+    "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 3. Reranking (activo)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.1 Documentación"
+   ],
+   "rounds": [],
+   "query": "el buscador híbrido ese, ¿de qué está hecho?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 5,
+   "top": [
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 4. El chat reutiliza el mismo núcleo",
+    "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Chat de búsqueda (front secundario)",
+    "autoops/docs/arquitectura/03-tools-mcp.md · 03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.1 Documentación",
+    "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 2. Fallos típicos y diagnóstico",
+    "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > POST `/search`"
+   ],
+   "rounds": [],
+   "query": "si pregunto demasiado rápido al buscador, ¿qué me devuelve?",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 4,
+   "top": [
+    "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > `schema-h2.sql` (estructura; espejo de `schema-postgresql.sql`)",
+    "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Controlador",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-4: `userId` fuera del alcance del LLM",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `respond` — redacción única de la respuesta",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-3: El LLM clasifica, el código decide"
+   ],
+   "rounds": [],
+   "query": "tu o usted como lo decide",
+   "newScores": 0
+  },
+  {
+   "candidateRank": 7,
+   "top": [
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Digresión FAQ/CHATTY con retorno (dialog-stack de 1 nivel)",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Topología del grafo",
+    "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-3: El LLM clasifica, el código decide",
+    "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)"
+   ],
+   "rounds": [],
+   "query": "donde estan los tets del router",
+   "newScores": 0
+  }
+ ]
+}
