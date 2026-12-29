@@ -17,16 +17,27 @@ class TicketWriterJsonTest {
 
     @Test
     void draftsFromJsonWithUnescapedLineBreaks() {
-        ChatModel model = new ChatModel() {
-            @Override
-            public ChatResponse doChat(ChatRequest request) {
-                return ChatResponse.builder().aiMessage(AiMessage.from(ANSWER)).build();
-            }
-        };
-
-        TicketDraft draft = new AgentConfig().ticketWriter(model).draft("las teclas vienen arrancadas");
+        TicketDraft draft = draftAnswering(ANSWER);
 
         assertThat(draft.subject()).startsWith("Teclado recibido").endsWith("con teclas rotas");
         assertThat(draft.description()).contains("teclas E y R");
+        assertThat(draft.problemDescribed()).isNull();
+    }
+
+    @Test
+    void readsWhetherTheProblemIsDescribed() {
+        TicketDraft draft = draftAnswering("{\"subject\": \"a\", \"description\": \"b\", \"problemDescribed\": false}");
+
+        assertThat(draft.problemDescribed()).isFalse();
+    }
+
+    private static TicketDraft draftAnswering(String answer) {
+        ChatModel model = new ChatModel() {
+            @Override
+            public ChatResponse doChat(ChatRequest request) {
+                return ChatResponse.builder().aiMessage(AiMessage.from(answer)).build();
+            }
+        };
+        return new AgentConfig().ticketWriter(model).draft("las teclas vienen arrancadas");
     }
 }

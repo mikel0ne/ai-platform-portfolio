@@ -74,6 +74,13 @@ class RouterOutputTest {
         assertThatThrownBy(() -> classify(silent)).isInstanceOf(OutputParsingException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"intent\": null}", "{\"intent\": \" \"}"})
+    @DisplayName("A decision without an intent is no decision: it must not leave the previous intent standing")
+    void noIntent(String output) {
+        assertThatThrownBy(() -> classify(output)).isInstanceOf(OutputParsingException.class);
+    }
+
     @Test
     @DisplayName("Order 0 means no order")
     void orderZeroIsNoOrder() {

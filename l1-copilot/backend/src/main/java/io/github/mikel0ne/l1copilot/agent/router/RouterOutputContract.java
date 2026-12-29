@@ -68,6 +68,9 @@ record RouterOutputContract(List<String> confirmations) {
         }
         try {
             RouterDecision decision = MAPPER.readValue(json.substring(Math.max(0, json.indexOf('{')), json.lastIndexOf('}') + 1), RouterDecision.class);
+            if (decision.intent() == null || decision.intent().isBlank()) {
+                throw new OutputParsingException("The router answered without an intent", null);
+            }
             // Models that ignore the schema can still say "no order" with a 0.
             return decision.orderId() == null || decision.orderId() > 0 ? decision
                     : new RouterDecision(decision.intent(), null, decision.confirmation(), decision.navigation(), decision.orderRelated());

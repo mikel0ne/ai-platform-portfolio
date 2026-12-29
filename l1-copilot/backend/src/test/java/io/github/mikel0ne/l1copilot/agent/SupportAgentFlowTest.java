@@ -237,14 +237,16 @@ class SupportAgentFlowTest {
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"))
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"));
 
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft(
-                "Monitor recibido con la pantalla agrietada",
-                "El monitor llegó con la pantalla agrietada en la esquina superior y no enciende."));
+        when(ticketWriter.draft(any()))
+                .thenReturn(new TicketDraft("Incidencia", "Sin descripción.", false))
+                .thenReturn(new TicketDraft(
+                        "Monitor recibido con la pantalla agrietada",
+                        "El monitor llegó con la pantalla agrietada en la esquina superior y no enciende.", true));
 
         var turn1 = conversationService.chat("u-001", "conv-support", "No funciona");
 
         assertThat(turn1.resolved()).isFalse();
-        assertThat(turn1.reply()).contains("CONFIRMAR").contains("detalle");
+        assertThat(turn1.reply()).contains("detalle");
         assertThat(turn1.tickets()).isEmpty();
 
         var turn2 = conversationService.chat("u-001", "conv-support",
@@ -268,7 +270,7 @@ class SupportAgentFlowTest {
         assertThat(turn3.tickets().get(0).title()).isEqualTo("Monitor recibido con la pantalla agrietada");
 
         ArgumentCaptor<String> rawCaptor = ArgumentCaptor.forClass(String.class);
-        verify(ticketWriter).draft(rawCaptor.capture());
+        verify(ticketWriter, times(2)).draft(rawCaptor.capture());
         assertThat(rawCaptor.getValue()).contains("No funciona").contains("agrietada");
 
         var tickets = ticketRepository.findByUserIdOrderByCreatedAtDesc("u-001");
@@ -278,6 +280,102 @@ class SupportAgentFlowTest {
         assertThat(tickets.get(0).getDescription())
                 .doesNotContain("No funciona")
                 .contains("agrietada");
+    }
+
+    private static final String LONG_RANT = "Quiero que me atienda una persona ya mismo, esto es urgentísimo, llevo toda la mañana intentándolo y nadie hace nada";
+
+    private void routesToSupport() {
+        when(classifier.classify(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"));
+    }
+
+    private static TicketDraft judged(Boolean problemDescribed) {
+        return new TicketDraft("Teclado con teclas rotas", "El teclado llegó con teclas rotas.", problemDescribed);
+    }
+
+    @Test
+    @DisplayName("Support: a long message that says nothing about the problem gets no card")
+    void longMessageWithoutAProblemGetsNoCard() {
+        routesToSupport();
+        when(ticketWriter.draft(any())).thenReturn(judged(false));
+
+        var turn = conversationService.chat("u-001", "conv-rant", LONG_RANT);
+
+        assertThat(turn.confirm()).isNull();
+        assertThat(turn.reply()).contains("detalle").contains("persona de soporte");
+    }
+
+    @Test
+    @DisplayName("Support: a short message that does tell the problem gets the card at once")
+    void shortMessageWithAProblemGetsTheCard() {
+        routesToSupport();
+        when(ticketWriter.draft(any())).thenReturn(judged(true));
+
+        var turn = conversationService.chat("u-001", "conv-short", "teclas rotas");
+
+        assertThat(turn.confirm().ticket().subject()).isEqualTo("Teclado con teclas rotas");
+        assertThat(turn.tickets()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Support: insisting without telling the problem never gets a card, and the second request gives an example")
+    void insistingWithoutAProblemNeverGetsACard() {
+        routesToSupport();
+        when(ticketWriter.draft(any())).thenReturn(judged(false));
+
+        var first = conversationService.chat("u-001", "conv-insist", LONG_RANT);
+        var second = conversationService.chat("u-001", "conv-insist", "que me pongáis con alguien, es muy urgente");
+
+        assertThat(first.reply()).doesNotContain("«");
+        assertThat(second.confirm()).isNull();
+        assertThat(second.reply()).contains("«el teclado llegó con dos teclas rotas»");
+    }
+
+    @Test
+    @DisplayName("Support: accepting the ticket after a DOUBT without having told the problem asks for it")
+    void acceptingAfterDoubtWithoutAProblemAsksForIt() {
+        routesToSupport();
+        when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("DOUBT", "no está claro"));
+        when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("DOUBT", "no está claro"));
+        when(ticketWriter.draft(any())).thenReturn(judged(false));
+
+        conversationService.chat("u-001", "conv-doubt-empty", "tengo un problema muy gordo y necesito que alguien lo mire");
+        var turn = conversationService.chat("u-001", "conv-doubt-empty", "sí");
+
+        assertThat(turn.confirm()).isNull();
+        assertThat(turn.reply()).contains("detalle");
+    }
+
+    @Test
+    @DisplayName("Support: adding to a card on screen keeps it even if the addition is judged as no problem")
+    void addingToACardKeepsIt() {
+        routesToSupport();
+        when(ticketWriter.draft(any())).thenReturn(judged(true)).thenReturn(judged(false));
+
+        var first = conversationService.chat("u-001", "conv-add", "el teclado llegó con teclas rotas");
+        var second = conversationService.chat("u-001", "conv-add", "y daos prisa");
+
+        assertThat(second.confirm().draftId()).isGreaterThan(first.confirm().draftId());
+    }
+
+    @Test
+    @DisplayName("Support: without the writer, or without its verdict, the length of the text decides")
+    void lengthDecidesWithoutAVerdict() {
+        routesToSupport();
+        when(ticketWriter.draft(any()))
+                .thenThrow(new IllegalStateException("writer down"))
+                .thenThrow(new IllegalStateException("writer down"))
+                .thenReturn(judged(null));
+
+        var shortWithoutWriter = conversationService.chat("u-001", "conv-down-short", "teclas rotas");
+        var longWithoutWriter = conversationService.chat("u-001", "conv-down-long", LONG_RANT);
+        var shortWithoutVerdict = conversationService.chat("u-001", "conv-null-short", "teclas rotas");
+        var longWithoutVerdict = conversationService.chat("u-001", "conv-null-long", LONG_RANT);
+
+        assertThat(shortWithoutWriter.confirm()).isNull();
+        assertThat(longWithoutWriter.confirm().ticket().subject()).startsWith("Quiero que me atienda");
+        assertThat(shortWithoutVerdict.confirm()).isNull();
+        assertThat(longWithoutVerdict.confirm().ticket().subject()).isEqualTo("Teclado con teclas rotas");
     }
 
     @Test
@@ -335,7 +433,7 @@ class SupportAgentFlowTest {
         assertThat(turn2.tickets()).isEmpty();
         assertThat(turn2.reply()).contains("capacidades");
 
-        verifyNoInteractions(ticketWriter);
+        verify(ticketWriter, times(1)).draft(any());
     }
 
     @Test
@@ -355,7 +453,7 @@ class SupportAgentFlowTest {
 
         assertThat(turn2.tickets()).isEmpty();
         assertThat(turn2.reply()).contains("puede cancelarse");
-        verifyNoInteractions(ticketWriter);
+        verify(ticketWriter, times(1)).draft(any());
     }
 
     @Test
@@ -425,7 +523,7 @@ class SupportAgentFlowTest {
         when(verifier.verify(any(), any(), any(), any()))
                 .thenReturn(new Verifier.Decision("DOUBT", "no está claro"));
         when(ticketWriter.draft(any())).thenReturn(new TicketDraft(
-                "Monitor que no enciende", "El monitor recibido no enciende y llegó dañado."));
+                "Monitor que no enciende", "El monitor recibido no enciende y llegó dañado.", true));
 
         var turn1 = conversationService.chat("u-001", "conv-clar", "tengo un lío con el monitor");
         assertThat(turn1.tickets()).isEmpty();
@@ -476,9 +574,11 @@ class SupportAgentFlowTest {
                 .thenReturn(new RouterDecision("TRACKING", 789L, "NONE", "NONE"))
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"))
                 .thenReturn(new RouterDecision("SUPPORT", null, "NONE", "NONE"));
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft(
-                "Pedido entregado pero no recibido",
-                "El cliente indica que el pedido figura como entregado pero no lo ha recibido."));
+        when(ticketWriter.draft(any()))
+                .thenReturn(new TicketDraft("Incidencia", "Sin descripción.", false))
+                .thenReturn(new TicketDraft(
+                        "Pedido entregado pero no recibido",
+                        "El cliente indica que el pedido figura como entregado pero no lo ha recibido.", true));
 
         var turn1 = conversationService.chat("u-001", "conv-focus", "¿Dónde está mi pedido 789?");
         assertThat(turn1.resolved()).isTrue();

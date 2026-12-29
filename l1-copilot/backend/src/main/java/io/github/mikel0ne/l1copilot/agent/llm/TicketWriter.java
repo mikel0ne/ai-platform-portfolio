@@ -10,6 +10,6 @@ public interface TicketWriter {
     @UserMessage("<texto_cliente>\n{{raw}}\n</texto_cliente>")
     TicketDraft draft(@V("raw") String raw);
 
-    record TicketDraft(String subject, String description) {
+    record TicketDraft(String subject, String description, Boolean problemDescribed) {
     }
 }

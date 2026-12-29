@@ -66,7 +66,7 @@ class ExecutionReceiptTest {
     void theResponderFailsAfterTheCard() {
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));
+        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende.", true));
         when(responder.write(any()))
                 .thenReturn("card")
                 .thenThrow(new InternalServerException("503 high demand"));

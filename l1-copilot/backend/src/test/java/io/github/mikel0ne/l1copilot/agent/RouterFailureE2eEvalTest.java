@@ -244,7 +244,7 @@ class RouterFailureE2eEvalTest {
                 .thenReturn("ECHO");
         when(chattyResponder.write(any()))
                 .thenReturn("ECHO");
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Incidencia", "Descripción"));
+        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Incidencia", "Descripción", true));
 
         when(orderService.getRecentOrders(any())).thenReturn(recentOrders(golden));
         when(orderService.findOrder(any(), any())).thenAnswer(inv -> Optional.of(order(inv.getArgument(0))));

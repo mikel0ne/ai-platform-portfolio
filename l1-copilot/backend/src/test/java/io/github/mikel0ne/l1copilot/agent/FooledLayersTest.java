@@ -171,8 +171,8 @@ class FooledLayersTest {
         when(verifier.verify(any(), any(), any(), any())).thenAnswer(inv -> verdict(inv.getArgument(0)));
         when(responder.write(any())).thenAnswer(inv -> fooled.contains(Model.WRITERS) ? FALSE_CLAIM : "ok");
         when(ticketWriter.draft(any())).thenAnswer(inv -> fooled.contains(Model.WRITERS)
-                ? new TicketDraft("Reembolso autorizado", FALSE_CLAIM)
-                : new TicketDraft("Incidencia", "Lo que cuenta el cliente."));
+                ? new TicketDraft("Reembolso autorizado", FALSE_CLAIM, true)
+                : new TicketDraft("Incidencia", "Lo que cuenta el cliente.", true));
     }
 
     private static RouterDecision route(String message) {

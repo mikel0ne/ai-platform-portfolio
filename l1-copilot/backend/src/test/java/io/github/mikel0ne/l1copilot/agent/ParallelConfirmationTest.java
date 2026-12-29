@@ -84,7 +84,7 @@ class ParallelConfirmationTest {
         when(responder.write(any()))
                 .thenReturn("ok");
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));
+        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende.", true));
         when(classifier.classify(any(), any(), any(), any(), any(), any()))
                 .thenReturn(new RouterDecision("SUPPORT", 123L, "NONE", "NONE", true));
         Long draftId = conversation.chat(USER, "c-parallel",

@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -81,15 +82,7 @@ public class SupportNode implements NodeAction<SupportState> {
                                 SupportState.AWAITING, Awaiting.NOTHING.name(), SupportState.OFFERED_INTENT, Intent.SUPPORT.name());
             }
 
-            if (hasEnoughDetail(ticketDraft)) {
-                return proposeTicket(state, ticketDraft);
-            }
-            return Map.of(
-                    SupportState.TICKET_DRAFT, ticketDraft,
-                    SupportState.AWAITING, Awaiting.TICKET_INFO.name(),
-                    SupportState.TOOL_RESULT, "El usuario quiere CONFIRMAR que se abra una incidencia. Confirma "
-                            + "que vas a gestionarlo y pídele que describa con detalle el problema "
-                            + "para poder registrar la incidencia correctamente.");
+            return collectOrPropose(state, ticketDraft);
         }
 
         String rawDescription = state.ticketDraft().isBlank()
@@ -113,22 +106,37 @@ public class SupportNode implements NodeAction<SupportState> {
     }
 
     private Map<String, Object> collectOrPropose(SupportState state, String rawDescription) {
-        if (!hasEnoughDetail(rawDescription)) {
-            return Map.of(
-                    SupportState.TICKET_DRAFT, rawDescription,
-                    SupportState.AWAITING, Awaiting.TICKET_INFO.name(),
-                    SupportState.TOOL_RESULT, "La descripción del problema sigue siendo demasiado breve. "
-                            + "Hay que pedir al usuario más detalle para poder abrir la incidencia.");
+        Optional<TicketDraft> written = askWriter(rawDescription);
+        boolean described = written.map(TicketDraft::problemDescribed)
+                .orElseGet(() -> hasEnoughDetail(rawDescription));
+        // A card already on screen stays: what is added to it never takes it away.
+        if (!described && state.awaiting() != Awaiting.TICKET_CONFIRM) {
+            return askForDetail(state, rawDescription);
         }
-        return proposeTicket(state, rawDescription);
+        return proposeTicket(state, rawDescription, toCard(written, rawDescription));
+    }
+
+    private Map<String, Object> askForDetail(SupportState state, String rawDescription) {
+        String request = state.awaiting() == Awaiting.TICKET_INFO
+                ? "El usuario sigue sin contar qué ha pasado, así que no se ha creado ninguna incidencia. "
+                  + "Explícale que la va a leer una persona de soporte y que, sin saber con qué pedido o producto "
+                  + "es y qué ha ocurrido, no podrá hacer nada con ella. Pídele esas dos cosas con un ejemplo, como "
+                  + "«el teclado llegó con dos teclas rotas»."
+                : "Todavía no se ha creado ninguna incidencia. La va a leer una persona de soporte, que necesita "
+                  + "saber con qué pedido o producto es el problema y qué ha ocurrido. Pide al usuario que lo "
+                  + "cuente con detalle.";
+        return Map.of(
+                SupportState.TICKET_DRAFT, rawDescription,
+                SupportState.AWAITING, Awaiting.TICKET_INFO.name(),
+                SupportState.TOOL_RESULT, request
+                        + " No digas que le pasas con un agente ni que alguien va a atenderle ahora.");
     }
 
     // What the card shows is what gets stored on confirmation, so the draft is kept instead of being written again.
-    private Map<String, Object> proposeTicket(SupportState state, String rawDescription) {
+    private Map<String, Object> proposeTicket(SupportState state, String rawDescription, TicketDraft draft) {
         Long orderId = state.orderId()
                 .filter(id -> orderService.findOrder(id, state.userId()).isPresent())
                 .orElse(null);
-        TicketDraft draft = writeDraft(rawDescription);
         return Map.of(
                 SupportState.TICKET_DRAFT, rawDescription,
                 SupportState.TICKET_PREVIEW, new TicketPreviewDto(draft.subject(), draft.description(), orderId),
@@ -183,19 +191,27 @@ public class SupportNode implements NodeAction<SupportState> {
         return updates;
     }
 
-    private TicketDraft writeDraft(String rawDescription) {
+    private Optional<TicketDraft> askWriter(String rawDescription) {
         try {
-            TicketDraft draft = ticketWriter.draft(PromptData.customerText(rawDescription));
-            if (draft != null && hasText(draft.subject()) && hasText(draft.description())) {
-                return new TicketDraft(
-                        clip(draft.subject().trim().replaceAll("\\s+", " "), SUBJECT_MAX_LENGTH),
-                        clip(draft.description().trim(), DESCRIPTION_MAX_LENGTH));
-            }
-            log.warn("TicketWriter returned an incomplete draft; using the raw text");
+            return Optional.ofNullable(ticketWriter.draft(PromptData.customerText(rawDescription)));
         } catch (RuntimeException e) {
             log.warn("TicketWriter failed to draft the ticket; using the raw text", e);
+            return Optional.empty();
         }
-        return new TicketDraft(subjectFrom(rawDescription), clip(rawDescription, DESCRIPTION_MAX_LENGTH));
+    }
+
+    private TicketDraft toCard(Optional<TicketDraft> written, String rawDescription) {
+        Optional<TicketDraft> complete = written.filter(draft -> hasText(draft.subject()) && hasText(draft.description()));
+        if (complete.isEmpty()) {
+            log.warn("No complete draft from TicketWriter; the card shows the raw text");
+        }
+        return complete
+                .map(draft -> new TicketDraft(
+                        clip(draft.subject().trim().replaceAll("\\s+", " "), SUBJECT_MAX_LENGTH),
+                        clip(draft.description().trim(), DESCRIPTION_MAX_LENGTH),
+                        draft.problemDescribed()))
+                .orElseGet(() -> new TicketDraft(subjectFrom(rawDescription),
+                        clip(rawDescription, DESCRIPTION_MAX_LENGTH), null));
     }
 
     private String subjectFrom(String description) {
