@@ -1,5 +1,7 @@
 package io.github.mikel0ne.l1copilot.resilience;
 
+import io.github.mikel0ne.platform.commons.resilience.FallbackChatModel;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.exception.AuthenticationException;
@@ -17,7 +19,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import io.github.mikel0ne.l1copilot.agent.router.GeminiIntentClassifier;
 import io.github.mikel0ne.l1copilot.agent.router.IntentPromptAssembler;
 import io.github.mikel0ne.l1copilot.agent.llm.IntentClassifier.RouterDecision;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker.State;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker.State;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;
 import org.junit.jupiter.api.DisplayName;
@@ -73,7 +75,8 @@ class FallbackChatModelTest {
     private final ChatRequest request = ChatRequest.builder().messages(UserMessage.from("hola")).build();
 
     private FallbackChatModel model(ChatModel primary, ChatModel fallback) {
-        return new FallbackChatModel(primary, fallback, breaker, FallbackUsage.ROUTER);
+        return new FallbackChatModel(primary, fallback, breaker,
+                () -> FallbackUsage.record(FallbackUsage.ROUTER, FallbackUsage.GEMINI_FALLBACK));
     }
 
     @Test

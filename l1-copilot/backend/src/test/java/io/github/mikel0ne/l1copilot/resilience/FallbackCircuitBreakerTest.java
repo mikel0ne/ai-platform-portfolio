@@ -1,6 +1,7 @@
 package io.github.mikel0ne.l1copilot.resilience;
 
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker.State;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker.State;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

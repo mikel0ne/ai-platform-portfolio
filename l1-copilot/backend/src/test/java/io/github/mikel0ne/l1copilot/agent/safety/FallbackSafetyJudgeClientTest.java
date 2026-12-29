@@ -6,7 +6,7 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.PromptVersion;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.Scope;

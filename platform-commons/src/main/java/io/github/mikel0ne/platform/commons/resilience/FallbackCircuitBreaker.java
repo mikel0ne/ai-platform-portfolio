@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,8 +33,8 @@ public class FallbackCircuitBreaker {
     private int consecutiveFailures;
     private Instant openedAt;
 
-    public FallbackCircuitBreaker(String name, CircuitBreakerProperties properties) {
-        this(name, properties.failureThreshold(), properties.openDuration(), Clock.systemUTC());
+    public FallbackCircuitBreaker(String name, int failureThreshold, Duration openDuration) {
+        this(name, failureThreshold, openDuration, Clock.systemUTC());
     }
 
     public FallbackCircuitBreaker(String name, int failureThreshold, Duration openDuration, Clock clock) {

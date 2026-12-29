@@ -12,7 +12,7 @@ import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudge;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
 import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
 import lombok.extern.slf4j.Slf4j;
@@ -75,7 +75,7 @@ public class SafetyJudgeConfig {
                 ? new DecisionSafetyJudgeClient(fallback.model(), decisions, fallback.threshold())
                 : new GeminiSafetyJudgeClient(fallbackModels.get(fallback.model(), LangfuseModelTracing.JUDGE));
         return new FallbackSafetyJudgeClient(clef, second,
-                new FallbackCircuitBreaker("safety-judge", breaker), properties.timeout(), fallback.timeout());
+                new FallbackCircuitBreaker("safety-judge", breaker.failureThreshold(), breaker.openDuration()), properties.timeout(), fallback.timeout());
     }
 
     @Bean

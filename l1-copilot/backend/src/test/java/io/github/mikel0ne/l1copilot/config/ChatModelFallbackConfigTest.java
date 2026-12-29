@@ -3,7 +3,7 @@ package io.github.mikel0ne.l1copilot.config;
 import dev.langchain4j.model.chat.ChatModel;
 import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
-import io.github.mikel0ne.l1copilot.resilience.FallbackChatModel;
+import io.github.mikel0ne.platform.commons.resilience.FallbackChatModel;
 import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
 import io.github.mikel0ne.l1copilot.resilience.LlmFallbackProperties;
 import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
