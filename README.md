@@ -58,8 +58,8 @@ one turn each. The customer has the full reply in 3.2 s (median) ([estimate and 
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** (BM25 + vectors) in Weaviate, and **a self-hosted cross-encoder** that orders the first ten results on CPU. If it is
-  down or slow, Gemini orders them; if that fails too, the search order stands.
+- **Hybrid search** (BM25 + vectors) in Weaviate, and a reranker that orders the first ten results: `gemini-decision-2`, with **a
+  self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
   "answered" by covering half of it. When a part is missing, that part gets a search of its own; otherwise, one rewritten query with a wider `k`. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
@@ -87,6 +87,8 @@ harder set. A second blind set of 30, mostly unanswerable and run once, gives 27
 model reads in 195 instead of 177 (both p < .001). It reaches the answer too: in the 24 questions where it decides whether the model sees the right
 section, right answers go from 18 to 24 with none lost (p = .03). It fixes answers that failed for lack of the information; on the other 48
 measured they stay level (2 gained, 3 lost). [How it was measured](docs/evaluation.md#does-the-reranker-improve-the-answer).
+These figures are of the self-hosted model, now the backup: `gemini-decision-2` did better on the same questions, which still has to be
+confirmed on new ones ([ADR-015](autoops/docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
@@ -95,7 +97,7 @@ Every search is a Langfuse trace with the CRAG nodes as spans:
 **What to look at**: [`CragGraph.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java) (the subgraph and
 its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java),
 [`ExpandNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/ExpandNode.java),
-[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 014 in
+[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 016 in
 [`adr.md`](autoops/docs/adr.md).
 
 ## 2. L1 Support Copilot
@@ -208,7 +210,7 @@ flowchart LR
         subgraph infra[ns infra]
             pg[(PostgreSQL)]
             wv[(Weaviate)]
-            rr[Reranker<br/>Horizon small]
+            rr[Backup reranker<br/>Horizon small]
         end
         subgraph obs[ns observability]
             loki[(Loki)] --- graf[Grafana]
@@ -330,7 +332,7 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 - **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
 - **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG's documents are in
-  Spanish (it answers in the language of the question), so LLM prompts, UI texts and demo data are in Spanish.
+  Spanish, so LLM prompts, UI texts and demo data are in Spanish.
 - **Synthetic demo data.** The RAG corpus (`autoops/corpus`), the wiki pages (`wiki/content`), the
   e-commerce seed (orders, users, tickets) and the FAQ are invented for the demo. No real company data.
 - **AI-generated avatars.** The two demo user pictures in `l1-copilot/frontend/src/assets/avatars` were

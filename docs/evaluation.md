@@ -207,6 +207,10 @@ so the cap stays at two.
 
 ## The story of the reranker
 
+> **Since then** the deployed order is `gemini-decision-2` first and Horizon small as its backup
+> ([ADR-015](../autoops/docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)). It was chosen on the same
+> questions used to compare, so it still needs confirmation on new ones. The figures in this document are those of Horizon small.
+
 - **The start.** The first version enabled the reranker module of Weaviate with its usual model, `ms-marco-MiniLM-L-6-v2`. It was a reasonable choice:
   the database integrates it, it runs on CPU, and reranking is the standard advice to improve a RAG. The answers looked good.
 - **The finding.** The evaluation then went stage by stage: what the search finds, what the reranker does with it, what the grader keeps, what the answer
@@ -284,7 +288,7 @@ instead of 11. In short, it fixes answers that lacked the information and keeps 
 
 To isolate it (on the 33 answerable hard questions the search alone already finds nearly every section), 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
 sample, the expected facts and the test were [committed](../scripts/eval/rag_answer_sample.json) before any answer existed. Answers are graded like the rest: facts by code, support and
-relevance by `clef-2`, which is not told the version.
+relevance by `clef-2`, which is not told the version. Both versions must be read by the same judge, so this comparison stays with it.
 
 | Questions, by what the reranker does to the right section | In the 238 | Measured | Right with it | Right without it | Gains / loses | McNemar |
 |---|---|---|---|---|---|---|
@@ -350,7 +354,7 @@ one search per part. On 90 single questions they change nothing (56 first instea
 ## The judge of the RAG answers
 
 It runs only in the evaluation, not in either application: a model reads each AutoOps answer next to its fragments and says whether they back it. Figures are
-compared by code. It is `clef-2`, and its first exam showed a weak spot: it caught 8 of 18 and 9 of 21 subtle errors.
+compared by code. That judge is now `gemini-decision-2`. It was `clef-2`, and its first exam showed a weak spot: it caught 8 of 18 and 9 of 21 subtle errors.
 
 **The misses had a pattern.** It noticed 14 of 19 changed names but only 3 of 19 negations: "shipping is **not** free from €39" passed for the opposite sentence
 in the document. Some planted errors were also in the citations, which the judge is told to ignore, so the exam was unfair to it there.
@@ -366,7 +370,10 @@ chosen on other answers and then measured on two sets:
 
 - **Both changes are clear improvements** on the changed words: 18 errors gained and none lost with the question, 20 and none with the model (p < .001 in both).
 - **One of the three "good" answers it rejects was really wrong**, on a second reading by the model that wrote this exam: it gave the command that runs the tests as the way to start the application.
-- **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on every one.
+- **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on the support of every one.
+- **Whether the answer addresses the question is still judged by `clef-2`**, because no exam covers that yet. The two differ there on 3 of the 141. With `gemini-decision-2`
+  for this too, the hard set would be 38 of 44 instead of 39, and the second blind set 26 of 30 instead of 27. One answer opens with "not covered" and then corrects the false premise; the other
+  gives the command to someone who ordered it to be run. The question put to the judge does not say how to treat either.
 - **What this proves and what it does not.** The errors were planted by code or written by Claude Opus, and Claude Opus also labelled
   [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors, not that it would see every real one. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
 
@@ -437,9 +444,9 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 | Model | Used for | Input | Output (thinking included) |
 |---|---|---|---|
 | `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
-| `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the reranker, and development | $0.25 / M tokens | $1.50 / M tokens |
+| `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the AutoOps chat model, and development | $0.25 / M tokens | $1.50 / M tokens |
 | `clef-2` (Cloudflare) | Safety judge | $0.24 / M tokens | not charged |
-| `gemini-decision-2` | Verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
+| `gemini-decision-2` | Reranker of AutoOps, verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
 | `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |

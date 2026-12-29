@@ -39,7 +39,7 @@ new StateGraph<>(CragState::new)
         .compile();
 ```
 
-El tope de reintentos está en la arista, en el código. El evaluador es un modelo, y un bucle cuya salida depende de la
+El tope de reintentos está en la arista, en el código. El calificador de fragmentos es un modelo, y un bucle cuya salida depende de la
 opinión de un modelo puede no salir nunca.
 
 ## Un paso que no se ganó el sitio y otro que tuvo que ganárselo de nuevo
@@ -77,7 +77,7 @@ tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo eval
 ## Evaluar la pregunta del usuario, no tus variantes
 
 «¿Cómo hago rollback de un despliegue y quién lo aprueba?» puede traer cinco trozos excelentes sobre rollback. Todos son
-relevantes, y la mitad de la pregunta queda sin responder. Por eso una llamada al evaluador devuelve dos cosas: un
+relevantes, y la mitad de la pregunta queda sin responder. Por eso una llamada al calificador de fragmentos devuelve dos cosas: un
 veredicto por trozo (`SUFFICIENT`, `AMBIGUOUS`, `INSUFFICIENT`) y una cobertura por pregunta (`COVERED`, `PARTIAL`, `NOT_COVERED`).
 
 En qué preguntas van en esa lista me equivoqué. La primera pasada ya generaba variantes de búsqueda, así que las reutilicé
@@ -85,7 +85,7 @@ como lista de comprobación. Parecía gratis y fue un error: una variante se esc
 quiere el usuario. Una que se desviaba («políticas de *health check*» para una pregunta sobre *readiness probes*) podía
 bajar la confianza de una respuesta correcta o provocar un reintento inútil.
 
-Ahora el propio evaluador separa la pregunta, en la misma llamada: devuelve cada parte con su cobertura.
+Ahora el propio calificador separa la pregunta, en la misma llamada: devuelve cada parte con su cobertura.
 
 ## Dos preguntas en una
 
@@ -93,7 +93,7 @@ Saber qué mitad falta sirve para algo más. Una pregunta doble se convierte en 
 entera: una mitad tapa a la otra. En 111 preguntas dobles, las dos secciones llegaban al modelo en 30.
 
 Las variantes no lo arreglan, porque dicen lo mismo con otras palabras y mantienen las dos mitades en la frase. Lo que funciona es darle a cada parte que falta
-su propia búsqueda y su propia reordenación: 81 de 111, con un evaluador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas:
+su propia búsqueda y su propia reordenación: 81 de 111, con un calificador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas:
 
 ```java
 List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
@@ -102,13 +102,13 @@ List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
 ```
 
 De principio a fin la mejora es sobre todo de trabajo ahorrado: en 31 preguntas, de 3,1 a 2,5 llamadas al modelo, y de 24 a 25 respuestas correctas. La reescritura ya
-recuperaba casi todas, solo que más caro. Lo que queda abierto es el evaluador, que a veces da por buena media respuesta.
+recuperaba casi todas, solo que más caro. Lo que queda abierto es el calificador de fragmentos, que a veces da por buena media respuesta.
 
 Dos detalles llevaron más tiempo que el grafo:
 
-- **Un reintento no debe perder lo que ya era bueno.** Hasta la última vuelta el evaluador no descarta nada definitivamente,
+- **Un reintento no debe perder lo que ya era bueno.** Hasta la última vuelta el calificador no descarta nada definitivamente,
   así que un trozo mal juzgado una vez tiene una segunda oportunidad.
-- **Una respuesta rota del evaluador cuenta como insuficiente**, nunca como correcta. Cuesta un reintento y no deshace lo
+- **Una respuesta rota del calificador cuenta como insuficiente**, nunca como correcta. Cuesta un reintento y no deshace lo
   que una vuelta anterior ya había juzgado. Lo contrario entregaría al lector pruebas sin revisar como si estuvieran revisadas.
   Si no se puede llegar al modelo, los resultados de la búsqueda vuelven marcados como no evaluados, con confianza baja.
 
@@ -118,7 +118,7 @@ lo que acota el peor caso: en este tipo de sistema el coste está en el ciclo.
 ## Devolver la sección, no el trozo
 
 Los trozos pequeños se encuentran bien y se leen mal. El arreglo habitual guarda cada trozo junto a sus vecinos, y esa fue mi
-primera versión. Guardaba cada texto unas tres veces, cruzaba límites de sección y hacía que el evaluador juzgara texto que
+primera versión. Guardaba cada texto unas tres veces, cruzaba límites de sección y hacía que el calificador juzgara texto que
 pertenecía al trozo de al lado.
 
 Ahora un trozo guarda solo su texto y el tamaño de su sección, y cuando las pruebas ya son suficientes decide el nodo `expand`:
