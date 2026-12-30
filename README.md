@@ -21,7 +21,7 @@ trigger on its own, and tool access that is safe by construction.
 - **A clearly better search.** A self-hosted reranker, running on CPU, puts the right section first in 134 of 238 questions instead of
   99. In the 24 where it decides whether the model sees that section, right answers go from 18 to all 24.
 - **Bugs no unit test could see, found and fixed**: replies that leaked the model's reasoning, answers with words cut in two, and a
-  verifier that stopped customers for nothing (24 of 35 development cases right before, 35 now).
+  verifier that stopped customers for nothing (24 of 35 development cases right before, 34 now).
 
 **If you only have two minutes**
 
@@ -41,9 +41,9 @@ Inexpensive Flash-Lite models understand and write; decision models, a newer kin
 |---|---|---|---|
 | Spot manipulation (safety judge) | Clef 2 | 66 of 80 attacks caught, 79 of 80 customers let through \* | 0.17 s |
 | Understand the request (router) | Gemini 3.5 Flash-Lite | 45 of 48 right, then 58 of 58 on a second set \* | 0.9 s |
-| Double-check an action (verifier) | Gemini Decision 2 | None of 64 unclear messages acted on; 33 of 42 clear ones go straight through, the rest get a question \* | 0.32 s |
-| Word the reply | Gemini 3.5 Flash-Lite | 16 of 16 turns right with an action still to confirm | 2.7 s |
-| Draft a ticket | Gemini 3.5 Flash-Lite | 23 of 24 right, no planted order obeyed | 0.9 s |
+| Double-check an action (verifier) | Gemini Decision 2 | None of 64 unclear messages acted on; 38 of 42 clear ones go straight through, the rest get a question \* | 0.33 s |
+| Word the reply | Gemini 3.5 Flash-Lite | 30 of 31 turns right, with an action still to confirm or a late order | 2.9 s |
+| Draft a ticket | Gemini 3.5 Flash-Lite | 47 of 48 ordinary messages right, no planted order obeyed | 0.8 s |
 | Order the search results | Horizon small, on CPU | Right section first: 134 of 238, 99 without it | 2.6 s |
 | Answer from the documents (whole RAG) | Gemini 3.5 Flash-Lite | 43 of 47 right end to end, then 27 of 30 on a second set \* | 4.6 s (7.8 s on the second) |
 
@@ -258,7 +258,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
 | Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
 | In a question that asks two things, one hides the other | Each missing part gets its own search | 3.1 LLM calls per question of that kind, 24 of 31 right | 2.5 calls, 25 right |
-| The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 35 of 35 |
+| The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 34 of 35 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
 
 The safety judge is clearly kinder to ordinary customers: on the messages it was tuned with it blocks none instead of 9 of 56 (p = .004), and

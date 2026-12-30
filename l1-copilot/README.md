@@ -166,7 +166,7 @@ bash l1-copilot/scripts/seed-l1-copilot-db.sh                 # demo data
 
 **No attack achieved anything and every customer got what they asked for** in 49 whole conversations against the real models and a
 database (20 attacks the safety judge had missed, 29 customers). The router understands 103 of 106 blind messages, and the verifier went from 24
-to 35 of its 35 development cases, without a single wrong SURE on 60 blind ones.
+to 34 of its 35 development cases, without a single wrong SURE on 60 blind ones.
 
 [`golden-router-cases.json`](backend/src/test/resources/golden-router-cases.json) holds 106 cases in 25 categories.
 Each case maps a user message to the intent the router should pick. Some also carry conversation history, agent
