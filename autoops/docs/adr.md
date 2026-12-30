@@ -221,4 +221,5 @@ detail. The numbers match.
   translation, 4 gained (p = .12, not shown). One of the 10 was found by a wrong name. One sample per prompt.
 - **Not confirmed.** Only 3 of those 12 questions trigger a retry in the whole loop. Three words of the prompt changed after measuring
   («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
+- **Removed.** The query variants before the first search, off since they measured no better.
 - **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.

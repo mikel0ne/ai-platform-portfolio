@@ -350,7 +350,7 @@ never misses a gap. The real one sometimes accepts half the evidence as enough, 
 had called everything covered (in one of the five, the answer is right in words the check does not accept). That is the next thing to improve. The production model
 has not repeated this comparison yet, and waiting times are not compared because the laptop was running other measurements.
 
-**Why the query variants stay off.** They were first measured with few compound questions, so they were measured again on these. A variant says the same thing
+**Why there are no query variants.** They were first measured with few compound questions, so they were measured again on these. A variant says the same thing
 in other words, with both halves still in one sentence: with the reranker, both sections reach the model in 16 of the 31 instead of 13, against 25 with
 one search per part. On 90 single questions they change nothing (56 first instead of 57), for one more call. Splitting is the part of that idea that works, and it needs no call.
 

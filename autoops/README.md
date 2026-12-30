@@ -34,7 +34,7 @@ flowchart LR
     search --> rag
     rag --> crag
     crag --> weaviate[(Weaviate<br/>hybrid search)]
-    crag --> gemini[[Gemini<br/>grade / rewrite / variants]]
+    crag --> gemini[[Gemini<br/>grade / rewrite]]
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
     lokigw --> loki[(Loki)]
     ingest --> github[[GitHub API]] & wikijs[Wiki.js GraphQL]
@@ -48,17 +48,17 @@ grader confirms that the chunks cover every aspect of the question, or the itera
 
 ```mermaid
 flowchart LR
-    start((start)) --> mq[multiQuery<br/>hybrid search,<br/>optional variants]
-    mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
+    start((start)) --> first[retrieve<br/>hybrid search]
+    first --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((end))
     grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
-    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
+    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> first
 ```
 
 - **Hybrid search** in Weaviate (vector + BM25), and a reranker that decides the order of what the search finds: **`gemini-decision-2`**,
   one call per ordering, with **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) behind it; if that fails too, the search order stands. Gemini was chosen on the same questions used to compare, so its gain
-  still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)). Query variants are implemented but off: they found nothing more.
+  still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 - **A question that asks for two things is searched part by part.** One vector for both lets one hide the other, so the first retry searches and reranks
   each missing part on its own, with no model call ([numbers](../docs/evaluation.md#two-questions-in-one)).
 - **One rewrite per retry** otherwise, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 30), merged with what earlier passes found. Chunks already scored are not scored again.

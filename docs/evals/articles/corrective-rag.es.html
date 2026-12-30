@@ -202,15 +202,13 @@ pre code { font-size: 13.5px; line-height: 1.5; }
 <h2>Por qué un grafo</h2>
 <p>El flujo tiene un ciclo: buscar, juzgar y, si las pruebas son flojas, reescribir la pregunta y volver a intentarlo. Una cadena no puede expresar eso, y un bucle <code>while</code> sí, hasta que quieres trazar cada paso o cambiar uno sin tocar los demás.</p>
 <pre><code>new StateGraph&lt;&gt;(CragState::new)
-        .addNode("multiQuery", node_async(multiQuery))
         .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
         .addNode("searchParts", node_async(searchParts))
-        .addEdge(START, "multiQuery")
-        .addEdge("multiQuery", "topK")
+        .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -&gt; {
@@ -225,7 +223,7 @@ pre code { font-size: 13.5px; line-height: 1.5; }
 <p>El tope de reintentos está en la arista, en el código. El calificador de fragmentos es un modelo, y un bucle cuya salida depende de la opinión de un modelo puede no salir nunca.</p>
 <h2>Un paso que no se ganó el sitio y otro que tuvo que ganárselo de nuevo</h2>
 <p>La primera versión hacía lo que recomiendan casi todos los tutoriales: reescribir la pregunta en variantes, buscar con todas, fusionar las listas con Reciprocal Rank Fusion y reordenar el resultado con un reordenador (un <em>cross-encoder</em>). Luego medí cada paso por separado.</p>
-<p>Las variantes añadían llamadas y no encontraban más, así que están apagadas: el nodo <code>multiQuery</code> de arriba sigue ahí, configurado para buscar solo con la pregunta.</p>
+<p>Las variantes añadían llamadas y no encontraban más, así que las quité: la primera pasada busca solo con la pregunta.</p>
 <p>Lo del reordenador fue más instructivo. Empecé con el que trae el módulo de Weaviate, <code>ms-marco-MiniLM-L-6-v2</code>: venía integrado, corría en CPU y reordenar es lo que recomienda todo el mundo. Las respuestas eran buenas y nada hacía sospechar. Solo al evaluar cada etapa por separado, y no el conjunto, apareció el problema: en 33 preguntas difíciles, la búsqueda sola ponía la sección correcta la primera en 23, y con el reordenador en 16. El modelo se entrenó en inglés y los documentos están en español. El ciclo de reintentos lo tapaba.</p>
 <p>Lo apagué, probé uno alojado que apenas aportaba y comparé cinco opciones con los mismos candidatos. Ganó un modelo pequeño y multilingüe, <a href="https://huggingface.co/Horizon-Labs/multilingual-reranker-small">Horizon small</a>, que ordena como otro mucho mayor en la sexta parte de tiempo. Con 238 preguntas generadas, cada una con una sección correcta:</p>
 <div class="scroll"><table><thead><tr><th>Búsqueda</th><th>Sección correcta la primera</th><th>Entre las cinco primeras</th></tr></thead><tbody><tr><td>Solo palabras clave (BM25)</td><td>57</td><td>106</td></tr><tr><td>Solo vectores</td><td>106</td><td>174</td></tr><tr><td>Híbrida, 65 % vectores</td><td>99</td><td>177</td></tr><tr><td><strong>Híbrida, 10 candidatos reordenados por Horizon small</strong></td><td><strong>134</strong></td><td><strong>195</strong></td></tr></tbody></table></div>

@@ -135,10 +135,10 @@ io.github.mikel0ne.autoops
 │   ├── WeaviateProperties.java
 │   ├── rerank/                      # RerankingRetriever + FallbackReranker: gemini-decision-2 y, si falla, Horizon (clúster)
 │   └── crag/                        # bucle correctivo (LangGraph4j)
-│       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax/multiQueryN/retrievalParallelism
+│       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax
 │       ├── ChunkVerdict.java  Coverage.java
-│       ├── llm/ (Grader, GradeResult, QueryVariantGenerator)   # AiServices del calificador y de las variantes
-│       └── nodes/ (MultiQueryNode, RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, SearchPartsNode, RrfFusion, DocChunkDedup)
+│       ├── llm/ (Grader, GradeResult)   # AiService del calificador
+│       └── nodes/ (RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, SearchPartsNode, RrfFusion, DocChunkDedup)
 ├── chat/                      # front secundario de búsqueda
 │   ├── SearchController.java        # POST /search
 │   ├── SearchRequest.java  SearchResponse.java
@@ -174,7 +174,6 @@ io.github.mikel0ne.autoops
 src/main/resources/
 ├── application.yml                  # + application-k8s.yml
 └── prompts/                         # plantillas (nunca prompts hardcodeados)
-    ├── crag_multiquery.txt          # variantes de la consulta (primera vuelta)
     ├── crag_rewrite.txt             # reformular/expandir consulta
     ├── crag_grade.txt               # calificar relevancia (GradeNode, siempre vía LLM)
     └── chat_answer.txt              # redacción del chat

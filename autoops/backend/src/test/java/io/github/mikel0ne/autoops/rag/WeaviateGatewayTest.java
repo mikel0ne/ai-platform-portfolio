@@ -143,7 +143,7 @@ class WeaviateGatewayTest {
         ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(queryEmbedder);
         return new WeaviateGateway(null, provider, provider, new WeaviateProperties(null, null, null, null),
-                new CragProperties(null, null, null, null, null, null), LangfuseTestTracing.noop(), llm(embeddingModel));
+                new CragProperties(null, null, null, null, null), LangfuseTestTracing.noop(), llm(embeddingModel));
     }
 
     @Test

@@ -154,11 +154,7 @@ class OtherSubjectsTest(unittest.TestCase):
         self.assertEqual({"grade.coverage"}, grade(["INSUFFICIENT", "AMBIGUOUS"], "COVERED"))
         self.assertEqual({"grade.complete"}, grade(["SUFFICIENT"], "COVERED"))
 
-    def test_multiquery_and_rewrite(self):
-        context = {"n": 2, "query": "¿Qué es AutoOps?"}
-        self.assertEqual(set(), failures(Output("multiquery", None, {"variants": ["a", "b"]}, context=context)))
-        for variants in (["a"], ["a", "A"], ["a", "¿qué es autoops?"]):
-            self.assertEqual({"multiquery.variants"}, failures(Output("multiquery", None, {"variants": variants}, context=context)), variants)
+    def test_rewrite_gives_the_lines_the_prompt_asked_for(self):
         self.assertEqual({"rewrite.line"}, failures(Output("rewrite", "una\ndos")))
         self.assertEqual(set(), failures(checks.from_generation("Las dos líneas:", "una\ntwo")))
         self.assertEqual({"rewrite.line"}, failures(checks.from_generation("Las dos líneas:", "una")))

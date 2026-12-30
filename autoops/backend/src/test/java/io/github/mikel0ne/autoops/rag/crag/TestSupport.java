@@ -13,7 +13,6 @@ import io.github.mikel0ne.autoops.rag.Ranking;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
@@ -147,17 +146,10 @@ final class TestSupport {
     static final class ScriptedChatModel implements ChatModel {
         private final Deque<String> gradeResponses;
         private final Deque<String> rewriteResponses;
-        private final Deque<String> multiQueryResponses;
 
         ScriptedChatModel(List<String> gradeResponses, List<String> rewriteResponses) {
-            this(gradeResponses, rewriteResponses, List.of());
-        }
-
-        ScriptedChatModel(List<String> gradeResponses, List<String> rewriteResponses,
-                          List<String> multiQueryResponses) {
             this.gradeResponses = new ArrayDeque<>(gradeResponses);
             this.rewriteResponses = new ArrayDeque<>(rewriteResponses);
-            this.multiQueryResponses = new ArrayDeque<>(multiQueryResponses);
         }
 
         @Override
@@ -168,8 +160,6 @@ final class TestSupport {
             String next;
             if (prompt.contains("Veredictos")) {
                 next = gradeResponses.isEmpty() ? grades("INSUFFICIENT") : gradeResponses.poll();
-            } else if (prompt.contains("Variantes")) {
-                next = multiQueryResponses.isEmpty() ? variants() : multiQueryResponses.poll();
             } else {
                 next = rewriteResponses.isEmpty() ? "consulta reformulada" : rewriteResponses.poll();
             }
@@ -210,11 +200,6 @@ final class TestSupport {
         return IntStream.range(0, coverage.size())
                 .mapToObj(i -> "{\"part\":\"parte " + (i + 1) + "\",\"coverage\":\"" + coverage.get(i) + "\"}")
                 .collect(Collectors.joining(","));
-    }
-
-    static String variants(String... variants) {
-        return Arrays.stream(variants).map(v -> "\"" + v + "\"")
-                .collect(Collectors.joining(",", "{\"variants\":[", "]}"));
     }
 
     private static String indexed(List<String> values, String field) {

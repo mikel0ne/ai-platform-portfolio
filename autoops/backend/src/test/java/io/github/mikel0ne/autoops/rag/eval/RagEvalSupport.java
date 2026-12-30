@@ -176,7 +176,7 @@ final class RagEvalSupport {
 
     static Map<String, String> promptHashes() throws IOException {
         Map<String, String> hashes = new LinkedHashMap<>();
-        for (String name : List.of("crag_multiquery.txt", "crag_grade.txt", "crag_rewrite.txt", "chat_answer.txt")) {
+        for (String name : List.of("crag_grade.txt", "crag_rewrite.txt", "chat_answer.txt")) {
             try (InputStream in = new ClassPathResource("prompts/" + name).getInputStream()) {
                 String text = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
                 hashes.put(name, EvalModels.sha(text).substring(0, 12));
@@ -211,18 +211,15 @@ final class RagEvalSupport {
             return found;
         }
         for (JsonNode run : JSON.readTree(file.toFile()).path("cases")) {
-            List<String> variants = new ArrayList<>();
             List<EvalModels.Exchange> rewrites = new ArrayList<>();
             for (JsonNode call : run.path("calls")) {
                 String output = call.path("output").asText();
-                if ("multiQuery".equals(call.path("role").asText())) {
-                    EvalModels.json(output).path("variants").forEach(v -> variants.add(v.asText()));
-                } else if ("rewrite".equals(call.path("role").asText())) {
+                if ("rewrite".equals(call.path("role").asText())) {
                     rewrites.add(new EvalModels.Exchange("rewrite", call.path("ms").asLong(), call.path("in").asInt(),
                             call.path("out").asInt(), output));
                 }
             }
-            found.put(run.path("query").asText(), new EvalModels.Reformulations(variants, rewrites));
+            found.put(run.path("query").asText(), new EvalModels.Reformulations(rewrites));
         }
         return found;
     }

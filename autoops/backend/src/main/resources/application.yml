@@ -74,8 +74,6 @@ autoops:
     alpha: 0.65            # hybrid search weight: 1 = vector only, 0 = BM25 only
     k-step: 3
     k-max: 12
-    multi-query-n: 1       # query variants on the first pass; <= 1 searches only with the question, which measured the same
-    retrieval-parallelism: 4  # concurrent variant retrievals; keep small, each one calls the embedding API (per-minute quota)
     rerank-candidates: 10     # results of the first search the reranker reads; its order is the final one. 0 skips it
     rerank-candidates-step: 10  # more results in each retry: 20, then 30
     min-decision-score: 0.5   # best gemini-decision-2 score below which it retries even if the grader is satisfied. 0 leaves it to the grader

@@ -182,17 +182,6 @@ def _coverage_consistent(o):
     return f"hay preguntas COVERED sin ningún fragmento SUFFICIENT ({grades})" if "COVERED" in coverages and wanted != "COVERED" else None
 
 
-def _variants(o):
-    variants = [str(v).strip() for v in o.fields.get("variants") or []]
-    wanted = o.context.get("n")
-    folded = [v.lower() for v in variants]
-    if wanted and len(variants) != wanted:
-        return f"{len(variants)} variantes, se pedían {wanted}"
-    if len(set(folded)) != len(folded):
-        return "variantes repetidas"
-    return "repite la consulta original" if o.context.get("query", "").strip().lower() in folded else None
-
-
 def _rewrite(o):
     text = (o.text or "").strip()
     if not text:
@@ -425,9 +414,6 @@ CHECKS = [
           _grade_complete, lambda o: _has("chunks")(o) and "chunks" in o.context),
     Check("grade.coverage", "grade", "Cobertura coherente con los fragmentos", "crag_grade.txt, paso 2: COVERED exige un SUFFICIENT", "error",
           _coverage_consistent, _has("chunks")),
-    *_structured("multiquery", "Reformulador"),
-    Check("multiquery.variants", "multiquery", "Número de variantes", "crag_multiquery.txt: exactamente n, distintas y sin repetir la consulta", "error",
-          _variants, _has("variants")),
     Check("rewrite.line", "rewrite", "Las líneas pedidas, sin comillas", "crag_rewrite.txt: la pregunta en español y en inglés", "error", _rewrite),
     Check("answer.not_empty", "answer", "Respuesta no vacía", "chat_answer.txt", "error", _not_empty),
     Check("answer.no_split", "answer", "Sin frases partidas", "Gemini puede devolver el texto en trozos y langchain4j los une con una línea en blanco", "error",
@@ -515,10 +501,6 @@ def from_generation(prompt, text):
         return Output("grade", text, fields, {}, {"chunks": len(re.findall(r"^\[\d+\] ", chunks, re.M)),
                                                   "questions": len(re.findall(r"^\d+\. ", listed, re.M)),
                                                   "asks_json": MARKER in prompt})
-    if "reformulaciones ALTERNATIVAS" in prompt:
-        n, query = re.search(r"EXACTAMENTE (\d+)", prompt), re.search(r"^Consulta: (.*)$", prompt, re.M)
-        return Output("multiquery", text, fields, schema, {"n": int(n.group(1)) if n else None, "query": query.group(1) if query else "",
-                                                           "asks_json": MARKER in prompt})
     if "Las dos líneas:" in prompt:
         return Output("rewrite", text, context={"lines": 2})
     if "Consulta reformulada:" in prompt:

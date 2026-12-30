@@ -12,7 +12,7 @@ El servidor solo usa modelos en dos puntos **internos**:
 |---|---|---|
 | **Embeddings al indexar** (ingesta) | `EmbeddingModel` (`@Primary`) | Calcular el vector del núcleo de cada chunk antes de insertarlo en Weaviate. |
 | **Embeddings al consultar** (retrieve) | `EmbeddingModel` (`@Qualifier("queryEmbeddingModel")`) | Calcular el vector de la consulta del usuario. |
-| **LLM interno** del bucle CRAG (`multiQuery`, `grade`, `rewrite`) | `ChatModel` | Generar variantes de la consulta, calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
+| **LLM interno** del bucle CRAG (`grade`, `rewrite`) | `ChatModel` | Calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
 
 Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que se manda a otros
@@ -177,4 +177,4 @@ class ScriptedChatModel implements ChatModel {
 3. Toda llamada al LLM lleva timeout.
 4. Los logs nunca incluyen la API key ni payloads completos en niveles ≥ INFO.
 5. La cuota gratuita de Gemini se respeta con: modelo `flash-lite`, temperatura baja y el uso **acotado** del
-   LLM (solo `multiQuery`, `grade` y `rewrite` del CRAG y la redacción del chat; la tool MCP no consume LLM del servidor).
+   LLM (solo `grade` y `rewrite` del CRAG y la redacción del chat; la tool MCP no consume LLM del servidor).

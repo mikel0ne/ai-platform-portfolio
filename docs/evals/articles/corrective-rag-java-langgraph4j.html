@@ -202,15 +202,13 @@ pre code { font-size: 13.5px; line-height: 1.5; }
 <h2>Why a graph</h2>
 <p>The flow has a cycle: retrieve, judge, and if the evidence is weak, rewrite the question and try again. A chain cannot express that, and a <code>while</code> loop can, until you want to trace each step or change one without touching the others.</p>
 <pre><code>new StateGraph&lt;&gt;(CragState::new)
-        .addNode("multiQuery", node_async(multiQuery))
         .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
         .addNode("searchParts", node_async(searchParts))
-        .addEdge(START, "multiQuery")
-        .addEdge("multiQuery", "topK")
+        .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -&gt; {
@@ -225,7 +223,7 @@ pre code { font-size: 13.5px; line-height: 1.5; }
 <p>The iteration cap is on the edge, in code. The grader is a model, and a loop whose exit depends on a model's opinion may not exit.</p>
 <h2>A step that did not earn its place, and one that had to earn it back</h2>
 <p>The first version did what most tutorials recommend: rewrite the question into variants, search with all of them, merge the lists with Reciprocal Rank Fusion and reorder the result with a cross-encoder. Then I measured each step on its own.</p>
-<p>The variants added calls and found nothing more, so they are off: the <code>multiQuery</code> node above is still there, set to search with the question alone.</p>
+<p>The variants added calls and found nothing more, so I removed them: the first pass searches with the question alone.</p>
 <p>The reranker taught me more. I started with the one the Weaviate module brings, <code>ms-marco-MiniLM-L-6-v2</code>: it was integrated, it ran on CPU, and reranking is what everybody recommends. The answers were good and nothing looked wrong. The problem only appeared when I evaluated each stage on its own instead of the whole: on 33 hard questions the search alone put the right section first in 23, and with the reranker in 16. The model was trained in English and the documents are in Spanish. The corrective loop was covering for it.</p>
 <p>I switched it off, tried a hosted one that added almost nothing, and compared five options on the same candidates. The winner is a small multilingual model, <a href="https://huggingface.co/Horizon-Labs/multilingual-reranker-small">Horizon small</a>, which orders as well as a much larger one in a sixth of the time. On 238 generated questions, each with one right section:</p>
 <div class="scroll"><table><thead><tr><th>Search</th><th>Right section first</th><th>In the top 5</th></tr></thead><tbody><tr><td>Keywords only (BM25)</td><td>57</td><td>106</td></tr><tr><td>Vectors only</td><td>106</td><td>174</td></tr><tr><td>Hybrid, 65 % vectors</td><td>99</td><td>177</td></tr><tr><td><strong>Hybrid, 10 candidates reordered by Horizon small</strong></td><td><strong>134</strong></td><td><strong>195</strong></td></tr></tbody></table></div>

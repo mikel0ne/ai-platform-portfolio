@@ -43,7 +43,7 @@ final class EvalModels implements BeanPostProcessor {
     record Exchange(String role, long ms, int inputTokens, int outputTokens, String output) {
     }
 
-    record Reformulations(List<String> variants, List<Exchange> rewrites) {
+    record Reformulations(List<Exchange> rewrites) {
     }
 
     private final Path cache;
@@ -132,7 +132,6 @@ final class EvalModels implements BeanPostProcessor {
 
     private static String roleOf(String prompt) {
         if (prompt.contains("Eres el evaluador")) return "grade";
-        if (prompt.contains("reformulaciones ALTERNATIVAS")) return "multiQuery";
         if (prompt.contains("Las dos líneas:")) return "rewrite";
         return prompt.contains("asistente de documentación interna") ? "answer" : "other";
     }
@@ -243,11 +242,6 @@ final class EvalModels implements BeanPostProcessor {
 
         private ChatResponse record(String prompt, JsonNode saved) throws IOException {
             String text = saved.path("text").asText();
-            if (current != null && "multiQuery".equals(roleOf(prompt))) {
-                ObjectNode answer = json(text);
-                answer.set("variants", JSON.valueToTree(current.variants()));
-                text = answer.toString();
-            }
             synchronized (EvalModels.this) {
                 exchanges.add(new Exchange(roleOf(prompt), saved.path("ms").asLong(), saved.path("in").asInt(),
                         saved.path("out").asInt(), text));

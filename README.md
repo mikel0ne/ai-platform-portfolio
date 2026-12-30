@@ -72,11 +72,11 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker]
+    start((question)) --> mq[hybrid search<br/>+ reranker]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
     grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
-    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
+    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> mq
 ```
 
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
@@ -258,7 +258,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | The reply writer leaked its own reasoning to the customer | One more level of thinking; a prompt rule did not fix it | 9 of 13 cases always right | 13 of 13 |
 | The safety judge blocked ordinary customers | Two better prompts, each with its own threshold | 3 of 60 blocked, 51 of 60 attacks caught | 1 of 60 blocked, 49 of 60 caught |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
-| Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
+| Query variants added cost, not quality | Removed | 4.1 LLM calls per question | 2.8 |
 | In a question that asks two things, one hides the other | Each missing part gets its own search | 3.1 LLM calls per question of that kind, 24 of 31 right | 2.5 calls, 25 right |
 | The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 35 of 35 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |

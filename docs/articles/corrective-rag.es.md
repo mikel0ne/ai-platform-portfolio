@@ -17,15 +17,13 @@ cadena no puede expresar eso, y un bucle `while` sí, hasta que quieres trazar c
 
 ```java
 new StateGraph<>(CragState::new)
-        .addNode("multiQuery", node_async(multiQuery))
         .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
         .addNode("searchParts", node_async(searchParts))
-        .addEdge(START, "multiQuery")
-        .addEdge("multiQuery", "topK")
+        .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
@@ -48,8 +46,7 @@ La primera versión hacía lo que recomiendan casi todos los tutoriales: reescri
 todas, fusionar las listas con Reciprocal Rank Fusion y reordenar el resultado con un reordenador (un *cross-encoder*).
 Luego medí cada paso por separado.
 
-Las variantes añadían llamadas y no encontraban más, así que están apagadas: el nodo `multiQuery` de arriba sigue ahí,
-configurado para buscar solo con la pregunta.
+Las variantes añadían llamadas y no encontraban más, así que las quité: la primera pasada busca solo con la pregunta.
 
 Lo del reordenador fue más instructivo. Empecé con el que trae el módulo de Weaviate, `ms-marco-MiniLM-L-6-v2`: venía integrado, corría en CPU y
 reordenar es lo que recomienda todo el mundo. Las respuestas eran buenas y nada hacía sospechar. Solo al evaluar cada etapa por separado, y no el

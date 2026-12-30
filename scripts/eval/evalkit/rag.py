@@ -23,7 +23,7 @@ CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
 UNJUDGED = "sin veredicto del juez"
 OTHER_LANGUAGE = "contesta en otro idioma"
 HALF_AS_WHOLE = "da por completa media respuesta"
-PROMPTS = {"multiQuery": "crag_multiquery.txt", "grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
+PROMPTS = {"grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
 

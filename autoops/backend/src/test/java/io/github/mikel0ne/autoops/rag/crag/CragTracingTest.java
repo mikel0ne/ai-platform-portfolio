@@ -33,10 +33,10 @@ class CragTracingTest {
         Map<String, String> parents = t.parentNames();
         assertThat(parents).containsEntry("search_docs", "<root>");
         assertThat(parents).containsEntry("crag", "search_docs");
-        assertThat(parents).containsEntry("multiQuery", "crag");
+        assertThat(parents).containsEntry("retrieve", "crag");
         assertThat(parents).containsEntry("topK", "crag");
         assertThat(parents).containsEntry("grade", "crag");
-        assertThat(parents.get("gemini.chat")).isIn("multiQuery", "grade");
+        assertThat(parents.get("gemini.chat")).isEqualTo("grade");
         assertThat(t.spanNames()).contains("gemini.chat");
     }
 
@@ -48,7 +48,7 @@ class CragTracingTest {
         runInRoot(t, service, "test query");
 
         assertThat(type(t.span("crag"))).isEqualTo("chain");
-        assertThat(type(t.span("multiQuery"))).isEqualTo("chain");
+        assertThat(type(t.span("retrieve"))).isEqualTo("retriever");
         assertThat(type(t.span("grade"))).isEqualTo("chain");
         assertThat(type(t.span("topK"))).isEqualTo("span");
         assertThat(type(t.span("expand"))).isEqualTo("span");
@@ -101,7 +101,7 @@ class CragTracingTest {
         var instrumented = new TestSupport.ListeningChatModel(
                 chat, t.chatListener("internal"));
         LangfuseTracing tracing = t.tracing();
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 2);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
         var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(instrumented), props,
                 prompts, tracing);
         return new RagService(graph, props, tracing, LangfuseTestTracing.noopScores());

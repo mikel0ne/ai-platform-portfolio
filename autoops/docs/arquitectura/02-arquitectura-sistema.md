@@ -25,7 +25,7 @@ El cerebro de recuperación, compartido por la tool `search_docs` y por el chat:
   el `Chunker` los trocea (heading + recursivo; cada chunk almacena su núcleo + `sectionChars`) → embeddings →
   Weaviate (ver ADR-010/011).
 - **Recuperación avanzada**: búsqueda **híbrida** (vector + keyword) + **bucle correctivo
-  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, o la mejor nota del reordenador es baja, busca por separado lo que falta de una pregunta compuesta o reformula la consulta, y reintenta). `gemini-decision-2` decide el orden, con un cross-encoder propio (Horizon small) de respaldo; las variantes de la consulta existen, apagadas por defecto. El ciclo se modela
+  CRAG** (califica la relevancia por fragmento y la cobertura de cada subpregunta; si es floja, o la mejor nota del reordenador es baja, busca por separado lo que falta de una pregunta compuesta o reformula la consulta, y reintenta). `gemini-decision-2` decide el orden, con un cross-encoder propio (Horizon small) de respaldo. El ciclo se modela
   con **LangGraph4j** (ver [03-tools-mcp.md](03-tools-mcp.md) §3).
 
 ### Servicio Kubernetes (read-only, fabric8)
