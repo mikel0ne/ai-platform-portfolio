@@ -266,8 +266,9 @@ public class CragState extends AgentState {
 - **`searchParts`** — en el primer reintento de una pregunta de **varias partes**, busca y reordena **cada parte que falta por
   separado** (3 como mucho, con 20 candidatos cada una), sin llamar al LLM: las partes ya las ha separado `grade`. Un solo
   vector para dos cosas, y un reranker que lee la pregunta entera, favorecen a una de ellas y tapan la otra. Van primero los
-  fragmentos que ya se habían dado por buenos y detrás los de cada parte, por turnos. Si con eso tampoco basta, el
-  segundo reintento reescribe como siempre.
+  fragmentos que ya se habían dado por buenos y detrás los de cada parte, por turnos. Cada parte aporta de 3 a 5
+  fragmentos nuevos, sin contar los ya aprobados ni los de otra parte (`(kMax - aprobados) / partes`); si no caben en
+  `kMax`, se quitan los últimos aprobados. Si con eso tampoco basta, el segundo reintento reescribe como siempre.
 - **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular la consulta, una
   sola reformulación secuencial (pregunta lo mismo con otras palabras, sin añadir temas; recibe las partes sin cubrir) **y aumenta `k`**
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No

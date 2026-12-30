@@ -8,6 +8,7 @@ import io.github.mikel0ne.autoops.rag.crag.CragState;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -50,10 +51,25 @@ class SearchPartsNodeTest {
     void what_was_already_good_goes_first_and_the_parts_take_turns() {
         Map<String, Object> delta = node.apply(state(0, List.of("b", "c"), Coverage.COVERED, Coverage.PARTIAL, Coverage.NOT_COVERED));
 
-        assertThat(texts(delta)).containsExactly("good", "b19", "c19", "b18", "c18", "b17", "c17", "b16");
+        assertThat(texts(delta)).containsExactly("good", "b19", "c19", "b18", "c18", "b17", "c17", "b16", "c16", "b15", "c15");
         assertThat(retriever.rerankedFor).containsExactly("b x20", "c x20");
-        assertThat(delta).containsEntry(CragState.K, 8).containsEntry(CragState.ITERATIONS, 1)
+        assertThat(delta).containsEntry(CragState.K, 11).containsEntry(CragState.ITERATIONS, 1)
                 .containsEntry(CragState.CURRENT_QUERY, "b; c").containsEntry(CragState.DECISION_SCORE, Double.NaN);
+    }
+
+    @Test
+    void each_part_brings_three_and_the_last_approved_make_room() {
+        Map<String, Object> delta = node.apply(state(List.of("b", "c", "d"), chunks("g1", "g2", "g3", "g4", "g5")));
+
+        assertThat(texts(delta)).containsExactly("g1", "g2", "g3", "b19", "c19", "d19", "b18", "c18", "d18", "b17", "c17", "d17");
+        assertThat(delta).containsEntry(CragState.K, 12);
+    }
+
+    @Test
+    void a_part_counts_only_chunks_nobody_else_brought() {
+        Map<String, Object> delta = node.apply(state(List.of("b", "b"), chunks("b19")));
+
+        assertThat(texts(delta)).containsExactly("b19", "b18", "b17", "b16", "b15", "b14", "b13", "b12", "b11", "b10", "b9");
     }
 
     @Test
@@ -68,6 +84,15 @@ class SearchPartsNodeTest {
         assertThat(SearchPartsNode.applies(state(0, List.of("b"), Coverage.COVERED, Coverage.PARTIAL))).isTrue();
         assertThat(SearchPartsNode.applies(state(1, List.of("b"), Coverage.COVERED, Coverage.PARTIAL))).isFalse();
         assertThat(SearchPartsNode.applies(state(0, List.of("a"), Coverage.PARTIAL))).isFalse();
+    }
+
+    private static CragState state(List<String> missing, List<DocChunk> approved) {
+        return new CragState(Map.of(CragState.QUERY, "a, b y c", CragState.K, 5, CragState.MISSING_PARTS, missing,
+                CragState.JUDGED_CANDIDATES, approved));
+    }
+
+    private static List<DocChunk> chunks(String... texts) {
+        return Arrays.stream(texts).map(text -> chunk(text, Integer.parseInt(text.substring(1)))).toList();
     }
 
     private static List<String> texts(Map<String, Object> delta) {

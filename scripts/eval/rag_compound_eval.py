@@ -32,9 +32,12 @@ ANSWERS = HERE / "results/rag-{}-compound.json"
 VECTORS = HERE / "out/rag/cache/embeddings"
 MODEL, CLASS, ALPHA, READ, K = "gemini-embedding-2", "RagEvalTitled", .65, 10, 5
 SEED, JOINED = 20261228, 80
-ARMS = ("search", "deployed", "split, reranked whole", "split", "missing parts")
+# What SearchPartsNode.java reads and keeps in the retry.
+PART_READ, K_MAX, MIN_PER_PART, MAX_PER_PART = 20, 12, 3, 5
+ARMS = ("search", "deployed", "split, reranked whole", "split", "missing parts", "missing parts, quota")
 LABELS = {"search": "Una búsqueda, sin reordenar", "deployed": "Una búsqueda, reordenada con la pregunta entera", "split, reranked whole": "Una búsqueda por parte, reordenadas con la pregunta entera",
-          "split": "Cada parte con su búsqueda y su reordenación", "missing parts": "La primera, y después cada parte que falte por separado"}
+          "split": "Cada parte con su búsqueda y su reordenación", "missing parts": "La primera, y después cada parte que falte por separado",
+          "missing parts, quota": "La primera, y de 3 a 5 fragmentos nuevos por parte que falte"}
 
 
 def joined():
@@ -74,15 +77,30 @@ def fused(lists):
     return [chunks[key] for key in sorted(score, key=lambda k: -score[k])]
 
 
+def quota_turns(lists, approved, quota):
+    out = []
+    for _ in range(quota):
+        for found in lists:
+            out += [c for c in found if c not in approved and c not in out][:1]
+    return out
+
+
+def with_quota(approved, lists):
+    quota = max(MIN_PER_PART, min(MAX_PER_PART, (K_MAX - len(approved)) // len(lists)))
+    return (approved[:max(0, K_MAX - quota * len(lists))] + quota_turns(lists, approved, quota))[:K_MAX]
+
+
 def designs(case, search, rerank):
     """{arm: chunks that reach the model}. `missing parts` takes what is missing from the labels: what a perfect grader would say."""
     whole, parts = search(case["query"]), [search(p) for p in case["parts"]]
     first = rerank(case["query"], whole)[:K]
     each = [rerank(p, found) for p, found in zip(case["parts"], parts)]
     good = [c for c in first if any(covered(case, [c]))]
-    missing = in_turns([[], *(found for found, ok in zip(each, covered(case, first)) if not ok)])
+    deep = [rerank(p, search(p, PART_READ)) for p, ok in zip(case["parts"], covered(case, first)) if not ok]
+    missing = in_turns([[], *deep])
     return {"search": whole[:K], "deployed": first, "split, reranked whole": rerank(case["query"], fused(parts)[:READ])[:K], "split": in_turns(each)[:K],
-            "missing parts": (good + [c for c in missing if c not in good])[:K + 3] if missing else first}
+            "missing parts": (good + [c for c in missing if c not in good])[:K + 3] if missing else first,
+            "missing parts, quota": with_quota(good, deep) if deep else first}
 
 
 def post(url, body):
@@ -115,9 +133,9 @@ def measure(weaviate):
     cases = [{**c, "group": "written"} for c in load.read_json(RESOURCES / "rag-golden-compound.json")] + list(joined())
     vectors = embed([t for c in cases for t in (c["query"], *c["parts"])])
 
-    def search(query):
+    def search(query, limit=READ):
         hybrid = f"query:{json.dumps(query, ensure_ascii=False)},alpha:{ALPHA},vector:{json.dumps(vectors[query])}"
-        found = post(f"{weaviate}/v1/graphql", {"query": "{Get{%s(hybrid:{%s},limit:%d){title source section text}}}" % (CLASS, hybrid, READ)})
+        found = post(f"{weaviate}/v1/graphql", {"query": "{Get{%s(hybrid:{%s},limit:%d){title source section text}}}" % (CLASS, hybrid, limit)})
         return found["data"]["Get"][CLASS]
 
     rows = []
@@ -145,7 +163,7 @@ def report():
     for group in ("written", "same project", "other project", None):
         chosen = [r for r in rows if group in (None, r["group"])]
         print(f"\n{group or 'all'} ({len(chosen)})")
-        for arm in ARMS:
+        for arm in (a for a in ARMS if a in rows[0]["arms"]):
             both, before = [all(r["arms"][arm]) for r in chosen], [all(r["arms"]["deployed"]) for r in chosen]
             print(f"  {LABELS[arm]:58}{sum(both):>4}   solo una {sum(sum(r['arms'][arm]) == 1 for r in chosen):>3}   {paired(both, before)}")
     cases = {c["query"]: c for c in load.read_json(RESOURCES / "rag-golden-compound.json")}

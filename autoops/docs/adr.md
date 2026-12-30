@@ -145,6 +145,8 @@ detail. The numbers match.
   questions both sections reached the model in 30. The rewrite recovered many of them, one more model call each time.
 - **Decision.** The first retry of a question of several parts gives each missing part its own search and its own reranking (three at most), with no
   model call. The grader has already named the parts and said which are missing. A second retry rewrites, as before.
+  What the grader had approved stays in front and the parts take turns after it, each bringing three to five chunks nobody else brought:
+  `(k-max - approved) / parts`, within those limits. If both do not fit in `k-max`, the last approved chunks are dropped.
 - **Alternatives.** Splitting before the first search needs a model call on every question, most of which are single. Splitting by punctuation or by "and" breaks
   with the language and with ordinary sentences. Query variants keep both halves in each sentence, so they do not separate them.
 - **Evidence.** With a grader that misses nothing, both sections reach the model in 81 of 111. In the whole loop, over 31 questions, model calls go from

@@ -330,7 +330,8 @@ joined by code from the generated ones), only one of the two reached the model i
 | One search and one reranking per part | 25 | 17 | 27 | 69 |
 | **First the whole question, then each missing part on its own** (now) | **26** | **20** | **35** | **81** |
 
-The last row adds up to three fragments to the five of the others, as every retry does. Splitting from the start and reading the same eight gives 76.
+The last row adds up to three fragments to the five of the others, as every retry did then (now each missing part brings three to
+five new ones, up to twelve in all; these figures were not measured with that rule). Splitting from the start and reading the same eight gives 76.
 
 The grader already splits the question into its parts and says which are missing, in any language and with no extra call. So the first retry of a compound question
 searches each missing part instead of rewriting the question. Single questions are not affected: the grader split none of the 72 measured.
