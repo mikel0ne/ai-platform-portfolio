@@ -541,5 +541,6 @@ largest scale, Amazon's shopping assistant Rufus
 [starts answering in under a second](https://aws.amazon.com/blogs/machine-learning/scaling-rufus-the-amazon-generative-ai-powered-conversational-shopping-assistant-with-over-80000-aws-inferentia-and-aws-trainium-chips-for-prime-day)
 (P99 on Prime Day, streaming), and its full answer can take several seconds.
 
-The slow turns (about 9 s at p95) most likely come from the free tier: the slowest one, 65 s, was waiting out a 429 quota error, as its
-Langfuse trace shows. A paid production quota would not run into it in the same way.
+The slow turns (about 23 s at p95, most of them in the three ticket conversations run again on 30 December) most likely come from the free
+tier: the slowest one, 65 s, was waiting out a 429 quota error, as its Langfuse trace shows. A paid production quota would not run into it in
+the same way.
