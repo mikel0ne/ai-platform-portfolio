@@ -12,7 +12,7 @@ puede tener una prueba automática.
 
 ## El montaje
 
-Un agente de soporte de primer nivel para una tienda online, en Java con LangChain4j y LangGraph4j. Consulta pedidos, los cancela, inicia
+Un flujo agéntico de soporte de primer nivel para una tienda online, en Java con LangChain4j y LangGraph4j. Consulta pedidos, los cancela, inicia
 devoluciones y abre incidencias, contra una base de datos real. En cada turno participan varios modelos:
 
 1. Un **juez de seguridad** lee el mensaje y bloquea los intentos de manipulación.

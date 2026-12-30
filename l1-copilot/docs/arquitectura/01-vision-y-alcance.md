@@ -2,7 +2,7 @@
 
 ## Qué es el L1 Support Copilot
 
-Un **agente de soporte de nivel 1 autónomo** para un e-commerce ficticio. No es un bot de comandos: es un agente que
+Un **flujo agéntico de soporte de nivel 1** para un e-commerce ficticio. No es un bot de comandos: es un flujo que
 
 - entiende **lenguaje natural** y enruta semánticamente la conversación (sin menús de botones),
 - maneja **ambigüedad** (si falta información, la busca proactivamente o la pide),

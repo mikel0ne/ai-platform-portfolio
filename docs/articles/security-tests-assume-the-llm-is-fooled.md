@@ -12,7 +12,7 @@ unit test.
 
 ## The setup
 
-A level-1 support agent for an online shop, in Java with LangChain4j and LangGraph4j. It tracks orders, cancels them, starts
+A level-1 agentic support workflow for an online shop, in Java with LangChain4j and LangGraph4j. It tracks orders, cancels them, starts
 returns and opens tickets, against a real database. Several models take part in a turn:
 
 1. A **safety judge** reads the message and blocks manipulation attempts.
