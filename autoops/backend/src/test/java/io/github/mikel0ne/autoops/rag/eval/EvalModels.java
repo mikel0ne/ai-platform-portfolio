@@ -59,6 +59,7 @@ final class EvalModels implements BeanPostProcessor {
     // RAG_EVAL_MAX_CALLS: the share of the daily quota this run may spend, retries included.
     private final int maxCalls = Integer.parseInt(RagEvalSupport.env("RAG_EVAL_MAX_CALLS", "2147483647"));
     private int calls;
+    private IllegalStateException unavailable;
 
     EvalModels(Path cache, String chatModelName, String embeddingModelName) {
         this.cache = cache;
@@ -88,6 +89,14 @@ final class EvalModels implements BeanPostProcessor {
         exchanges.clear();
         waitedMs = 0;
         replayedMs = 0;
+        unavailable = null;
+    }
+
+    // A retry that only looks for something better survives a failed search: the product may, the measurement may not.
+    synchronized void failIfUnavailable() {
+        if (unavailable != null) {
+            throw unavailable;
+        }
     }
 
     synchronized List<Exchange> exchanges() {
@@ -283,7 +292,10 @@ final class EvalModels implements BeanPostProcessor {
                 throw new UncheckedIOException(e);
             } catch (LangChain4jException e) {
                 // The product degrades to a keyword search here; measured as if it were the hybrid one it would be a lie.
-                throw new IllegalStateException("embedding unavailable: " + e.getMessage(), e);
+                synchronized (EvalModels.this) {
+                    unavailable = new IllegalStateException("embedding unavailable: " + e.getMessage(), e);
+                    throw unavailable;
+                }
             }
         }
 

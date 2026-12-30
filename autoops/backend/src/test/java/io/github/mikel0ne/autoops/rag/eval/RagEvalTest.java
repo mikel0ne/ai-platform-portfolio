@@ -272,6 +272,7 @@ class RagEvalTest {
             start[0] = System.nanoTime();
             return ragService.search(golden.query(), K);
         });
+        models.failIfUnavailable();
         AnswerComposer.Answer answer = answerComposer.compose(golden.query(), crag);
         long latencyMs = models.adjusted((System.nanoTime() - start[0]) / 1_000_000);
         List<DocChunk> shown = crag.evidence();

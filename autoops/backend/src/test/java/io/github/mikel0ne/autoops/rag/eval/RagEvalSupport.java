@@ -50,7 +50,8 @@ final class RagEvalSupport {
     private static final Pattern H1 = Pattern.compile("(?m)^#\\s+(.+)$");
     private static final Map<String, String> SETS = Map.of("golden", "rag-golden-set.json", "hard", "rag-golden-hard.json", "blind", "rag-golden-blind.json",
             "blind2", "rag-golden-blind-v2.json", "review", "rag-golden-review.json", "parts", "rag-golden-parts.json", "compound", "rag-golden-compound.json",
-            "synthetic", "rag-synthetic.json", "vague", "rag-golden-vague.json");
+            "synthetic", "rag-synthetic.json", "vague", "rag-golden-vague.json",
+            "vague3", "rag-golden-vague3.json");
 
     private RagEvalSupport() {
     }
