@@ -26,7 +26,7 @@ public record CragProperties(
         if (kMax == null) kMax = 12;
         if (rerankCandidates == null) rerankCandidates = 0;
         if (rerankCandidatesStep == null) rerankCandidatesStep = 10;
-        if (minDecisionScore == null) minDecisionScore = 0.5;
+        if (minDecisionScore == null) minDecisionScore = 0.65;
         if (maxRerankPassages == null || maxRerankPassages < 1) maxRerankPassages = 60;
     }
 

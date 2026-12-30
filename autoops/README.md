@@ -62,7 +62,7 @@ flowchart LR
 - **A question that asks for two things is searched part by part.** One vector for both lets one hide the other, so the first retry searches and reranks
   each missing part on its own, with no model call ([numbers](../docs/evaluation.md#two-questions-in-one)).
 - **One rewrite per retry** otherwise, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 30), merged with what earlier passes found. Chunks already scored are not scored again.
-- **It also retries on a low score**: a best `gemini-decision-2` score below 0.5 searches again even if the grader is satisfied, without ever losing what the
+- **It also retries on a low score**: a best `gemini-decision-2` score below 0.65 searches again even if the grader is satisfied, without ever losing what the
   grader had accepted ([ADR-016](docs/adr.md#adr-016-wider-retries-a-retry-on-a-low-score-and-the-embedding-format-google-documents)).
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.

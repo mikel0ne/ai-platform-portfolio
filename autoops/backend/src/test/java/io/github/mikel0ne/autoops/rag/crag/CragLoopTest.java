@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class CragLoopTest {
 
-    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.5, 60);
+    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.65, 60);
 
     private final PromptLoader prompts = new PromptLoader();
 
@@ -452,7 +452,7 @@ class CragLoopTest {
 
     @Test
     void a_score_at_the_threshold_does_not_search_again() {
-        var retriever = new TestSupport.ScoringRetriever(Map.of("a", 0.5), List.of("a"), List.of("b"));
+        var retriever = new TestSupport.ScoringRetriever(Map.of("a", 0.65), List.of("a"), List.of("b"));
 
         assertThat(service(retriever, SCORED, List.of(grades("SUFFICIENT")), List.of()).search("q", 5).iterations()).isZero();
     }

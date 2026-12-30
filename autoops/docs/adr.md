@@ -180,7 +180,7 @@ detail. The numbers match.
   1. The first search keeps 10 candidates, the first retry 20 and the second 30, also in the search of each missing part. Everything merged is ordered; nothing is cut before.
   2. The scores of `gemini-decision-2` are kept for the rest of the question, because it is always asked about the original one: a retry sends only the new
      chunks. If it fails, Horizon scores all of them: scores of the two are never mixed in one order.
-  3. It also retries when the grader is satisfied but the best score is below 0.5. Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
+  3. It also retries when the grader is satisfied but the best score is below 0.65 (0.5 until it was raised). Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
      What the grader had accepted is kept: such a retry can add chunks, never take the answer away. The cap is still two retries.
   4. A question is embedded as `task: search result | query: …` and a chunk as `title: <heading path> | text: …`, `none` without a title. Only for
      `gemini-embedding-2`, which does not take a task type, so none is sent to it. The stored text and the keyword query do not change.
@@ -198,7 +198,8 @@ detail. The numbers match.
   and in the top five after `gemini-decision-2` in 132 instead of 133. The prefix stays.
 
   On six badly phrased questions whose section was lost, the grader alone notices four, and together with the score, five (graded with Gemma, not with the deployed model). One call with 30 passages took 0.5 s, against a timeout of 3 s.
-- **Measured after deploying (2026-12-30), with `gemini-3.5-flash-lite` as the grader.**
+- **Threshold raised from 0.5 to 0.65.** Checked on cases not used to choose it: 3 more failed searches are detected, for 1 more false alarm in 348.
+- **Measured after deploying (2026-12-30), with `gemini-3.5-flash-lite` as the grader and the threshold at 0.5.**
   - Of the 72 badly phrased questions, 27 do not have the marked section among the five chunks read. A retry is asked for in 6 of those 27 (the grader in 6,
     the low score in 5 of the same 6) and in 2 of the other 45. In most of the 21 left alone the grader accepts another section, and often the answer is right.
   - Right answers, by the automatic checks: 49 without retries, 51 with them (2 gained, 0 lost, p = 0.50). An effect this small is not told apart from chance.

@@ -77,7 +77,7 @@ autoops:
     rerank-candidates: 10     # results of the first search the reranker reads; its order is the final one. 0 skips it
     max-rerank-passages: 60   # most passages one reranker call gets; only a second retry with two searches can reach it
     rerank-candidates-step: 10  # more results in each retry: 20, then 30
-    min-decision-score: 0.5   # best gemini-decision-2 score below which it retries even if the grader is satisfied. 0 leaves it to the grader
+    min-decision-score: 0.65  # best gemini-decision-2 score below which it retries even if the grader is satisfied. 0 leaves it to the grader
   # Reads rerank-candidates and decides their order: gemini-decision-2 (one call per reranking), else Horizon small in the
   # cluster, else the search order stands. A 429 or a timeout of one passes to the next with no retry.
   reranker:
