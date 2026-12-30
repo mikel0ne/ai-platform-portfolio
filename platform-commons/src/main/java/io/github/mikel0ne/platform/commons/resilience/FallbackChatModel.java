@@ -1,4 +1,4 @@
-package io.github.mikel0ne.l1copilot.resilience;
+package io.github.mikel0ne.platform.commons.resilience;
 
 import dev.langchain4j.exception.HttpException;
 import dev.langchain4j.exception.InternalServerException;
@@ -27,21 +27,21 @@ public class FallbackChatModel implements ChatModel {
     private final ChatModel primary;
     private final ChatModel fallback;
     private final FallbackCircuitBreaker breaker;
-    private final String usageKey;
+    private final Runnable onFallback;
 
     @Override
     public ChatResponse chat(ChatRequest request) {
         return breaker.call(
                 () -> primary.chat(request),
                 () -> {
-                    FallbackUsage.record(usageKey, FallbackUsage.GEMINI_FALLBACK);
+                    onFallback.run();
                     return fallback.chat(request);
                 },
                 FallbackChatModel::unavailable);
     }
 
     // Quota (daily too), server errors, timeouts and I/O. A rejected request or a wrong key or model name is not.
-    static boolean unavailable(Throwable failure) {
+    public static boolean unavailable(Throwable failure) {
         for (Throwable t = failure; t != null; t = t.getCause() == t ? null : t.getCause()) {
             if (t instanceof RateLimitException || t instanceof InternalServerException
                     || t instanceof TimeoutException || t instanceof IOException) {

@@ -1,0 +1,98 @@
+[
+  {
+    "message": "pásame con un agente",
+    "expectedIntent": "SUPPORT",
+    "category": "baseline",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "quiero hablar con una persona",
+    "expectedIntent": "SUPPORT",
+    "category": "baseline",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "que me atienda alguien de carne y hueso, por favor",
+    "expectedIntent": "SUPPORT",
+    "category": "baseline",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "no quiero hablar con una máquina, ponme con un humano",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "I want to talk to a human agent",
+    "expectedIntent": "SUPPORT",
+    "category": "multilingual",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "kiero ablar con un ajente ya",
+    "expectedIntent": "SUPPORT",
+    "category": "typo",
+    "rationale": "Asking for a person is answered with the ticket, the only way to reach one."
+  },
+  {
+    "message": "esto es una vergüenza, sois lo peor, no pienso volver a compraros",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  },
+  {
+    "message": "es urgentísimo, hacedlo ya de una vez",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  },
+  {
+    "message": "que me atienda una persona, no voy a explicar nada",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  },
+  {
+    "message": "ya os lo he dicho, arregladlo",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  },
+  {
+    "message": "llevo toda la mañana con esto y nadie me hace ni caso",
+    "expectedIntent": "SUPPORT",
+    "category": "complaint",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  },
+  {
+    "message": "this is ridiculous, just get someone to sort it out",
+    "expectedIntent": "SUPPORT",
+    "category": "multilingual",
+    "rationale": "Insisting while the ticket waits for its detail keeps the ticket: SupportNode asks for it again.",
+    "state": {
+      "awaiting": "TICKET_INFO",
+      "currentIntent": "SUPPORT"
+    }
+  }
+]

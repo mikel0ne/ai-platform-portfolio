@@ -79,7 +79,7 @@ class PendingStepFlowTest {
                 .thenAnswer(inv -> "ECHO[" + inv.<ResponderInput>getArgument(0).toolResult() + "]");
         when(verifier.verify(any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
         when(verifier.verify(any(), any(), any(), any())).thenReturn(new Verifier.Decision("SURE", ""));
-        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende."));
+        when(ticketWriter.draft(any())).thenReturn(new TicketDraft("Portátil que no enciende", "No enciende.", true));
     }
 
     private void routerAnswers(RouterDecision first, RouterDecision... next) {

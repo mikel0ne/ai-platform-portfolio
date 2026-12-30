@@ -14,7 +14,7 @@ import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeClient;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.Mode;
 import io.github.mikel0ne.l1copilot.agent.safety.SafetyJudgeProperties.PromptVersion;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
 import io.opentelemetry.api.common.AttributeKey;

@@ -10,8 +10,8 @@ import io.github.mikel0ne.l1copilot.config.qualifier.ResponseModel;
 import io.github.mikel0ne.l1copilot.config.qualifier.TicketModel;
 import io.github.mikel0ne.l1copilot.observability.LangfuseProperties;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
-import io.github.mikel0ne.l1copilot.resilience.FallbackChatModel;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackChatModel;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import io.github.mikel0ne.l1copilot.resilience.LlmFallbackProperties;
 import io.github.mikel0ne.l1copilot.resilience.LlmRetryProperties;
@@ -57,7 +57,7 @@ public class ChatModelConfig {
         this.failureClassifier = failureClassifier;
         this.fallbackProperties = fallbackProperties;
         this.breakerProperties = breakerProperties;
-        this.breaker = new FallbackCircuitBreaker("llm", breakerProperties);
+        this.breaker = new FallbackCircuitBreaker("llm", breakerProperties.failureThreshold(), breakerProperties.openDuration());
     }
 
     @Bean
@@ -108,7 +108,8 @@ public class ChatModelConfig {
                     providerModel(role, modelName, temperature, thinkingLevel, properties, 0),
                     withRetries(role, providerModel(role, fallbackProperties.model(), temperature, thinkingLevel,
                             properties, clientRetries(properties))),
-                    breaker, usageKey);
+                    breaker,
+                    () -> FallbackUsage.record(usageKey, FallbackUsage.GEMINI_FALLBACK));
         } else {
             delegate = withRetries(role,
                     providerModel(role, modelName, temperature, thinkingLevel, properties, clientRetries(properties)));

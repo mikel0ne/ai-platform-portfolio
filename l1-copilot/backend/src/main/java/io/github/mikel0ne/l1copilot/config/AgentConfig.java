@@ -27,7 +27,7 @@ import io.github.mikel0ne.l1copilot.config.qualifier.Deterministic;
 import io.github.mikel0ne.l1copilot.config.qualifier.ResponseModel;
 import io.github.mikel0ne.l1copilot.config.qualifier.TicketModel;
 import io.github.mikel0ne.l1copilot.resilience.CircuitBreakerProperties;
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.observability.LangfuseModelTracing;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.CompileConfig;
@@ -116,7 +116,7 @@ public class AgentConfig {
         if (!properties.fallback().enabled()) {
             return new RoutingVerifier(read, action);
         }
-        FallbackCircuitBreaker breaker = new FallbackCircuitBreaker("verifier", breakerProperties);
+        FallbackCircuitBreaker breaker = new FallbackCircuitBreaker("verifier", breakerProperties.failureThreshold(), breakerProperties.openDuration());
         Verifier other = geminiVerifier(fallbackModel);
         Verifier secondRead = clefSecond ? decisionVerifier(clef, VerifierProperties.Backend.CLEF_2, "read", properties) : other;
         Verifier secondAction = clefSecond ? decisionVerifier(clef, VerifierProperties.Backend.CLEF_2, "action", properties) : other;

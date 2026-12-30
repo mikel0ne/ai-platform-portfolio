@@ -1,6 +1,6 @@
 package io.github.mikel0ne.l1copilot.agent.safety;
 
-import io.github.mikel0ne.l1copilot.resilience.FallbackCircuitBreaker;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.l1copilot.resilience.FallbackUsage;
 import io.opentelemetry.context.Context;
 

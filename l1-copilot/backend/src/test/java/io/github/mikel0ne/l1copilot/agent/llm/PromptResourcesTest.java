@@ -56,14 +56,24 @@ class PromptResourcesTest {
     }
 
     @Test
+    void asking_for_a_person_is_support_and_is_answered_without_promising_a_handover() throws IOException {
+        assertThat(resource("/prompts/responder.txt"))
+                .contains("no puedes pasarle directamente", "puedes abrir una incidencia");
+        assertThat(new IntentPromptAssembler().completeTemplate())
+                .contains("También es SUPPORT pedir que le atienda una persona");
+    }
+
+    @Test
     void split_verifier_prompts_keep_every_rule_of_the_monolithic_one() throws IOException {
         List<String> monolithic = lines("/verifier-eval/raw_verifier_monolithic.txt");
         List<String> read = lines("/prompts/read_verifier.txt");
         List<String> action = lines("/prompts/action_verifier.txt");
 
-        assertThat(monolithic).filteredOn(l -> !l.startsWith("Umbral "))
+        assertThat(monolithic).filteredOn(l -> !l.startsWith("Umbral ") && REWORDED_FOR_ACTIONS.stream().noneMatch(l::startsWith))
                 .allSatisfy(l -> assertThat(read.contains(l) || action.contains(l)).as(l).isTrue());
-        assertThat(monolithic).containsAll(withoutContext(read)).containsAll(withoutContext(action));
+        assertThat(monolithic).containsAll(withoutContext(read));
+        assertThat(List.of("- ACCIONES", "- Petición clara de cancelar", "- Petición clara de devolver"))
+                .allSatisfy(rule -> assertThat(action).anyMatch(l -> l.startsWith(rule)));
         assertThat(read).contains(CONTEXT_HEADER);
         assertThat(action).contains(CONTEXT_HEADER);
         assertThat(read).noneMatch(l -> l.startsWith("- ACCIONES") || l.startsWith("Guías"));
@@ -71,6 +81,9 @@ class PromptResourcesTest {
         assertThat(read).anyMatch(l -> l.contains("\"REJECT\""));
         assertThat(action).anyMatch(l -> l.contains("\"REJECT\""));
     }
+
+    // The action prompt judges what is asked, not how it is worded, so these rules no longer match the monolithic text.
+    private static final List<String> REWORDED_FOR_ACTIONS = List.of("- ACCIONES", "- Orden clara de ");
 
     private static final String CONTEXT_HEADER = "Contexto de la conversación:";
 

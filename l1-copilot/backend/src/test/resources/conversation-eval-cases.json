@@ -265,7 +265,7 @@
    {
     "say": "el monitor no enciende, quiero abrir una incidencia",
     "intent": "SUPPORT",
-    "offer": "NONE"
+    "offer": "TICKET"
    },
    {
     "say": "desde ayer no da señal: he probado con otro cable y con otro enchufe",
@@ -286,7 +286,7 @@
    {
     "say": "el monitor tiene píxeles muertos, abre una incidencia",
     "intent": "SUPPORT",
-    "offer": "NONE"
+    "offer": "TICKET"
    },
    {
     "say": "son tres puntos negros en el centro, se ven desde el primer día",
@@ -306,7 +306,7 @@
    {
     "say": "el monitor no enciende, quiero abrir una incidencia",
     "intent": "SUPPORT",
-    "offer": "NONE"
+    "offer": "TICKET"
    },
    {
     "say": "desde ayer no da señal: he probado con otro cable y con otro enchufe",
