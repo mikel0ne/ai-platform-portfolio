@@ -196,6 +196,12 @@ detail. The numbers match.
   and in the top five after `gemini-decision-2` in 132 instead of 133. The prefix stays.
 
   On six badly phrased questions whose section was lost, the grader alone notices four, and together with the score, five (graded with Gemma, not with the deployed model). One call with 30 passages took 0.5 s, against a timeout of 3 s.
-- **Not confirmed.** The format gains with badly phrased questions and loses a little in the first ten with well-phrased ones. The effect on the final answer is not measured.
+- **Measured after deploying (2026-12-30), with `gemini-3.5-flash-lite` as the grader.**
+  - Of the 72 badly phrased questions, 27 do not have the marked section among the five chunks read. A retry is asked for in 6 of those 27 (the grader in 6,
+    the low score in 5 of the same 6) and in 2 of the other 45. In most of the 21 left alone the grader accepts another section, and often the answer is right.
+  - Right answers, by the automatic checks: 49 without retries, 51 with them (2 gained, 0 lost, p = 0.50). An effect this small is not told apart from chance.
+  - If every lost question were retried, repeating the same question with 20 and then 30 candidates would bring the section into what is read in 13 of 27, and a
+    question rewritten by hand in 24. The width helps, but the retry is rarely asked for: that is the limit now.
+- **Not confirmed.** The format gains with badly phrased questions and loses a little in the first ten with well-phrased ones. The effect on the answers of the other question sets is not measured.
 - **Consequences.** The whole index has to be ingested again after deploying (done: 685 chunks). Horizon, when it stands in, reads up to about 40 chunks in the last retry: at about 0.26 s each that
   is close to its 15 s limit, and past it the search order stands.

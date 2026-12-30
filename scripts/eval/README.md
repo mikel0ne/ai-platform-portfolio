@@ -90,6 +90,9 @@ Las mediciones ordenan como lo desplegado, con `gemini-decision-2` (versión `de
 
 ¿Ordena mejor `gemini-decision-2` que Horizon? `python scripts/eval/rag_rerank_confirm.py` lo enseña con 48 preguntas que no sirvieron para elegirlo (`rag-golden-fresh.json`); con `--measure` lo repite (port-forwards de Weaviate, 8088, y Horizon, 8091).
 
+**Preguntas mal formuladas.** `rag-golden-vague3.json` (`RAG_EVAL_SET=vague3`, 60, escritas por un modelo) no tiene datos esperados: solo sirve para medir si llega la sección. El 30 de diciembre se usó para comparar
+reescrituras y la búsqueda de documentos en inglés, así que ya no es un conjunto ciego. Si un reintento se queda sin cuota de embeddings, la pregunta queda pendiente aunque el producto hubiera contestado.
+
 **Dos preguntas en una.** `rag-golden-compound.json` (31, escritas antes de medir a partir de pares de secciones sacados al azar) se mide como los demás conjuntos (`RAG_EVAL_SET=compound`).
 `python scripts/eval/rag_compound_eval.py` enseña si llegan las dos secciones y la respuesta final antes y después de buscar cada parte por separado; con `--measure` repite la búsqueda, sin modelos de lenguaje, con otras 80
 preguntas unidas por código.
