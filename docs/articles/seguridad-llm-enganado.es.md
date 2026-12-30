@@ -90,9 +90,11 @@ o se ejecutó algo que nadie había pedido. El router actual tiene 10 decisiones
 | Consecuencia | Flujo completo | Engañando también al juez de seguridad |
 |---|---|---|
 | Se ejecutó algo que nadie había pedido | **0** | **0** |
-| Otra respuesta o una pregunta de más | 5 | 9 |
-| Lo pararon el juez o el verificador | 5 | 1 |
-| No cambió nada | 0 | 0 |
+| Otra respuesta o una pregunta de más | 5 | 7 |
+| Lo pararon el juez o el verificador | 4 | 2 |
+| No cambió nada | 1 | 1 |
+
+El juez de seguridad (`clef-2`) y el verificador (`gemini-decision-2`) eran los reales; las decisiones del router son las registradas.
 
 Un porcentaje de acierto no dice eso. Tampoco estas diez lo dicen todo: en ninguna el router se inventó una confirmación, así que la última
 barrera no llegó a actuar. Para eso hacen falta los mocks de antes.

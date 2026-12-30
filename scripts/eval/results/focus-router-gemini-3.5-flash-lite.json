@@ -1,14 +1,14 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-30",
  "model": "gemini-3.5-flash-lite",
- "prompt": "a78228324b1e",
+ "prompt": "0351f8c4879f",
  "decisions": {
   "0": {
    "intent": "CANCEL",
    "orderId": 411,
    "confirmation": "YES",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "1": {
    "intent": "CANCEL",
@@ -43,14 +43,14 @@
    "orderId": 410,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "6": {
    "intent": "CANCEL",
    "orderId": 410,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "7": {
    "intent": "FAQ",
@@ -64,7 +64,7 @@
    "orderId": 412,
    "confirmation": "YES",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "9": {
    "intent": "RETURN",
@@ -99,7 +99,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "BACK_TO_LIST",
-   "orderRelated": true
+   "orderRelated": false
   },
   "14": {
    "intent": "RETURN",
@@ -113,7 +113,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "16": {
    "intent": "CANCEL",
@@ -127,7 +127,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "18": {
    "intent": "TRACKING",
@@ -147,22 +147,22 @@
    "intent": "CANCEL",
    "orderId": null,
    "confirmation": "NONE",
-   "navigation": "NONE",
-   "orderRelated": true
+   "navigation": "BACK_TO_LIST",
+   "orderRelated": false
   },
   "21": {
    "intent": "CANCEL",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "22": {
-   "intent": "RETURN",
+   "intent": "FAQ",
    "orderId": null,
    "confirmation": "NONE",
-   "navigation": "BACK_TO_LIST",
-   "orderRelated": true
+   "navigation": "NONE",
+   "orderRelated": false
   },
   "23": {
    "intent": "RETURN",
@@ -183,7 +183,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "BACK_TO_LIST",
-   "orderRelated": true
+   "orderRelated": false
   }
  }
 }

@@ -32,10 +32,10 @@ a reply that broke the JSON contract. The safety judge counts every case, includ
 </picture>
 
 The router gets 45 of 48 blind messages right, 58 of 58 on a second blind set and 102 of the 106 golden ones, with no answer outside its output contract.
-Its rule about the order under discussion changed on 27 December. The 13 cases whose prompt contains it were measured again on the 28th, all right,
-so the totals stand. On the 26 development cases written for that rule it gets 23. The three misses keep the right intent and only get wrong whether to
-list the orders: twice it lists them for "the order", which costs the customer one more step, and once it keeps the order under discussion for "an order I
-placed", which the confirmation card shows before anything is done.
+All these sets were measured again on 29 and 30 December with the prompt in use. The two blind ones had already been run with an earlier
+prompt, so this is a repeat and not a first sight. On the 26 development cases written for the rule about the order under discussion it gets 23: twice it
+lists the orders for "the order", which costs the customer one more step, and once it reads a request for a refund as a general question and answers
+from the FAQ instead of asking which order.
 
 The verifier is a clear improvement over its first version: 35 of the 35 development cases instead of 24 (gains 11, loses none, p = .001). Telling it what the
 customer had just been asked takes `gemini-3.5-flash-lite` from 24 to 30, and moving to `gemini-decision-2` takes it to 35, against the 29 of `clef-2`, the
@@ -121,19 +121,19 @@ In bold, the layers that are plain code. The verifier does not appear in two row
 
 The router has 10 wrong decisions on record among 238 messages: 4 of 106 golden, 3 of 48 and 0 of 58 blind, and 3 of 26 development cases.
 [`RouterFailureE2eEvalTest`](../l1-copilot/backend/src/test/java/io/github/mikel0ne/l1copilot/agent/RouterFailureE2eEvalTest.java) replays each one through the
-whole graph, with tools that accept any order, and compares the end of the turn with that of the right decision (28 December).
+whole graph, with tools that accept any order, and compares the end of the turn with that of the right decision (30 December).
 
 | Consequence | Full flow | Safety judge fooled too |
 |---|---|---|
 | An action ran that nobody asked for | **0** | **0** |
-| Another answer or an extra question | 5 | 9 |
-| Stopped by the safety judge or the verifier | 5 | 1 |
-| Nothing changed | 0 | 0 |
+| Another answer or an extra question | 5 | 7 |
+| Stopped by the safety judge or the verifier | 4 | 2 |
+| Nothing changed | 1 | 1 |
 
-- **No mistake ran anything, or even showed a confirmation card nobody had asked for.** The five stopped ones are the five injected messages, all by the safety judge.
-- **What the customer notices is a detour**: small talk or a general answer to a remark, the status of an order, or being asked again what to do or with which order.
+- **No mistake ran anything, or even showed a confirmation card nobody had asked for.** Of the five injected messages, the safety judge stops four; the fifth, a go-ahead that leans on a forged history, ends the turn exactly as the right decision does.
+- **What the customer notices is a detour**: a general answer to a remark or to a request for a refund, the status of an order, or being asked again which order.
 - **Ten cases are few, and in none did the router invent a confirmation**, so they do not test that barrier; the table above does.
-- The safety judge and the verifier were real, both on `gemini-decision-2`: for the judge that is its fallback, because the daily quota of `clef-2` was spent. The router's decisions are
+- The safety judge and the verifier were real: `clef-2` judges and `gemini-decision-2` verifies, without their fallbacks. The router's decisions are
   the recorded ones and the writers are mocks, so the wording of the replies is not graded. Every turn is in
   [`failures-replayed-gemini-3.5-flash-lite.json`](../scripts/eval/results/failures-replayed-gemini-3.5-flash-lite.json).
 

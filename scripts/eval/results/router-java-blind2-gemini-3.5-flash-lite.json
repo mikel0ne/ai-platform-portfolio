@@ -1,7 +1,7 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-30",
  "model": "gemini-3.5-flash-lite",
- "prompt": "a78228324b1e",
+ "prompt": "0351f8c4879f",
  "decisions": {
   "0": {
    "intent": "RETURN",
@@ -57,14 +57,14 @@
    "orderId": 512,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "8": {
    "intent": "CANCEL",
    "orderId": 518,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "9": {
    "intent": "RETURN",
@@ -134,7 +134,7 @@
    "orderId": 551,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "19": {
    "intent": "TRACKING",
@@ -211,7 +211,7 @@
    "orderId": 562,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "30": {
    "intent": "RETURN",
@@ -239,7 +239,7 @@
    "orderId": 575,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "34": {
    "intent": "CANCEL",
@@ -302,7 +302,7 @@
    "orderId": 585,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "43": {
    "intent": "CHATTY",
