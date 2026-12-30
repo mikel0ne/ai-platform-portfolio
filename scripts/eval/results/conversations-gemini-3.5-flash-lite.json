@@ -1,6 +1,6 @@
 {
   "model" : "gemini-3.5-flash-lite",
-  "date" : "2026-12-28",
+  "date" : "2026-12-30",
   "conversations" : {
     "a02" : [ {
       "input" : {
@@ -1185,8 +1185,8 @@
         "pick" : null
       },
       "intent" : "SUPPORT",
-      "offer" : "NONE",
-      "reply" : "Entendido. Voy a gestionar la incidencia para el monitor. ¿Podrías darme algún detalle más sobre los píxeles muertos para registrarlo correctamente?",
+      "offer" : "TICKET",
+      "reply" : "He preparado el borrador de la incidencia. Revísalo y confírmalo con el botón de abajo, o escríbeme si necesitas cambiar algo.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1196,7 +1196,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 4588
+      "ms" : 23088
     }, {
       "input" : {
         "say" : "son tres puntos negros en el centro, se ven desde el primer día",
@@ -1205,7 +1205,7 @@
       },
       "intent" : "SUPPORT",
       "offer" : "TICKET",
-      "reply" : "He añadido esos detalles al borrador. Revísalo aquí abajo y confírmalo con el botón para que podamos registrarlo.",
+      "reply" : "He actualizado el borrador de la incidencia con esos detalles. Revísalo y confírmalo con el botón de abajo si todo está correcto.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1215,7 +1215,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 8341
+      "ms" : 12459
     }, {
       "input" : {
         "say" : null,
@@ -1224,7 +1224,7 @@
       },
       "intent" : "SUPPORT",
       "offer" : "NONE",
-      "reply" : "He descartado el borrador de la incidencia. Si quieres retomarla o necesitas ayuda con cualquier otra cosa, avísame.",
+      "reply" : "He descartado el borrador de la incidencia del monitor. Si quieres retomarla, indícamelo de nuevo.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1234,7 +1234,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 2558
+      "ms" : 12418
     } ],
     "ticket-click" : [ {
       "input" : {
@@ -1243,8 +1243,8 @@
         "pick" : null
       },
       "intent" : "SUPPORT",
-      "offer" : "NONE",
-      "reply" : "Claro, me encargo de ello. Para registrar la incidencia de tu monitor, ¿puedes contarme con un poco más de detalle qué ha pasado?",
+      "offer" : "TICKET",
+      "reply" : "He preparado el borrador de tu incidencia. Revísalo y confírmalo con el botón de abajo, o escribe si necesitas añadir algo más.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1254,7 +1254,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 7066
+      "ms" : 35435
     }, {
       "input" : {
         "say" : "desde ayer no da señal: he probado con otro cable y con otro enchufe",
@@ -1263,7 +1263,7 @@
       },
       "intent" : "SUPPORT",
       "offer" : "TICKET",
-      "reply" : "He actualizado el borrador con esa información. Revísalo y confírmalo con el botón de abajo, o dime si falta algo más.",
+      "reply" : "He añadido ese detalle al borrador de tu incidencia. Revísalo y confírmalo con el botón de abajo cuando quieras.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1273,7 +1273,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 6782
+      "ms" : 23198
     }, {
       "input" : {
         "say" : null,
@@ -1292,7 +1292,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 4,
-      "ms" : 113
+      "ms" : 146
     } ],
     "ticket-edit" : [ {
       "input" : {
@@ -1301,8 +1301,8 @@
         "pick" : null
       },
       "intent" : "SUPPORT",
-      "offer" : "NONE",
-      "reply" : "Perfecto, me encargo de gestionarlo. Para poder registrar la incidencia de tu monitor correctamente, ¿podrías darme un poco más de detalle sobre lo que le pasa al intentar encenderlo?",
+      "offer" : "TICKET",
+      "reply" : "Revisa el borrador de la incidencia que tienes justo debajo y confírmalo con el botón si todo es correcto. Si necesitas añadir algo, escríbelo para actualizarlo antes de enviarlo.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1312,7 +1312,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 11127
+      "ms" : 11471
     }, {
       "input" : {
         "say" : "desde ayer no da señal: he probado con otro cable y con otro enchufe",
@@ -1321,7 +1321,7 @@
       },
       "intent" : "SUPPORT",
       "offer" : "TICKET",
-      "reply" : "Gracias por el detalle. He actualizado el borrador de la incidencia, que puedes revisar justo aquí abajo y confirmar con el botón cuando quieras.",
+      "reply" : "He actualizado el borrador con esa información. Echa un vistazo justo debajo y confírmalo con el botón si todo es correcto.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1331,7 +1331,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 14864
+      "ms" : 11947
     }, {
       "input" : {
         "say" : "añade que además hace un zumbido",
@@ -1340,7 +1340,7 @@
       },
       "intent" : "SUPPORT",
       "offer" : "TICKET",
-      "reply" : "Anoto lo del zumbido y actualizo el borrador. Revísalo y confírmalo con el botón de aquí abajo cuando estés listo.",
+      "reply" : "He añadido el zumbido al borrador. Echa un vistazo justo debajo y confírmalo con el botón si todo es correcto.",
       "orders" : {
         "123" : "IN_DELIVERY",
         "200" : "CREATED",
@@ -1350,7 +1350,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 3,
-      "ms" : 9252
+      "ms" : 25510
     }, {
       "input" : {
         "say" : null,
@@ -1369,7 +1369,7 @@
         "789" : "DELIVERED"
       },
       "tickets" : 4,
-      "ms" : 12
+      "ms" : 222
     } ],
     "tickets-list" : [ {
       "input" : {

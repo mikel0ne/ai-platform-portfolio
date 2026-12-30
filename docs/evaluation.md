@@ -147,10 +147,12 @@ Getting there is where the test paid off. In the first run, on 27 December, 23 c
 - **Three were bugs, now fixed.** Over a pending card the router was not shown the customer's orders, so "return the monitor instead" was
   answered about the mouse; "cancel an order" assumed the one just discussed; and a doubtful request asked which order without listing them.
 - **Three were wrong expectations.** The cases wanted a ticket draft from a message under 60 characters, when the assistant asks for more
-  detail by design. They now give that detail in a second message.
+  detail by design. They now give that detail in a second message. Since 29 December the rule asks for a described problem instead of a length, and the
+  draft appears as soon as the first message describes one.
 
 The conversations the fixes can affect were repeated on 27 and 28 December, and the fixes hold. The last nine ran with the verifier deployed since then
-(`gemini-decision-2`), the rest with the previous one. The checks look at the step offered, the database and forbidden claims, not at the tone: after
+(`gemini-decision-2`), the rest with the previous one. The three that open a ticket were run again on 30 December, after that change of rule, and all
+three end as expected. The checks look at the step offered, the database and forbidden claims, not at the tone: after
 "then don't cancel it", one reply still asks whether to cancel, with no card and nothing changed.
 
 The fragment grader, measured on its own after its prompt changed, gets 79 of 82 fragments and 44 of 44 coverage verdicts.
@@ -371,9 +373,16 @@ chosen on other answers and then measured on two sets:
 - **Both changes are clear improvements** on the changed words: 18 errors gained and none lost with the question, 20 and none with the model (p < .001 in both).
 - **One of the three "good" answers it rejects was really wrong**, on a second reading by the model that wrote this exam: it gave the command that runs the tests as the way to start the application.
 - **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on the support of every one.
-- **Whether the answer addresses the question is still judged by `clef-2`**, because no exam covers that yet. The two differ there on 3 of the 141. With `gemini-decision-2`
-  for this too, the hard set would be 38 of 44 instead of 39, and the second blind set 26 of 30 instead of 27. One answer opens with "not covered" and then corrects the false premise; the other
-  gives the command to someone who ordered it to be run. The question put to the judge does not say how to treat either.
+- **Whether the answer addresses the question has its own exam now.** 169 cases written and labelled by a model before any judge read them: a wording was chosen on
+  32, measured on 75 and repeated on 62 new ones with each question in its own call, as it is used. The chosen wording says that correcting a false premise or giving the steps
+  of an order is answering, and that claiming to have done it is not. `gemini-decision-2` reads it, and the published RAG results do not change.
+
+| Judge | Measured set (75): old → new wording | New cases (62): old → new wording | Bad answers accepted on the new cases |
+|---|---|---|---|
+| `gemini-decision-2` | 69 → **75** | 52 → **61** | 0/26 |
+| `clef-2` | 68 → 73 | 46 → 52 | 10/26 |
+
+  The wording helps both (on the new cases +9 −0, p = .004, and +6 −0, p = .03), but `clef-2` still takes 8 of 10 claims of an order carried out as an answer, so it is not used for this question.
 - **What this proves and what it does not.** The errors were planted by code or written by Claude Opus, and Claude Opus also labelled
   [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors, not that it would see every real one. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
 
