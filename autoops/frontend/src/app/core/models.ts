@@ -21,7 +21,10 @@ export interface SearchRequest {
 export interface SearchResponse {
   answer: string;
   citations: DocCitation[];
-  confidence: Confidence;
+  // Null when the models did not answer: the text says so and there are no citations.
+  confidence: Confidence | null;
+  // With it, the n-th citation is the footnote n of the answer.
+  cited: boolean;
 }
 
 export interface SearchMessage {
@@ -29,6 +32,7 @@ export interface SearchMessage {
   text: string;
   at: Date;
   citations?: DocCitation[];
-  confidence?: Confidence;
+  confidence?: Confidence | null;
+  cited?: boolean;
   error?: boolean;
 }

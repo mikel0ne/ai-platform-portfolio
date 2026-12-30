@@ -5,10 +5,8 @@ import io.github.mikel0ne.autoops.rag.DocChunk;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 /** Horizon small, the cross-encoder the cluster serves (infra/components/reranker). */
 public class HorizonReranker implements Reranker {
@@ -24,7 +22,7 @@ public class HorizonReranker implements Reranker {
     }
 
     @Override
-    public List<DocChunk> rank(String question, List<DocChunk> chunks) {
+    public List<Double> score(String question, List<DocChunk> chunks) {
         Answer answer = client.post().uri("/rerank").contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("query", question, "documents", chunks.stream().map(HorizonReranker::passage).toList()))
                 .retrieve().body(Answer.class);
@@ -32,7 +30,7 @@ public class HorizonReranker implements Reranker {
         if (scores == null || scores.size() != chunks.size()) {
             throw new IllegalStateException("the reranker did not score every chunk");
         }
-        return IntStream.range(0, chunks.size()).boxed().sorted(Comparator.comparing(scores::get, Comparator.reverseOrder())).map(chunks::get).toList();
+        return scores;
     }
 
     /** With the title and the section it ranks better than with the text alone. */

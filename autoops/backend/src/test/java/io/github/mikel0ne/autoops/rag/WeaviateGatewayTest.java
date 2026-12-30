@@ -2,6 +2,7 @@ package io.github.mikel0ne.autoops.rag;
 
 import dev.langchain4j.exception.InternalServerException;
 import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTestTracing;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.weaviate.client.v1.graphql.query.fields.Field;
@@ -11,6 +12,7 @@ import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.output.Response;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -24,6 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -69,14 +72,27 @@ class WeaviateGatewayTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static WeaviateGateway gateway() {
+    private static EmbeddingModel embedder() {
         EmbeddingModel embedder = mock(EmbeddingModel.class);
         when(embedder.embedAll(anyList())).thenAnswer(inv -> Response.from(((List<TextSegment>) inv.getArgument(0))
                 .stream().map(x -> Embedding.from(new float[]{1f})).toList()));
+        return embedder;
+    }
+
+    private static LlmProperties llm(String embeddingModel) {
+        return new LlmProperties("gemini", "key", "chat", embeddingModel, null, null, null, null);
+    }
+
+    private static WeaviateGateway gateway() {
+        return gateway(embedder());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static WeaviateGateway gateway(EmbeddingModel embedder) {
         ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(embedder);
         return spy(new WeaviateGateway(null, provider, provider, new WeaviateProperties(null, null, null, null),
-                null, null));
+                null, null, llm("gemini-embedding-2")));
     }
 
     @Test
@@ -118,12 +134,16 @@ class WeaviateGatewayTest {
         verify(gateway, never()).existingDocIds(any(), any());
     }
 
-    @SuppressWarnings("unchecked")
     private static WeaviateGateway searchGateway(EmbeddingModel queryEmbedder) {
+        return searchGateway(queryEmbedder, "another-model");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static WeaviateGateway searchGateway(EmbeddingModel queryEmbedder, String embeddingModel) {
         ObjectProvider<EmbeddingModel> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(queryEmbedder);
         return new WeaviateGateway(null, provider, provider, new WeaviateProperties(null, null, null, null),
-                new CragProperties(null, null, null, null, null, null), LangfuseTestTracing.noop());
+                new CragProperties(null, null, null, null, null), LangfuseTestTracing.noop(), llm(embeddingModel));
     }
 
     @Test
@@ -161,6 +181,36 @@ class WeaviateGatewayTest {
 
         assertThat(hybrid.getVector()).containsExactly(1f);
         assertThat(hybrid.getAlpha()).isEqualTo(0.5f);
+    }
+
+    @Test
+    void only_the_embedded_question_carries_the_task_and_the_keyword_search_keeps_the_words_of_the_user() {
+        EmbeddingModel embedder = mock(EmbeddingModel.class);
+        when(embedder.embed("task: search result | query: probes")).thenReturn(Response.from(Embedding.from(new float[]{1f})));
+
+        var hybrid = searchGateway(embedder, "gemini-embedding-2").hybridArgument("probes");
+
+        assertThat(hybrid.getQuery()).isEqualTo("probes");
+        assertThat(hybrid.getVector()).containsExactly(1f);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void only_the_embedded_text_of_a_chunk_carries_the_title_and_every_ingestion_embeds_it_again() {
+        EmbeddingModel embedder = embedder();
+        var gateway = gateway(embedder);
+        doNothing().when(gateway).insert(anyList(), anyList());
+        doNothing().when(gateway).deleteChunksFrom(anyString(), anyInt());
+        doReturn(List.of("a")).when(gateway).existingDocIds("local", null);
+        Chunk chunk = chunk("a", 0);
+
+        gateway.ingest(List.of(chunk), "local", null);
+        gateway.ingest(List.of(chunk), "local", null);
+
+        ArgumentCaptor<List<TextSegment>> embedded = ArgumentCaptor.forClass(List.class);
+        verify(embedder, times(2)).embedAll(embedded.capture());
+        assertThat(embedded.getValue()).extracting(TextSegment::text).containsExactly("title: T > S | text: t");
+        verify(gateway, times(2)).insert(eq(List.of(chunk)), anyList());
     }
 
     @Test

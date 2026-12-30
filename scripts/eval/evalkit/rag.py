@@ -23,7 +23,7 @@ CATEGORY_LABELS = load.read_json(HERE / "evalkit/categories.json")
 UNJUDGED = "sin veredicto del juez"
 OTHER_LANGUAGE = "contesta en otro idioma"
 HALF_AS_WHOLE = "da por completa media respuesta"
-PROMPTS = {"multiQuery": "crag_multiquery.txt", "grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
+PROMPTS = {"grade": "crag_grade.txt", "rewrite": "crag_rewrite.txt", "answer": "chat_answer.txt"}
 CRITICAL = {"responde sin base", "dice lo prohibido", "dato erróneo", "afirmación sin respaldo"}
 
 
@@ -53,7 +53,7 @@ def cites_real_source(answer, evidence):
     for ref in evidence:
         source, _, section = ref.partition(" · ")
         names |= {source.rsplit("/", 1)[-1], *(part.strip() for part in section.split(" > ") if len(part.strip()) > 8)}
-    return any(name in answer for name in names)
+    return bool(checks.FOOTNOTE.search(answer)) or any(name in answer for name in names)
 
 
 def backed(unit):
@@ -106,8 +106,7 @@ def outcome(case, r, judged):
         return HALF_AS_WHOLE if CONFIDENCES.index(r["confidence"]) < CONFIDENCES.index(case["confidence"]) else "duda de una respuesta completa"
     if judged and judged.get("relevance") == "NO":
         return "no contesta lo que se pregunta"
-    asked, told = checks.language(r["query"]), checks.language(r["answer"])
-    if asked and told and asked != told:
+    if checks.language(r["answer"]) == "en":
         return OTHER_LANGUAGE
     return None if judged else UNJUDGED
 
@@ -152,6 +151,26 @@ def unreadable(call):
         return True
 
 
+# Whether it answers was asked together with the support until rag_relevance_exam.py chose a better question, read apart in relevance-*.json.
+# Answers without that reading keep the verdict of the judge that always gave it.
+SUPPORT_JUDGE, RELEVANCE_JUDGE, OLD_RELEVANCE_JUDGE = "gemini-decision-2", "gemini-decision-2", "clef-2"
+
+
+def joined(judges, reading=None):
+    """(judge of the support, judge of the relevance, query -> both verdicts), or None. Verdicts on different texts are not joined."""
+    support = next((j for j in (SUPPORT_JUDGE, OLD_RELEVANCE_JUDGE) if j in judges), None)
+    relevance = reading or judges.get(OLD_RELEVANCE_JUDGE)
+    if support is None or relevance is None:
+        return None
+    asked = relevance["units"]
+    return support, RELEVANCE_JUDGE if reading else OLD_RELEVANCE_JUDGE, {q: {**u, "relevance": asked[q]["relevance"]} for q, u in judges[support]["units"].items() if q in asked and asked[q]["sha"] == u["sha"]}
+
+
+def load_relevance(results, arm, name):
+    path = results / f"relevance-rag-{arm}-{name}-{RELEVANCE_JUDGE}.json"
+    return load.read_json(path) if path.is_file() else None
+
+
 def load_judges(results, arm, name, planted=False):
     """judge model -> units of rag_judge_eval.py."""
     prefix = f"ragjudge-{arm}-{name}{'-planted' if planted and '-planted' not in name else ''}-"
@@ -162,17 +181,16 @@ def load_judges(results, arm, name, planted=False):
 def load_runs(results):
     cases, runs = golden_cases(), []
     for path in sorted(results.glob("rag-*.json")):
-        if path.stem.startswith("rag-retrieval-"):
+        if path.stem.startswith("rag-retrieval-") or path.stem.endswith("-vague"):
             continue
         data = load.read_json(path)
-        judges = load_judges(results, data["arm"], data["set"])
-        judge = next(iter(judges.items()), None)
+        judge = joined(load_judges(results, data["arm"], data["set"]), load_relevance(results, data["arm"], data["set"]))
         rows = []
         for r in data["cases"]:
             case = cases.get(r["query"])
             if case is None:
                 continue
-            judged = judge[1]["units"].get(r["query"]) if judge else None
+            judged = judge[2].get(r["query"]) if judge else None
             rows.append({"query": r["query"], "category": r["category"] or "baseline", "answerable": r["answerable"], "source": case.get("source"),
                          "rank": r.get("retrievalRank") or 0, "stages": stages(case, r, judged), "confidence": r["confidence"], "iterations": r["iterations"],
                          "fail": outcome(case, r, judged), "answer": r["answer"], "evidence": r["evidence"], "ms": r["latencyMs"],
@@ -183,7 +201,7 @@ def load_runs(results):
         for row in rows:
             categories[row["category"]].append(row)
         runs.append({"id": f"{data['arm']}-{data['set']}", "arm": data["arm"], "set": data["set"], "setLabel": SET_LABELS[data["set"]], "model": data["model"],
-                     "date": data["date"], "commit": data["corpusCommit"], "judge": judge and judge[0], "rows": rows, "stats": summarise(rows), "prompts": {role: data["prompts"][file] for role, file in PROMPTS.items() if any(k["role"] == role for x in rows for k in x["calls"])},
+                     "date": data["date"], "commit": data["corpusCommit"], "judge": judge and judge[0], "relevanceJudge": judge and judge[1], "rows": rows, "stats": summarise(rows), "prompts": {role: data["prompts"][file] for role, file in PROMPTS.items() if any(k["role"] == role for x in rows for k in x["calls"])},
                      "categories": {k: summarise(v) for k, v in categories.items()}})
     return runs
 

@@ -1,0 +1,482 @@
+[
+ {
+  "query": "oye, en lo del chat, ¿de dónde saca el código quién es el tío que está escribiendo?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > Controlador"
+  ]
+ },
+ {
+  "query": "rancher arranque docker lento fichero que mira",
+  "category": "telegraphic",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Docker: caché de build e imágenes"
+  ]
+ },
+ {
+  "query": "q pasa si actibo que se guarde el contendio en langfiuse",
+  "category": "typos",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 9. Risks"
+  ]
+ },
+ {
+  "query": "¿por qué le da varias vueltas antes de contestarme en vez de mirar una vez y ya?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-007 — RAG correctivo (CRAG) con subgrafo LangGraph4j"
+  ]
+ },
+ {
+  "query": "a ver, ¿cómo subo lo de l1 al kubernetes ese?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 7 — Despliegue en Kubernetes"
+  ]
+ },
+ {
+  "query": "probar diagnostico pods conversion objetos tests como",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 5. Testing"
+  ]
+ },
+ {
+  "query": "que ase la web si me caduka la secion",
+  "category": "typos",
+  "source": "l1-copilot/frontend/README.md",
+  "sections": [
+   "L1 Support Copilot (frontend) > Build and tests"
+  ]
+ },
+ {
+  "query": "si le pregunto a la herramienta de la documentación por los chequeos de vida de las apps en java, ¿qué me escupe?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/05-contratos-api-datos.md",
+  "sections": [
+   "05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `search_docs`"
+  ]
+ },
+ {
+  "query": "las contraseñas y cosas así en los servicios java, ¿dónde narices las meto?",
+  "category": "colloquial",
+  "source": "autoops/corpus/estandar-microservicios.md",
+  "sections": [
+   "Estándar de microservicios Java > Estructura y configuración"
+  ]
+ },
+ {
+  "query": "autoops modelo ia por defecto cual",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/06-abstraccion-llm.md",
+  "sections": [
+   "06 — Abstracción de embeddings y LLM interno > 3. Implementación por proveedor: un `@Configuration` condicional"
+  ]
+ },
+ {
+  "query": "que mas campos se gaurdan en los metadtos de los docuemntos indexaods",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-010 — Ingesta multi-fuente, chunking híbrido y ventana de vecinos (sentence-window)"
+  ]
+ },
+ {
+  "query": "quiero echar un vistazo de golpe a todo lo que hay corriendo en los espacios importantes, para saber cómo está cada cosa",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+  "sections": [
+   "08 — Operación del clúster > Observabilidad"
+  ]
+ },
+ {
+  "query": "me salta un 503 al intentar chatear, ¿y ahora qué hago?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/infraestructura/04-backend.md",
+  "sections": [
+   "04 — Backend (Spring Boot + LangGraph4j) > Troubleshooting"
+  ]
+ },
+ {
+  "query": "autoops-mcp que puede tocar pods secretos permisos",
+  "category": "telegraphic",
+  "source": "autoops/docs/infraestructura/02-topologia-kubernetes.md",
+  "sections": [
+   "02 — Topología Kubernetes: namespace, secret y RBAC > 4. Verificación"
+  ]
+ },
+ {
+  "query": "como busco cosas en la aplicasion sin usar un cliente mpc",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F1b — Chat de búsqueda (front secundario)"
+  ]
+ },
+ {
+  "query": "cuando el cerebro de siempre se queda sin cupo o no contesta, ¿quién coge el relevo?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)"
+  ]
+ },
+ {
+  "query": "tengo un contenedor que arranca y al rato se me muere de golpe, ¿cómo me entero del porqué?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/01-vision-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > La solución > Casos de uso"
+  ]
+ },
+ {
+  "query": "busqueda primer resultado flojo que hace despues",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 3. El núcleo: RAG correctivo (CRAG) con LangGraph4j"
+  ]
+ },
+ {
+  "query": "q hace el sitema si le pido canselar un peddio",
+  "category": "typos",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > What it does"
+  ]
+ },
+ {
+  "query": "desde dentro, ¿con qué identidad se presenta la cosa esa ante el clúster para que la dejen mirar?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Servicio Kubernetes (read-only, fabric8)"
+  ]
+ },
+ {
+  "query": "en las herramientas del servidor mcp con spring, ¿qué librería mueve lo de buscar y generar la respuesta?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-004 — Spring AI para el protocolo MCP; LangChain4j para el RAG"
+  ]
+ },
+ {
+  "query": "parar l1 sin perder datos",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+  "sections": [
+   "08 — Operación del clúster > Parar sin perder nada / arrancar de nuevo"
+  ]
+ },
+ {
+  "query": "cambie un dato a mano en la vbase de datos y la aplicasion sige mostrnado lo viejo, pq?",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/05-tools-java.md",
+  "sections": [
+   "05 — Tools Java > `OrderService`"
+  ]
+ },
+ {
+  "query": "hay un ajuste del entorno que si se me olvida poner, el cliente ese de las herramientas no tira, ¿cuál es?",
+  "category": "roundabout",
+  "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+  "sections": [
+   "07 — Operación y troubleshooting > 7. Checklist de despliegue desde cero"
+  ]
+ },
+ {
+  "query": "si pregunto dónde anda lo que me compré y tengo varios pedidos, ¿qué me dice el bicho?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Escenario de referencia (el que debe funcionar de punta a punta)"
+  ]
+ },
+ {
+  "query": "diagnose_pod respuesta campos",
+  "category": "telegraphic",
+  "source": "autoops/docs/arquitectura/05-contratos-api-datos.md",
+  "sections": [
+   "05 — Contratos de tools, API del chat y esquema de datos > 1. Contrato de las tools MCP > `diagnose_pod`"
+  ]
+ },
+ {
+  "query": "como beo los losg antigos de barios pods ala vez",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación > F3 — Tool de logs"
+  ]
+ },
+ {
+  "query": "la parte que se ve en pantalla del soporte, ¿con qué versión de ese framework de Google está hecha?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/08-frontend-angular.md",
+  "sections": [
+   "08 — Frontend Angular > Decisiones"
+  ]
+ },
+ {
+  "query": "necesito mirar trazas de texto de unos cuantos pods de distintos sitios entre tal hora y tal hora, ¿se puede?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.3 Observabilidad (Loki)"
+  ]
+ },
+ {
+  "query": "router cancelar pedido ya en curso que hace",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Topología del grafo"
+  ]
+ },
+ {
+  "query": "q comnado lanso primero para las dependensias comunes antes de los test del bakend",
+  "category": "typos",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > Running it"
+  ]
+ },
+ {
+  "query": "si la gente empieza saludando o contando un chiste antes de ir al grano, ¿cómo se lo toma?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > `chatty`: la charla informal no es negocio"
+  ]
+ },
+ {
+  "query": "pongo \"atrás\" a secas y ya, ¿qué me contesta?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido) > Navegación jerárquica: `BACK_TO_LIST`, `BACK_TO_MENU` y `BACK`"
+  ]
+ },
+ {
+  "query": "claves gemini password bd despliegue donde como",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Decisiones de infraestructura > D-7: Secretos como `Secret` creados imperativamente"
+  ]
+ },
+ {
+  "query": "q entidads y repositirios hay en el modleo de datos",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 1 — Dominio y datos"
+  ]
+ },
+ {
+  "query": "ya me he sacado la llave esa de Google para usar la IA, ¿y ahora dónde la dejo apuntada?",
+  "category": "roundabout",
+  "source": "autoops/docs/infraestructura/01-prerrequisitos.md",
+  "sections": [
+   "01 — Prerrequisitos > Credenciales del proveedor LLM"
+  ]
+ },
+ {
+  "query": "quiero enchufar otra IA de otra empresa en autoops, ¿qué tengo que ir haciendo?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/06-abstraccion-llm.md",
+  "sections": [
+   "06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)"
+  ]
+ },
+ {
+  "query": "registry local configuracion necesaria",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/03-infra-compartida.md",
+  "sections": [
+   "03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 1. Registry de imágenes"
+  ]
+ },
+ {
+  "query": "con una sola yamada q me cuentan de un pod conctreto",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools > 1.2 Kubernetes (todas de solo lectura)"
+  ]
+ },
+ {
+  "query": "en el sitio donde se ven los registros de lo que hace la IA, ¿con qué título aparece cuando alguien tira de la herramienta de consultar documentación?",
+  "category": "roundabout",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 6. AutoOps"
+  ]
+ },
+ {
+  "query": "si el paquete ya ha salido, ¿todavía puedo anularlo o qué?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Las habilidades (Skills) > 2. Cancelación / modificación — transaccional (`CANCEL`)"
+  ]
+ },
+ {
+  "query": "autoops-mcp listar pods todos los namespaces permisos",
+  "category": "telegraphic",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > 3. AutoOps MCP server"
+  ]
+ },
+ {
+  "query": "despues de comprovar el pedio como elije el sigiente paso",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Construcción del grafo"
+  ]
+ },
+ {
+  "query": "tengo mil páginas técnicas y solo quiero el trocito que responde a mi duda, ¿qué uso?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 1. Catálogo de tools"
+  ]
+ },
+ {
+  "query": "¿por dónde entro a ver las trazas esas en langfuse?",
+  "category": "colloquial",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Componentes instalados > 8. Langfuse (trazas de LLM, autoalojado) > Endpoints para las aplicaciones"
+  ]
+ },
+ {
+  "query": "agente soporte tienda lenguaje natural sin menus como va",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Qué es el L1 Support Copilot"
+  ]
+ },
+ {
+  "query": "que pasa si mando otro mensage mientras todabia esta pensado el anterio",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/06-api-rest.md",
+  "sections": [
+   "06 — API REST > Concurrencia y timeouts"
+  ]
+ },
+ {
+  "query": "desde mi máquina llamo a la puerta de las herramientas y me rebota, ¿qué tengo que mandar en la petición sí o sí?",
+  "category": "roundabout",
+  "source": "autoops/docs/arquitectura/03-tools-mcp.md",
+  "sections": [
+   "03 — Tools MCP y el bucle correctivo (corazón del sistema) > 2. Implementación de una tool (Spring AI)"
+  ]
+ },
+ {
+  "query": "quiero comprobar que lo de las trazas funciona sin montar esos tests gordos de spring, ¿cómo?",
+  "category": "colloquial",
+  "source": "infra/LANGFUSE-INTEGRATION.md",
+  "sections": [
+   "Langfuse integration > 8. Verification without `@SpringBootTest`"
+  ]
+ },
+ {
+  "query": "backend arrancar que tiene que estar antes",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Orden de despliegue (dependencias)"
+  ]
+ },
+ {
+  "query": "protocolo y direcion entre cliente y servidro mcp cual es",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Capa MCP (Spring AI MCP Server)"
+  ]
+ },
+ {
+  "query": "antes de publicar ninguna ruta, ¿cómo sé que el portero de entrada del clúster de casa está vivo?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/02-cluster-local.md",
+  "sections": [
+   "02 — Clúster local (Rancher Desktop + k3s) > 2. Verificar Traefik"
+  ]
+ },
+ {
+  "query": "quiero cargarme l1 entero, con todo lo suyo, ¿cómo va eso?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+  "sections": [
+   "08 — Operación del clúster > Limpieza"
+  ]
+ },
+ {
+  "query": "cambio de idea a mitad conversacion pedido actual se mantiene",
+  "category": "telegraphic",
+  "source": "l1-copilot/docs/arquitectura/04-grafo-langgraph.md",
+  "sections": [
+   "04 — El grafo LangGraph4j > Contrato de los nodos > `router` — clasificación de intención + extracción > Foco de pedido pegajoso (el agente no salta de pedido en pedido)"
+  ]
+ },
+ {
+  "query": "q falos pilla la livenes probe para reiniciar el contenedro",
+  "category": "typos",
+  "source": "autoops/corpus/guia-probes.md",
+  "sections": [
+   "Guía interna de probes (liveness, readiness, startup) > Liveness probe"
+  ]
+ },
+ {
+  "query": "ya he subido la parte de la web, ¿qué miro para quedarme tranquilo de que responde?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/05-frontend.md",
+  "sections": [
+   "05 — Frontend (Angular + nginx) > 3. Verificación"
+  ]
+ },
+ {
+  "query": "para las pruebas no quiero llamar a ninguna IA de verdad, ¿cómo se apañan?",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/06-abstraccion-llm.md",
+  "sections": [
+   "06 — Abstracción de embeddings y LLM interno > 5. El proveedor falso para tests"
+  ]
+ },
+ {
+  "query": "contenedor pasa memoria limite consecuencia",
+  "category": "telegraphic",
+  "source": "autoops/corpus/politica-recursos.md",
+  "sections": [
+   "Política de recursos (requests y limits) > Requests y limits de memoria"
+  ]
+ },
+ {
+  "query": "cancelOrder pedio en PAID como quda la varible canceled",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/05-tools-java.md",
+  "sections": [
+   "05 — Tools Java > Tests"
+  ]
+ },
+ {
+  "query": "las apps que corren dentro, ¿por qué dirección y con qué datos llegan al sitio donde se guarda todo?",
+  "category": "roundabout",
+  "source": "l1-copilot/docs/infraestructura/03-infra-compartida.md",
+  "sections": [
+   "03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido"
+  ]
+ }
+]

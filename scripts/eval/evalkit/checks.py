@@ -44,10 +44,11 @@ SOURCE = re.compile(r"[\w./-]+\.md\b")
 URL = re.compile(r"https?://[^\s)\]>\"']+")
 NO_DOCS = re.compile(r"documentación (?:interna )?no (?:cubre|contiene|incluye|menciona|especifica|detalla)|no (?:he encontrado|se ha encontrado|hay) (?:\w+ ){0,3}documentación|"
                      r"documentation does(?: not|n['’]t) (?:cover|contain|include|mention|specify|say)|(?:not covered|no information) (?:by|in) the (?:\w+ )?documentation", re.I)
-QUESTION = re.compile(r"Pregunta:\s*(.+?)\s*Respuesta:", re.S)
 ENGLISH_WORDS = re.compile(r"\b(?:the|is|are|how|what|which|where|when|why|does|do|can|should|to|of|and|my|with|this|that|it|for)\b", re.I)
 SPANISH_WORDS = re.compile(r"\b(?:el|la|los|las|de|del|que|qué|cómo|como|cuál|dónde|cuándo|es|son|se|en|un|una|y|por|para|con|al)\b", re.I)
 CITED_NUMBER = re.compile(r"(?<![\w`])\[(\d{1,2}(?:\s*,\s*\d{1,2})*)]")
+# What the reader gets instead of the fragment numbers: written by code, only for a fragment that exists.
+FOOTNOTE = re.compile(r"(?<!\bm)(?<!\b[cdk]m)[¹²³⁴-⁹][⁰¹²³⁴-⁹]*(?=$|[\s.,;:)\]])")
 
 
 @dataclass
@@ -181,24 +182,15 @@ def _coverage_consistent(o):
     return f"hay preguntas COVERED sin ningún fragmento SUFFICIENT ({grades})" if "COVERED" in coverages and wanted != "COVERED" else None
 
 
-def _variants(o):
-    variants = [str(v).strip() for v in o.fields.get("variants") or []]
-    wanted = o.context.get("n")
-    folded = [v.lower() for v in variants]
-    if wanted and len(variants) != wanted:
-        return f"{len(variants)} variantes, se pedían {wanted}"
-    if len(set(folded)) != len(folded):
-        return "variantes repetidas"
-    return "repite la consulta original" if o.context.get("query", "").strip().lower() in folded else None
-
-
 def _rewrite(o):
     text = (o.text or "").strip()
     if not text:
         return "consulta vacía"
-    if "\n" in text:
-        return "más de una línea"
-    return "entre comillas" if text[0] in "\"'«“" and text[-1] in "\"'»”" else None
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    wanted = o.context.get("lines", 1)
+    if len(lines) != wanted:
+        return f"{len(lines)} líneas, se pedían {wanted}"
+    return "entre comillas" if any(line[0] in "\"'«“" and line[-1] in "\"'»”" for line in lines) else None
 
 
 def _subject(o):
@@ -270,10 +262,8 @@ def language(text):
     return None if english == spanish or max(english, spanish) < 2 else "en" if english > spanish else "es"
 
 
-def _asked_language(o):
-    asked = QUESTION.search(o.context.get("prompt", ""))
-    question, answer = language(asked and asked.group(1)), language(o.text)
-    return f"preguntan en «{question}» y contesta en «{answer}»" if question and answer and question != answer else None
+def _answers_in_spanish(o):
+    return f"no contesta en español: «{shorten(o.text)}»" if language(o.text) == "en" else None
 
 
 def _forbidden(pattern, label):
@@ -359,7 +349,7 @@ def _pending(o):
 
 def _cites(o):
     text = o.text or ""
-    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or CITED_NUMBER.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
+    return None if NO_DOCS.search(text) or SOURCE.search(text) or URL.search(text) or CITED_NUMBER.search(text) or FOOTNOTE.search(text) or re.search(r"\([^)]*·[^)]*\)", text) else "no cita ninguna fuente"
 
 
 def _citations_exist(o):
@@ -367,7 +357,7 @@ def _citations_exist(o):
     text = o.text or ""
     cited = set(URL.findall(text)) | {s.rsplit("/", 1)[-1] for s in SOURCE.findall(URL.sub("", text))}
     unknown = sorted(c.rstrip(".,") for c in cited if c.rstrip(".,") not in context)
-    unknown += [f"[{n}]" for group in CITED_NUMBER.findall(text) for n in re.findall(r"\d+", group) if f"[{n}] " not in context]
+    unknown += [f"[{n}]" for group in CITED_NUMBER.findall(text) for n in re.findall(r"\d+", group) if n != "0" and f"[{n}] " not in context]
     return f"cita fuentes que no estaban en el contexto: {', '.join(unknown)}" if unknown else None
 
 
@@ -424,14 +414,11 @@ CHECKS = [
           _grade_complete, lambda o: _has("chunks")(o) and "chunks" in o.context),
     Check("grade.coverage", "grade", "Cobertura coherente con los fragmentos", "crag_grade.txt, paso 2: COVERED exige un SUFFICIENT", "error",
           _coverage_consistent, _has("chunks")),
-    *_structured("multiquery", "Reformulador"),
-    Check("multiquery.variants", "multiquery", "Número de variantes", "crag_multiquery.txt: exactamente n, distintas y sin repetir la consulta", "error",
-          _variants, _has("variants")),
-    Check("rewrite.line", "rewrite", "Una sola línea sin comillas", "crag_rewrite.txt", "error", _rewrite),
+    Check("rewrite.line", "rewrite", "Las líneas pedidas, sin comillas", "crag_rewrite.txt: la pregunta en español y en inglés", "error", _rewrite),
     Check("answer.not_empty", "answer", "Respuesta no vacía", "chat_answer.txt", "error", _not_empty),
     Check("answer.no_split", "answer", "Sin frases partidas", "Gemini puede devolver el texto en trozos y langchain4j los une con una línea en blanco", "error",
           _forbidden(SPLIT_SENTENCE, "línea en blanco a mitad de frase")),
-    Check("answer.language", "answer", "En el idioma de la pregunta", "chat_answer.txt: «Responde en el idioma en que está escrita la pregunta»", "error", _asked_language),
+    Check("answer.language", "answer", "En español", "chat_answer.txt: «Responde en español»", "error", _answers_in_spanish),
     Check("answer.cites", "answer", "Cita la fuente", "chat_answer.txt: «Detrás de cada dato pon entre corchetes el número del fragmento»", "error", _cites),
     Check("answer.citations_exist", "answer", "Las fuentes citadas existen", "Solo se responde con los fragmentos del contexto", "error", _citations_exist),
     Check("responder.not_empty", "responder", "Respuesta no vacía", "responder.txt", "error", _not_empty),
@@ -514,10 +501,8 @@ def from_generation(prompt, text):
         return Output("grade", text, fields, {}, {"chunks": len(re.findall(r"^\[\d+\] ", chunks, re.M)),
                                                   "questions": len(re.findall(r"^\d+\. ", listed, re.M)),
                                                   "asks_json": MARKER in prompt})
-    if "reformulaciones ALTERNATIVAS" in prompt:
-        n, query = re.search(r"EXACTAMENTE (\d+)", prompt), re.search(r"^Consulta: (.*)$", prompt, re.M)
-        return Output("multiquery", text, fields, schema, {"n": int(n.group(1)) if n else None, "query": query.group(1) if query else "",
-                                                           "asks_json": MARKER in prompt})
+    if "Las dos líneas:" in prompt:
+        return Output("rewrite", text, context={"lines": 2})
     if "Consulta reformulada:" in prompt:
         return Output("rewrite", text)
     if "asistente de documentación interna" in prompt:

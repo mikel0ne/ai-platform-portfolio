@@ -1,0 +1,367 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿Qué tipo de arquitectura utiliza AutoOps para su motor de búsqueda semántica?": {
+   "sha": "ede8a025891c",
+   "relevance": "YES",
+   "p": 0.9201
+  },
+  "¿Qué ocurre con los recursos de Kubernetes cuando se detiene todo el sistema?": {
+   "sha": "dcc0a9ab5555",
+   "relevance": "YES",
+   "p": 0.9818
+  },
+  "¿Cómo se generan y utilizan las claves de acceso para el proyecto AutoOps?": {
+   "sha": "34ffc9005308",
+   "relevance": "PARTIAL",
+   "p": 0.5609
+  },
+  "¿Qué estructura de datos y componentes son necesarios para construir el grafo de soporte en LangGraph4j?": {
+   "sha": "a4408851b670",
+   "relevance": "YES",
+   "p": 0.5274
+  },
+  "¿Qué métricas se utilizan para evaluar la calidad de recuperación en el sistema RAG?": {
+   "sha": "41a083a45fa3",
+   "relevance": "YES",
+   "p": 0.9786
+  },
+  "¿Qué función cumple el nodo router al recibir una solicitud del usuario?": {
+   "sha": "c5788f97d983",
+   "relevance": "PARTIAL",
+   "p": 0.7151
+  },
+  "¿Cómo se sincronizan las claves de API sensibles al desplegar la aplicación L1 Copilot?": {
+   "sha": "5c5f0310175a",
+   "relevance": "YES",
+   "p": 0.9575
+  },
+  "¿Cómo se actualiza la base de datos de vectores después de modificar el modelo de embeddings?": {
+   "sha": "6107dad9cf6b",
+   "relevance": "YES",
+   "p": 0.9747
+  },
+  "¿Qué versión de Java se requiere para compilar el proyecto?": {
+   "sha": "f57c7f3d4c0b",
+   "relevance": "YES",
+   "p": 0.9741
+  },
+  "¿Cómo se inicializa por primera vez la base de datos específica para la aplicación L1 Copilot?": {
+   "sha": "f4d9ccdea9d3",
+   "relevance": "YES",
+   "p": 0.9846
+  },
+  "¿Cómo puedo verificar si un pedido específico puede ser cancelado por el usuario?": {
+   "sha": "8364c4a62379",
+   "relevance": "YES",
+   "p": 0.9083
+  },
+  "¿Cómo se divide el trabajo entre la inteligencia artificial y el código para decidir si se puede cancelar un pedido?": {
+   "sha": "2ac7119396c3",
+   "relevance": "YES",
+   "p": 0.9374
+  },
+  "¿Cómo se configura el acceso local a la aplicación usando un nombre de host personalizado?": {
+   "sha": "2e06962d2ed0",
+   "relevance": "YES",
+   "p": 0.6668
+  },
+  "¿Qué dice la política interna sobre los límites de memoria para un microservicio Java?": {
+   "sha": "f5b0000dfe96",
+   "relevance": "YES",
+   "p": 0.9902
+  },
+  "¿En qué lenguaje se escriben los identificadores y parámetros de las herramientas?": {
+   "sha": "03a43d0b364d",
+   "relevance": "YES",
+   "p": 0.9848
+  },
+  "¿Qué edad tiene Ana García?": {
+   "sha": "4dbcf92436ba",
+   "relevance": "YES",
+   "p": 0.996
+  },
+  "¿Cómo se determina cuándo detener el proceso de búsqueda en el grafo de LangGraph4j?": {
+   "sha": "25932fd977b4",
+   "relevance": "YES",
+   "p": 0.9637
+  },
+  "¿Qué campo de la entidad Order se utiliza para almacenar la dirección de entrega estimada?": {
+   "sha": "33761c066b7e",
+   "relevance": "YES",
+   "p": 0.6417
+  },
+  "¿Qué se recomienda para evitar que el router clasifique mal con el modelo `flash-lite`?": {
+   "sha": "39ecfad22a6c",
+   "relevance": "YES",
+   "p": 0.9917
+  },
+  "¿Cómo se inicia la aplicación frontend para ver una demostración completa después de configurar el backend?": {
+   "sha": "51d527b0cc8c",
+   "relevance": "YES",
+   "p": 0.9495
+  },
+  "¿Cómo puedo consultar los logs de un pod específico en el espacio de nombres autoops para un error reciente?": {
+   "sha": "e1d0f101abbe",
+   "relevance": "YES",
+   "p": 0.9235
+  },
+  "¿Qué prefijo tienen las variables de entorno para las claves de API en AutoOps?": {
+   "sha": "389f1b163e65",
+   "relevance": "YES",
+   "p": 0.687
+  },
+  "¿Qué indica el campo ordersSelectable sobre el estado actual de la interfaz de usuario?": {
+   "sha": "a125d6031071",
+   "relevance": "YES",
+   "p": 0.9854
+  },
+  "¿Qué sistema se utiliza para gestionar las migraciones de base de datos en lugar del script de configuración?": {
+   "sha": "432763d5e370",
+   "relevance": "YES",
+   "p": 0.9116
+  },
+  "¿Por qué el sistema tiene archivos de esquema y datos duplicados para diferentes bases de datos?": {
+   "sha": "3364c9681f44",
+   "relevance": "YES",
+   "p": 0.9875
+  },
+  "¿Cómo puedo restablecer la base de datos vectorial para AutoOps después de actualizar los embeddings?": {
+   "sha": "28fc8a0ea570",
+   "relevance": "YES",
+   "p": 0.9777
+  },
+  "¿Qué tipo de arquitectura se decidió construir para el producto?": {
+   "sha": "5a6be0d16885",
+   "relevance": "YES",
+   "p": 0.9777
+  },
+  "¿Cómo se ejecuta la evaluación de AutoOps con Gemini y Weaviate?": {
+   "sha": "df7152a0b3f3",
+   "relevance": "NO",
+   "p": 0.9856
+  },
+  "¿Qué plazo tengo para reclamar si un producto llega dañado?": {
+   "sha": "e8fa22392a2d",
+   "relevance": "PARTIAL",
+   "p": 0.3862
+  },
+  "¿Qué proyecto y configuración se necesitan para que un servidor MCP funcione en un clúster Kubernetes?": {
+   "sha": "190750043d19",
+   "relevance": "YES",
+   "p": 0.8874
+  },
+  "¿Qué información devuelve el endpoint de usuarios de demo para el selector de login?": {
+   "sha": "1fa05ba2b013",
+   "relevance": "YES",
+   "p": 0.9859
+  },
+  "¿Cómo se evalúa el rendimiento del router de L1 Copilot?": {
+   "sha": "9f9862a86dae",
+   "relevance": "YES",
+   "p": 0.6737
+  },
+  "¿En qué momento se realiza el cargo por el pedido?": {
+   "sha": "d3a411da3c9b",
+   "relevance": "YES",
+   "p": 0.9938
+  },
+  "¿Cómo se configura el certificado TLS para el acceso al servicio de atención al cliente usando Traefik?": {
+   "sha": "748eb721e8f7",
+   "relevance": "NO",
+   "p": 0.9792
+  },
+  "¿Qué ocurre cuando el modelo de lenguaje de Gemini falla al procesar una solicitud?": {
+   "sha": "3de8d3a0ef11",
+   "relevance": "YES",
+   "p": 0.9168
+  },
+  "¿Cómo funciona el sistema de búsqueda cuando la consulta inicial no encuentra información relevante?": {
+   "sha": "bd7948724c33",
+   "relevance": "YES",
+   "p": 0.6872
+  },
+  "¿Qué archivo se utiliza como fuente única y compartida de secretos para todos los proyectos del portfolio?": {
+   "sha": "cf5c2d7d5eff",
+   "relevance": "YES",
+   "p": 0.9862
+  },
+  "¿Cómo se gestiona el ciclo de vida de un mensaje de usuario dentro del sistema para asegurar que finaliza cada interacción?": {
+   "sha": "651a385d8069",
+   "relevance": "YES",
+   "p": 0.623
+  },
+  "¿Qué pasa si un usuario tiene varios pedidos recientes en el sistema L1 Copilot?": {
+   "sha": "385e69985e42",
+   "relevance": "YES",
+   "p": 0.9438
+  },
+  "¿Qué modelo se utiliza cuando el principal falla o no está disponible?": {
+   "sha": "1e1bf1f2117a",
+   "relevance": "YES",
+   "p": 0.9887
+  },
+  "¿Cómo puedo levantar la demo de la aplicación usando solo el README?": {
+   "sha": "89167aec0e72",
+   "relevance": "NO",
+   "p": 0.9489
+  },
+  "¿Qué componentes específicos se utilizan para crear spans en una aplicación Java sin Spring?": {
+   "sha": "57bc0ab98ca3",
+   "relevance": "YES",
+   "p": 0.5671
+  },
+  "¿Qué pasa con las comprobaciones de salud mientras un servicio con arranque lento está iniciándose?": {
+   "sha": "e39ee98a752c",
+   "relevance": "YES",
+   "p": 0.9816
+  },
+  "¿Cómo se mantiene el estado de la conversación entre diferentes turnos de chat?": {
+   "sha": "583b89634672",
+   "relevance": "YES",
+   "p": 0.9853
+  },
+  "¿Cómo se ejecuta la aplicación AutoOps en un entorno local sin necesidad de un clúster?": {
+   "sha": "27cd9e802483",
+   "relevance": "YES",
+   "p": 0.5246
+  },
+  "¿Qué bibliotecas de OpenTelemetry son necesarias para el funcionamiento básico de la integración?": {
+   "sha": "5471e50643f0",
+   "relevance": "YES",
+   "p": 0.9651
+  },
+  "¿Qué mensaje devuelve el sistema cuando se supera el límite de mensajes permitidos por minuto?": {
+   "sha": "342090e0eccd",
+   "relevance": "YES",
+   "p": 0.694
+  },
+  "¿Cómo se gestiona la iteración y la expansión de resultados al buscar información relevante en el sistema?": {
+   "sha": "fd402bd53f6f",
+   "relevance": "YES",
+   "p": 0.979
+  },
+  "¿Cómo puedo consultar logs históricos de otros pods en el clúster usando Loki?": {
+   "sha": "306468e34c61",
+   "relevance": "YES",
+   "p": 0.861
+  },
+  "¿Qué tipo de objetos devuelven las tools al modelo de lenguaje para evitar problemas de recursión y campos no deseados?": {
+   "sha": "f1c6f7a91db7",
+   "relevance": "YES",
+   "p": 0.9624
+  },
+  "Un agente de soporte necesita ayudar a un usuario a localizar un paquete, pero no recuerda el número de referencia del pedido.": {
+   "sha": "421a9e27c8aa",
+   "relevance": "YES",
+   "p": 0.9282
+  },
+  "¿Qué configuración se requiere para evitar que las herramientas se corten tras cinco minutos de inactividad en AutoOps?": {
+   "sha": "54373a9b5dbb",
+   "relevance": "YES",
+   "p": 0.9673
+  },
+  "¿Qué comando se ejecuta para instalar las dependencias del frontend en el contenedor de Docker?": {
+   "sha": "fee30d91f317",
+   "relevance": "YES",
+   "p": 0.9918
+  },
+  "¿Qué tamaño de almacenamiento persiste en la configuración del daemon después de un reinicio limpio?": {
+   "sha": "8a0fe4f9c3f3",
+   "relevance": "YES",
+   "p": 0.9672
+  },
+  "¿Qué base de datos se utiliza en el perfil de desarrollo para iniciar la aplicación sin dependencias externas?": {
+   "sha": "c9c9c86355ad",
+   "relevance": "YES",
+   "p": 0.9894
+  },
+  "¿Qué componentes forman parte de la arquitectura del backend de L1 Copilot?": {
+   "sha": "c0b7ccd9a081",
+   "relevance": "YES",
+   "p": 0.8753
+  },
+  "¿Qué comando se usa para ver el estado actual de todos los recursos de la aplicación L1 Copilot?": {
+   "sha": "b4cc22f1317d",
+   "relevance": "YES",
+   "p": 0.9898
+  },
+  "¿Cómo se asegura el sistema de que las herramientas no puedan modificar el clúster de Kubernetes?": {
+   "sha": "253a659e7ed5",
+   "relevance": "YES",
+   "p": 0.9668
+  },
+  "¿Cómo funciona el agente cuando un usuario reporta un problema con un producto?": {
+   "sha": "bd89d32341b0",
+   "relevance": "YES",
+   "p": 0.9633
+  },
+  "¿Cómo puedo verificar que la conversación con el asistente mantiene el contexto entre dos mensajes consecutivos usando el mismo identificador?": {
+   "sha": "3014f543af2c",
+   "relevance": "NO",
+   "p": 0.4801
+  },
+  "¿Cómo se construye el mensaje que el clasificador de intención envía al modelo de lenguaje para decidir la acción?": {
+   "sha": "609c9dc0baf4",
+   "relevance": "YES",
+   "p": 0.9337
+  },
+  "¿Cómo puedo consultar logs históricos agregados de todo el clúster para correlacionar eventos entre diferentes pods y namespaces?": {
+   "sha": "ed80bcad93da",
+   "relevance": "YES",
+   "p": 0.8956
+  },
+  "¿Qué información contiene la etiqueta de devolución que se muestra al hacer clic en una tarjeta de devolución?": {
+   "sha": "37c0c9025df1",
+   "relevance": "YES",
+   "p": 0.9901
+  },
+  "¿Cómo se configura la clave de API de Gemini para ejecutar pruebas con el modelo real?": {
+   "sha": "bd4648716fbd",
+   "relevance": "NO",
+   "p": 0.9689
+  },
+  "¿Cómo se configura el acceso al frontend y la API de L1 Copilot a través de Traefik?": {
+   "sha": "b549fe7901ed",
+   "relevance": "YES",
+   "p": 0.9338
+  },
+  "¿Qué debe declarar una carga de trabajo que recibe tráfico?": {
+   "sha": "a2b9b279c020",
+   "relevance": "YES",
+   "p": 0.9828
+  },
+  "¿Por qué el backend no arranca si el charset por defecto de la JVM no es UTF-8?": {
+   "sha": "84b4b6c07bd0",
+   "relevance": "YES",
+   "p": 0.9755
+  },
+  "¿Qué componentes forman parte del sistema de recuperación híbrida para AutoOps?": {
+   "sha": "839be55715a7",
+   "relevance": "YES",
+   "p": 0.8444
+  },
+  "¿Qué ocurre si se supera el límite de peticiones por minuto en la API de búsqueda?": {
+   "sha": "628d8aa91bd7",
+   "relevance": "YES",
+   "p": 0.9862
+  },
+  "¿Cómo decide el sistema si usa un tono de trato de usted o tuteo en cada respuesta?": {
+   "sha": "1be16e9a7b82",
+   "relevance": "YES",
+   "p": 0.9709
+  },
+  "¿Qué archivo contiene las pruebas para validar el router de la aplicación?": {
+   "sha": "91fe0580c63a",
+   "relevance": "YES",
+   "p": 0.6953
+  },
+  "¿Qué sucede con el tráfico si Weaviate o el proveedor LLM fallan?": {
+   "sha": "f17536c28bba",
+   "relevance": "NO",
+   "p": 0.9697
+  }
+ }
+}

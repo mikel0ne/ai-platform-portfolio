@@ -41,10 +41,10 @@ flowchart LR
       `taskType` distinto al indexar vs consultar. El contexto extra se da en consulta (auto-merging de sección).
 - [x] Redactar 4-6 documentos de `corpus/` (estándares ficticios pero realistas: convención de microservicios,
       política de recursos, guía de probes…).
-- [x] `CragGraph` (LangGraph4j): nodos `multiQuery`/`retrieve`/`topK`/`grade`/`expand`/`rewrite` (la primera
+- [x] `CragGraph` (LangGraph4j): nodos `retrieve`/`topK`/`grade`/`expand`/`rewrite` (la primera
       versión tenía `retrieve`/`rerank`/`grade`/`rewrite`). El edge no usa umbral de score (ver doc 02 ADR-007):
       `grade` llama siempre al LLM (`crag_grade.txt`) y evalúa la cobertura de cada subpregunta; `rewrite` reformula
-      con `crag_rewrite.txt` y amplía `k` (`kStep`/`kMax`); `multiQuery` recupera las variantes en paralelo.
+      con `crag_rewrite.txt` y amplía `k` (`kStep`/`kMax`).
 - [x] `RagService.search(query, k)` + tool `search_docs`.
 - [x] Tests del bucle con store y `ChatModel` falsos (converge, reformula, termina).
 

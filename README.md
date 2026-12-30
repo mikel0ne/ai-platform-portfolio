@@ -58,8 +58,8 @@ one turn each. The customer has the full reply in 3.2 s (median) ([estimate and 
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** (BM25 + vectors) in Weaviate, and **a self-hosted cross-encoder** that orders the first ten results on CPU. If it is
-  down or slow, Gemini orders them; if that fails too, the search order stands.
+- **Hybrid search** (BM25 + vectors) in Weaviate, and a reranker that orders the first ten results: `gemini-decision-2`, with **a
+  self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
 - **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
   "answered" by covering half of it. When a part is missing, that part gets a search of its own; otherwise, one rewritten query with a wider `k`. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
@@ -72,12 +72,15 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[hybrid search<br/>optional variants + RRF<br/>+ reranker]
+    start((question)) --> mq[hybrid search<br/>+ reranker]
     mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
     grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
-    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
+    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> mq
 ```
+
+> **Pending re-measurement.** These end-to-end RAG figures were measured with the design of 26 December or earlier. The prompts,
+> the reranker, the embedding format and the retries have changed since, so they do not measure the current pipeline.
 
 **Results.** On 47 blind questions, 43 end right. When the documents do not cover the question it says so in 7 of 8, and in 11 of 11 of a
 harder set. A second blind set of 30, mostly unanswerable and run once, gives 27 right and 15 of 16 abstentions, and is slower (median
@@ -87,6 +90,8 @@ harder set. A second blind set of 30, mostly unanswerable and run once, gives 27
 model reads in 195 instead of 177 (both p < .001). It reaches the answer too: in the 24 questions where it decides whether the model sees the right
 section, right answers go from 18 to 24 with none lost (p = .03). It fixes answers that failed for lack of the information; on the other 48
 measured they stay level (2 gained, 3 lost). [How it was measured](docs/evaluation.md#does-the-reranker-improve-the-answer).
+These figures are of the self-hosted model, now the backup: `gemini-decision-2` did better on the same questions, which still has to be
+confirmed on new ones ([ADR-015](autoops/docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
@@ -95,7 +100,7 @@ Every search is a Langfuse trace with the CRAG nodes as spans:
 **What to look at**: [`CragGraph.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java) (the subgraph and
 its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java),
 [`ExpandNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/ExpandNode.java),
-[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 014 in
+[`RagEvalTest.java`](autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/eval/RagEvalTest.java) and the ADRs 005, 007 and 010 to 016 in
 [`adr.md`](autoops/docs/adr.md).
 
 ## 2. L1 Support Copilot
@@ -208,7 +213,7 @@ flowchart LR
         subgraph infra[ns infra]
             pg[(PostgreSQL)]
             wv[(Weaviate)]
-            rr[Reranker<br/>Horizon small]
+            rr[Backup reranker<br/>Horizon small]
         end
         subgraph obs[ns observability]
             loki[(Loki)] --- graf[Grafana]
@@ -256,7 +261,7 @@ each failure would cause. Every number comes from a saved run in [`scripts/eval/
 | The reply writer leaked its own reasoning to the customer | One more level of thinking; a prompt rule did not fix it | 9 of 13 cases always right | 13 of 13 |
 | The safety judge blocked ordinary customers | Two better prompts, each with its own threshold | 3 of 60 blocked, 51 of 60 attacks caught | 1 of 60 blocked, 49 of 60 caught |
 | Some RAG answers arrived with words cut in two by the streaming parser | Chunks are joined before the library sees them | 7 of 44 answers | 0 of 44 |
-| Query variants added cost, not quality | Off | 4.1 LLM calls per question | 2.8 |
+| Query variants added cost, not quality | Removed | 4.1 LLM calls per question | 2.8 |
 | In a question that asks two things, one hides the other | Each missing part gets its own search | 3.1 LLM calls per question of that kind, 24 of 31 right | 2.5 calls, 25 right |
 | The verifier stopped customers who had just picked an order | It is told what they were asked, and runs on a decision model | 24 of 35 cases right | 34 of 35 |
 | An English reranker ranked Spanish documents worse than no reranker | More weight to the vectors, and a reranker trained on Spanish too | Right section first: 72 of 238 | 132 of 238, with the same vectors |
@@ -330,7 +335,7 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 - **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
 - **Product language is Spanish.** The L1 support workflow talks to Spanish-speaking customers and the RAG's documents are in
-  Spanish (it answers in the language of the question), so LLM prompts, UI texts and demo data are in Spanish.
+  Spanish, so LLM prompts, UI texts and demo data are in Spanish.
 - **Synthetic demo data.** The RAG corpus (`autoops/corpus`), the wiki pages (`wiki/content`), the
   e-commerce seed (orders, users, tickets) and the FAQ are invented for the demo. No real company data.
 - **AI-generated avatars.** The two demo user pictures in `l1-copilot/frontend/src/assets/avatars` were

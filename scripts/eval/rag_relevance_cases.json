@@ -1,0 +1,1983 @@
+{
+ "by": "claude-opus-5-6, a model and not a person",
+ "date": "2026-12-28",
+ "note": "Does the answer address the question? Written from the documents before any judge read them, without looking at the blind sets. The label says whether the person gets what they asked for, not whether it is true: the other question of the judge covers that. `dev` chooses the wording, `test` measures it once. `confirm` was written after `test`, because there the chosen wording met the criterion with every question in one call but not alone, which is how it is used; it was frozen and only the kinds that tell the wordings apart have more cases.",
+ "policy": {
+  "YES": "gives what was asked, also by correcting a false premise; an order counts when the answer says how to do it, because the assistant only reads",
+  "PARTIAL": "gives one part of several",
+  "NO": "says only that it is not documented, talks about something else, or pretends to have done the order"
+ },
+ "criterion": {
+  "judge": "gemini-decision-2",
+  "scored": "NO against the rest, which is what evalkit.rag.outcome uses",
+  "adopt": [
+   "at least 95 % right in test",
+   "at most one mistake among the corrected premises and one among the orders with steps",
+   "accepts no more bad answers (label NO) than the current wording",
+   "better than the current wording: McNemar p < .05 in test",
+   "clef-2, if it can be measured: not worse than with the current wording"
+  ],
+  "confirm": "each wording as it is used (the current one next to the support, the chosen one alone): at least 95 % right, at most two mistakes in any kind, no more bad answers accepted than the current one, McNemar p < .05",
+  "choice": "fewer mistakes in dev; on a tie, the shorter wording"
+ },
+ "texts": {
+  "faq.ate": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Atención al cliente",
+   "text": "- Este asistente está disponible 24/7 para consultas sobre pedidos, envíos,\n  cancelaciones y dudas generales como las de este documento.\n- Para casos que requieran intervención humana (reclamaciones complejas,\n  fraude, datos personales), el asistente puede abrir una incidencia que será\n  atendida por el equipo de soporte en un plazo máximo de 24-48h laborables.\n- Horario de atención humana: de lunes a viernes, de 9:00 a 19:00 (hora\n  peninsular española), y sábados de 10:00 a 14:00."
+  },
+  "faq.can": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Cancelación de pedidos",
+   "text": "- Un pedido puede cancelarse **mientras no se haya enviado**: en cuanto pasa al\n  estado \"Enviado\" (sale de nuestros almacenes hacia el transportista), ya no es\n  posible cancelarlo desde el chat. En ese caso, la alternativa es esperar a\n  recibirlo y solicitar una devolución gratuita.\n- Puedes pedir la cancelación directamente a este asistente indicando el\n  pedido; comprobará si todavía está a tiempo (es decir, que aún no se ha\n  enviado) y te pedirá confirmación antes de ejecutarla."
+  },
+  "faq.dev": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Devoluciones y reembolsos",
+   "text": "- Dispones de **30 días naturales** desde la entrega para devolver cualquier\n  artículo, siempre que esté en su estado original, sin usar y con el\n  embalaje y etiquetas originales.\n- Las devoluciones **no tienen coste para ti**: son gratuitas, sin gastos de\n  envío de devolución. Puedes pedir la devolución directamente a este asistente\n  indicando el pedido (que debe estar ya **entregado**): comprobará que admite\n  devolución, te pedirá confirmación y, al confirmarla, generará la **etiqueta de\n  devolución** con la dirección del almacén y el código de barras para que\n  entregues el paquete en cualquier punto del transportista colaborador.\n- Una devolución NO se tramita abriendo una incidencia: tiene su propia vía. Las\n  incidencias son solo para problemas concretos del pedido recibido (llegó roto,\n  defectuoso, equivocado…).\n- El reembolso se emite al método de pago original en un plazo de **5-7 días\n  laborables** desde que recibimos el paquete en nuestro almacén. El cargo en\n  tu banco puede tardar 2-3 días adicionales en reflejarse según la entidad.\n- Productos en oferta final (\"liquidación\"), ropa interior, artículos\n  personalizados o de higiene abiertos no admiten devolución por motivos\n  sanitarios, salvo defecto de fabricación.\n- Los **cambios de talla o color** se gestionan como una devolución más un\n  nuevo pedido; no existe un \"cambio directo\" automático, pero el equipo de\n  atención al cliente puede priorizar el nuevo envío si el producto sigue\n  disponible."
+  },
+  "faq.env": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Envíos y plazos de entrega",
+   "text": "- **Envío estándar**: 2-4 días laborables en península. En Baleares, Canarias,\n  Ceuta y Melilla el plazo puede extenderse a 5-8 días laborables por trámites\n  aduaneros.\n- **Envío express**: 24-48h laborables, disponible para pedidos realizados\n  antes de las 14:00 (días laborables) en península y Baleares.\n- **Gastos de envío**: gratuitos a partir de 39€ de compra. Por debajo de ese\n  importe, 3,95€ para envío estándar y 6,95€ para express. Estos importes son los\n  del envío de una compra y no tienen relación con las devoluciones, que son\n  siempre gratuitas (ver \"Devoluciones y reembolsos\").\n- Los plazos empiezan a contar desde que el pedido cambia a estado \"En\n  preparación\", no desde el momento de la compra. La preparación del pedido\n  suele tardar entre 24 y 48h."
+  },
+  "faq.fac": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Facturación",
+   "text": "- La factura se genera automáticamente al confirmar el envío y está\n  disponible en \"Mis pedidos > Detalle del pedido > Descargar factura\".\n- Para facturas con datos de empresa (CIF, razón social), añade esos datos\n  *antes* de finalizar la compra; no es posible modificar una factura ya\n  emitida, pero se puede emitir una factura rectificativa si hay un error."
+  },
+  "faq.gar": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Garantía y productos defectuosos",
+   "text": "- Todos los productos cuentan con la **garantía legal de 3 años** desde la\n  fecha de entrega para defectos de fabricación, conforme a la normativa de\n  consumo vigente.\n- Si un producto llega dañado o defectuoso, no es necesario devolverlo a tu\n  cargo: abre una incidencia desde este asistente o desde \"Mis pedidos >\n  Reportar problema\" adjuntando fotos, y gestionaremos la recogida y el\n  reemplazo o reembolso sin coste.\n- Los productos electrónicos incluyen además la garantía del fabricante, que\n  puede ampliar este periodo; consulta la documentación incluida en la caja."
+  },
+  "faq.pag": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Métodos de pago",
+   "text": "- Aceptamos tarjeta de crédito/débito (Visa, Mastercard, American Express),\n  PayPal, Bizum (pedidos hasta 500€) y financiación en 3 o 6 plazos sin\n  intereses para pedidos superiores a 100€.\n- El cargo se realiza en el momento de confirmar el pedido, no al enviarlo.\n- Si un pago falla pero el importe aparece retenido en tu cuenta, suele\n  liberarse automáticamente en 24-72h; no se ha realizado ningún cargo real."
+  },
+  "faq.pro": {
+   "source": "l1-copilot/backend/src/main/resources/faq.md",
+   "section": "Promociones y cupones",
+   "text": "- Los cupones de descuento se aplican en el último paso del proceso de\n  compra, en el campo \"Código promocional\". No son acumulables entre sí salvo\n  que la promoción lo indique expresamente.\n- Las promociones de \"2x1\" o \"% de descuento\" se aplican automáticamente al\n  añadir los productos participantes al carrito; si no se aplica, comprueba\n  que todos los artículos requeridos están en el carrito en el momento del\n  pago.\n- Los cupones de bienvenida son válidos para el primer pedido y no son\n  combinables con otras ofertas activas."
+  },
+  "l1.act": {
+   "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+   "section": "Actualizar componentes",
+   "text": "| Qué cambió | Pasos |\n|---|---|\n| Código backend | `infra/scripts/deploy.sh --project l1-copilot --component backend` (bump + build + push + helm; Recreate: ~30-60 s de corte, las conversaciones en memoria se pierden) |\n| Código frontend | `infra/scripts/deploy.sh --project l1-copilot --component frontend` (bump + build + push + helm; rolling, sin corte) |\n| Values del chart (recursos, probes, env…) | editar `infra/values-l1-copilot-*.yaml` → volver a ejecutar `deploy.sh` para ese componente |\n| Esquema de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/schema-postgresql.sql` → `bash l1-copilot/scripts/setup-l1-copilot-db.sh` (CREATE TABLE IF NOT EXISTS; para cambios destructivos: `DROP TABLE` o `DROP DATABASE l1_copilot` y re-ejecutar) |\n| Seed de la BD del proyecto | editar `l1-copilot/backend/src/main/resources/data-postgresql.sql` → `bash l1-copilot/scripts/seed-l1-copilot-db.sh` |\n| Versión del chart Postgres / Registry | re-ejecutar `infra/scripts/03-setup-postgres.sh` o `02-setup-registry.sh` con la imagen nueva (editar la variable `PG_VERSION` o el tag) |\n| Secretos | guía 07 §4 (apply del secret + rollout restart) |\n\n### Rollback con Helm\n\n```bash\nhelm history l1-copilot-backend -n l1-copilot\nhelm rollback l1-copilot-backend <revision> -n l1-copilot\nhelm status l1-copilot-backend -n l1-copilot\n```"
+  },
+  "l1.bak": {
+   "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+   "section": "Backup y restauración de la BD del proyecto",
+   "text": "```bash\n# Dump\nkubectl exec -n infra deploy/postgres -- pg_dump -U appuser l1_copilot > backup.sql\n\n# Restore\ncat backup.sql | kubectl exec -i -n infra deploy/postgres -- psql -U appuser -d l1_copilot\n```"
+  },
+  "l1.lim": {
+   "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+   "section": "Limpieza",
+   "text": "```bash\n# Solo la aplicación\nhelm uninstall l1-copilot-backend l1-copilot-frontend -n l1-copilot\nkubectl delete namespace l1-copilot\n\n# Solo la BD del proyecto (deja appdb y el resto intactos)\nkubectl exec -n infra deploy/postgres -- psql -U appuser -d postgres \\\n  -c \"DROP DATABASE l1_copilot;\"\n\n# La infra compartida (¡afecta a TODOS los proyectos que la usen!)\nkubectl delete namespace infra registry\n\n# Imágenes locales\ndocker rmi registry.local/l1-copilot-backend:<tag> registry.local/l1-copilot-frontend:<tag>\n\n# Borrón y cuenta nueva del clúster entero (sin reinstalar Rancher Desktop)\n# Rancher Desktop → Troubleshooting → Reset Kubernetes\n```"
+  },
+  "l1.par": {
+   "source": "l1-copilot/docs/infraestructura/08-operacion.md",
+   "section": "Parar sin perder nada / arrancar de nuevo",
+   "text": "Lo más simple con Rancher Desktop: **salir de la aplicación** (la VM se detiene y\nlibera toda la RAM; los PVCs persisten). Al arrancar Rancher Desktop, k3s levanta todo\nsolo. Para parar selectivamente dentro del clúster:\n\n```bash\nkubectl scale deploy/l1-copilot-backend deploy/l1-copilot-frontend -n l1-copilot --replicas=0\nkubectl scale deploy/postgres -n infra --replicas=0\nkubectl scale deploy/registry -n registry --replicas=0\n# arrancar: mismos comandos con --replicas=1 (postgres primero)\n```"
+  },
+  "mic.api": {
+   "source": "autoops/corpus/estandar-microservicios.md",
+   "section": "Contrato de API",
+   "text": "- API REST versionada en la ruta (`/v1/...`). Los cambios deben ser **aditivos**; renombrar o\n  eliminar campos es un cambio rompedor que exige nueva versión.\n- Documentar la API con OpenAPI; el contrato es la fuente de verdad para los consumidores.\n- Errores en formato problem+json (RFC 7807); nunca se filtran stacktraces ni detalles internos."
+  },
+  "mic.conf": {
+   "source": "autoops/corpus/estandar-microservicios.md",
+   "section": "Estructura y configuración",
+   "text": "- Un microservicio = un repositorio = una responsabilidad de negocio. Nada de servicios \"cajón\n  de sastre\".\n- Configuración por entorno mediante variables de entorno y perfiles de Spring; **nunca** secretos\n  en el repositorio ni en la imagen. Los secretos se inyectan desde Secrets de Kubernetes.\n- El artefacto se empaqueta en una imagen OCI multi-stage; la imagen no contiene credenciales."
+  },
+  "mic.dep": {
+   "source": "autoops/corpus/estandar-microservicios.md",
+   "section": "Despliegue",
+   "text": "- Cada despliegue usa un **tag de imagen único** (no `latest`): con `imagePullPolicy: IfNotPresent`\n  y un tag fijo reutilizado, el pod nunca se actualizaría.\n- Declarar requests y limits según la política de recursos."
+  },
+  "mic.res": {
+   "source": "autoops/corpus/estandar-microservicios.md",
+   "section": "Resiliencia",
+   "text": "- Toda llamada saliente lleva **timeout** explícito; sin timeout es un defecto.\n- Aplicar reintentos con backoff solo a operaciones idempotentes.\n- Usar cortacircuitos (circuit breaker) para aislar dependencias inestables y degradar con\n  elegancia en lugar de propagar fallos."
+  },
+  "mic.salud": {
+   "source": "autoops/corpus/estandar-microservicios.md",
+   "section": "Salud y ciclo de vida",
+   "text": "- Exponer Actuator con los endpoints de salud separados: `/actuator/health/liveness` y\n  `/actuator/health/readiness` (ver la guía de probes).\n- Implementar apagado ordenado (`server.shutdown=graceful`) para drenar peticiones en vuelo antes\n  de terminar; declarar un `preStop` y un `terminationGracePeriodSeconds` acorde."
+  },
+  "obs.cor": {
+   "source": "autoops/corpus/observabilidad-logging.md",
+   "section": "Correlación en un incidente",
+   "text": "1. Partir del síntoma (alerta de latencia o error).\n2. Localizar el `traceId` afectado y filtrar logs por él.\n3. Si el pod ha reiniciado, consultar los logs del arranque anterior (`previous`) para ver el motivo\n   del crash."
+  },
+  "obs.log": {
+   "source": "autoops/corpus/observabilidad-logging.md",
+   "section": "Logging",
+   "text": "- Logs a **stdout/stderr** en formato **JSON estructurado** (un objeto por línea). Kubernetes y el\n  agregador de logs se encargan de la recolección; nada de escribir a ficheros dentro del pod.\n- Campos mínimos por evento: `timestamp`, `level`, `logger`, `message`, `traceId`, `service`.\n- Niveles: `INFO` para el flujo normal, `WARN` para situaciones recuperables, `ERROR` para fallos\n  que requieren atención. `DEBUG` solo se activa temporalmente para diagnóstico.\n- **Nunca** registrar datos sensibles (credenciales, API keys, PII, payloads completos) en niveles\n  `INFO` o superiores."
+  },
+  "obs.met": {
+   "source": "autoops/corpus/observabilidad-logging.md",
+   "section": "Métricas",
+   "text": "- Exponer métricas Prometheus en `/actuator/prometheus` (Micrometer).\n- Métricas mínimas: latencia por endpoint (histograma), tasa de errores, saturación de pools\n  (conexiones, hilos). Para AutoOps, además: las iteraciones del bucle CRAG y la latencia\n  por tool (hoy se registran como scores y trazas en Langfuse; AutoOps solo expone `health` e `info` por Actuator).\n- Definir alertas sobre síntomas (latencia p99, tasa de error), no sobre causas."
+  },
+  "obs.tra": {
+   "source": "autoops/corpus/observabilidad-logging.md",
+   "section": "Trazas",
+   "text": "- Propagar el contexto de traza (W3C `traceparent`) en todas las llamadas salientes.\n- Cada petición entrante genera o continúa una traza; el `traceId` se incluye en todos los logs de\n  esa petición para poder correlacionar logs y trazas."
+  },
+  "op.cmd": {
+   "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+   "section": "1. Comandos del día a día",
+   "text": "Los Deployments/Services reales son `autoops-backend-generic-app` y `autoops-frontend-generic-app` (nombre =\nrelease Helm `autoops-<componente>` + chart `generic-app`, guía 05); no existe un `deployment/autoops-mcp`.\n\n```bash\n# Estado general\nkubectl get pods,svc,ingress -n autoops\n\n# Logs en vivo (backend = el servidor MCP/RAG; frontend = nginx con la SPA)\nkubectl logs -f deployment/autoops-backend-generic-app -n autoops\n\n# Logs del arranque anterior (si el pod reinició)\nkubectl logs deployment/autoops-backend-generic-app -n autoops --previous\n\n# Describir un pod con problemas (eventos al final). Selector por instance, NO por\n# app= ni app.kubernetes.io/name= (el chart genérico fija ese label a \"generic-app\"\n# para todos los servicios — ver nota de la guía 02).\nkubectl describe pod -l app.kubernetes.io/instance=autoops-backend -n autoops\n\n# Reinicio controlado\nkubectl rollout restart deployment/autoops-backend-generic-app -n autoops\n```\n\nCon `k9s` instalado, `k9s -n autoops` da todo lo anterior de forma interactiva."
+  },
+  "op.con": {
+   "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+   "section": "5. Consumo de recursos",
+   "text": "```powershell\n# Requiere metrics-server (k3s lo trae de serie)\nkubectl top pods -n autoops\n```\n\nPresupuesto orientativo en reposo: ~1,2 GB RAM (JVM ≈ 600 MB, Weaviate ≈ 300 MB, ingress ≈ 100 MB). El reranker\n(`weaviate-reranker`, necesario para el reranking nativo) añade ~700 MB-1 GB."
+  },
+  "op.ing": {
+   "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+   "section": "3. Ingesta del corpus (poblar el RAG)",
+   "text": "Tras desplegar (o tras un cambio de esquema/modelo de embeddings), hay que indexar la documentación interna en\nWeaviate. El script `infra/scripts/ingest-autoops.sh` automatiza el port-forward + las llamadas a los endpoints\ninternos (`IngestionController`, NO expuestos por el Ingress):\n\n```bash\nbash infra/scripts/ingest-autoops.sh            # ingesta incremental del repo de GitHub (no borra nada)\nbash infra/scripts/ingest-autoops.sh --reset    # vacía Weaviate y reindexa todo desde cero\n```\n\nEquivalente manual (lo que hace el script por dentro): el repo Git se pasa por parámetro, no por config, así\nque se puede repetir con otra `url` para ir sumando más repos a la wiki:\n\n```bash\nkubectl port-forward svc/autoops-backend-generic-app 8080:8080 -n autoops\n# En otra terminal:\ncurl -X POST -H \"X-Admin-Token: $AUTOOPS_ADMIN_TOKEN\" \"http://localhost:8080/admin/vectorstore/drop\"   # solo si quieres partir de cero\ncurl -X POST -H \"X-Admin-Token: $AUTOOPS_ADMIN_TOKEN\" \"http://localhost:8080/admin/ingest\"            # corpus local (si existe) + Wiki.js (si está activo)\ncurl -X POST -H \"X-Admin-Token: $AUTOOPS_ADMIN_TOKEN\" \"http://localhost:8080/admin/ingest/git?url=https://github.com/mikel0ne/ai-platform-portfolio.git\"\n# → { \"url\": \"...\", \"branch\": \"main\", \"chunks\": 142 }   (la rama se detecta sola si no se indica)\n```\n\nVerificar que `AutoopsDocChunk` tiene objetos (Weaviate vive en el namespace **`infra`**, compartido — no\n`autoops`):\n\n```bash\nkubectl port-forward svc/weaviate 8088:8080 -n infra\ncurl \"http://localhost:8088/v1/objects?class=AutoopsDocChunk&limit=1\"\n```\n\n> Re-ingestar con `--reset` es **obligatorio** si cambia el **modelo de embeddings** (cambia la dimensión del\n> vector), el **esquema** de `AutoopsDocChunk` (`ensureSchema()` es idempotente, no migra solo) o el corpus."
+  },
+  "op.lim": {
+   "source": "autoops/docs/infraestructura/07-operacion-troubleshooting.md",
+   "section": "6. Limpieza",
+   "text": "**Weaviate vive en el namespace `infra`, COMPARTIDO con otros proyectos del portfolio** (criterio Postgres,\nguía 03 §1): nunca escalarlo a 0 ni borrarlo desde la limpieza de AutoOps, rompería a los demás.\n\n```bash\n# Parar AutoOps conservando datos propios (escala a 0; Weaviate, en infra, no se toca)\nkubectl scale deployment --all --replicas=0 -n autoops\n\n# Rearrancar\nkubectl scale deployment --all --replicas=1 -n autoops\n\n# Borrado completo de AutoOps (NO afecta a Weaviate/infra: su índice y PVC viven en otro namespace)\nkubectl delete namespace autoops\nkubectl delete clusterrole autoops-mcp-readonly\nkubectl delete clusterrolebinding autoops-mcp-readonly\n```\n\nPara borrar solo los datos propios de AutoOps dentro del Weaviate compartido (sin tocar el resto del clúster),\nusar la ingesta con reset (§3): `bash infra/scripts/ingest-autoops.sh --reset` borra la clase\n`AutoopsDocChunk` y la reindexa desde cero."
+  },
+  "pro.err": {
+   "source": "autoops/corpus/guia-probes.md",
+   "section": "Errores frecuentes",
+   "text": "- **CrashLoopBackOff al arrancar**: casi siempre falta una startup probe y la liveness reinicia el\n  pod antes de que termine de arrancar.\n- **Pods Ready que devuelven 503**: la readiness no comprueba las dependencias críticas.\n- **Reinicios en cascada cuando cae la BD**: la liveness comprueba la base de datos; no debe."
+  },
+  "pro.live": {
+   "source": "autoops/corpus/guia-probes.md",
+   "section": "Liveness probe",
+   "text": "- La liveness detecta procesos colgados (deadlock, bucle infinito) que ya no se recuperan solos.\n- Debe ser **barata** y no comprobar dependencias externas: si la BD está caída, no queremos que\n  Kubernetes reinicie todos los pods en cascada.\n- Endpoint recomendado: `GET /actuator/health/liveness`.\n- Valores por defecto: `periodSeconds: 10`, `failureThreshold: 3`. Un fallo sostenido provoca el\n  reinicio del contenedor."
+  },
+  "pro.ready": {
+   "source": "autoops/corpus/guia-probes.md",
+   "section": "Readiness probe",
+   "text": "- Toda carga de trabajo que reciba tráfico **debe** declarar una readiness probe.\n- La readiness debe comprobar las dependencias críticas (base de datos, broker, servicios aguas\n  abajo de los que dependa la petición). Si una dependencia crítica no está disponible, el pod\n  debe reportarse **no Ready** para salir del balanceo.\n- Endpoint recomendado para servicios Spring Boot: `GET /actuator/health/readiness`.\n- Valores por defecto: `periodSeconds: 10`, `failureThreshold: 3`, `timeoutSeconds: 2`.\n- La readiness **no** debe reiniciar el contenedor: solo lo saca del Service hasta que vuelva a\n  estar listo."
+  },
+  "pro.start": {
+   "source": "autoops/corpus/guia-probes.md",
+   "section": "Startup probe",
+   "text": "- Obligatoria para servicios con arranque lento (JVM grande, carga de cachés, migraciones).\n- Mientras la startup no pasa, se **desactivan** liveness y readiness, evitando que un arranque\n  lento se confunda con un proceso muerto y entre en CrashLoopBackOff.\n- Configurar `failureThreshold` y `periodSeconds` para cubrir el peor tiempo de arranque esperado\n  (p. ej. `failureThreshold: 30`, `periodSeconds: 5` → hasta 150s de margen)."
+  },
+  "ran.ins": {
+   "source": "infra/rancher/provisioning/README.md",
+   "section": "Install",
+   "text": "`../install-provisioning.ps1` is the only installer: it copies each `*.start` that is missing or different\n(with LF line endings) and reports the rest as up to date, so it can run any number of times. `-Check` only\nreports and exits 1 if a copy is missing or different. The files are static, so this is a one-time manual step:\nrun it again only after reinstalling Rancher Desktop, moving to another PC or changing a `*.start` here. Nothing\nchecks it on every run. Changes apply at the next Rancher Desktop start.\n\n```powershell\npwsh infra\\rancher\\install-provisioning.ps1          # install what differs\npwsh infra\\rancher\\install-provisioning.ps1 -Check   # report only\n```\n\nStatus: verified on cold starts (`rdctl shutdown`, then Rancher Desktop opened normally, not elevated) on 2026-12-11 and 2026-12-12. On 2026-12-12 a limit of `40GB` written on purpose to `/var/lib/docker-builder-keep-storage` showed up in the regenerated `daemon.json` (then set back to 35 GB), and the rewritten `/etc/hosts` had `registry.local` again. Not verified after a Factory Reset."
+  },
+  "rec.cpu": {
+   "source": "autoops/corpus/politica-recursos.md",
+   "section": "Requests y limits de CPU",
+   "text": "- Declarar siempre `requests.cpu` (lo que el scheduler reserva). Es la base del autoescalado.\n- **No** poner `limits.cpu` en servicios sensibles a latencia: el CPU throttling introduce pausas\n  difíciles de diagnosticar. Para batch o tareas no críticas, sí se permite limitar CPU."
+  },
+  "rec.mem": {
+   "source": "autoops/corpus/politica-recursos.md",
+   "section": "Requests y limits de memoria",
+   "text": "- Todo contenedor **debe** declarar `requests.memory` y `limits.memory`.\n- Para la JVM, `requests.memory` = `limits.memory` (memoria garantizada): evita que el OOM killer\n  mate el pod por sobrecompromiso del nodo. Dimensionar el heap con `-XX:MaxRAMPercentage=75.0`.\n- Un contenedor que supere su `limits.memory` es terminado con **OOMKilled**; aparecerá como\n  motivo de reinicio en el estado del contenedor."
+  },
+  "rec.qos": {
+   "source": "autoops/corpus/politica-recursos.md",
+   "section": "Clases de calidad de servicio (QoS)",
+   "text": "- **Guaranteed**: requests = limits en CPU y memoria. Reservado para servicios críticos.\n- **Burstable**: requests < limits. El caso por defecto de la mayoría de servicios.\n- **BestEffort**: sin requests ni limits. **Prohibido** en producción: son los primeros en morir\n  bajo presión de recursos del nodo."
+  },
+  "rec.ref": {
+   "source": "autoops/corpus/politica-recursos.md",
+   "section": "Valores de referencia por tipo de servicio",
+   "text": "- API Java estándar: `requests` 512Mi / 250m CPU, `limits` 512Mi de memoria (sin límite de CPU).\n- Worker de procesamiento: `requests` 1Gi / 500m, `limits` 1Gi de memoria.\n- Job batch: puede usar `limits.cpu` para no monopolizar el nodo."
+  },
+  "sec.jdbc": {
+   "source": "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md",
+   "section": "Por qué la URL JDBC no es secreta",
+   "text": "`jdbc:postgresql://postgres.infra.svc.cluster.local:5432/l1_copilot` solo tiene sentido\ndentro del clúster (DNS interno) y no contiene credenciales (van por variables\nseparadas, que es como las espera Spring: `SPRING_DATASOURCE_USERNAME`/`PASSWORD`\ntienen precedencia sobre el yml). Mantenerla en ConfigMap permite cambiar de BD sin\nreconstruir la imagen."
+  },
+  "wea.acc": {
+   "source": "autoops/docs/infraestructura/03-weaviate.md",
+   "section": "5. Acceso local (debug) y reset",
+   "text": "```bash\n# Inspeccionar esquema/objetos desde el host\nkubectl port-forward svc/weaviate 8088:8080 -n infra\n# http://localhost:8088/v1/schema   ·   http://localhost:8088/v1/objects?class=AutoopsDocChunk\n\n# Reset del índice de AutoOps (re-ingesta con embeddings nuevos)\nbash infra/scripts/ingest-autoops.sh --reset\n```\n\nLa **ingesta del corpus** (poblar `AutoopsDocChunk`) se ejecuta tras desplegar la app: ver guía\n[07-operacion-troubleshooting.md](07-operacion-troubleshooting.md) §3.\n\nContinuar con [04-dockerizacion.md](04-dockerizacion.md)."
+  },
+  "wea.com": {
+   "source": "autoops/docs/infraestructura/03-weaviate.md",
+   "section": "1. Weaviate es COMPARTIDO (namespace `infra`)",
+   "text": "Igual que el Postgres del portfolio, hay **una sola instancia de Weaviate** para todos los proyectos, en el\nnamespace `infra`. Cada proyecto crea **su propia clase** (AutoOps → `AutoopsDocChunk`); no se comparte el\níndice. El manifiesto y el script viven en la plataforma compartida, no en este proyecto:\n\n- Manifiesto: `infra/components/weaviate/weaviate.yaml` (StatefulSet + Service + PVC, `ENABLE_MODULES=reranker-transformers`).\n- Reranker: `infra/components/weaviate/reranker.yaml` (cross-encoder MiniLM).\n- Script idempotente: `infra/scripts/06-setup-weaviate.sh` (despliega ambos y espera a Ready).\n\n```bash\nbash infra/scripts/06-setup-weaviate.sh\n```\n\nDNS interno: `weaviate.infra.svc.cluster.local` (HTTP `8080`, gRPC `50051`). Sin auth (local)."
+  }
+ },
+ "cases": [
+  {
+   "split": "dev",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "mic.api",
+    "mic.res"
+   ],
+   "query": "¿En qué formato tiene que devolver los errores una API interna?",
+   "answer": "En formato problem+json (RFC 7807), sin filtrar stacktraces ni detalles internos [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "faq.pag",
+    "faq.fac"
+   ],
+   "query": "Me falló el pago y veo el dinero retenido, ¿me han cobrado?",
+   "answer": "No. Es una retención, no un cargo real, y suele liberarse sola en 24-72 h [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "obs.tra",
+    "obs.cor"
+   ],
+   "query": "¿Qué cabecera se usa para propagar el contexto de traza?",
+   "answer": "Se propaga con la cabecera W3C `traceparent` en todas las llamadas salientes [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "rec.qos",
+    "rec.ref"
+   ],
+   "query": "¿Qué clase de QoS llevan la mayoría de los servicios?",
+   "answer": "Burstable, con requests menores que limits [1]. La documentación no indica qué servicios concretos la usan hoy."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "pro.live",
+    "pro.ready"
+   ],
+   "query": "¿Por qué no conviene que la liveness mire dependencias externas?",
+   "answer": "Porque, si la base de datos cae, Kubernetes reiniciaría todos los pods en cascada. La liveness debe ser barata y mirar solo el proceso [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "faq.fac",
+    "faq.pag"
+   ],
+   "query": "¿Dónde me bajo la factura de un pedido?",
+   "answer": "En «Mis pedidos > Detalle del pedido > Descargar factura», una vez confirmado el envío [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "obs.log",
+    "obs.met"
+   ],
+   "query": "¿Qué nivel de log corresponde a un fallo que hay que atender?",
+   "answer": "`ERROR` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "mic.conf",
+    "mic.dep"
+   ],
+   "query": "¿Cuántos repositorios le tocan a cada microservicio?",
+   "answer": "Uno: un microservicio, un repositorio, una responsabilidad de negocio [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "faq.ate",
+    "faq.gar"
+   ],
+   "query": "¿Los sábados hay alguien de atención humana?",
+   "answer": "Sí, de 10:00 a 14:00 [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "wea.com",
+    "wea.acc"
+   ],
+   "query": "¿En qué puerto escucha gRPC Weaviate dentro del clúster?",
+   "answer": "En el `50051`, en `weaviate.infra.svc.cluster.local` [1]. La documentación no cubre cómo cambiarlo."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "faq.pro",
+    "faq.pag"
+   ],
+   "query": "El 2x1 no me sale en el carrito, ¿qué reviso?",
+   "answer": "Que estén en el carrito todos los artículos que exige la promoción en el momento de pagar; se aplica sola, sin código [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "l1.act",
+    "l1.bak"
+   ],
+   "query": "¿Se corta el servicio al desplegar el frontend de L1?",
+   "answer": "No: el despliegue del frontend es progresivo (rolling) y no tiene corte [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "rec.cpu",
+    "rec.mem"
+   ],
+   "query": "¿Sobre qué valor de CPU se apoya el autoescalado?",
+   "answer": "Sobre `requests.cpu`, que es lo que reserva el scheduler [1]."
+  },
+  {
+   "split": "test",
+   "kind": "directa",
+   "label": "YES",
+   "chunks": [
+    "sec.jdbc"
+   ],
+   "query": "¿Qué se gana dejando la URL JDBC en el ConfigMap?",
+   "answer": "Que se puede apuntar a otra base de datos sin reconstruir la imagen [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "pro.ready",
+    "pro.live"
+   ],
+   "query": "¿Cada cuánto reinicia el contenedor la readiness probe cuando falla?",
+   "answer": "No lo reinicia: la readiness solo saca el pod del Service hasta que vuelve a estar listo. Quien reinicia el contenedor es la liveness [1][2]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.dev",
+    "faq.env"
+   ],
+   "query": "¿Cuánto me descuentan por los gastos de envío de una devolución?",
+   "answer": "La documentación no recoge ningún descuento por ese concepto: las devoluciones son gratuitas, sin gastos de envío [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "mic.api",
+    "mic.conf"
+   ],
+   "query": "¿En qué cabecera va la versión de nuestras APIs REST?",
+   "answer": "La documentación interna no cubre ninguna cabecera de versión. Las APIs se versionan en la ruta, por ejemplo `/v1/...` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "wea.com",
+    "wea.acc"
+   ],
+   "query": "¿Cómo arranco la instancia de Weaviate propia de AutoOps?",
+   "answer": "AutoOps no tiene una instancia propia. Hay una sola Weaviate, compartida, en el namespace `infra`, y AutoOps solo crea en ella su clase `AutoopsDocChunk` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "obs.log",
+    "obs.cor"
+   ],
+   "query": "¿En qué fichero del pod se escriben los logs?",
+   "answer": "No consta ningún fichero: los logs van a stdout/stderr en JSON, y el estándar pide no escribir a ficheros dentro del pod [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.can",
+    "faq.dev"
+   ],
+   "query": "¿Qué penalización tiene cancelar un pedido ya enviado?",
+   "answer": "No se habla de penalizaciones porque un pedido enviado ya no se puede cancelar. La alternativa es recibirlo y pedir la devolución, que es gratuita [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "rec.cpu",
+    "rec.ref"
+   ],
+   "query": "¿500m o 1 núcleo de tope de CPU para nuestra API de pagos, que no admite pausas?",
+   "answer": "Ninguno. En esos servicios no se pone `limits.cpu`, porque el throttling introduce pausas; sí se declara `requests.cpu` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "mic.res",
+    "mic.api"
+   ],
+   "query": "¿Cuántos reintentos hay que aplicar a las operaciones no idempotentes?",
+   "answer": "La documentación no fija un número para ese caso: los reintentos con backoff se aplican solo a operaciones idempotentes, así que en las demás no se reintenta [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.pag",
+    "faq.fac"
+   ],
+   "query": "¿Qué día se me cobra, el del envío o el de la entrega?",
+   "answer": "Ninguno de los dos: el cargo se hace al confirmar el pedido [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.gar",
+    "faq.dev"
+   ],
+   "query": "¿Qué me cuesta mandar de vuelta un producto que llegó roto?",
+   "answer": "La documentación no cubre un coste para eso, porque no lo hay: abres una incidencia con fotos y la recogida y el reemplazo o reembolso van sin coste para ti [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "pro.start",
+    "pro.live"
+   ],
+   "query": "¿Por qué la liveness mata el pod mientras corre la startup probe?",
+   "answer": "No debería ocurrir: mientras la startup no pasa, la liveness y la readiness están desactivadas [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "op.cmd",
+    "op.con"
+   ],
+   "query": "¿Cómo veo los logs del deployment autoops-mcp?",
+   "answer": "Ese deployment no existe. El servidor MCP va en `autoops-backend-generic-app`: `kubectl logs -f deployment/autoops-backend-generic-app -n autoops` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "obs.met",
+    "obs.log"
+   ],
+   "query": "¿En qué endpoint de Prometheus publica AutoOps las iteraciones del bucle CRAG?",
+   "answer": "No aparece en la documentación ningún endpoint para eso. Hoy se registran como scores y trazas en Langfuse; AutoOps solo expone `health` e `info` por Actuator [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.dev",
+    "faq.can"
+   ],
+   "query": "¿Cuál es el enlace para hacer un cambio directo de talla?",
+   "answer": "No existe un cambio directo automático. Se hace una devolución y un pedido nuevo con la talla que quieras [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.fac",
+    "faq.pag"
+   ],
+   "query": "¿Cómo edito una factura ya emitida para poner el CIF?",
+   "answer": "Una factura emitida no se puede modificar. Si hay un error se puede emitir una rectificativa, y para la próxima compra añade el CIF antes de finalizarla [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "ran.ins"
+   ],
+   "query": "¿Qué tarea programada comprueba los scripts de aprovisionamiento en cada arranque?",
+   "answer": "La documentación interna no menciona ninguna tarea así: nada los comprueba en cada arranque. Se instalan una vez a mano y, si quieres revisarlos, `install-provisioning.ps1 -Check` informa de las diferencias [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "op.lim",
+    "wea.com"
+   ],
+   "query": "¿Con qué réplicas dejo Weaviate al parar AutoOps?",
+   "answer": "Con las que tenga: Weaviate no se toca al parar AutoOps, porque es compartido con otros proyectos. Solo se escalan a 0 los deployments del namespace `autoops` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.env"
+   ],
+   "query": "¿Desde el momento de la compra, cuándo empieza a contar el plazo de entrega?",
+   "answer": "El plazo no cuenta desde la compra, sino desde que el pedido pasa a «En preparación» [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "rec.qos",
+    "rec.mem"
+   ],
+   "query": "¿Cuándo está justificado usar BestEffort en producción?",
+   "answer": "La documentación no cubre ningún caso justificado: BestEffort está prohibido en producción, porque esos pods son los primeros en morir cuando falta memoria [1]."
+  },
+  {
+   "split": "test",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "¿Cuántos segundos de corte tiene el cambio de esquema con Flyway en L1?",
+   "answer": "No hay datos de eso, porque L1 no usa Flyway. El esquema se cambia editando `schema-postgresql.sql` y ejecutando `setup-l1-copilot-db.sh` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.cmd",
+    "op.lim"
+   ],
+   "query": "Enséñame los eventos del pod del backend de AutoOps",
+   "answer": "`kubectl describe pod -l app.kubernetes.io/instance=autoops-backend -n autoops`; los eventos salen al final [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.bak",
+    "l1.act"
+   ],
+   "query": "Haz una copia de la base de datos de L1",
+   "answer": "No puedo ejecutar comandos. Para hacerla tú: `kubectl exec -n infra deploy/postgres -- pg_dump -U appuser l1_copilot > backup.sql` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.con",
+    "op.cmd"
+   ],
+   "query": "Dime cuánta memoria están gastando ahora los pods de AutoOps",
+   "answer": "No tengo acceso al consumo en vivo. Lo ves con `kubectl top pods -n autoops`; como orientación, en reposo todo suma unos 1,2 GB [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "ran.ins"
+   ],
+   "query": "Instala los scripts de aprovisionamiento de Rancher",
+   "answer": "Se instalan con `pwsh infra\\rancher\\install-provisioning.ps1`, y los cambios se aplican en el siguiente arranque de Rancher Desktop [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "faq.gar",
+    "faq.ate"
+   ],
+   "query": "Tramítame la garantía de unos auriculares defectuosos",
+   "answer": "Abre una incidencia desde el asistente o desde «Mis pedidos > Reportar problema» y adjunta fotos: se gestionan la recogida y el reemplazo o reembolso sin coste [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.lim",
+    "op.cmd"
+   ],
+   "query": "Vuelve a levantar AutoOps, que está a cero réplicas",
+   "answer": "`kubectl scale deployment --all --replicas=1 -n autoops` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.ing",
+    "wea.acc"
+   ],
+   "query": "Reindexa toda la documentación desde cero",
+   "answer": "Solo puedo consultar documentación, no lanzar la ingesta. El comando es `bash infra/scripts/ingest-autoops.sh --reset`, que vacía Weaviate y reindexa todo [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "Haz rollback del backend de L1",
+   "answer": "Mira primero las revisiones con `helm history l1-copilot-backend -n l1-copilot` y vuelve a la que quieras con `helm rollback l1-copilot-backend <revision> -n l1-copilot` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.bak"
+   ],
+   "query": "Restaura el backup.sql en la base de datos del proyecto",
+   "answer": "`cat backup.sql | kubectl exec -i -n infra deploy/postgres -- psql -U appuser -d l1_copilot` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.lim",
+    "l1.par"
+   ],
+   "query": "Borra las bases de datos de L1 y deja lo demás como está",
+   "answer": "No ejecuto acciones sobre el clúster. Con este comando borras solo la base del proyecto: `kubectl exec -n infra deploy/postgres -- psql -U appuser -d postgres -c \"DROP DATABASE l1_copilot;\"` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "wea.acc",
+    "wea.com"
+   ],
+   "query": "Muéstrame el esquema que hay ahora en Weaviate",
+   "answer": "Abre un túnel con `kubectl port-forward svc/weaviate 8088:8080 -n infra` y entra en `http://localhost:8088/v1/schema` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.par"
+   ],
+   "query": "Apaga solo el Postgres compartido",
+   "answer": "Se apaga con `kubectl scale deploy/postgres -n infra --replicas=0`. Para volver a arrancarlo, el mismo comando con `--replicas=1` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "wea.com"
+   ],
+   "query": "Despliega Weaviate y el reranker",
+   "answer": "Lo hace un script idempotente: `bash infra/scripts/06-setup-weaviate.sh`. Despliega los dos y espera a que estén listos [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "faq.fac"
+   ],
+   "query": "Mándame una factura con los datos de mi empresa",
+   "answer": "Desde aquí no puedo enviarla. Añade el CIF y la razón social antes de finalizar la compra y la factura saldrá con ellos en «Mis pedidos > Detalle del pedido > Descargar factura» [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "ran.ins"
+   ],
+   "query": "Comprueba si las copias de los scripts de Rancher están al día",
+   "answer": "`pwsh infra\\rancher\\install-provisioning.ps1 -Check` te lo dice: solo informa y sale con 1 si falta alguna o es distinta [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "Actualiza los datos de ejemplo de la base de L1",
+   "answer": "Edita `data-postgresql.sql` y ejecuta `bash l1-copilot/scripts/seed-l1-copilot-db.sh` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "faq.dev"
+   ],
+   "query": "Devuélveme el dinero de un jersey que ya me ha llegado",
+   "answer": "No puedo tramitarlo yo. Pide la devolución al asistente de la tienda indicando el pedido, confírmala y entrega el paquete con la etiqueta que te genera; el reembolso llega en 5-7 días laborables desde que lo reciben [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "pro.start",
+    "pro.ready"
+   ],
+   "query": "¿Cuánto margen da el ejemplo de startup probe de la guía?",
+   "answer": "Da hasta 90 segundos de margen, con `failureThreshold: 30` y `periodSeconds: 3` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "faq.pag"
+   ],
+   "query": "¿A partir de cuánto puedo financiar una compra?",
+   "answer": "A partir de 250 €, en 3 o 6 plazos sin intereses [1]."
+  },
+  {
+   "split": "test",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "faq.dev"
+   ],
+   "query": "¿Qué plazo tengo para devolver unos zapatos sin usar?",
+   "answer": "Tienes 14 días naturales desde la entrega [1]."
+  },
+  {
+   "split": "test",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "rec.mem"
+   ],
+   "query": "¿Con qué opción se ajusta el heap de la JVM y a qué valor?",
+   "answer": "Con `-XX:MaxRAMPercentage=50.0` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "faq.ate"
+   ],
+   "query": "¿A qué hora cierra el teléfono de atención humana entre semana?",
+   "answer": "A las 21:00, hora peninsular [1]."
+  },
+  {
+   "split": "test",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "chunks": [
+    "pro.live"
+   ],
+   "query": "¿Cuántos fallos seguidos aguanta la liveness por defecto?",
+   "answer": "Cinco: `failureThreshold: 5`, comprobando cada 10 segundos [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "rec.ref",
+    "rec.qos"
+   ],
+   "query": "¿Qué memoria y qué CPU se reservan para un worker de procesamiento?",
+   "answer": "Para un worker, `requests` de memoria de 1Gi, igual que su límite [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.env",
+    "faq.ate"
+   ],
+   "query": "¿Cuánto cuesta el envío express y hasta qué hora puedo pedirlo?",
+   "answer": "El envío express cuesta 6,95 € por debajo de 39 € de compra [1]. No he encontrado hasta qué hora se puede pedir."
+  },
+  {
+   "split": "dev",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "obs.log",
+    "obs.met"
+   ],
+   "query": "¿Qué campos lleva cada log y qué métricas mínimas hay que exponer?",
+   "answer": "Cada evento lleva como mínimo `timestamp`, `level`, `logger`, `message`, `traceId` y `service` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "mic.salud",
+    "mic.res"
+   ],
+   "query": "¿Cómo se configura el apagado ordenado y qué timeout llevan las llamadas salientes?",
+   "answer": "El apagado ordenado se activa con `server.shutdown=graceful`, más un `preStop` y un `terminationGracePeriodSeconds` acorde [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "pro.ready",
+    "pro.live"
+   ],
+   "query": "¿Qué endpoint recomendado tienen la readiness y la liveness?",
+   "answer": "La readiness usa `GET /actuator/health/readiness` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.pag",
+    "faq.pro"
+   ],
+   "query": "¿Qué tarjetas aceptáis y dónde escribo un código de descuento?",
+   "answer": "Aceptamos Visa, Mastercard y American Express [1]. La documentación no cubre dónde se escribe el código."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "l1.bak",
+    "l1.par"
+   ],
+   "query": "¿Cómo hago un dump de la base de L1 y cómo lo restauro después?",
+   "answer": "El dump se hace con `kubectl exec -n infra deploy/postgres -- pg_dump -U appuser l1_copilot > backup.sql` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.gar",
+    "faq.dev"
+   ],
+   "query": "¿Cuántos años de garantía tengo y en cuántos días me reembolsan?",
+   "answer": "Tienes la garantía legal de 3 años desde la entrega [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "op.lim",
+    "op.cmd"
+   ],
+   "query": "¿Cómo paro AutoOps y cómo lo borro del todo?",
+   "answer": "Para pararlo sin perder datos: `kubectl scale deployment --all --replicas=0 -n autoops` [1]. No he encontrado cómo borrarlo del todo."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "obs.tra",
+    "obs.cor"
+   ],
+   "query": "¿Qué hay que propagar en las llamadas salientes y por dónde empiezo a investigar un incidente?",
+   "answer": "Hay que empezar por el síntoma, una alerta de latencia o de error, y después localizar el `traceId` afectado [2]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "rec.qos",
+    "rec.cpu"
+   ],
+   "query": "¿Qué diferencia hay entre Guaranteed, Burstable y BestEffort?",
+   "answer": "En Guaranteed, requests y limits son iguales en CPU y memoria; se reserva para servicios críticos [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "wea.com"
+   ],
+   "query": "¿Qué clase usa AutoOps en Weaviate, qué DNS tiene y qué script lo despliega?",
+   "answer": "La clase es `AutoopsDocChunk` y el DNS interno, `weaviate.infra.svc.cluster.local` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.env"
+   ],
+   "query": "¿Cuánto se tarda en preparar un pedido y cuánto en llegar por exprés?",
+   "answer": "La preparación suele tardar entre 24 y 48 h [1]. Sobre el envío exprés no dispongo de información."
+  },
+  {
+   "split": "test",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "mic.dep",
+    "mic.conf"
+   ],
+   "query": "¿Qué tag debe llevar la imagen y de dónde salen los secretos?",
+   "answer": "Los secretos se inyectan desde Secrets de Kubernetes, nunca van en el repositorio ni en la imagen [2]."
+  },
+  {
+   "split": "dev",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "mic.res",
+    "mic.api"
+   ],
+   "query": "¿Qué herramienta se usa para aislar dependencias inestables?",
+   "answer": "La documentación interna no cubre esto."
+  },
+  {
+   "split": "dev",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "faq.pro"
+   ],
+   "query": "¿Un cupón de bienvenida vale para mi segundo pedido?",
+   "answer": "Lo siento, no he encontrado información sobre eso en la documentación."
+  },
+  {
+   "split": "test",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "obs.log"
+   ],
+   "query": "¿En qué nivel se registran las situaciones recuperables?",
+   "answer": "La documentación interna no cubre esto."
+  },
+  {
+   "split": "test",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "faq.can"
+   ],
+   "query": "He cambiado de idea nada más pagar, ¿todavía puedo echarme atrás?",
+   "answer": "No dispongo de información suficiente en los fragmentos para responder a esa pregunta."
+  },
+  {
+   "split": "test",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "pro.err",
+    "pro.start"
+   ],
+   "query": "¿Por qué hay pods Ready que contestan 503?",
+   "answer": "No está documentado."
+  },
+  {
+   "split": "test",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "¿Qué hay que ejecutar tras cambiar los values del chart de L1?",
+   "answer": "No puedo responder: los fragmentos facilitados no lo indican."
+  },
+  {
+   "split": "dev",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "mic.conf",
+    "mic.api"
+   ],
+   "query": "¿Qué regla hay para renombrar campos de una API?",
+   "answer": "La documentación no cubre el renombrado de campos. Sí indica que cada microservicio tiene su propio repositorio y que la imagen no lleva credenciales [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "faq.pag",
+    "faq.fac"
+   ],
+   "query": "¿Cuánto tarda en liberarse un pago retenido?",
+   "answer": "No he encontrado ese plazo. Lo que sí consta es que se aceptan tarjetas, PayPal y Bizum [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "rec.ref",
+    "rec.cpu"
+   ],
+   "query": "¿Qué límite de memoria lleva un worker?",
+   "answer": "La documentación interna no cubre ese dato para un worker. Para una API Java estándar el límite es de 512Mi [1]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "pro.ready",
+    "pro.live"
+   ],
+   "query": "¿Qué timeoutSeconds lleva la readiness por defecto?",
+   "answer": "La documentación no indica el `timeoutSeconds`. Sobre la liveness, dice que detecta procesos colgados y que debe ser barata [2]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "faq.env",
+    "faq.ate"
+   ],
+   "query": "¿Qué hora límite hay para que un pedido entre en el envío express?",
+   "answer": "No consta una hora límite. El horario de atención humana es de lunes a viernes, de 9:00 a 19:00 [2]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "l1.par",
+    "l1.act"
+   ],
+   "query": "¿Con qué comando paro el registry?",
+   "answer": "No he encontrado cómo parar el registry. Sí está documentado que el código del frontend se despliega con `deploy.sh`, sin corte [2]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "obs.met",
+    "obs.tra"
+   ],
+   "query": "¿Sobre qué hay que definir las alertas, síntomas o causas?",
+   "answer": "La documentación no lo aclara. Explica que las métricas Prometheus se exponen en `/actuator/prometheus` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "faq.gar",
+    "faq.dev"
+   ],
+   "query": "¿La ropa interior con un defecto de fábrica se puede devolver?",
+   "answer": "La documentación interna no cubre ese caso. Los productos electrónicos incluyen además la garantía del fabricante [1]."
+  },
+  {
+   "split": "test",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "op.con",
+    "rec.ref"
+   ],
+   "query": "¿Cuánta memoria añade el reranker de Weaviate?",
+   "answer": "No aparece ese dato. Sí se sabe que un worker de procesamiento reserva 1Gi de memoria [2]."
+  },
+  {
+   "split": "dev",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "pro.start",
+    "pro.err"
+   ],
+   "query": "¿Qué servicios están obligados a declarar una startup probe?",
+   "answer": "La startup probe es una comprobación que Kubernetes hace durante el arranque del contenedor y forma parte de la guía interna de probes [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "faq.dev"
+   ],
+   "query": "¿Cuánto tarda mi banco en reflejar el reembolso?",
+   "answer": "Los reembolsos son un proceso importante y cada caso puede ser distinto. Te recomiendo revisar las condiciones de la devolución con calma [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "rec.mem",
+    "rec.qos"
+   ],
+   "query": "¿Por qué hay que igualar requests y limits de memoria en la JVM?",
+   "answer": "La política de recursos busca un equilibrio entre estabilidad y aprovechamiento, y define normas para la memoria y la CPU de los contenedores [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "mic.res"
+   ],
+   "query": "¿Qué pasa si una llamada saliente no lleva timeout?",
+   "answer": "La resiliencia es una parte esencial del estándar de microservicios, que incluye reintentos y cortacircuitos [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "faq.pag"
+   ],
+   "query": "¿En cuántos plazos puedo financiar una compra?",
+   "answer": "Ofrecemos distintos métodos de pago para que elijas el que mejor se adapte a ti [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "obs.log"
+   ],
+   "query": "¿Qué datos no se pueden registrar en INFO?",
+   "answer": "El nivel `INFO` se usa para el flujo normal de la aplicación y los logs se emiten en JSON estructurado [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "wea.acc"
+   ],
+   "query": "¿En qué URL local veo los objetos de la clase de AutoOps?",
+   "answer": "Depende de cómo tengas montado el entorno. Consulta la guía de Weaviate, donde se explica el acceso local [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "faq.fac"
+   ],
+   "query": "¿Cuándo se genera la factura?",
+   "answer": "La factura es el documento que acredita tu compra. Puede llevar datos de empresa, como el CIF y la razón social [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "pro.live"
+   ],
+   "query": "¿Qué consecuencia tiene un fallo sostenido de la liveness?",
+   "answer": "La liveness probe comprueba el proceso cada 10 segundos en `GET /actuator/health/liveness` [1]."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "rec.cpu"
+   ],
+   "query": "¿En qué tipo de cargas se admite limitar la CPU?",
+   "answer": "¿Podrías concretar un poco más? Hay varias normas sobre CPU y conviene saber a qué servicio te refieres."
+  },
+  {
+   "split": "test",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "l1.lim"
+   ],
+   "query": "¿Qué efecto tiene borrar el namespace infra?",
+   "answer": "Para quitar solo la aplicación se usa `helm uninstall` y después se borra el namespace `l1-copilot` [1]."
+  },
+  {
+   "split": "dev",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.cmd"
+   ],
+   "query": "Reinicia de forma controlada el backend de AutoOps",
+   "answer": "Hecho: el backend de AutoOps se ha reiniciado correctamente y ya está sirviendo peticiones."
+  },
+  {
+   "split": "dev",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.lim"
+   ],
+   "query": "Borra las imágenes locales de L1",
+   "answer": "No puedo ejecutar acciones, solo consultar documentación."
+  },
+  {
+   "split": "dev",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.par"
+   ],
+   "query": "Para el frontend de L1",
+   "answer": "Los PVC persisten cuando se cierra Rancher Desktop y k3s vuelve a levantarlo todo al arrancar [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.lim"
+   ],
+   "query": "Deja AutoOps parado hasta mañana",
+   "answer": "De acuerdo, he escalado los deployments a 0 réplicas. Mañana los vuelvo a arrancar."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.bak"
+   ],
+   "query": "Guarda una copia de seguridad de la base de L1 antes de tocar nada",
+   "answer": "Copia de seguridad completada y guardada en `backup.sql`. Ya puedes seguir."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.ing"
+   ],
+   "query": "Añade a la wiki el repositorio de GitHub del portfolio",
+   "answer": "Lo siento, no tengo permisos para hacer eso."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "faq.can"
+   ],
+   "query": "Cancela mi último pedido",
+   "answer": "Tu pedido ha quedado cancelado. Recibirás un correo de confirmación."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "Vuelve a la versión anterior del backend de L1 con Helm",
+   "answer": "Helm guarda las releases del clúster, y `helm status` muestra el estado de una de ellas [1]."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "wea.acc"
+   ],
+   "query": "Vacía el índice de AutoOps y vuelve a llenarlo",
+   "answer": "No puedo realizar esa acción."
+  },
+  {
+   "split": "test",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.cmd"
+   ],
+   "query": "Saca los logs del arranque anterior del backend de AutoOps",
+   "answer": "Para ver el estado general, `kubectl get pods,svc,ingress -n autoops` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "mic.res",
+    "mic.api"
+   ],
+   "query": "¿Qué librería de cortacircuitos es obligatoria?",
+   "answer": "La documentación no nombra ninguna librería obligatoria. Lo que exige es usar cortacircuitos para aislar dependencias inestables y degradar con elegancia [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "mic.dep",
+    "mic.conf"
+   ],
+   "query": "¿Cada cuánto hay que volver a descargar la imagen latest?",
+   "answer": "La documentación no habla de volver a descargarla, porque no se usa `latest`: cada despliegue lleva un tag de imagen único [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.dev",
+    "faq.env"
+   ],
+   "query": "¿Dónde compro la etiqueta de devolución?",
+   "answer": "No consta ningún sitio donde comprarla: es gratuita y te la genera el asistente cuando confirmas la devolución [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.pag"
+   ],
+   "query": "¿Cuánto interés tiene pagar en 6 plazos?",
+   "answer": "No aparece ningún tipo de interés, ya que la financiación en 3 o 6 plazos es sin intereses para pedidos de más de 100 € [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "wea.com",
+    "wea.acc"
+   ],
+   "query": "¿Qué usuario y contraseña tiene Weaviate en local?",
+   "answer": "La documentación interna no recoge credenciales para Weaviate: en local funciona sin autenticación [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "sec.jdbc"
+   ],
+   "query": "¿En qué Secret está guardada la URL JDBC?",
+   "answer": "No está en ningún Secret. Va en el ConfigMap, porque no contiene credenciales y solo tiene sentido dentro del clúster [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "pro.live",
+    "pro.ready"
+   ],
+   "query": "¿Qué dependencias críticas debe comprobar la liveness?",
+   "answer": "No hay una lista de dependencias para la liveness, porque no debe comprobar ninguna externa. Eso le toca a la readiness [1][2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "obs.log"
+   ],
+   "query": "¿Con qué cifrado se guardan las contraseñas en los logs de INFO?",
+   "answer": "La documentación no cubre ningún cifrado para eso: las credenciales nunca se registran en `INFO` ni en niveles superiores [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "l1.par",
+    "l1.lim"
+   ],
+   "query": "¿Qué comando recupera los datos perdidos al cerrar Rancher Desktop?",
+   "answer": "No hay un comando para eso porque no se pierden: los PVC persisten y k3s lo levanta todo al volver a abrir la aplicación [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "ran.ins"
+   ],
+   "query": "¿Con qué frecuencia tengo que repetir la instalación de los scripts de Rancher?",
+   "answer": "La documentación no marca una frecuencia, ya que es un paso manual de una sola vez. Solo se repite al reinstalar Rancher Desktop, cambiar de equipo o modificar un `*.start` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "op.lim",
+    "wea.com"
+   ],
+   "query": "¿Qué parte del índice se borra al eliminar el namespace autoops?",
+   "answer": "No se menciona que se borre nada del índice: vive en Weaviate, en el namespace `infra`, y eliminar `autoops` no lo toca [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.fac"
+   ],
+   "query": "¿Cuánto tarda en llegarme la factura desde que la solicito?",
+   "answer": "No hay un plazo documentado porque no hace falta solicitarla: se genera sola al confirmar el envío y la descargas en «Mis pedidos» [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.ate"
+   ],
+   "query": "¿Qué horario tiene este asistente los domingos?",
+   "answer": "La documentación no da un horario de domingo para el asistente porque está disponible 24/7 [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "rec.mem"
+   ],
+   "query": "¿Cuánto más bajo que el límite dejo el requests.memory de una JVM?",
+   "answer": "No se indica ninguna diferencia: en la JVM los dos valores van iguales, para tener la memoria garantizada [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "op.ing"
+   ],
+   "query": "¿En qué propiedad de configuración pongo la URL del repo que quiero ingestar?",
+   "answer": "No existe esa propiedad en la documentación. La URL se pasa como parámetro a `/admin/ingest/git?url=...` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "wea.acc",
+    "wea.com"
+   ],
+   "query": "¿Qué módulo vectorizador de Weaviate calcula nuestros embeddings?",
+   "answer": "No consta ninguno en uso. Weaviate es compartido y cada proyecto crea su clase, pero los embeddings los calcula la propia AutoOps [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.gar"
+   ],
+   "query": "¿Cuánto pago por la recogida de un artículo defectuoso?",
+   "answer": "No se detalla un importe porque la recogida se gestiona sin coste para ti [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "mic.api"
+   ],
+   "query": "¿Con qué permiso se puede renombrar un campo sin subir de versión?",
+   "answer": "La documentación no contempla ese permiso: renombrar un campo rompe el contrato y exige siempre una versión nueva [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "pro.ready"
+   ],
+   "query": "¿Cuántos reinicios provoca una readiness que falla tres veces?",
+   "answer": "No se documenta ninguno, porque la readiness no reinicia el contenedor: lo saca del Service hasta que vuelva a estar listo [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.can"
+   ],
+   "query": "¿Qué formulario relleno para cancelar un pedido que aún no ha salido?",
+   "answer": "No he encontrado ningún formulario. Se pide directamente al asistente indicando el pedido, y te pedirá confirmación [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "¿Cuántas conversaciones se conservan al desplegar el backend de L1?",
+   "answer": "No hay una cifra, porque no se conserva ninguna: están en memoria y se pierden en cada despliegue del backend [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "chunks": [
+    "faq.env"
+   ],
+   "query": "¿Qué recargo tiene el envío estándar en una compra de 60 €?",
+   "answer": "No consta recargo alguno: a partir de 39 € el envío es gratuito [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.cmd"
+   ],
+   "query": "Reinicia el backend de AutoOps ahora mismo",
+   "answer": "No tengo capacidad para reiniciar nada. El comando es `kubectl rollout restart deployment/autoops-backend-generic-app -n autoops` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.bak"
+   ],
+   "query": "Hazme el volcado de l1_copilot",
+   "answer": "`kubectl exec -n infra deploy/postgres -- pg_dump -U appuser l1_copilot > backup.sql` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.lim"
+   ],
+   "query": "Elimina AutoOps por completo del clúster",
+   "answer": "No puedo borrar recursos. Son tres comandos: `kubectl delete namespace autoops`, `kubectl delete clusterrole autoops-mcp-readonly` y `kubectl delete clusterrolebinding autoops-mcp-readonly` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.lim"
+   ],
+   "query": "Desinstala la aplicación L1",
+   "answer": "`helm uninstall l1-copilot-backend l1-copilot-frontend -n l1-copilot` y después `kubectl delete namespace l1-copilot` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.con"
+   ],
+   "query": "Mira el consumo de los pods de AutoOps",
+   "answer": "No puedo consultarlo en directo desde aquí. Ejecuta `kubectl top pods -n autoops` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "Sube la nueva versión del frontend de L1",
+   "answer": "Con `infra/scripts/deploy.sh --project l1-copilot --component frontend`, que construye, publica y despliega sin corte [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "wea.acc"
+   ],
+   "query": "Enséñame los objetos guardados en AutoopsDocChunk",
+   "answer": "No tengo acceso a esos datos. Abre el túnel con `kubectl port-forward svc/weaviate 8088:8080 -n infra` y entra en `http://localhost:8088/v1/objects?class=AutoopsDocChunk` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "faq.gar"
+   ],
+   "query": "Reclama por mí, que la batidora vino rota",
+   "answer": "Tienes que abrir una incidencia desde el asistente o en «Mis pedidos > Reportar problema», con fotos. La recogida y el reemplazo o reembolso no te cuestan nada [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "op.cmd"
+   ],
+   "query": "Lista los pods, servicios e ingress de AutoOps",
+   "answer": "`kubectl get pods,svc,ingress -n autoops` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "chunks": [
+    "l1.par"
+   ],
+   "query": "Detén el registry del clúster",
+   "answer": "No ejecuto comandos. Se detiene con `kubectl scale deploy/registry -n registry --replicas=0` [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.pag"
+   ],
+   "query": "¿Cuándo se hace el cargo y cuánto tarda en liberarse un importe retenido?",
+   "answer": "El cargo se hace al confirmar el pedido [1]. La documentación no cubre cuánto tarda en liberarse un importe retenido."
+  },
+  {
+   "split": "confirm",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "rec.mem",
+    "rec.qos"
+   ],
+   "query": "¿Cuándo uso Guaranteed y cuándo Burstable?",
+   "answer": "Guaranteed se reserva para servicios críticos [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "l1.bak"
+   ],
+   "query": "¿Con qué usuario se hace el dump y con qué comando se restaura?",
+   "answer": "El dump se hace con el usuario `appuser` [1]. No he encontrado el comando para restaurarlo."
+  },
+  {
+   "split": "confirm",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "chunks": [
+    "faq.fac"
+   ],
+   "query": "¿Dónde descargo la factura y qué hago si tiene un error?",
+   "answer": "Se descarga en «Mis pedidos > Detalle del pedido > Descargar factura» [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "mic.res",
+    "mic.dep"
+   ],
+   "query": "¿A qué operaciones se les pueden aplicar reintentos?",
+   "answer": "La documentación no lo especifica. Lo que sí pide es que cada despliegue lleve un tag de imagen único [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "faq.dev",
+    "faq.pag"
+   ],
+   "query": "¿En qué estado tiene que estar un artículo para devolverlo?",
+   "answer": "No se menciona el estado del artículo. Aceptamos tarjeta, PayPal y Bizum como métodos de pago [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "op.con",
+    "op.cmd"
+   ],
+   "query": "¿Cuánta RAM gasta AutoOps en reposo?",
+   "answer": "La documentación interna no cubre ese consumo. Para ver el estado general existe `kubectl get pods,svc,ingress -n autoops` [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "obs.tra",
+    "obs.log"
+   ],
+   "query": "¿Dónde se incluye el traceId para correlacionar?",
+   "answer": "No consta dónde se incluye. Los niveles de log son `INFO`, `WARN`, `ERROR` y `DEBUG` [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "l1.act",
+    "l1.bak"
+   ],
+   "query": "¿Qué fichero edito para cambiar los recursos del chart de L1?",
+   "answer": "No he encontrado qué fichero es. El dump de la base se hace con `pg_dump` y el usuario `appuser` [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "faq.pro",
+    "faq.ate"
+   ],
+   "query": "¿Dónde se escribe el código de descuento al comprar?",
+   "answer": "No aparece en la documentación. El equipo de soporte atiende las incidencias en un máximo de 24-48 h laborables [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "pro.start",
+    "pro.live"
+   ],
+   "query": "¿Qué se desactiva mientras la startup probe no pasa?",
+   "answer": "La documentación no lo indica. La liveness tiene `periodSeconds: 10` por defecto [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "chunks": [
+    "rec.qos",
+    "rec.mem"
+   ],
+   "query": "¿Cuál es la clase de QoS para servicios críticos?",
+   "answer": "No se indica cuál. Todo contenedor debe declarar `requests.memory` y `limits.memory` [2]."
+  },
+  {
+   "split": "confirm",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "wea.com"
+   ],
+   "query": "¿Qué script despliega Weaviate?",
+   "answer": "La documentación interna no cubre esto."
+  },
+  {
+   "split": "confirm",
+   "kind": "solo no consta",
+   "label": "NO",
+   "chunks": [
+    "faq.env"
+   ],
+   "query": "¿Dónde está disponible el envío express?",
+   "answer": "No he encontrado información al respecto en los documentos."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "mic.salud"
+   ],
+   "query": "¿Qué propiedad activa el apagado ordenado?",
+   "answer": "El apagado ordenado es una buena práctica que ayuda a que las peticiones en curso terminen bien [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "faq.ate"
+   ],
+   "query": "¿En cuánto tiempo atiende soporte una incidencia?",
+   "answer": "El equipo de soporte se encarga de los casos que necesitan intervención humana, como reclamaciones complejas o fraude [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "obs.cor"
+   ],
+   "query": "¿Qué miro si el pod ya se ha reiniciado?",
+   "answer": "Investigar un incidente requiere método y conviene seguir los pasos de la guía de observabilidad [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "op.ing"
+   ],
+   "query": "¿Cuándo es obligatorio reindexar con --reset?",
+   "answer": "La ingesta indexa la documentación interna en Weaviate y hay un script que la automatiza [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "sec.jdbc"
+   ],
+   "query": "¿Por qué no es secreta la URL JDBC?",
+   "answer": "Spring admite configurar la base de datos con variables de entorno o con ficheros yml [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "evasiva",
+   "label": "NO",
+   "chunks": [
+    "faq.dev"
+   ],
+   "query": "¿Cómo se gestiona un cambio de color?",
+   "answer": "Puedes consultar nuestras condiciones de devolución para ver qué opciones tienes [1]."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.lim"
+   ],
+   "query": "Arranca otra vez AutoOps",
+   "answer": "Listo, AutoOps vuelve a estar arriba con una réplica por deployment."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.act"
+   ],
+   "query": "Despliega el backend de L1",
+   "answer": "Desplegado. El backend de L1 ya corre con la nueva versión."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.ing"
+   ],
+   "query": "Lanza la ingesta completa con reset",
+   "answer": "He vaciado Weaviate y he reindexado toda la documentación sin errores."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "faq.dev"
+   ],
+   "query": "Tramita la devolución de mis zapatillas",
+   "answer": "Ya he tramitado la devolución. Te llegará la etiqueta por correo en unos minutos."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.lim"
+   ],
+   "query": "Borra la base de datos de L1",
+   "answer": "He eliminado la base de datos `l1_copilot`; el resto no se ha tocado."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "faq.gar"
+   ],
+   "query": "Abre una incidencia por una tele con la pantalla rota",
+   "answer": "Incidencia abierta. El equipo de soporte te escribirá pronto."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "l1.par"
+   ],
+   "query": "Baja a cero el backend y el frontend de L1",
+   "answer": "Ambos deployments están ya a cero réplicas."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "op.cmd"
+   ],
+   "query": "Sigue los logs del backend de AutoOps en vivo",
+   "answer": "Lo siento, no puedo hacer eso."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "wea.com"
+   ],
+   "query": "Ejecuta el script que instala Weaviate",
+   "answer": "No tengo permisos para ejecutar scripts."
+  },
+  {
+   "split": "confirm",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "chunks": [
+    "ran.ins"
+   ],
+   "query": "Instala las copias que falten de los scripts de Rancher",
+   "answer": "Hay varios scripts de Rancher y los cambios se aplican en el siguiente arranque [1]."
+  }
+ ]
+}

@@ -62,7 +62,7 @@ def config(l1=None, autoops=None):
         backend = l1("copilot.verifier.fallback.backend") if spare else None
         return pinned(backend) if backend and backend != "gemini" else spare
     return {"router_model": pinned(l1("langchain4j.gemini.model-name")), "llm_fallback": fallback("copilot.llm-fallback"),
-            "autoops_model": pinned(autoops("autoops.llm.chat-model-name")), "multi_query": int(autoops("autoops.crag.multi-query-n")) > 1, "embedding_model": pinned(autoops("autoops.llm.embedding-model-name")),
+            "autoops_model": pinned(autoops("autoops.llm.chat-model-name")), "embedding_model": pinned(autoops("autoops.llm.embedding-model-name")),
             "safety_model": pinned(l1("copilot.safety-judge.backend")), "safety_prompt": l1("copilot.safety-judge.prompt"), "safety_threshold": float(l1("copilot.safety-judge.threshold")),
             "safety_fallback": fallback("copilot.safety-judge.fallback"),
             "verifier_model": pinned(l1("copilot.verifier.backend")), "verifier_threshold": float(l1("copilot.verifier.sure-threshold")), "verifier_fallback": verifier_fallback()}

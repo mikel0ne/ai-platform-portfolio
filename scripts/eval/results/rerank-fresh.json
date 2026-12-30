@@ -1,0 +1,439 @@
+{
+ "date": "2026-12-29",
+ "embeddingModel": "gemini-embedding-2",
+ "corpusCommit": "2879d83",
+ "cases": [
+  {
+   "query": "¿Qué experiencia profesional tiene la persona autora del portfolio?",
+   "category": "clear",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Por qué los controllers del backend de L1 no llevan /api en sus @RequestMapping?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "cuando se da por bueno autoops? q tiene que cumplir",
+   "category": "colloquial",
+   "ranks": {
+    "search": 6,
+    "horizon": 5,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "donde está la plantilla de values para montar otra app java",
+   "category": "vague",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿Por qué el chat de búsqueda y el servidor MCP van en la misma aplicación y no en dos?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "el deploy me aborta antes de construir la imagen diciendo q falta una variable, puedo saltármelo?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "qué problema se supone que resuelve esto cuando una app peta en el cluster",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Las guías de despliegue del L1 Copilot hay que seguirlas todas en la misma sesión?",
+   "category": "clear",
+   "ranks": {
+    "search": 7,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "cuantos nodos tine el grafo del bakend y cuales son",
+   "category": "typos",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿En qué fichero se ponen los secretos locales y se comparte entre todos los proyectos?",
+   "category": "clear",
+   "ranks": {
+    "search": 2,
+    "horizon": 1,
+    "decision-2": 2
+   }
+  },
+  {
+   "query": "¿Por qué las herramientas Java del agente no llevan la anotación @Tool?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "por dnd empiezo si quiero ponerme a implementar autoops",
+   "category": "colloquial",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "quien pone el id del usuario, el modelo?",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Cómo se trocean los documentos antes de calcular los embeddings?",
+   "category": "clear",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "pq usasteis rancher y no minikube",
+   "category": "colloquial",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "dónde miro cómo se expone lo del mcp por traefik",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Qué componentes externos usa el backend de AutoOps según la vista de pájaro?",
+   "category": "clear",
+   "ranks": {
+    "search": 2,
+    "horizon": 2,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "what does the token in the Authorization header look like and how is it signed?",
+   "category": "english",
+   "ranks": {
+    "search": 3,
+    "horizon": 2,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "en que puerto esta el regisrty de imagenes",
+   "category": "typos",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Por qué se eligió Weaviate en lugar de pgvector?",
+   "category": "clear",
+   "ranks": {
+    "search": 2,
+    "horizon": 1,
+    "decision-2": 2
+   }
+  },
+  {
+   "query": "en la fase de las tools que test hay que tener en verde para darla por cerrada... lo de cancelar un pedido ya enviado",
+   "category": "colloquial",
+   "ranks": {
+    "search": 1,
+    "horizon": 3,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "qué hay que probar desde swagger antes de seguir",
+   "category": "vague",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿Cuántas imágenes Docker tiene AutoOps y qué script las construye?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "esto es un chatbot?",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "tengo que hacer kubectl apply a mano del rbac o lo hace algo?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 2,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "en qué documento vienen los contratos de las tools y el esquema de la base vectorial",
+   "category": "vague",
+   "ranks": {
+    "search": 4,
+    "horizon": 6,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "con que libreria se concta autoops a weviate y al api de kubernets",
+   "category": "typos",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿En qué orden se plantearon las fases de implementación de AutoOps?",
+   "category": "clear",
+   "ranks": {
+    "search": 2,
+    "horizon": 5,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "como llega un secreto del .env hasta la variable dentro del pod",
+   "category": "colloquial",
+   "ranks": {
+    "search": 1,
+    "horizon": 2,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿El backend crea o modifica las tablas de la base de datos al arrancar en el clúster?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 2,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "puedo tirar de la etiqueta latest y listo?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "está terminado ya o quedan fases?",
+   "category": "vague",
+   "ranks": {
+    "search": 5,
+    "horizon": 2,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿Qué módulos agrega el pom.xml de la raíz del monorepo?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 3,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "en que namesapce vive weaviate y se expone fuera?",
+   "category": "typos",
+   "ranks": {
+    "search": 8,
+    "horizon": 5,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿Qué decisión de arquitectura dice que el acceso al clúster es de solo lectura y cómo se impone?",
+   "category": "clear",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "qué pinta el ingestion service ese",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "esto vale para produccion tal cual?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Qué hace falta tener listo antes de desplegar el backend del L1 Copilot?",
+   "category": "clear",
+   "ranks": {
+    "search": 10,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "si hay dos pedidos y pregunto dónde está el mío que hace",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Qué escenarios deben funcionar para considerar exitoso el prototipo del L1 Copilot?",
+   "category": "clear",
+   "ranks": {
+    "search": 7,
+    "horizon": 4,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "los datos que salen son de una empresa de verdad?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 3,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿AutoOps escribe la respuesta final para el desarrollador o solo entrega datos?",
+   "category": "clear",
+   "ranks": {
+    "search": 1,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "dónde está lo de los reintentos cuando el modelo falla, en qué paquete",
+   "category": "vague",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "¿Qué guía explica el ingress y la prueba extremo a extremo del L1 Copilot?",
+   "category": "clear",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "que clase tiene la busqeda que devuelve chunks iteraciones y confianza",
+   "category": "typos",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "se me llena el disco con la cache de docker, quien le pone límite?",
+   "category": "colloquial",
+   "ranks": {
+    "search": 0,
+    "horizon": 0,
+    "decision-2": 0
+   }
+  },
+  {
+   "query": "los comandos para levantarlo todo de cero seguidos",
+   "category": "vague",
+   "ranks": {
+    "search": 3,
+    "horizon": 5,
+    "decision-2": 1
+   }
+  },
+  {
+   "query": "¿Qué base de datos usa el L1 Copilot en desarrollo y cuál en Kubernetes?",
+   "category": "clear",
+   "ranks": {
+    "search": 6,
+    "horizon": 1,
+    "decision-2": 1
+   }
+  }
+ ]
+}

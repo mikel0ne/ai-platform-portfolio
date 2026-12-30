@@ -39,7 +39,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Opt-in: needs an indexed Weaviate (port-forward), the reranker and GEMINI_API_KEY. See scripts/eval/README.md.
+// Opt-in: needs an indexed Weaviate (port-forward) and GEMINI_API_KEY. See scripts/eval/README.md.
 // Runs what POST /search runs, answer included, and saves every case for the evaluation report.
 // The environment the official SDK uses for experiments keeps eval traces apart from the app's own.
 @SpringBootTest(properties = "autoops.langfuse.environment=sdk-experiment")
@@ -85,7 +85,7 @@ class RagEvalTest {
     private Path uploadedFile;
     private Set<String> uploaded;
 
-    private record Searched(RagResult crag, String answer, long latencyMs) {
+    private record Searched(RagResult crag, AnswerComposer.Answer answer, long latencyMs) {
     }
 
     @Test
@@ -237,8 +237,8 @@ class RagEvalTest {
                 throw new UncheckedIOException(e);
             }
         });
-        trace.complete(searched.answer(), Map.of("category", String.valueOf(golden.category()),
-                "confidence", searched.crag().confidence().code(), "iterations", String.valueOf(searched.crag().iterations())),
+        trace.complete(searched.answer().text(), Map.of("category", String.valueOf(golden.category()),
+                "confidence", searched.crag().confidence().code(), "answerConfidence", code(searched.answer()), "iterations", String.valueOf(searched.crag().iterations())),
                 scores(golden, retrievalRank, searched.crag()));
         uploaded.add(golden.query());
         RagEvalSupport.write(uploadedFile, uploaded);
@@ -259,6 +259,10 @@ class RagEvalTest {
         return new LangfuseExperiment.Result(rank > 0 && rank <= K, rank > 0 ? "Position " + rank : "Not found");
     }
 
+    private static String code(AnswerComposer.Answer answer) {
+        return answer.confidence() == null ? "unavailable" : answer.confidence().code();
+    }
+
     // What SearchController does for one question.
     private Searched search(GoldenCase golden, Integer retrievalRank, List<Map<String, Object>> rows,
                             List<Map<String, Object>> evidence) throws IOException {
@@ -268,7 +272,8 @@ class RagEvalTest {
             start[0] = System.nanoTime();
             return ragService.search(golden.query(), K);
         });
-        String answer = answerComposer.compose(golden.query(), crag);
+        models.failIfUnavailable();
+        AnswerComposer.Answer answer = answerComposer.compose(golden.query(), crag);
         long latencyMs = models.adjusted((System.nanoTime() - start[0]) / 1_000_000);
         List<DocChunk> shown = crag.evidence();
         Map<String, Object> row = new LinkedHashMap<>();
@@ -283,7 +288,9 @@ class RagEvalTest {
         row.put("iterations", crag.iterations());
         row.put("discarded", crag.chunks().isEmpty());
         row.put("evidence", RagEvalSupport.references(shown));
-        row.put("answer", answer);
+        row.put("answer", answer.text());
+        row.put("answerConfidence", code(answer));
+        row.put("sources", answer.cited() ? RagEvalSupport.references(answer.sources()) : List.of());
         row.put("latencyMs", latencyMs);
         row.put("calls", models.exchanges().stream().map(e -> {
             Map<String, Object> call = new LinkedHashMap<>(Map.of("role", e.role(), "ms", e.ms(), "in", e.inputTokens(),
@@ -306,6 +313,7 @@ class RagEvalTest {
         result.put("arm", RagEvalSupport.env("RAG_EVAL_ARM", "current"));
         result.put("model", environment.getProperty("autoops.llm.chat-model-name"));
         result.put("embeddingModel", environment.getProperty("autoops.llm.embedding-model-name"));
+        result.put("embeddingFormat", RagEvalSupport.embeddingFormat(environment.getRequiredProperty("autoops.llm.embedding-model-name")));
         result.put("corpusCommit", RagEvalSupport.corpusCommit());
         result.put("k", K);
         result.put("reformulationsFrom", System.getenv("RAG_EVAL_PINNED"));

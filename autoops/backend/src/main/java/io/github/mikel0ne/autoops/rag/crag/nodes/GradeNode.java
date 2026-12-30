@@ -25,6 +25,7 @@ public class GradeNode implements NodeAction<CragState> {
 
     private final Grader grader;
     private final int maxIterations;
+    private final double minDecisionScore;
 
     @Override
     public Map<String, Object> apply(CragState state) {
@@ -44,14 +45,19 @@ public class GradeNode implements NodeAction<CragState> {
         } catch (LangChain4jException e) {
             log.warn("Grading model unavailable, returning the search results unjudged: {}", e.getClass().getSimpleName());
             List<DocChunk> found = state.judged() ? state.judgedCandidates() : candidates;
-            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.UNGRADED, true,
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, state.accepted(), CragState.UNGRADED, true,
                     CragState.CANDIDATES, found,
                     CragState.COVERAGE, state.judged() ? state.judgedCoverage() : List.of(Coverage.PARTIAL));
+        }
+        // No round could be read: after the last one the documents are still unjudged, not rejected.
+        if (result == GradeResult.UNGRADED && !state.judged() && state.iterations() >= maxIterations) {
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.UNGRADED, true,
+                    CragState.CANDIDATES, candidates, CragState.COVERAGE, List.of(Coverage.PARTIAL));
         }
         // An answer that cannot be read says nothing about the documents, so it must not undo what an earlier round judged.
         if (result == GradeResult.UNGRADED && state.judged()) {
             boolean last = state.iterations() >= maxIterations;
-            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false,
+            return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, last && state.accepted(),
                     CragState.CANDIDATES, last ? state.judgedCandidates() : candidates, CragState.COVERAGE, state.judgedCoverage());
         }
         Map<Integer, ChunkVerdict> verdicts = new HashMap<>();
@@ -81,17 +87,33 @@ public class GradeNode implements NodeAction<CragState> {
                 .map(PartGrade::part).filter(Objects::nonNull).toList();
         boolean sufficient = coverage.stream().allMatch(Coverage.COVERED::equals);
 
+        boolean last = state.iterations() >= maxIterations;
+        // A later round may add to what was found, never take it away: neither an accepted answer nor a partial one.
+        if (state.accepted() && !sufficient || rejectsWhatWasFound(state, coverage)) {
+            return last
+                    ? Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, state.accepted(), CragState.CANDIDATES, state.judgedCandidates(),
+                            CragState.COVERAGE, state.judgedCoverage(), CragState.MISSING_PARTS, state.accepted() ? List.of() : missing)
+                    : Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.CANDIDATES, candidates,
+                            CragState.COVERAGE, coverage, CragState.MISSING_PARTS, missing);
+        }
+        List<DocChunk> approved = state.accepted() ? DocChunkDedup.merge(kept, state.judgedCandidates()) : kept;
+
         // Only the last round filters for good: a chunk misgraded once gets re-evaluated on the next retry.
-        boolean terminal = sufficient || state.iterations() >= maxIterations;
-        List<DocChunk> outputCandidates = terminal ? kept : candidates;
+        boolean terminal = last || sufficient && !state.lowScore(minDecisionScore);
+        List<DocChunk> outputCandidates = terminal ? approved : candidates;
 
         Map<String, Object> update = new HashMap<>(Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, sufficient,
                 CragState.CANDIDATES, outputCandidates, CragState.COVERAGE, coverage, CragState.MISSING_PARTS, missing));
         if (result != GradeResult.UNGRADED) {
-            update.put(CragState.JUDGED_CANDIDATES, kept);
+            update.put(CragState.JUDGED_CANDIDATES, approved);
             update.put(CragState.JUDGED_COVERAGE, coverage);
         }
         return update;
+    }
+
+    private static boolean rejectsWhatWasFound(CragState state, List<Coverage> coverage) {
+        return coverage.stream().allMatch(Coverage.NOT_COVERED::equals)
+                && state.judgedCoverage().stream().anyMatch(previous -> previous != Coverage.NOT_COVERED);
     }
 
     // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.
@@ -101,7 +123,12 @@ public class GradeNode implements NodeAction<CragState> {
 
     private GradeResult grade(String question, List<DocChunk> candidates) {
         try {
-            return grader.grade(question, buildContext(candidates));
+            GradeResult result = grader.grade(question, buildContext(candidates));
+            if (result == null || result.chunks() == null) {
+                log.warn("Empty grading, treating every chunk as insufficient");
+                return GradeResult.UNGRADED;
+            }
+            return result;
         } catch (OutputParsingException e) {
             log.warn("Unparseable grading, treating every chunk as insufficient: {}", e.getMessage());
             return GradeResult.UNGRADED;

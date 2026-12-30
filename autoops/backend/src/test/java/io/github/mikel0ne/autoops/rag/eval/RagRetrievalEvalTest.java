@@ -1,16 +1,14 @@
 package io.github.mikel0ne.autoops.rag.eval;
 
-import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.service.AiServices;
+import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.Chunk;
 import io.github.mikel0ne.autoops.rag.DocChunk;
-import io.github.mikel0ne.autoops.rag.DocRetriever;
+import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.autoops.rag.WeaviateGateway;
 import io.github.mikel0ne.autoops.rag.WeaviateProperties;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
-import io.github.mikel0ne.autoops.rag.crag.llm.QueryVariantGenerator;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RrfFusion;
 import io.github.mikel0ne.autoops.rag.eval.RetrievalMetrics.GoldenCase;
 import io.weaviate.client.WeaviateClient;
@@ -28,7 +26,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -40,8 +38,8 @@ class RagRetrievalEvalTest {
     private static final int K = RagEvalSupport.K;
     private static final int MAX_CHARS = 2000;
     private static final int OVERLAP_CHARS = 200;
-    // What gets the "title > section" prefix: nothing, only the embedded text, or the stored text as well.
-    private static final String PLAIN = "RagEvalPlain";
+    // What the vector reads: the deployed text; "title > section" before it (the same as deployed with gemini-embedding-2); or the stored text prefixed.
+    private static final String PLAIN = "RagEvalTitled";
     private static final String CONTEXT_VECTOR = "RagEvalContextVector";
     private static final String CONTEXT_TEXT = "RagEvalContextText";
     // The same corpus plus out/rag/corpus-extra: documents about to be published, such as a translation of indexed ones.
@@ -55,11 +53,11 @@ class RagRetrievalEvalTest {
     @Qualifier("queryEmbeddingModel")
     private ObjectProvider<EmbeddingModel> queryEmbeddings;
     @Autowired
-    private ObjectProvider<ChatModel> chatModel;
-    @Autowired
     private WeaviateProperties weaviate;
     @Autowired
     private LangfuseTracing tracing;
+    @Autowired
+    private LlmProperties llm;
     @Autowired
     private EvalModels models;
 
@@ -75,14 +73,14 @@ class RagRetrievalEvalTest {
     private WeaviateGateway gateway(String className, double alpha) {
         return new WeaviateGateway(client, embeddings, queryEmbeddings,
                 new WeaviateProperties(weaviate.scheme(), weaviate.host(), weaviate.port(), indexName(className), CONTEXT_VECTOR.equals(className)),
-                new CragProperties(K, 2, alpha, 3, 12, 3), tracing);
+                new CragProperties(K, 2, alpha, 3, 12), tracing, llm);
     }
 
     @Test
     @EnabledIfEnvironmentVariable(named = "RAG_INDEX", matches = ".+")
     void builds_the_experimental_indexes() throws Exception {
         List<Chunk> chunks = RagEvalSupport.corpusChunks("corpus", MAX_CHARS, OVERLAP_CHARS);
-        List<Chunk> prefixed = chunks.stream().map(c -> new Chunk(WeaviateGateway.contextual(c), c.docId(), c.title(), c.source(),
+        List<Chunk> prefixed = chunks.stream().map(c -> new Chunk(EmbeddingInput.contextual(c), c.docId(), c.title(), c.source(),
                 c.section(), c.url(), c.origin(), c.order(), c.hash(), c.sectionChars())).toList();
         List<Chunk> extended = new ArrayList<>(chunks);
         extended.addAll(RagEvalSupport.corpusChunks("corpus-extra", MAX_CHARS, OVERLAP_CHARS));
@@ -103,10 +101,8 @@ class RagRetrievalEvalTest {
     @Test
     @EnabledIfEnvironmentVariable(named = "RAG_RETRIEVAL_EVAL", matches = "true")
     void compares_the_retrieval_designs() throws Exception {
-        QueryVariantGenerator generator = AiServices.create(QueryVariantGenerator.class, chatModel.getObject());
         boolean searchOnly = "search".equals(System.getenv("RAG_ARMS"));
         Map<String, Design> arms = searchOnly ? searchArms() : arms();
-        Map<String, EvalModels.Reformulations> pinned = RagEvalSupport.reformulations(RagEvalSupport.env("RAG_EVAL_PINNED", "none"));
         String embeddingModel = System.getenv().getOrDefault("AUTOOPS_LLM_EMBEDDING_MODEL_NAME", "gemini-embedding-2");
         Path file = RagEvalSupport.scripts().resolve("results").resolve((searchOnly ? "ranking-" : "rag-retrieval-") + RagEvalSupport.setName() + RagEvalSupport.env("RAG_RESULT_SUFFIX", "") + ".json");
         Map<String, Map<String, Object>> earlier = RagEvalSupport.earlierArms(file, embeddingModel);
@@ -115,15 +111,10 @@ class RagRetrievalEvalTest {
             if (!golden.retrieval()) {
                 continue;
             }
-            List<String> variants = new ArrayList<>(List.of(golden.query()));
-            List<String> generated = searchOnly ? List.of() : pinned.containsKey(golden.query()) ? pinned.get(golden.query()).variants()
-                    : generator.generate(golden.query(), 2).variants();
-            generated.stream().map(String::trim)
-                    .filter(v -> !v.isBlank() && !v.equalsIgnoreCase(golden.query())).distinct().limit(2).forEach(variants::add);
             Map<String, Object> byArm = new LinkedHashMap<>(earlier.getOrDefault(golden.query(), Map.of()));
             arms.forEach((name, arm) -> {
                 arm.retriever().takeScored();
-                List<DocChunk> found = arm.search().apply(golden.query(), variants);
+                List<DocChunk> found = arm.search().apply(golden.query());
                 byArm.put(name, Map.of("rank", RetrievalMetrics.rank(golden, found), "complete", golden.complete(found, K),
                         "reranked", arm.retriever().takeScored(), "top", RagEvalSupport.references(found)));
             });
@@ -132,7 +123,6 @@ class RagRetrievalEvalTest {
             row.put("category", golden.category());
             row.put("source", golden.source());
             row.put("sections", golden.sections());
-            row.put("variants", variants.subList(1, variants.size()));
             row.put("arms", byArm);
             rows.add(row);
         }
@@ -141,6 +131,7 @@ class RagRetrievalEvalTest {
         result.put("set", RagEvalSupport.setName());
         result.put("k", K);
         result.put("embeddingModel", embeddingModel);
+        result.put("embeddingFormat", RagEvalSupport.embeddingFormat(embeddingModel));
         result.put("corpusCommit", RagEvalSupport.corpusCommit());
         result.put("cases", rows);
         RagEvalSupport.write(file, result);
@@ -151,7 +142,7 @@ class RagRetrievalEvalTest {
         });
     }
 
-    private record Design(CachedReranking retriever, BiFunction<String, List<String>, List<DocChunk>> search) {
+    private record Design(CachedReranking retriever, Function<String, List<DocChunk>> search) {
     }
 
     // How much say the cross-encoder gets over the order of the search: none, all of it, or one vote next to the search's own.
@@ -160,18 +151,18 @@ class RagRetrievalEvalTest {
         for (double alpha : new double[]{0, 0.25, 0.5, 0.65, 0.75, 1}) {
             WeaviateGateway search = gateway(PLAIN, alpha);
             arms.put(alpha == 0 ? "keyword" : alpha == 1 ? "vector" : alpha == 0.5 ? "hybrid" : "hybrid, alpha " + alpha,
-                    new Design(RagEvalSupport.reranking(search, models), (q, v) -> search.candidates(q, K)));
+                    new Design(RagEvalSupport.reranking(search, models), q -> search.candidates(q, K)));
         }
         for (double alpha : new double[]{0.65, 0.75}) {
-            addRerankings(arms, "horizon, alpha " + alpha + ": ", RagEvalSupport.reranking(gateway(PLAIN, alpha), models));
+            addRerankings(arms, "decision-2, alpha " + alpha + ": ", RagEvalSupport.reranking(gateway(PLAIN, alpha), models));
         }
         return arms;
     }
 
     private static void addRerankings(Map<String, Design> arms, String prefix, CachedReranking retriever) {
         for (int pool : new int[]{10, 20}) {
-            arms.put(prefix + "rerank@" + pool, new Design(retriever, (q, v) -> retriever.rerank(q, retriever.candidates(q, pool), K)));
-            arms.put(prefix + "vote@" + pool, new Design(retriever, (q, v) -> {
+            arms.put(prefix + "rerank@" + pool, new Design(retriever, q -> retriever.rerank(q, retriever.candidates(q, pool), K)));
+            arms.put(prefix + "vote@" + pool, new Design(retriever, q -> {
                 List<DocChunk> found = retriever.candidates(q, pool);
                 return first(RrfFusion.merge(List.of(found, retriever.rerank(q, found, pool))), K);
             }));
@@ -183,36 +174,24 @@ class RagRetrievalEvalTest {
         CachedReranking keyword = retriever(PLAIN, 0);
         CachedReranking vector = retriever(PLAIN, 1);
         Map<String, Design> arms = new LinkedHashMap<>();
-        arms.put("keyword", new Design(keyword, (q, v) -> keyword.candidates(q, K)));
-        arms.put("vector", new Design(vector, (q, v) -> vector.candidates(q, K)));
-        arms.put("hybrid", new Design(plain, (q, v) -> plain.candidates(q, K)));
-        arms.put("horizon: hybrid+rerank@5", new Design(plain, (q, v) -> top(plain, q)));
-        arms.put("horizon: hybrid+rerank@20", new Design(plain, (q, v) -> plain.rerank(q, plain.candidates(q, 20), K)));
-        arms.put("horizon: variants+rerank@5", new Design(plain, (q, v) -> first(RrfFusion.merge(v.stream().map(x -> top(plain, x)).toList()), K)));
-        arms.put("variants, no rerank", new Design(plain, (q, v) -> first(fused(plain, v, 20), K)));
-        for (int candidates : new int[]{10, 20}) {
-            arms.put("horizon: variants@" + candidates + "+rerank once", new Design(plain, (q, v) -> plain.rerank(q, fused(plain, v, candidates), K)));
-        }
+        arms.put("keyword", new Design(keyword, q -> keyword.candidates(q, K)));
+        arms.put("vector", new Design(vector, q -> vector.candidates(q, K)));
+        arms.put("hybrid", new Design(plain, q -> plain.candidates(q, K)));
+        arms.put("decision-2: hybrid+rerank@5", new Design(plain, q -> top(plain, q)));
+        arms.put("decision-2: hybrid+rerank@10 (deployed)", new Design(plain, q -> plain.rerank(q, plain.candidates(q, 10), K)));
+        arms.put("decision-2: hybrid+rerank@20", new Design(plain, q -> plain.rerank(q, plain.candidates(q, 20), K)));
         for (String index : List.of(CONTEXT_VECTOR, CONTEXT_TEXT)) {
             CachedReranking contextual = retriever(index, 0.5);
             String label = index.equals(CONTEXT_VECTOR) ? "context in vector" : "context in text";
-            arms.put(label + ": hybrid", new Design(contextual, (q, v) -> contextual.candidates(q, K)));
-            arms.put(label + ": variants, no rerank", new Design(contextual, (q, v) -> first(fused(contextual, v, 20), K)));
-            if (index.equals(CONTEXT_VECTOR)) {
-                arms.put("horizon: " + label + ": variants@20+rerank once", new Design(contextual, (q, v) -> contextual.rerank(q, fused(contextual, v, 20), K)));
-            }
+            arms.put(label + ": hybrid", new Design(contextual, q -> contextual.candidates(q, K)));
         }
         CachedReranking extended = retriever(EXTRA, 0.5);
-        arms.put("horizon: extra documents: variants@20+rerank once", new Design(extended, (q, v) -> extended.rerank(q, fused(extended, v, 20), K)));
+        arms.put("decision-2: extra documents: hybrid+rerank@20", new Design(extended, q -> extended.rerank(q, extended.candidates(q, 20), K)));
         return arms;
     }
 
     private static List<DocChunk> top(CachedReranking retriever, String query) {
         return retriever.rerank(query, retriever.candidates(query, K), K);
-    }
-
-    private static List<DocChunk> fused(DocRetriever gateway, List<String> variants, int candidates) {
-        return first(RrfFusion.merge(variants.stream().map(v -> gateway.candidates(v, candidates)).toList()), candidates);
     }
 
     private static List<DocChunk> first(List<DocChunk> chunks, int k) {

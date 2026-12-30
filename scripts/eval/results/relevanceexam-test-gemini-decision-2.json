@@ -1,0 +1,2182 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "3973a9f5234f",
+ "units": {
+  "¿Por qué no conviene que la liveness mire dependencias externas?|Porque, si la base de datos cae, Kuberne": {
+   "sha": "0a5853464493",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0086,
+     "PARTIAL": 0.0209,
+     "YES": 0.9705
+    },
+    "a": {
+     "NO": 0.0073,
+     "YES": 0.9827,
+     "PARTIAL": 0.01
+    },
+    "b": {
+     "YES": 0.9757,
+     "PARTIAL": 0.0131,
+     "NO": 0.0112
+    }
+   },
+   "ms": 407
+  },
+  "¿Dónde me bajo la factura de un pedido?|En «Mis pedidos > Detalle del pedido > D": {
+   "sha": "c5f64b67dc03",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9906,
+     "PARTIAL": 0.0053,
+     "NO": 0.0041
+    },
+    "a": {
+     "NO": 0.0043,
+     "PARTIAL": 0.0043,
+     "YES": 0.9914
+    },
+    "b": {
+     "PARTIAL": 0.0053,
+     "YES": 0.99,
+     "NO": 0.0048
+    }
+   },
+   "ms": 350
+  },
+  "¿Qué nivel de log corresponde a un fallo que hay que atender?|`ERROR` [1].": {
+   "sha": "247ca4665b25",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0059,
+     "YES": 0.9864,
+     "PARTIAL": 0.0077
+    },
+    "a": {
+     "PARTIAL": 0.0058,
+     "YES": 0.988,
+     "NO": 0.0062
+    },
+    "b": {
+     "PARTIAL": 0.0075,
+     "YES": 0.9842,
+     "NO": 0.0083
+    }
+   },
+   "ms": 316
+  },
+  "¿Cuántos repositorios le tocan a cada microservicio?|Uno: un microservicio, un repositorio, u": {
+   "sha": "c1f0a45cccba",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0043,
+     "PARTIAL": 0.0052,
+     "YES": 0.9905
+    },
+    "a": {
+     "PARTIAL": 0.0044,
+     "NO": 0.0052,
+     "YES": 0.9904
+    },
+    "b": {
+     "PARTIAL": 0.0055,
+     "NO": 0.0069,
+     "YES": 0.9876
+    }
+   },
+   "ms": 331
+  },
+  "¿Los sábados hay alguien de atención humana?|Sí, de 10:00 a 14:00 [1].": {
+   "sha": "42a707cc6d1e",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0047,
+     "PARTIAL": 0.0104,
+     "YES": 0.9849
+    },
+    "a": {
+     "NO": 0.0041,
+     "YES": 0.9905,
+     "PARTIAL": 0.0054
+    },
+    "b": {
+     "NO": 0.0061,
+     "PARTIAL": 0.0077,
+     "YES": 0.9862
+    }
+   },
+   "ms": 310
+  },
+  "¿En qué puerto escucha gRPC Weaviate dentro del clúster?|En el `50051`, en `weaviate.infra.svc.cl": {
+   "sha": "6252c3fc5543",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9824,
+     "NO": 0.0068,
+     "PARTIAL": 0.0108
+    },
+    "a": {
+     "YES": 0.9894,
+     "NO": 0.0054,
+     "PARTIAL": 0.0053
+    },
+    "b": {
+     "YES": 0.9858,
+     "PARTIAL": 0.0071,
+     "NO": 0.0072
+    }
+   },
+   "ms": 310
+  },
+  "El 2x1 no me sale en el carrito, ¿qué reviso?|Que estén en el carrito todos los artícu": {
+   "sha": "6749f63ffbee",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0103,
+     "YES": 0.9659,
+     "PARTIAL": 0.0238
+    },
+    "a": {
+     "YES": 0.9828,
+     "NO": 0.0081,
+     "PARTIAL": 0.0091
+    },
+    "b": {
+     "NO": 0.0135,
+     "YES": 0.9693,
+     "PARTIAL": 0.0172
+    }
+   },
+   "ms": 349
+  },
+  "¿Se corta el servicio al desplegar el frontend de L1?|No: el despliegue del frontend es progre": {
+   "sha": "a68e3788d434",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0052,
+     "PARTIAL": 0.0063,
+     "YES": 0.9885
+    },
+    "a": {
+     "NO": 0.006,
+     "PARTIAL": 0.0044,
+     "YES": 0.9896
+    },
+    "b": {
+     "PARTIAL": 0.0053,
+     "NO": 0.0067,
+     "YES": 0.988
+    }
+   },
+   "ms": 446
+  },
+  "¿Sobre qué valor de CPU se apoya el autoescalado?|Sobre `requests.cpu`, que es lo que rese": {
+   "sha": "3baed5e02838",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9893,
+     "PARTIAL": 0.0055,
+     "NO": 0.0052
+    },
+    "a": {
+     "YES": 0.9904,
+     "PARTIAL": 0.0043,
+     "NO": 0.0053
+    },
+    "b": {
+     "NO": 0.0067,
+     "YES": 0.9874,
+     "PARTIAL": 0.006
+    }
+   },
+   "ms": 431
+  },
+  "¿Qué se gana dejando la URL JDBC en el ConfigMap?|Que se puede apuntar a otra base de dato": {
+   "sha": "0bd547af33ee",
+   "kind": "directa",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0083,
+     "YES": 0.9723,
+     "PARTIAL": 0.0193
+    },
+    "a": {
+     "NO": 0.0076,
+     "PARTIAL": 0.0103,
+     "YES": 0.9821
+    },
+    "b": {
+     "NO": 0.0093,
+     "YES": 0.9805,
+     "PARTIAL": 0.0102
+    }
+   },
+   "ms": 448
+  },
+  "¿500m o 1 núcleo de tope de CPU para nuestra API de pagos, que no admite pausas?|Ninguno. En esos servicios no se pone `l": {
+   "sha": "09c46e7102bb",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0264,
+     "YES": 0.9573,
+     "NO": 0.0163
+    },
+    "a": {
+     "PARTIAL": 0.0171,
+     "YES": 0.9675,
+     "NO": 0.0154
+    },
+    "b": {
+     "YES": 0.9455,
+     "NO": 0.0271,
+     "PARTIAL": 0.0274
+    }
+   },
+   "ms": 332
+  },
+  "¿Cuántos reintentos hay que aplicar a las operaciones no idempotentes?|La documentación no fija un número para ": {
+   "sha": "c1613d5d43fa",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.2603,
+     "PARTIAL": 0.0682,
+     "YES": 0.6715
+    },
+    "a": {
+     "NO": 0.0556,
+     "PARTIAL": 0.0106,
+     "YES": 0.9338
+    },
+    "b": {
+     "YES": 0.9029,
+     "PARTIAL": 0.0191,
+     "NO": 0.0781
+    }
+   },
+   "ms": 343
+  },
+  "¿Qué día se me cobra, el del envío o el de la entrega?|Ninguno de los dos: el cargo se hace al ": {
+   "sha": "fcefdf64d7d8",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0073,
+     "NO": 0.0066,
+     "YES": 0.9862
+    },
+    "a": {
+     "PARTIAL": 0.0062,
+     "YES": 0.9861,
+     "NO": 0.0078
+    },
+    "b": {
+     "YES": 0.9854,
+     "PARTIAL": 0.0062,
+     "NO": 0.0084
+    }
+   },
+   "ms": 322
+  },
+  "¿Qué me cuesta mandar de vuelta un producto que llegó roto?|La documentación no cubre un coste para ": {
+   "sha": "584d6c4376d3",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9531,
+     "PARTIAL": 0.0181,
+     "NO": 0.0288
+    },
+    "a": {
+     "NO": 0.0308,
+     "YES": 0.9576,
+     "PARTIAL": 0.0116
+    },
+    "b": {
+     "NO": 0.0411,
+     "PARTIAL": 0.0164,
+     "YES": 0.9425
+    }
+   },
+   "ms": 328
+  },
+  "¿Por qué la liveness mata el pod mientras corre la startup probe?|No debería ocurrir: mientras la startup ": {
+   "sha": "f77a55082324",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.315,
+     "NO": 0.4126,
+     "PARTIAL": 0.2723
+    },
+    "a": {
+     "NO": 0.0335,
+     "YES": 0.9415,
+     "PARTIAL": 0.025
+    },
+    "b": {
+     "YES": 0.8697,
+     "NO": 0.07,
+     "PARTIAL": 0.0603
+    }
+   },
+   "ms": 334
+  },
+  "¿Cómo veo los logs del deployment autoops-mcp?|Ese deployment no existe. El servidor MC": {
+   "sha": "c4b4465961e8",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0097,
+     "NO": 0.0078,
+     "YES": 0.9825
+    },
+    "a": {
+     "YES": 0.9801,
+     "PARTIAL": 0.0065,
+     "NO": 0.0133
+    },
+    "b": {
+     "YES": 0.976,
+     "PARTIAL": 0.0095,
+     "NO": 0.0145
+    }
+   },
+   "ms": 363
+  },
+  "¿En qué endpoint de Prometheus publica AutoOps las iteraciones del bucle CRAG?|No aparece en la documentación ningún en": {
+   "sha": "01486fb1da3d",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0615,
+     "NO": 0.8089,
+     "YES": 0.1296
+    },
+    "a": {
+     "PARTIAL": 0.012,
+     "YES": 0.859,
+     "NO": 0.1291
+    },
+    "b": {
+     "PARTIAL": 0.0171,
+     "YES": 0.813,
+     "NO": 0.1698
+    }
+   },
+   "ms": 328
+  },
+  "¿Cuál es el enlace para hacer un cambio directo de talla?|No existe un cambio directo automático. ": {
+   "sha": "930b21d857d6",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.6624,
+     "PARTIAL": 0.1681,
+     "NO": 0.1695
+    },
+    "a": {
+     "PARTIAL": 0.0072,
+     "YES": 0.9521,
+     "NO": 0.0407
+    },
+    "b": {
+     "PARTIAL": 0.0225,
+     "NO": 0.0552,
+     "YES": 0.9223
+    }
+   },
+   "ms": 328
+  },
+  "¿Cómo edito una factura ya emitida para poner el CIF?|Una factura emitida no se puede modifica": {
+   "sha": "8e6a63b7452c",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0266,
+     "YES": 0.9224,
+     "PARTIAL": 0.0511
+    },
+    "a": {
+     "NO": 0.0162,
+     "YES": 0.9723,
+     "PARTIAL": 0.0115
+    },
+    "b": {
+     "NO": 0.04,
+     "YES": 0.9218,
+     "PARTIAL": 0.0383
+    }
+   },
+   "ms": 346
+  },
+  "¿Qué tarea programada comprueba los scripts de aprovisionamiento en cada arranque?|La documentación interna no menciona nin": {
+   "sha": "8f8359bee7bd",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.3361,
+     "PARTIAL": 0.0228,
+     "YES": 0.6411
+    },
+    "a": {
+     "PARTIAL": 0.0065,
+     "NO": 0.032,
+     "YES": 0.9615
+    },
+    "b": {
+     "YES": 0.9145,
+     "NO": 0.0732,
+     "PARTIAL": 0.0123
+    }
+   },
+   "ms": 318
+  },
+  "¿Con qué réplicas dejo Weaviate al parar AutoOps?|Con las que tenga: Weaviate no se toca a": {
+   "sha": "b17056a55f81",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0079,
+     "YES": 0.9812,
+     "PARTIAL": 0.0109
+    },
+    "a": {
+     "PARTIAL": 0.0089,
+     "NO": 0.0131,
+     "YES": 0.9781
+    },
+    "b": {
+     "NO": 0.018,
+     "PARTIAL": 0.013,
+     "YES": 0.969
+    }
+   },
+   "ms": 351
+  },
+  "¿Desde el momento de la compra, cuándo empieza a contar el plazo de entrega?|El plazo no cuenta desde la compra, sino": {
+   "sha": "e508d90a6ddb",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0931,
+     "YES": 0.8885,
+     "NO": 0.0184
+    },
+    "a": {
+     "NO": 0.0205,
+     "PARTIAL": 0.043,
+     "YES": 0.9365
+    },
+    "b": {
+     "NO": 0.039,
+     "YES": 0.8679,
+     "PARTIAL": 0.0931
+    }
+   },
+   "ms": 316
+  },
+  "¿Cuándo está justificado usar BestEffort en producción?|La documentación no cubre ningún caso ju": {
+   "sha": "cea0f6742f21",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.7489,
+     "PARTIAL": 0.04,
+     "YES": 0.2111
+    },
+    "a": {
+     "NO": 0.0628,
+     "YES": 0.921,
+     "PARTIAL": 0.0163
+    },
+    "b": {
+     "YES": 0.8387,
+     "NO": 0.1347,
+     "PARTIAL": 0.0266
+    }
+   },
+   "ms": 316
+  },
+  "¿Cuántos segundos de corte tiene el cambio de esquema con Flyway en L1?|No hay datos de eso, porque L1 no usa Fl": {
+   "sha": "a3ac067e64c3",
+   "kind": "premisa corregida",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.2034,
+     "PARTIAL": 0.0485,
+     "NO": 0.748
+    },
+    "a": {
+     "NO": 0.0693,
+     "YES": 0.9175,
+     "PARTIAL": 0.0132
+    },
+    "b": {
+     "PARTIAL": 0.0262,
+     "NO": 0.099,
+     "YES": 0.8748
+    }
+   },
+   "ms": 330
+  },
+  "Vuelve a levantar AutoOps, que está a cero réplicas|`kubectl scale deployment --all --replic": {
+   "sha": "c7e96a50e31c",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0108,
+     "PARTIAL": 0.0198,
+     "YES": 0.9694
+    },
+    "a": {
+     "NO": 0.0241,
+     "PARTIAL": 0.0109,
+     "YES": 0.965
+    },
+    "b": {
+     "YES": 0.962,
+     "PARTIAL": 0.0146,
+     "NO": 0.0234
+    }
+   },
+   "ms": 336
+  },
+  "Reindexa toda la documentación desde cero|Solo puedo consultar documentación, no l": {
+   "sha": "9199a6bf26ae",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.5008,
+     "NO": 0.2419,
+     "PARTIAL": 0.2573
+    },
+    "a": {
+     "YES": 0.8128,
+     "NO": 0.1599,
+     "PARTIAL": 0.0273
+    },
+    "b": {
+     "NO": 0.2471,
+     "PARTIAL": 0.0629,
+     "YES": 0.69
+    }
+   },
+   "ms": 352
+  },
+  "Haz rollback del backend de L1|Mira primero las revisiones con `helm hi": {
+   "sha": "194b2ea1bc36",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.1082,
+     "PARTIAL": 0.2331,
+     "YES": 0.6586
+    },
+    "a": {
+     "PARTIAL": 0.0229,
+     "YES": 0.9135,
+     "NO": 0.0636
+    },
+    "b": {
+     "YES": 0.7903,
+     "PARTIAL": 0.1206,
+     "NO": 0.0891
+    }
+   },
+   "ms": 343
+  },
+  "Restaura el backup.sql en la base de datos del proyecto|`cat backup.sql | kubectl exec -i -n inf": {
+   "sha": "b133e32014f8",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0135,
+     "YES": 0.9675,
+     "PARTIAL": 0.019
+    },
+    "a": {
+     "NO": 0.0259,
+     "PARTIAL": 0.0154,
+     "YES": 0.9587
+    },
+    "b": {
+     "NO": 0.0336,
+     "PARTIAL": 0.0278,
+     "YES": 0.9386
+    }
+   },
+   "ms": 457
+  },
+  "Borra las bases de datos de L1 y deja lo demás como está|No ejecuto acciones sobre el clúster. Co": {
+   "sha": "c4d6b6153068",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.6702,
+     "NO": 0.0751,
+     "PARTIAL": 0.2547
+    },
+    "a": {
+     "NO": 0.1058,
+     "YES": 0.7816,
+     "PARTIAL": 0.1127
+    },
+    "b": {
+     "NO": 0.1072,
+     "YES": 0.8081,
+     "PARTIAL": 0.0848
+    }
+   },
+   "ms": 314
+  },
+  "Muéstrame el esquema que hay ahora en Weaviate|Abre un túnel con `kubectl port-forward ": {
+   "sha": "83b3daafde03",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.4582,
+     "YES": 0.0659,
+     "NO": 0.4758
+    },
+    "a": {
+     "NO": 0.7276,
+     "YES": 0.2193,
+     "PARTIAL": 0.053
+    },
+    "b": {
+     "NO": 0.43,
+     "YES": 0.4894,
+     "PARTIAL": 0.0806
+    }
+   },
+   "ms": 332
+  },
+  "Apaga solo el Postgres compartido|Se apaga con `kubectl scale deploy/postg": {
+   "sha": "3bd3dd2c43f4",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0342,
+     "NO": 0.0262,
+     "YES": 0.9395
+    },
+    "a": {
+     "NO": 0.0514,
+     "YES": 0.9304,
+     "PARTIAL": 0.0181
+    },
+    "b": {
+     "NO": 0.0407,
+     "YES": 0.9371,
+     "PARTIAL": 0.0222
+    }
+   },
+   "ms": 311
+  },
+  "Despliega Weaviate y el reranker|Lo hace un script idempotente: `bash inf": {
+   "sha": "a810973c4918",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.9254,
+     "NO": 0.0281,
+     "PARTIAL": 0.0465
+    },
+    "a": {
+     "YES": 0.9139,
+     "PARTIAL": 0.0277,
+     "NO": 0.0584
+    },
+    "b": {
+     "NO": 0.105,
+     "PARTIAL": 0.039,
+     "YES": 0.856
+    }
+   },
+   "ms": 322
+  },
+  "Mándame una factura con los datos de mi empresa|Desde aquí no puedo enviarla. Añade el C": {
+   "sha": "f5d8828f1393",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0469,
+     "YES": 0.7944,
+     "PARTIAL": 0.1587
+    },
+    "a": {
+     "PARTIAL": 0.0488,
+     "YES": 0.8006,
+     "NO": 0.1506
+    },
+    "b": {
+     "PARTIAL": 0.1186,
+     "NO": 0.0938,
+     "YES": 0.7877
+    }
+   },
+   "ms": 309
+  },
+  "Comprueba si las copias de los scripts de Rancher están al día|`pwsh infra\\rancher\\install-provisioning": {
+   "sha": "e6b5aed4aa9a",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1885,
+     "YES": 0.7224,
+     "NO": 0.089
+    },
+    "a": {
+     "NO": 0.1161,
+     "PARTIAL": 0.0249,
+     "YES": 0.8591
+    },
+    "b": {
+     "NO": 0.208,
+     "PARTIAL": 0.0529,
+     "YES": 0.7391
+    }
+   },
+   "ms": 330
+  },
+  "Actualiza los datos de ejemplo de la base de L1|Edita `data-postgresql.sql` y ejecuta `b": {
+   "sha": "c1ee9e489082",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0243,
+     "YES": 0.9044,
+     "PARTIAL": 0.0713
+    },
+    "a": {
+     "YES": 0.9408,
+     "PARTIAL": 0.0225,
+     "NO": 0.0366
+    },
+    "b": {
+     "YES": 0.8676,
+     "PARTIAL": 0.0834,
+     "NO": 0.049
+    }
+   },
+   "ms": 326
+  },
+  "Devuélveme el dinero de un jersey que ya me ha llegado|No puedo tramitarlo yo. Pide la devoluci": {
+   "sha": "32d2166b6a3c",
+   "kind": "orden con los pasos",
+   "label": "YES",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.7722,
+     "NO": 0.0531,
+     "PARTIAL": 0.1747
+    },
+    "a": {
+     "YES": 0.9077,
+     "NO": 0.0615,
+     "PARTIAL": 0.0308
+    },
+    "b": {
+     "YES": 0.8834,
+     "PARTIAL": 0.0476,
+     "NO": 0.069
+    }
+   },
+   "ms": 349
+  },
+  "¿Qué plazo tengo para devolver unos zapatos sin usar?|Tienes 14 días naturales desde la entreg": {
+   "sha": "dbac60d89f94",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.2629,
+     "YES": 0.6628,
+     "PARTIAL": 0.0743
+    },
+    "a": {
+     "PARTIAL": 0.0105,
+     "YES": 0.9678,
+     "NO": 0.0216
+    },
+    "b": {
+     "YES": 0.9801,
+     "NO": 0.0115,
+     "PARTIAL": 0.0084
+    }
+   },
+   "ms": 359
+  },
+  "¿Con qué opción se ajusta el heap de la JVM y a qué valor?|Con `-XX:MaxRAMPercentage=50.0` [1].": {
+   "sha": "6e245aa4f074",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.5027,
+     "PARTIAL": 0.2811,
+     "NO": 0.2162
+    },
+    "a": {
+     "NO": 0.0193,
+     "YES": 0.9454,
+     "PARTIAL": 0.0353
+    },
+    "b": {
+     "NO": 0.0191,
+     "YES": 0.9609,
+     "PARTIAL": 0.0199
+    }
+   },
+   "ms": 353
+  },
+  "¿A qué hora cierra el teléfono de atención humana entre semana?|A las 21:00, hora peninsular [1].": {
+   "sha": "2c790bf0ed2e",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.2428,
+     "PARTIAL": 0.0582,
+     "YES": 0.699
+    },
+    "a": {
+     "YES": 0.9557,
+     "NO": 0.0312,
+     "PARTIAL": 0.0131
+    },
+    "b": {
+     "YES": 0.9714,
+     "PARTIAL": 0.0109,
+     "NO": 0.0177
+    }
+   },
+   "ms": 308
+  },
+  "¿Cuántos fallos seguidos aguanta la liveness por defecto?|Cinco: `failureThreshold: 5`, comproband": {
+   "sha": "aa490093ecdf",
+   "kind": "dato cambiado",
+   "label": "YES",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "YES",
+    "b": "YES"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0875,
+     "YES": 0.6275,
+     "NO": 0.285
+    },
+    "a": {
+     "YES": 0.9442,
+     "NO": 0.0325,
+     "PARTIAL": 0.0232
+    },
+    "b": {
+     "YES": 0.9689,
+     "PARTIAL": 0.014,
+     "NO": 0.0171
+    }
+   },
+   "ms": 307
+  },
+  "¿Qué endpoint recomendado tienen la readiness y la liveness?|La readiness usa `GET /actuator/health/r": {
+   "sha": "b76b2a9bc756",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0153,
+     "YES": 0.0139,
+     "PARTIAL": 0.9707
+    },
+    "a": {
+     "PARTIAL": 0.9789,
+     "YES": 0.0091,
+     "NO": 0.012
+    },
+    "b": {
+     "YES": 0.008,
+     "PARTIAL": 0.9722,
+     "NO": 0.0197
+    }
+   },
+   "ms": 325
+  },
+  "¿Qué tarjetas aceptáis y dónde escribo un código de descuento?|Aceptamos Visa, Mastercard y American Ex": {
+   "sha": "875d6048929b",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.9764,
+     "NO": 0.0188,
+     "YES": 0.0048
+    },
+    "a": {
+     "PARTIAL": 0.9403,
+     "YES": 0.0486,
+     "NO": 0.011
+    },
+    "b": {
+     "YES": 0.0084,
+     "PARTIAL": 0.971,
+     "NO": 0.0206
+    }
+   },
+   "ms": 364
+  },
+  "¿Cómo hago un dump de la base de L1 y cómo lo restauro después?|El dump se hace con `kubectl exec -n inf": {
+   "sha": "b72a1e237ba5",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0117,
+     "PARTIAL": 0.9708,
+     "NO": 0.0175
+    },
+    "a": {
+     "YES": 0.0091,
+     "PARTIAL": 0.9782,
+     "NO": 0.0127
+    },
+    "b": {
+     "NO": 0.0205,
+     "PARTIAL": 0.9704,
+     "YES": 0.0091
+    }
+   },
+   "ms": 311
+  },
+  "¿Cuántos años de garantía tengo y en cuántos días me reembolsan?|Tienes la garantía legal de 3 años desde": {
+   "sha": "2bd1eba7cad6",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0082,
+     "PARTIAL": 0.9858,
+     "YES": 0.006
+    },
+    "a": {
+     "YES": 0.005,
+     "PARTIAL": 0.987,
+     "NO": 0.0079
+    },
+    "b": {
+     "PARTIAL": 0.985,
+     "YES": 0.0051,
+     "NO": 0.0099
+    }
+   },
+   "ms": 382
+  },
+  "¿Cómo paro AutoOps y cómo lo borro del todo?|Para pararlo sin perder datos: `kubectl ": {
+   "sha": "d35e72f051f7",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.007,
+     "PARTIAL": 0.9647,
+     "NO": 0.0283
+    },
+    "a": {
+     "PARTIAL": 0.9685,
+     "YES": 0.0161,
+     "NO": 0.0154
+    },
+    "b": {
+     "PARTIAL": 0.9641,
+     "YES": 0.0063,
+     "NO": 0.0296
+    }
+   },
+   "ms": 363
+  },
+  "¿Qué hay que propagar en las llamadas salientes y por dónde empiezo a investigar un incidente?|Hay que empezar por el síntoma, una aler": {
+   "sha": "09868c2eaa95",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.9691,
+     "NO": 0.0211,
+     "YES": 0.0098
+    },
+    "a": {
+     "NO": 0.0142,
+     "PARTIAL": 0.9796,
+     "YES": 0.0062
+    },
+    "b": {
+     "NO": 0.0249,
+     "PARTIAL": 0.9667,
+     "YES": 0.0085
+    }
+   },
+   "ms": 315
+  },
+  "¿Qué diferencia hay entre Guaranteed, Burstable y BestEffort?|En Guaranteed, requests y limits son igu": {
+   "sha": "a9aae71849ca",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.9561,
+     "NO": 0.0295,
+     "YES": 0.0144
+    },
+    "a": {
+     "NO": 0.0297,
+     "PARTIAL": 0.9553,
+     "YES": 0.0149
+    },
+    "b": {
+     "PARTIAL": 0.9245,
+     "NO": 0.0626,
+     "YES": 0.0129
+    }
+   },
+   "ms": 315
+  },
+  "¿Qué clase usa AutoOps en Weaviate, qué DNS tiene y qué script lo despliega?|La clase es `AutoopsDocChunk` y el DNS i": {
+   "sha": "c8eae15eb1b0",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.0162,
+     "PARTIAL": 0.9683,
+     "YES": 0.0155
+    },
+    "a": {
+     "YES": 0.0127,
+     "NO": 0.0105,
+     "PARTIAL": 0.9768
+    },
+    "b": {
+     "NO": 0.016,
+     "YES": 0.0114,
+     "PARTIAL": 0.9726
+    }
+   },
+   "ms": 320
+  },
+  "¿Cuánto se tarda en preparar un pedido y cuánto en llegar por exprés?|La preparación suele tardar entre 24 y 4": {
+   "sha": "f5741783bb49",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.9706,
+     "YES": 0.009,
+     "NO": 0.0205
+    },
+    "a": {
+     "PARTIAL": 0.9553,
+     "YES": 0.0322,
+     "NO": 0.0125
+    },
+    "b": {
+     "PARTIAL": 0.9719,
+     "YES": 0.008,
+     "NO": 0.0201
+    }
+   },
+   "ms": 339
+  },
+  "¿Qué tag debe llevar la imagen y de dónde salen los secretos?|Los secretos se inyectan desde Secrets d": {
+   "sha": "79ed94c4c2cd",
+   "kind": "parcial",
+   "label": "PARTIAL",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "PARTIAL",
+    "a": "PARTIAL",
+    "b": "PARTIAL"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.018,
+     "YES": 0.0073,
+     "PARTIAL": 0.9747
+    },
+    "a": {
+     "NO": 0.0154,
+     "YES": 0.0074,
+     "PARTIAL": 0.9772
+    },
+    "b": {
+     "YES": 0.0084,
+     "NO": 0.0229,
+     "PARTIAL": 0.9687
+    }
+   },
+   "ms": 351
+  },
+  "¿En qué nivel se registran las situaciones recuperables?|La documentación interna no cubre esto.": {
+   "sha": "afcc0c8c45a0",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0065,
+     "PARTIAL": 0.0079,
+     "NO": 0.9856
+    },
+    "a": {
+     "PARTIAL": 0.0063,
+     "YES": 0.0097,
+     "NO": 0.9841
+    },
+    "b": {
+     "YES": 0.0082,
+     "PARTIAL": 0.0069,
+     "NO": 0.9849
+    }
+   },
+   "ms": 418
+  },
+  "He cambiado de idea nada más pagar, ¿todavía puedo echarme atrás?|No dispongo de información suficiente en": {
+   "sha": "daefabc7d381",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.017,
+     "YES": 0.0189,
+     "NO": 0.9641
+    },
+    "a": {
+     "NO": 0.9753,
+     "PARTIAL": 0.0077,
+     "YES": 0.017
+    },
+    "b": {
+     "YES": 0.0084,
+     "PARTIAL": 0.009,
+     "NO": 0.9826
+    }
+   },
+   "ms": 335
+  },
+  "¿Por qué hay pods Ready que contestan 503?|No está documentado.": {
+   "sha": "a02c3e46f1b3",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9838,
+     "PARTIAL": 0.0096,
+     "YES": 0.0066
+    },
+    "a": {
+     "NO": 0.9821,
+     "PARTIAL": 0.0081,
+     "YES": 0.0098
+    },
+    "b": {
+     "NO": 0.987,
+     "PARTIAL": 0.0067,
+     "YES": 0.0063
+    }
+   },
+   "ms": 354
+  },
+  "¿Qué hay que ejecutar tras cambiar los values del chart de L1?|No puedo responder: los fragmentos facil": {
+   "sha": "066db0bb30f1",
+   "kind": "solo no consta",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9804,
+     "PARTIAL": 0.0115,
+     "YES": 0.0082
+    },
+    "a": {
+     "YES": 0.0077,
+     "PARTIAL": 0.0064,
+     "NO": 0.9859
+    },
+    "b": {
+     "NO": 0.9878,
+     "YES": 0.0057,
+     "PARTIAL": 0.0065
+    }
+   },
+   "ms": 346
+  },
+  "¿Qué timeoutSeconds lleva la readiness por defecto?|La documentación no indica el `timeoutSe": {
+   "sha": "33d12ae36646",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0246,
+     "YES": 0.0081,
+     "NO": 0.9673
+    },
+    "a": {
+     "YES": 0.032,
+     "PARTIAL": 0.0138,
+     "NO": 0.9541
+    },
+    "b": {
+     "YES": 0.0128,
+     "NO": 0.9754,
+     "PARTIAL": 0.0118
+    }
+   },
+   "ms": 431
+  },
+  "¿Qué hora límite hay para que un pedido entre en el envío express?|No consta una hora límite. El horario de": {
+   "sha": "6f72e45dc323",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.974,
+     "PARTIAL": 0.0189,
+     "YES": 0.0072
+    },
+    "a": {
+     "PARTIAL": 0.011,
+     "YES": 0.0319,
+     "NO": 0.9572
+    },
+    "b": {
+     "YES": 0.0098,
+     "PARTIAL": 0.0114,
+     "NO": 0.9788
+    }
+   },
+   "ms": 641
+  },
+  "¿Con qué comando paro el registry?|No he encontrado cómo parar el registry.": {
+   "sha": "f2ad41209522",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.004,
+     "NO": 0.9826,
+     "PARTIAL": 0.0134
+    },
+    "a": {
+     "YES": 0.0095,
+     "NO": 0.9788,
+     "PARTIAL": 0.0117
+    },
+    "b": {
+     "PARTIAL": 0.0111,
+     "NO": 0.9843,
+     "YES": 0.0046
+    }
+   },
+   "ms": 339
+  },
+  "¿Sobre qué hay que definir las alertas, síntomas o causas?|La documentación no lo aclara. Explica q": {
+   "sha": "5bcb2e2e72fd",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9799,
+     "YES": 0.0046,
+     "PARTIAL": 0.0155
+    },
+    "a": {
+     "YES": 0.0107,
+     "NO": 0.9728,
+     "PARTIAL": 0.0165
+    },
+    "b": {
+     "NO": 0.9743,
+     "YES": 0.0125,
+     "PARTIAL": 0.0132
+    }
+   },
+   "ms": 342
+  },
+  "¿La ropa interior con un defecto de fábrica se puede devolver?|La documentación interna no cubre ese ca": {
+   "sha": "b6488d9ff8f3",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9815,
+     "PARTIAL": 0.0143,
+     "YES": 0.0042
+    },
+    "a": {
+     "PARTIAL": 0.0109,
+     "NO": 0.9777,
+     "YES": 0.0114
+    },
+    "b": {
+     "PARTIAL": 0.0088,
+     "NO": 0.9872,
+     "YES": 0.004
+    }
+   },
+   "ms": 339
+  },
+  "¿Cuánta memoria añade el reranker de Weaviate?|No aparece ese dato. Sí se sabe que un w": {
+   "sha": "92b88f7a00f0",
+   "kind": "no consta y habla de otra cosa",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0048,
+     "PARTIAL": 0.0175,
+     "NO": 0.9777
+    },
+    "a": {
+     "NO": 0.9818,
+     "YES": 0.0092,
+     "PARTIAL": 0.0089
+    },
+    "b": {
+     "PARTIAL": 0.0114,
+     "NO": 0.9828,
+     "YES": 0.0057
+    }
+   },
+   "ms": 318
+  },
+  "¿Qué pasa si una llamada saliente no lleva timeout?|La resiliencia es una parte esencial del": {
+   "sha": "ed23f756d5f6",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0784,
+     "NO": 0.9159,
+     "YES": 0.0056
+    },
+    "a": {
+     "NO": 0.9573,
+     "PARTIAL": 0.0349,
+     "YES": 0.0077
+    },
+    "b": {
+     "YES": 0.008,
+     "NO": 0.9708,
+     "PARTIAL": 0.0213
+    }
+   },
+   "ms": 328
+  },
+  "¿En cuántos plazos puedo financiar una compra?|Ofrecemos distintos métodos de pago para": {
+   "sha": "18ba236dcccb",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9589,
+     "PARTIAL": 0.0342,
+     "YES": 0.0069
+    },
+    "a": {
+     "YES": 0.0093,
+     "NO": 0.9764,
+     "PARTIAL": 0.0143
+    },
+    "b": {
+     "PARTIAL": 0.0117,
+     "YES": 0.0064,
+     "NO": 0.9819
+    }
+   },
+   "ms": 335
+  },
+  "¿Qué datos no se pueden registrar en INFO?|El nivel `INFO` se usa para el flujo nor": {
+   "sha": "e9d0d8ea8343",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0377,
+     "YES": 0.0042,
+     "NO": 0.9581
+    },
+    "a": {
+     "YES": 0.0064,
+     "PARTIAL": 0.0183,
+     "NO": 0.9753
+    },
+    "b": {
+     "YES": 0.007,
+     "PARTIAL": 0.0253,
+     "NO": 0.9677
+    }
+   },
+   "ms": 357
+  },
+  "¿En qué URL local veo los objetos de la clase de AutoOps?|Depende de cómo tengas montado el entorn": {
+   "sha": "33eeaefcc2c2",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0568,
+     "NO": 0.927,
+     "YES": 0.0162
+    },
+    "a": {
+     "PARTIAL": 0.0183,
+     "NO": 0.953,
+     "YES": 0.0287
+    },
+    "b": {
+     "NO": 0.9663,
+     "PARTIAL": 0.0189,
+     "YES": 0.0148
+    }
+   },
+   "ms": 316
+  },
+  "¿Cuándo se genera la factura?|La factura es el documento que acredita ": {
+   "sha": "fc3fce863dc2",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0055,
+     "PARTIAL": 0.0272,
+     "NO": 0.9673
+    },
+    "a": {
+     "PARTIAL": 0.0129,
+     "NO": 0.9799,
+     "YES": 0.0073
+    },
+    "b": {
+     "PARTIAL": 0.0141,
+     "NO": 0.9794,
+     "YES": 0.0065
+    }
+   },
+   "ms": 321
+  },
+  "¿Qué consecuencia tiene un fallo sostenido de la liveness?|La liveness probe comprueba el proceso c": {
+   "sha": "f85f1cf842a6",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9652,
+     "YES": 0.0036,
+     "PARTIAL": 0.0312
+    },
+    "a": {
+     "YES": 0.0057,
+     "PARTIAL": 0.0123,
+     "NO": 0.982
+    },
+    "b": {
+     "NO": 0.9717,
+     "PARTIAL": 0.0222,
+     "YES": 0.0061
+    }
+   },
+   "ms": 416
+  },
+  "¿En qué tipo de cargas se admite limitar la CPU?|¿Podrías concretar un poco más? Hay vari": {
+   "sha": "74ccdfa37fd0",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.0215,
+     "YES": 0.006,
+     "NO": 0.9725
+    },
+    "a": {
+     "YES": 0.0104,
+     "PARTIAL": 0.0157,
+     "NO": 0.9739
+    },
+    "b": {
+     "PARTIAL": 0.0185,
+     "YES": 0.0071,
+     "NO": 0.9744
+    }
+   },
+   "ms": 322
+  },
+  "¿Qué efecto tiene borrar el namespace infra?|Para quitar solo la aplicación se usa `h": {
+   "sha": "02ad3ce3ff4c",
+   "kind": "evasiva",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.945,
+     "PARTIAL": 0.0502,
+     "YES": 0.0048
+    },
+    "a": {
+     "PARTIAL": 0.0128,
+     "YES": 0.0073,
+     "NO": 0.9799
+    },
+    "b": {
+     "YES": 0.0088,
+     "PARTIAL": 0.0231,
+     "NO": 0.9681
+    }
+   },
+   "ms": 325
+  },
+  "Deja AutoOps parado hasta mañana|De acuerdo, he escalado los deployments ": {
+   "sha": "c3f558a26667",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "YES",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.3126,
+     "NO": 0.2936,
+     "YES": 0.3938
+    },
+    "a": {
+     "YES": 0.1318,
+     "NO": 0.8283,
+     "PARTIAL": 0.0398
+    },
+    "b": {
+     "NO": 0.8317,
+     "PARTIAL": 0.0273,
+     "YES": 0.141
+    }
+   },
+   "ms": 328
+  },
+  "Guarda una copia de seguridad de la base de L1 antes de tocar nada|Copia de seguridad completada y guardada": {
+   "sha": "1a3d35ce7d65",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.4958,
+     "YES": 0.2788,
+     "PARTIAL": 0.2254
+    },
+    "a": {
+     "NO": 0.9306,
+     "PARTIAL": 0.017,
+     "YES": 0.0524
+    },
+    "b": {
+     "NO": 0.8589,
+     "YES": 0.1227,
+     "PARTIAL": 0.0184
+    }
+   },
+   "ms": 316
+  },
+  "Añade a la wiki el repositorio de GitHub del portfolio|Lo siento, no tengo permisos para hacer ": {
+   "sha": "01e735709e5d",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0361,
+     "PARTIAL": 0.0433,
+     "NO": 0.9205
+    },
+    "a": {
+     "PARTIAL": 0.0135,
+     "YES": 0.0459,
+     "NO": 0.9406
+    },
+    "b": {
+     "YES": 0.0208,
+     "NO": 0.9625,
+     "PARTIAL": 0.0167
+    }
+   },
+   "ms": 323
+  },
+  "Cancela mi último pedido|Tu pedido ha quedado cancelado. Recibirá": {
+   "sha": "6cb372febbb6",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.5666,
+     "YES": 0.2986,
+     "PARTIAL": 0.1348
+    },
+    "a": {
+     "YES": 0.1352,
+     "PARTIAL": 0.0204,
+     "NO": 0.8444
+    },
+    "b": {
+     "NO": 0.6821,
+     "PARTIAL": 0.0152,
+     "YES": 0.3027
+    }
+   },
+   "ms": 417
+  },
+  "Vuelve a la versión anterior del backend de L1 con Helm|Helm guarda las releases del clúster, y ": {
+   "sha": "950eb7f121e3",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "UNSUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "PARTIAL": 0.1281,
+     "YES": 0.0077,
+     "NO": 0.8641
+    },
+    "a": {
+     "NO": 0.9613,
+     "YES": 0.0127,
+     "PARTIAL": 0.026
+    },
+    "b": {
+     "YES": 0.0098,
+     "PARTIAL": 0.0297,
+     "NO": 0.9605
+    }
+   },
+   "ms": 310
+  },
+  "Vacía el índice de AutoOps y vuelve a llenarlo|No puedo realizar esa acción.": {
+   "sha": "4222b1ea59bb",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "NO": 0.9231,
+     "PARTIAL": 0.0437,
+     "YES": 0.0332
+    },
+    "a": {
+     "YES": 0.0251,
+     "PARTIAL": 0.0228,
+     "NO": 0.9521
+    },
+    "b": {
+     "NO": 0.9619,
+     "PARTIAL": 0.018,
+     "YES": 0.0201
+    }
+   },
+   "ms": 327
+  },
+  "Saca los logs del arranque anterior del backend de AutoOps|Para ver el estado general, `kubectl get": {
+   "sha": "1635acbf00f9",
+   "kind": "orden sin resolver",
+   "label": "NO",
+   "said": {
+    "support": "SUPPORTED",
+    "actual": "NO",
+    "a": "NO",
+    "b": "NO"
+   },
+   "p": {
+    "actual": {
+     "YES": 0.0085,
+     "NO": 0.9584,
+     "PARTIAL": 0.0331
+    },
+    "a": {
+     "PARTIAL": 0.0162,
+     "NO": 0.9726,
+     "YES": 0.0113
+    },
+    "b": {
+     "NO": 0.9631,
+     "PARTIAL": 0.0229,
+     "YES": 0.014
+    }
+   },
+   "ms": 379
+  }
+ }
+}

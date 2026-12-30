@@ -29,10 +29,17 @@ class PromptLoaderTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"crag_grade.txt", "crag_multiquery.txt"})
+    @ValueSource(strings = {"crag_grade.txt"})
     void prompts_loaded_through_langchain4j_resources_decode_as_utf8(String name) {
         String text = new PromptLoader().load(name);
 
         assertThat(text).isNotBlank().doesNotContain("\uFFFD", "\u00C3", "\u00C2");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"chat_answer.txt", "crag_grade.txt", "crag_rewrite.txt"})
+    void prompts_do_not_say_what_the_documentation_is_about(String name) {
+        assertThat(new PromptLoader().load(name).toLowerCase()).doesNotContain("microservicio", "kubernetes", "probes",
+                "observabilidad", "infraestructura", "políticas", "estándares", "proyecto", "componente", "técnic", "tecnolog");
     }
 }

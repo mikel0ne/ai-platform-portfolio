@@ -121,13 +121,12 @@ class ReportTest(unittest.TestCase):
 
     def test_a_rag_prompt_counts_only_if_it_is_in_use_and_its_run_called_it(self):
         gate = next(g for g in load.read_json(load.HERE / "gates.json")["prompts"] if "folder" in g)
-        used = [role for role in rag.PROMPTS if role != "multiQuery"]
+        used = list(rag.PROMPTS)
         run = {"date": "2026-12-25", "prompts": {role: build.prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for role in used}}
-        self.assertTrue(build.rag_prompts(gate, [run], CONFIG)["ok"])
-        self.assertIn("crag_multiquery.txt", build.rag_prompts(gate, [run], {**CONFIG, "multi_query": True})["detail"])
+        self.assertTrue(build.rag_prompts(gate, [run])["ok"])
         edited = {**run, "prompts": {**run["prompts"], "grade": "000000000000"}}
         uncalled = {**run, "prompts": {k: v for k, v in run["prompts"].items() if k != "grade"}}
-        self.assertEqual(["fail", "pending", "fail"], [build.rag_prompts(gate, runs, CONFIG)["state"] for runs in ([], [edited], [uncalled])])
+        self.assertEqual(["fail", "pending", "fail"], [build.rag_prompts(gate, runs)["state"] for runs in ([], [edited], [uncalled])])
 
     def test_roles_with_blind_cases_quote_them(self):
         role = next(r for r in self.data["roles"] if r["name"] == "Verificador")

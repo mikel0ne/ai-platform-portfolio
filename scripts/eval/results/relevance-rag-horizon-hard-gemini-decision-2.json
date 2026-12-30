@@ -1,0 +1,227 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "cbb86635744d",
+   "relevance": "YES",
+   "p": 0.9825
+  },
+  "¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "ff893ae36e56",
+   "relevance": "YES",
+   "p": 0.9902
+  },
+  "¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "4946b2c354fc",
+   "relevance": "YES",
+   "p": 0.9914
+  },
+  "¿Qué modelo cross-encoder usa el reranker?": {
+   "sha": "8e9b1f46ac81",
+   "relevance": "YES",
+   "p": 0.9928
+  },
+  "¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "sha": "6639c3ed077d",
+   "relevance": "YES",
+   "p": 0.9936
+  },
+  "¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "sha": "a198f726ed66",
+   "relevance": "YES",
+   "p": 0.9926
+  },
+  "¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "6e969bfc612e",
+   "relevance": "YES",
+   "p": 0.987
+  },
+  "¿A partir de qué importe es gratis el envío?": {
+   "sha": "7c913292fba1",
+   "relevance": "YES",
+   "p": 0.9945
+  },
+  "¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "322c9d7d53d5",
+   "relevance": "YES",
+   "p": 0.9935
+  },
+  "¿Hasta qué importe puedo pagar con Bizum?": {
+   "sha": "de77bf143d38",
+   "relevance": "YES",
+   "p": 0.9931
+  },
+  "¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "5a8a1e776b71",
+   "relevance": "YES",
+   "p": 0.9751
+  },
+  "¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "ffd87726a459",
+   "relevance": "YES",
+   "p": 0.98
+  },
+  "¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "sha": "b4d281c3fb01",
+   "relevance": "YES",
+   "p": 0.9896
+  },
+  "¿Por qué el backend de L1 Copilot solo puede tener una réplica?": {
+   "sha": "820b267818f2",
+   "relevance": "NO",
+   "p": 0.8197
+  },
+  "¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "eff8a8f3f3f0",
+   "relevance": "YES",
+   "p": 0.5159
+  },
+  "¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "f83a558c68a7",
+   "relevance": "YES",
+   "p": 0.9908
+  },
+  "¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "68fa8ddef22f",
+   "relevance": "YES",
+   "p": 0.8327
+  },
+  "¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "5b7b0ca96058",
+   "relevance": "YES",
+   "p": 0.9911
+  },
+  "¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "sha": "e43b83da5e8c",
+   "relevance": "YES",
+   "p": 0.992
+  },
+  "¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "sha": "6d37cf970294",
+   "relevance": "YES",
+   "p": 0.9927
+  },
+  "Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "9595d72e3d16",
+   "relevance": "YES",
+   "p": 0.9729
+  },
+  "¿Cuánto suman de memoria el consumo en reposo de AutoOps y qué límite de memoria tiene el backend de L1?": {
+   "sha": "5e0fdcbaaf9c",
+   "relevance": "PARTIAL",
+   "p": 0.9606
+  },
+  "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "dc63a6d370cb",
+   "relevance": "YES",
+   "p": 0.9866
+  },
+  "¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "sha": "06217bb86d2f",
+   "relevance": "YES",
+   "p": 0.9752
+  },
+  "¿Cómo lanzo las migraciones de Flyway de L1 Copilot?": {
+   "sha": "36977e1dd93d",
+   "relevance": "YES",
+   "p": 0.8064
+  },
+  "¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "137f4baedf59",
+   "relevance": "YES",
+   "p": 0.9929
+  },
+  "¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "6a7cadebba19",
+   "relevance": "YES",
+   "p": 0.9641
+  },
+  "Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "91383f1b7d65",
+   "relevance": "YES",
+   "p": 0.9598
+  },
+  "-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "7437ec1084a5",
+   "relevance": "YES",
+   "p": 0.9887
+  },
+  "Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "d7462c78b575",
+   "relevance": "YES",
+   "p": 0.9089
+  },
+  "El chat no recuerda lo que le dije en el mensaje anterior": {
+   "sha": "eee237f01cde",
+   "relevance": "YES",
+   "p": 0.7886
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "4fd69f02347b",
+   "relevance": "YES",
+   "p": 0.9783
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "d0ef4cfa2526",
+   "relevance": "YES",
+   "p": 0.9722
+  },
+  "¿Qué versión de Redis usa el backend de L1 Copilot como caché?": {
+   "sha": "a1eee4a1f3f5",
+   "relevance": "NO",
+   "p": 0.9011
+  },
+  "¿Cómo se configura el topic de Kafka entre L1 Copilot y AutoOps?": {
+   "sha": "620b6834203b",
+   "relevance": "NO",
+   "p": 0.9801
+  },
+  "¿Qué SLA de disponibilidad tiene AutoOps en producción?": {
+   "sha": "e2eeaae1e0bc",
+   "relevance": "NO",
+   "p": 0.9743
+  },
+  "¿Cada cuánto se hace la copia de seguridad de Weaviate?": {
+   "sha": "e10c9f082550",
+   "relevance": "NO",
+   "p": 0.9902
+  },
+  "¿Cuántos puntos de fidelidad gano con cada compra?": {
+   "sha": "2c6b5ba73765",
+   "relevance": "NO",
+   "p": 0.9872
+  },
+  "¿Puedo recoger mi pedido en una tienda física?": {
+   "sha": "0850783160e7",
+   "relevance": "NO",
+   "p": 0.9876
+  },
+  "¿Hacéis envíos a Portugal?": {
+   "sha": "b64af17f952f",
+   "relevance": "NO",
+   "p": 0.9846
+  },
+  "¿Se puede pagar contrarreembolso?": {
+   "sha": "c33a6e0136a8",
+   "relevance": "NO",
+   "p": 0.9695
+  },
+  "¿A qué canal de Slack avisan las alertas de latencia?": {
+   "sha": "16593c0a2752",
+   "relevance": "NO",
+   "p": 0.9708
+  },
+  "¿Cómo hago un despliegue canary con Argo Rollouts?": {
+   "sha": "f42ce296bec8",
+   "relevance": "NO",
+   "p": 0.9856
+  },
+  "¿Qué timeoutSeconds recomienda la guía para la liveness probe?": {
+   "sha": "064806a62e5e",
+   "relevance": "NO",
+   "p": 0.9589
+  }
+ }
+}

@@ -1,0 +1,127 @@
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
+@@ -90,7 +90,7 @@
+             return new StateGraph<>(CragState::new)
+                     .addWrapCallNodeHook(nodeSpanHook(tracing))
+                     .addNode("multiQuery", node_async(multiQuery))
+-                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
++                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates(), props.kStep())))
+                     .addNode("topK", node_async(new TopKNode()))
+                     .addNode("grade", node_async(grade))
+                     .addNode("expand", node_async(new ExpandNode(retriever)))
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/llm/GradeResult.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/llm/GradeResult.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/llm/GradeResult.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/llm/GradeResult.java
+@@ -12,6 +12,6 @@
+     public record ChunkGrade(int index, ChunkVerdict verdict) {
+     }
+ 
+-    public record PartGrade(String part, Coverage coverage) {
++    public record PartGrade(String part, String answer, Coverage coverage) {
+     }
+ }
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java
+@@ -74,10 +74,10 @@
+ 
+         List<PartGrade> parts = nonNull(result.parts());
+         if (parts.isEmpty()) {
+-            parts = List.of(new PartGrade(state.query(), ceiling));
++            parts = List.of(new PartGrade(state.query(), null, ceiling));
+         }
+-        List<Coverage> coverage = parts.stream().map(part -> supported(part.coverage(), ceiling)).toList();
+-        List<String> missing = parts.stream().filter(part -> supported(part.coverage(), ceiling) != Coverage.COVERED)
++        List<Coverage> coverage = parts.stream().map(part -> supported(part, ceiling)).toList();
++        List<String> missing = parts.stream().filter(part -> supported(part, ceiling) != Coverage.COVERED)
+                 .map(PartGrade::part).filter(Objects::nonNull).toList();
+         boolean sufficient = coverage.stream().allMatch(Coverage.COVERED::equals);
+ 
+@@ -95,7 +95,10 @@
+     }
+ 
+     // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.
+-    private static Coverage supported(Coverage graded, Coverage ceiling) {
++    // Nor is it covered when the model cannot write the answer it says the chunks give; no answer field at all says nothing.
++    private static Coverage supported(PartGrade part, Coverage ceiling) {
++        Coverage graded = part.answer() != null && part.answer().isBlank() && part.coverage() == Coverage.COVERED
++                ? Coverage.PARTIAL : part.coverage();
+         return graded == null || graded.ordinal() < ceiling.ordinal() ? ceiling : graded;
+     }
+ 
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
+@@ -14,13 +14,16 @@
+ 
+     private final DocRetriever retriever;
+     private final int rerankCandidates;
++    private final int kStep;
+ 
+     @Override
+     public Map<String, Object> apply(CragState state) {
+         int pool = Math.max(state.k(), rerankCandidates);
+         List<DocChunk> fresh = retriever.candidates(state.currentQuery(), pool);
+-        List<DocChunk> merged = RrfFusion.merge(List.of(state.candidates(), fresh)).stream().limit(pool).toList();
+-        // The rewritten query only searches: relevance is still to what the user asked.
+-        return Map.of(CragState.CANDIDATES, rerankCandidates > 0 ? retriever.rerank(state.query(), merged, state.k()) : merged);
++        // Ranked by the words that found them: the badly worded question is what failed, and the grader still judges against it.
++        List<DocChunk> ranked = rerankCandidates > 0 ? retriever.rerank(state.currentQuery(), fresh, state.k()) : fresh;
++        // At kMax the list no longer grows: the last ones leave so that the new search is always read.
++        List<DocChunk> earlier = state.candidates().stream().limit(Math.max(0, state.k() - kStep)).toList();
++        return Map.of(CragState.CANDIDATES, DocChunkDedup.merge(earlier, ranked).stream().limit(state.k()).toList());
+     }
+ }
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RewriteNode.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RewriteNode.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RewriteNode.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RewriteNode.java
+@@ -9,6 +9,7 @@
+ import org.bsc.langgraph4j.action.NodeAction;
+ 
+ import java.util.Map;
++import java.util.stream.Collectors;
+ 
+ @Slf4j
+ @RequiredArgsConstructor
+@@ -24,6 +25,7 @@
+         String prompt = PromptTemplates.render(promptTemplate, Map.of(
+                 "original_query", state.query(),
+                 "current_query", state.currentQuery(),
++                "found", found(state),
+                 "missing", state.missingParts().isEmpty() ? state.query() : String.join("; ", state.missingParts())));
+         String rewritten = rewrite(prompt, state.currentQuery());
+         int widenedK = Math.min(state.k() + kStep, kMax);
+@@ -31,6 +33,11 @@
+                 CragState.CURRENT_QUERY, rewritten,
+                 CragState.K, widenedK,
+                 CragState.ITERATIONS, state.iterations() + 1);
++    }
++
++    private static String found(CragState state) {
++        return state.candidates().stream().map(c -> "- " + c.source() + " · " + c.section()).distinct()
++                .collect(Collectors.joining("\n"));
+     }
+ 
+     private String rewrite(String prompt, String current) {
+diff --git a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
+--- a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
++++ b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNodeTest.java
+@@ -50,7 +50,7 @@
+     void a_question_with_an_unanswered_part_is_not_sufficient_and_says_what_is_missing() {
+         var node = new GradeNode((q, c) -> new GradeResult(
+                 List.of(new ChunkGrade(1, ChunkVerdict.SUFFICIENT)),
+-                List.of(new PartGrade("memory", Coverage.COVERED), new PartGrade("holidays", Coverage.NOT_COVERED))), 2);
++                List.of(new PartGrade("memory", null, Coverage.COVERED), new PartGrade("holidays", null, Coverage.NOT_COVERED))), 2);
+ 
+         Map<String, Object> out = node.apply(state(0));
+ 
+@@ -64,7 +64,7 @@
+     void a_part_is_never_better_covered_than_the_best_chunk() {
+         var node = new GradeNode((q, c) -> new GradeResult(
+                 List.of(new ChunkGrade(1, ChunkVerdict.AMBIGUOUS), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
+-                List.of(new PartGrade("q", Coverage.COVERED))), 0);
++                List.of(new PartGrade("q", null, Coverage.COVERED))), 0);
+ 
+         Map<String, Object> out = node.apply(state(0));
+ 

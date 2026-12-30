@@ -1,0 +1,132 @@
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java
+@@ -90,7 +90,7 @@
+             return new StateGraph<>(CragState::new)
+                     .addWrapCallNodeHook(nodeSpanHook(tracing))
+                     .addNode("multiQuery", node_async(multiQuery))
+-                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
++                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates(), props.kStep())))
+                     .addNode("topK", node_async(new TopKNode()))
+                     .addNode("grade", node_async(grade))
+                     .addNode("expand", node_async(new ExpandNode(retriever)))
+diff --git a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
+--- a/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
++++ b/autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNode.java
+@@ -14,13 +14,17 @@
+ 
+     private final DocRetriever retriever;
+     private final int rerankCandidates;
++    private final int kStep;
+ 
+     @Override
+     public Map<String, Object> apply(CragState state) {
+         int pool = Math.max(state.k(), rerankCandidates);
+         List<DocChunk> fresh = retriever.candidates(state.currentQuery(), pool);
+-        List<DocChunk> merged = RrfFusion.merge(List.of(state.candidates(), fresh)).stream().limit(pool).toList();
+-        // The rewritten query only searches: relevance is still to what the user asked.
+-        return Map.of(CragState.CANDIDATES, rerankCandidates > 0 ? retriever.rerank(state.query(), merged, state.k()) : merged);
++        // Ranked by the words that found them: the badly worded question is what failed, and the grader still judges against it.
++        List<DocChunk> ranked = rerankCandidates > 0 ? retriever.rerank(state.currentQuery(), fresh, state.k()) : fresh;
++        // What the grader rejected gives up its place first, and the new search always gets kStep places.
++        List<DocChunk> kept = state.judgedCandidates().stream().limit(Math.max(0, state.k() - kStep)).toList();
++        List<DocChunk> found = DocChunkDedup.merge(kept, ranked);
++        return Map.of(CragState.CANDIDATES, DocChunkDedup.merge(found, state.candidates()).stream().limit(state.k()).toList());
+     }
+ }
+diff --git a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/CragLoopTest.java b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/CragLoopTest.java
+--- a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/CragLoopTest.java
++++ b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/CragLoopTest.java
+@@ -254,7 +254,7 @@
+         RagResult result = service(retriever, props,
+                 List.of(
+                         grades("INSUFFICIENT", "INSUFFICIENT"),
+-                        grades("SUFFICIENT", "INSUFFICIENT", "INSUFFICIENT", "INSUFFICIENT")),
++                        grades("INSUFFICIENT", "INSUFFICIENT", "SUFFICIENT", "INSUFFICIENT")),
+                 List.of("probes reformulada"))
+                 .search("configuracion de probes", 5);
+ 
+diff --git a/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNodeTest.java b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNodeTest.java
+new file mode 100644
+--- /dev/null
++++ b/autoops/backend/src/test/java/io/github/mikel0ne/autoops/rag/crag/nodes/RetrieveNodeTest.java
+@@ -0,0 +1,79 @@
++package io.github.mikel0ne.autoops.rag.crag.nodes;
++
++import io.github.mikel0ne.autoops.rag.DocChunk;
++import io.github.mikel0ne.autoops.rag.DocRetriever;
++import io.github.mikel0ne.autoops.rag.crag.CragState;
++import org.junit.jupiter.api.Test;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.stream.IntStream;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++class RetrieveNodeTest {
++
++    private static final class Search implements DocRetriever {
++        private final int available;
++        private final List<String> rerankedFor = new ArrayList<>();
++
++        private Search(int available) {
++            this.available = available;
++        }
++
++        @Override
++        public List<DocChunk> candidates(String query, int limit) {
++            return chunks(numbered("new", Math.min(available, limit)));
++        }
++
++        @Override
++        public List<DocChunk> rerank(String question, List<DocChunk> chunks, int k) {
++            rerankedFor.add(question);
++            return chunks.stream().limit(k).toList();
++        }
++
++        @Override
++        public List<DocChunk> fullSection(String docId, String section) {
++            return List.of();
++        }
++
++        @Override
++        public List<DocChunk> neighboursInSection(String docId, String section, int order, int radius) {
++            return List.of();
++        }
++    }
++
++    @Test
++    void the_new_search_is_ranked_with_the_rewritten_question_and_follows_what_the_grader_kept() {
++        Search search = new Search(10);
++
++        assertThat(read(search, 8, List.of("old1", "old3"), numbered("old", 5)))
++                .containsExactly("old1", "old3", "new0", "new1", "new2", "new3", "new4", "new5");
++        assertThat(search.rerankedFor).containsExactly("rewritten");
++    }
++
++    @Test
++    void what_the_grader_kept_leaves_places_for_the_new_search() {
++        assertThat(read(new Search(10), 12, numbered("old", 12), numbered("old", 12))).hasSize(12).endsWith("new0", "new1", "new2");
++    }
++
++    @Test
++    void a_rejected_chunk_is_read_again_when_there_is_room() {
++        assertThat(read(new Search(1), 8, List.of("old1"), numbered("old", 3))).containsExactly("old1", "new0", "old0", "old2");
++    }
++
++    private static List<String> read(Search search, int k, List<String> judged, List<String> candidates) {
++        var state = new CragState(Map.of(CragState.QUERY, "original", CragState.CURRENT_QUERY, "rewritten", CragState.K, k,
++                CragState.CANDIDATES, chunks(candidates), CragState.JUDGED_CANDIDATES, chunks(judged)));
++        return new CragState(new RetrieveNode(search, 10, 3).apply(state)).candidates().stream().map(DocChunk::text).toList();
++    }
++
++    private static List<String> numbered(String prefix, int count) {
++        return IntStream.range(0, count).mapToObj(i -> prefix + i).toList();
++    }
++
++    private static List<DocChunk> chunks(List<String> texts) {
++        return texts.stream().map(t -> new DocChunk(t, "Title", "doc.md", "section " + t, "", "test", 0.5, "", 0, 0)).toList();
++    }
++}

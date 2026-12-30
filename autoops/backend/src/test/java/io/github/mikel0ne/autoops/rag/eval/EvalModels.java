@@ -43,7 +43,7 @@ final class EvalModels implements BeanPostProcessor {
     record Exchange(String role, long ms, int inputTokens, int outputTokens, String output) {
     }
 
-    record Reformulations(List<String> variants, List<Exchange> rewrites) {
+    record Reformulations(List<Exchange> rewrites) {
     }
 
     private final Path cache;
@@ -56,6 +56,10 @@ final class EvalModels implements BeanPostProcessor {
     private long waitedMs;
     private long replayedMs;
     private long lastCall;
+    // RAG_EVAL_MAX_CALLS: the share of the daily quota this run may spend, retries included.
+    private final int maxCalls = Integer.parseInt(RagEvalSupport.env("RAG_EVAL_MAX_CALLS", "2147483647"));
+    private int calls;
+    private IllegalStateException unavailable;
 
     EvalModels(Path cache, String chatModelName, String embeddingModelName) {
         this.cache = cache;
@@ -85,6 +89,14 @@ final class EvalModels implements BeanPostProcessor {
         exchanges.clear();
         waitedMs = 0;
         replayedMs = 0;
+        unavailable = null;
+    }
+
+    // A retry that only looks for something better survives a failed search: the product may, the measurement may not.
+    synchronized void failIfUnavailable() {
+        if (unavailable != null) {
+            throw unavailable;
+        }
     }
 
     synchronized List<Exchange> exchanges() {
@@ -120,8 +132,7 @@ final class EvalModels implements BeanPostProcessor {
 
     private static String roleOf(String prompt) {
         if (prompt.contains("Eres el evaluador")) return "grade";
-        if (prompt.contains("reformulaciones ALTERNATIVAS")) return "multiQuery";
-        if (prompt.contains("Consulta reformulada:")) return "rewrite";
+        if (prompt.contains("Las dos líneas:")) return "rewrite";
         return prompt.contains("asistente de documentación interna") ? "answer" : "other";
     }
 
@@ -190,6 +201,10 @@ final class EvalModels implements BeanPostProcessor {
 
         private ObjectNode ask(ChatRequest request) {
             for (int attempt = 1; ; attempt++) {
+                if (calls++ >= maxCalls) {
+                    // Read as a spent daily quota: the case is reported as not measured and a later run resumes it.
+                    throw new IllegalStateException("model unavailable: call budget reached (PerDay)");
+                }
                 pace();
                 long start = System.currentTimeMillis();
                 try {
@@ -227,11 +242,6 @@ final class EvalModels implements BeanPostProcessor {
 
         private ChatResponse record(String prompt, JsonNode saved) throws IOException {
             String text = saved.path("text").asText();
-            if (current != null && "multiQuery".equals(roleOf(prompt))) {
-                ObjectNode answer = json(text);
-                answer.set("variants", JSON.valueToTree(current.variants()));
-                text = answer.toString();
-            }
             synchronized (EvalModels.this) {
                 exchanges.add(new Exchange(roleOf(prompt), saved.path("ms").asLong(), saved.path("in").asInt(),
                         saved.path("out").asInt(), text));
@@ -276,7 +286,10 @@ final class EvalModels implements BeanPostProcessor {
                 throw new UncheckedIOException(e);
             } catch (LangChain4jException e) {
                 // The product degrades to a keyword search here; measured as if it were the hybrid one it would be a lie.
-                throw new IllegalStateException("embedding unavailable: " + e.getMessage(), e);
+                synchronized (EvalModels.this) {
+                    unavailable = new IllegalStateException("embedding unavailable: " + e.getMessage(), e);
+                    throw unavailable;
+                }
             }
         }
 

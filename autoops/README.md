@@ -34,7 +34,7 @@ flowchart LR
     search --> rag
     rag --> crag
     crag --> weaviate[(Weaviate<br/>hybrid search)]
-    crag --> gemini[[Gemini<br/>grade / rewrite / variants]]
+    crag --> gemini[[Gemini<br/>grade / rewrite]]
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
     lokigw --> loki[(Loki)]
     ingest --> github[[GitHub API]] & wikijs[Wiki.js GraphQL]
@@ -48,28 +48,33 @@ grader confirms that the chunks cover every aspect of the question, or the itera
 
 ```mermaid
 flowchart LR
-    start((start)) --> mq[multiQuery<br/>hybrid search,<br/>optional variants]
-    mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
+    start((start)) --> first[retrieve<br/>hybrid search]
+    first --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((end))
     grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
-    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> retrieve --> topK
+    grade -- retry --> rewrite[rewrite<br/>query + wider k] --> first
 ```
 
-- **Hybrid search** in Weaviate (vector + BM25), and **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
-  CPU only) that decides the order of the first ten results. If it is down or slow, Gemini orders them; if that fails too, the search
-  order stands. A Horizon that keeps failing is skipped for a while and the Gemini calls have a daily cap ([numbers](../docs/evaluation.md#how-the-search-was-chosen)). Query variants are implemented but off: they found nothing more.
+- **Hybrid search** in Weaviate (vector + BM25), and a reranker that decides the order of what the search finds: **`gemini-decision-2`**,
+  one call per ordering, with **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
+  CPU only) behind it; if that fails too, the search order stands. Gemini was chosen on the same questions used to compare, so its gain
+  still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 - **A question that asks for two things is searched part by part.** One vector for both lets one hide the other, so the first retry searches and reranks
   each missing part on its own, with no model call ([numbers](../docs/evaluation.md#two-questions-in-one)).
-- **One rewrite per retry** otherwise, with a wider `k`, merged with what earlier passes found, to keep the LLM cost bounded.
+- **One rewrite per retry** otherwise, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 25), merged with what earlier passes found. Chunks already scored are not scored again.
+- **It also retries on a low score**: a best `gemini-decision-2` score below 0.65 searches again even if the grader is satisfied, without ever losing what the
+  grader had accepted ([ADR-016](docs/adr.md#adr-016-wider-retries-a-retry-on-a-low-score-and-the-embedding-format-google-documents)).
 - **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
   judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
 - **Section auto-merging** after grading: a section of up to 8,000 characters is returned whole;
   a larger one, each hit with its neighbours, bounded to the section.
 - **Four confidence levels** (`high | medium | low | none`). With `none` the chat says the docs do not cover it, in
   code and without calling the model.
-- **Citations written by code**: the model cites a fragment number and code turns it into the document, so a source
-  cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.
-- **Answers in the language of the question**, over documents in Spanish.
+- **An unbacked answer is never shown as confident**: if the written answer keeps no valid citation, its confidence
+  drops to `low`; if the writer itself marks that no fragment answers (`[0]`), it is `none` and no source is listed.
+- **Citations written by code**: the model cites a fragment number and code turns it into a footnote linked to the
+  document, with the sources listed under the same numbers, so a source cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.
+- **Always answers in Spanish**, the language of the documents.
 
 ## MCP tools
 
@@ -159,6 +164,9 @@ environment variable `AUTOOPS_MCP_TOKEN` (on Windows a user environment variable
 
 ## Evaluation
 
+> **Pending re-measurement.** These end-to-end RAG figures were measured with the design of 26 December or earlier. The prompts,
+> the reranker, the embedding format and the retries have changed since, so they do not measure the current pipeline.
+
 **70 of 77 blind questions end right**, from the search to the citation: 43 of 47 in the first set and 27 of 30 in the second. When the documents do
 not cover the question it says so in 22 of 24 (7 of 8 and 15 of 16; 11 of 11 in the hard set). The self-hosted reranker is a clear improvement: the right section comes first in 134 of 238
 questions instead of 99, and where it decides whether the model sees that section, right answers go from 18 to 24 of 24.
@@ -204,8 +212,10 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 | 009 | Aggregated logs through Loki to complement the live pod log. |
 | 010-011 | Multi-source ingestion (GitHub, Wiki.js) with hybrid chunking, and query-time section auto-merging instead of a stored neighbour window. |
 | 012 | Search weighs vectors more, and code writes the citations. |
-| 013 | A self-hosted reranker decides the order, with Gemini as its backup. |
+| 013 | A self-hosted reranker decides the order, with Gemini as its backup (order superseded by 015). |
 | 014 | The missing parts of a compound question are searched one by one. |
+| 015 | `gemini-decision-2` reranks, the self-hosted model is the backup. |
+| 016 | Wider retries, a retry on a low score, and the documented `gemini-embedding-2` format. |
 
 ## Security notes
 

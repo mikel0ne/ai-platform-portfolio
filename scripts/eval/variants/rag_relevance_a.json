@@ -1,0 +1,9 @@
+{
+ "type": "choice",
+ "instructions": "¿La RESPUESTA da lo que pide la PREGUNTA? Juzga solo si lo atiende, no si es verdad. Corregir un supuesto equivocado de la pregunta es contestarla. Si la pregunta es una orden, explicar cómo hacerla es contestarla, y decir que ya está hecha no lo es.",
+ "criteria": {
+  "YES": "da todo lo que se pide, aunque añada que algo no está documentado",
+  "PARTIAL": "se piden varias cosas y solo da alguna",
+  "NO": "no da nada de lo que se pide: solo dice que no consta, o habla de otra cosa"
+ }
+}

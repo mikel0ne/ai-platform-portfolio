@@ -10,6 +10,7 @@ public class CragState extends AgentState {
 
     public static final String QUERY = "query";
     public static final String CURRENT_QUERY = "currentQuery";
+    public static final String SEARCHES = "searches";
     public static final String K = "k";
     public static final String CANDIDATES = "candidates";
     public static final String RAW_CANDIDATES = "rawCandidates";
@@ -18,6 +19,8 @@ public class CragState extends AgentState {
     public static final String JUDGED_CANDIDATES = "judgedCandidates";
     public static final String JUDGED_COVERAGE = "judgedCoverage";
     public static final String BEST_SCORE = "bestScore";
+    public static final String SCORES = "scores";
+    public static final String DECISION_SCORE = "decisionScore";
     public static final String SUFFICIENT = "sufficient";
     public static final String UNGRADED = "ungraded";
     public static final String ITERATIONS = "iterations";
@@ -32,6 +35,11 @@ public class CragState extends AgentState {
 
     public String currentQuery() {
         return this.<String>value(CURRENT_QUERY).orElseGet(this::query);
+    }
+
+    // What the next retrieval searches for: the rewrite gives the same question in Spanish and in English.
+    public List<String> searches() {
+        return this.<List<String>>value(SEARCHES).orElseGet(() -> List.of(currentQuery()));
     }
 
     public int k() {
@@ -66,6 +74,25 @@ public class CragState extends AgentState {
 
     public boolean judged() {
         return !judgedCoverage().isEmpty();
+    }
+
+    // What a round accepted as a full answer: a later one, launched by a low score, must not take it away.
+    public boolean accepted() {
+        return judged() && judgedCoverage().stream().allMatch(Coverage.COVERED::equals);
+    }
+
+    // P(yes) of the decision model for the original question, by chunk id, over every round.
+    public Map<String, Double> scores() {
+        return this.<Map<String, Double>>value(SCORES).orElseGet(Map::of);
+    }
+
+    // The best one of this round; NaN, which is below no threshold, when the decision model did not give the order.
+    public double decisionScore() {
+        return this.<Double>value(DECISION_SCORE).orElse(Double.NaN);
+    }
+
+    public boolean lowScore(double min) {
+        return decisionScore() < min;
     }
 
     public double bestScore() {

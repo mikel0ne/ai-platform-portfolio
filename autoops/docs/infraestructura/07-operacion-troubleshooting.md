@@ -52,9 +52,13 @@ Weaviate. El script `infra/scripts/ingest-autoops.sh` automatiza el port-forward
 internos (`IngestionController`, NO expuestos por el Ingress):
 
 ```bash
-bash infra/scripts/ingest-autoops.sh            # ingesta incremental del repo de GitHub (no borra nada)
+bash infra/scripts/ingest-autoops.sh            # repo de GitHub y Wiki.js: vuelve a embeber todo y sustituye en el sitio, sin vaciar
 bash infra/scripts/ingest-autoops.sh --reset    # vacía Weaviate y reindexa todo desde cero
 ```
+
+La ingesta **no se salta** los documentos sin cambios: cada una gasta la cuota de embeddings de todo el corpus. Calcula todos los vectores de un
+origen antes de escribir, así que si se agota la cuota el índice queda como estaba; con `--reset`, en cambio, quedaría vacío. Desplegar
+no ingesta: tras cambiar el texto que se embebe hay que lanzarla a mano, y hasta entonces se comparan preguntas y documentos de formatos distintos.
 
 Equivalente manual (lo que hace el script por dentro): el repo Git se pasa por parámetro, no por config, así
 que se puede repetir con otra `url` para ir sumando más repos a la wiki:

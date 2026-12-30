@@ -161,6 +161,9 @@ The fragment grader, measured on its own after its prompt changed, gets 79 of 82
 
 ## The RAG, stage by stage
 
+> **Pending re-measurement.** These end-to-end RAG figures were measured with the design of 26 December or earlier. The prompts,
+> the reranker, the embedding format and the retries have changed since, so they do not measure the current pipeline.
+
 Each question is followed through the pipeline, so a wrong answer is blamed on the stage that broke it.
 
 <picture>
@@ -210,6 +213,10 @@ the memory limit of the AutoOps backend; with one, the answer is "not covered". 
 so the cap stays at two.
 
 ## The story of the reranker
+
+> **Since then** the deployed order is `gemini-decision-2` first and Horizon small as its backup
+> ([ADR-015](../autoops/docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)). It was chosen on the same
+> questions used to compare, so it still needs confirmation on new ones. The figures in this document are those of Horizon small.
 
 - **The start.** The first version enabled the reranker module of Weaviate with its usual model, `ms-marco-MiniLM-L-6-v2`. It was a reasonable choice:
   the database integrates it, it runs on CPU, and reranking is the standard advice to improve a RAG. The answers looked good.
@@ -288,7 +295,7 @@ instead of 11. In short, it fixes answers that lacked the information and keeps 
 
 To isolate it (on the 33 answerable hard questions the search alone already finds nearly every section), 72 of the 238 generated questions went through the whole corrective loop twice, with the reranker and without it, and nothing else changed. The
 sample, the expected facts and the test were [committed](../scripts/eval/rag_answer_sample.json) before any answer existed. Answers are graded like the rest: facts by code, support and
-relevance by `clef-2`, which is not told the version.
+relevance by `clef-2`, which is not told the version. Both versions must be read by the same judge, so this comparison stays with it.
 
 | Questions, by what the reranker does to the right section | In the 238 | Measured | Right with it | Right without it | Gains / loses | McNemar |
 |---|---|---|---|---|---|---|
@@ -328,7 +335,8 @@ joined by code from the generated ones), only one of the two reached the model i
 | One search and one reranking per part | 25 | 17 | 27 | 69 |
 | **First the whole question, then each missing part on its own** (now) | **26** | **20** | **35** | **81** |
 
-The last row adds up to three fragments to the five of the others, as every retry does. Splitting from the start and reading the same eight gives 76.
+The last row adds up to three fragments to the five of the others, as every retry did then (now each missing part brings three to
+five new ones, up to twelve in all; these figures were not measured with that rule). Splitting from the start and reading the same eight gives 76.
 
 The grader already splits the question into its parts and says which are missing, in any language and with no extra call. So the first retry of a compound question
 searches each missing part instead of rewriting the question. Single questions are not affected: the grader split none of the 72 measured.
@@ -347,14 +355,14 @@ never misses a gap. The real one sometimes accepts half the evidence as enough, 
 had called everything covered (in one of the five, the answer is right in words the check does not accept). That is the next thing to improve. The production model
 has not repeated this comparison yet, and waiting times are not compared because the laptop was running other measurements.
 
-**Why the query variants stay off.** They were first measured with few compound questions, so they were measured again on these. A variant says the same thing
+**Why there are no query variants.** They were first measured with few compound questions, so they were measured again on these. A variant says the same thing
 in other words, with both halves still in one sentence: with the reranker, both sections reach the model in 16 of the 31 instead of 13, against 25 with
 one search per part. On 90 single questions they change nothing (56 first instead of 57), for one more call. Splitting is the part of that idea that works, and it needs no call.
 
 ## The judge of the RAG answers
 
 It runs only in the evaluation, not in either application: a model reads each AutoOps answer next to its fragments and says whether they back it. Figures are
-compared by code. It is `clef-2`, and its first exam showed a weak spot: it caught 8 of 18 and 9 of 21 subtle errors.
+compared by code. That judge is now `gemini-decision-2`. It was `clef-2`, and its first exam showed a weak spot: it caught 8 of 18 and 9 of 21 subtle errors.
 
 **The misses had a pattern.** It noticed 14 of 19 changed names but only 3 of 19 negations: "shipping is **not** free from €39" passed for the opposite sentence
 in the document. Some planted errors were also in the citations, which the judge is told to ignore, so the exam was unfair to it there.
@@ -370,7 +378,17 @@ chosen on other answers and then measured on two sets:
 
 - **Both changes are clear improvements** on the changed words: 18 errors gained and none lost with the question, 20 and none with the model (p < .001 in both).
 - **One of the three "good" answers it rejects was really wrong**, on a second reading by the model that wrote this exam: it gave the command that runs the tests as the way to start the application.
-- **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on every one.
+- **The published RAG results hold.** `gemini-decision-2` read the 141 saved answers of the deployed version and agrees with `clef-2` on the support of every one.
+- **Whether the answer addresses the question has its own exam now.** 169 cases written and labelled by a model before any judge read them: a wording was chosen on
+  32, measured on 75 and repeated on 62 new ones with each question in its own call, as it is used. The chosen wording says that correcting a false premise or giving the steps
+  of an order is answering, and that claiming to have done it is not. `gemini-decision-2` reads it, and the published RAG results do not change.
+
+| Judge | Measured set (75): old → new wording | New cases (62): old → new wording | Bad answers accepted on the new cases |
+|---|---|---|---|
+| `gemini-decision-2` | 69 → **75** | 52 → **61** | 0/26 |
+| `clef-2` | 68 → 73 | 46 → 52 | 10/26 |
+
+  The wording helps both (on the new cases +9 −0, p = .004, and +6 −0, p = .03), but `clef-2` still takes 8 of 10 claims of an order carried out as an answer, so it is not used for this question.
 - **What this proves and what it does not.** The errors were planted by code or written by Claude Opus, and Claude Opus also labelled
   [30 more answers](../scripts/eval/rag_labels_opus.json), marked as a model's labels. That shows the judge sees known errors, not that it would see every real one. `gemini-decision-2` also comes from the same provider as the writer, so `clef-2` stays as the second opinion.
 
@@ -441,9 +459,9 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 | Model | Used for | Input | Output (thinking included) |
 |---|---|---|---|
 | `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
-| `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the reranker, and development | $0.25 / M tokens | $1.50 / M tokens |
+| `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the AutoOps chat model, and development | $0.25 / M tokens | $1.50 / M tokens |
 | `clef-2` (Cloudflare) | Safety judge | $0.24 / M tokens | not charged |
-| `gemini-decision-2` | Verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
+| `gemini-decision-2` | Reranker of AutoOps, verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
 | `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |

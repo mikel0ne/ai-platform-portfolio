@@ -1,6 +1,7 @@
 package io.github.mikel0ne.autoops.chat;
 
 import dev.langchain4j.exception.RateLimitException;
+import io.github.mikel0ne.autoops.rag.Confidence;
 import io.github.mikel0ne.autoops.error.ApiExceptionHandler;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTestTracing;
 import io.github.mikel0ne.autoops.rag.RagResult;
@@ -10,6 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,7 +44,7 @@ class SearchEndpointTest {
     @Test
     void answers_a_valid_query() throws Exception {
         when(ragService.search(anyString(), anyInt())).thenReturn(RagResult.empty(0));
-        when(answerComposer.compose(anyString(), any())).thenReturn("respuesta");
+        when(answerComposer.compose(anyString(), any())).thenReturn(new AnswerComposer.Answer("respuesta", Confidence.NONE, List.of(), false));
 
         mockMvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{\"query\":\"probes\"}"))
                 .andExpect(status().isOk())

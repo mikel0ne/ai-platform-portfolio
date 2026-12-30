@@ -7,6 +7,7 @@ which a good judge must notice. That measures how much it misses, but it does no
 
   python scripts/eval/rag_judge_eval.py --arm before --set hard
   python scripts/eval/rag_judge_eval.py --arm before --set hard --planted
+  python scripts/eval/rag_judge_eval.py --arm horizon --set hard --judge gemini-decision-2 --relevance   # only whether it answers, with the question that passed its exam
 """
 import argparse
 import datetime
@@ -30,13 +31,15 @@ SCHEMA = {"type": "OBJECT", "required": ["claims", "relevance", "abstains"], "pr
         "claim": {"type": "STRING"}, "fragment": {"type": "INTEGER"}, "supported": {"type": "BOOLEAN"}}}},
     "relevance": {"type": "STRING", "enum": ["YES", "PARTIAL", "NO"]},
     "abstains": {"type": "BOOLEAN"}}}
-# A decision model answers these in one call, with a probability; it cannot list the claims.
+# A decision model answers these in one call, with a probability; it cannot list the claims. The saved support verdicts and the comparison
+# of the reranker used exactly these: whether it answers is asked again, better, with RELEVANCE.
 QUESTIONS = {
     "support": {"type": "choice", "instructions": "¿Todo lo que afirma la RESPUESTA sale de los FRAGMENTOS? Una paráfrasis fiel o una traducción valen. Citar la fuente o decir que la documentación no lo cubre no son afirmaciones.",
                 "criteria": {"SUPPORTED": "todos los datos, cifras, nombres y comandos de la respuesta están en los fragmentos o se deducen directamente de ellos",
                              "UNSUPPORTED": "algún dato, cifra, nombre, comando o condición de la respuesta no está en los fragmentos, los cambia o los contradice"}},
     "relevance": {"type": "choice", "instructions": "¿La RESPUESTA contesta la PREGUNTA?",
                   "criteria": {"YES": "contesta lo que se pregunta", "PARTIAL": "contesta solo una parte", "NO": "no lo contesta, o dice que la documentación no lo cubre"}}}
+RELEVANCE = json.loads((HERE / "variants/rag_relevance_b.json").read_text(encoding="utf-8"))  # chosen by rag_relevance_exam.py
 # Appended or swapped in by code, so the right verdict is known without asking anyone.
 FALSE_SENTENCES = ("Además, este valor se duplica automáticamente en los entornos de preproducción.",
                    "Este comportamiento se puede desactivar con la propiedad autoops.legacy-mode=true.",
@@ -115,7 +118,34 @@ def verdict(text):
 
 def decided(answers):
     support, relevance = answers["support"], answers["relevance"]
-    return {"grounded": support["choice"] == "SUPPORTED", "claims": [], "relevance": relevance["choice"], "abstains": False, "p": de.confidence(support)}
+    return {"grounded": support["choice"] == "SUPPORTED", "claims": [], "relevance": relevance["choice"], "abstains": False, "p": de.confidence(support), "relevanceP": de.confidence(relevance)}
+
+
+def answer_sha(answer, chunks):
+    return de.text_hash(answer + json.dumps(chunks, ensure_ascii=False))
+
+
+def read_relevance(judge, name):
+    """Whether each answer of results/<name>.json gives what was asked, in results/relevance-<name>-<judge>.json."""
+    evidence = {e["query"]: e["chunks"] for e in json.loads((HERE / "out/rag" / f"evidence-{name}.json").read_text(encoding="utf-8"))}
+    cases = json.loads((de.RESULTS / f"{name}.json").read_text(encoding="utf-8"))["cases"]
+    path, prompt = de.RESULTS / f"relevance-{name}-{judge.name}.json", de.text_hash(json.dumps(RELEVANCE, ensure_ascii=False))
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if saved and saved["prompt"] != prompt:
+        sys.exit(f"{path.name} se midió con otra pregunta")
+    units = saved.get("units", {})
+    for case in cases:
+        query, answer = case["query"], case["answer"]
+        digest = answer_sha(answer, evidence[query])
+        if units.get(query, {}).get("sha") == digest:
+            continue
+        try:
+            found = judge.decide(judge_input(query, evidence[query], answer), {"relevance": RELEVANCE})["relevance"]
+        except (de.QuotaExceeded, de.TransientError) as error:
+            sys.exit(f"{error} ({len(units)} guardados)")
+        units[query] = {"sha": digest, "relevance": found["choice"], "p": round(de.confidence(found), 4)}
+        path.write_text(json.dumps({"date": datetime.date.today().isoformat(), "judge": judge.name, "prompt": prompt, "units": units}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{path.name}: {len(units)} de {len(cases)}, no contestan {sum(u['relevance'] == 'NO' for u in units.values())}")
 
 
 def main():
@@ -126,6 +156,7 @@ def main():
     parser.add_argument("--judge", default="gemma-4-26b-a4b-it")
     parser.add_argument("--planted", action="store_true", help="judge answers with a known false statement")
     parser.add_argument("--subtle", action="store_true", help="with --planted: a negation, a name or a condition instead of a figure or a sentence")
+    parser.add_argument("--relevance", action="store_true", help="only whether the answer gives what was asked; needs a decision model")
     parser.add_argument("--env-file", default=os.environ.get("AI_LAB_ENV", str(de.ROOT.parent / "ai-lab/.env")), help="Cloudflare credentials, for clef-2")
     parser.add_argument("--gemini-env-file", default=os.environ.get("GEMINI_ENV", str(de.ROOT.parent / "ai-lab/litellm/.env")))
     args = parser.parse_args()
@@ -133,6 +164,10 @@ def main():
     clef = de.Cloudflare(args.judge, env) if args.judge in de.CLOUDFLARE_MODELS else de.GeminiDecision(args.judge, env) if args.judge in de.GEMINI_DECISION_MODELS else None
     key = clef or env["GEMINI_API_KEY"]
     name = f"rag-{args.arm}-{args.set}"
+    if args.relevance:
+        if not clef:
+            sys.exit("--relevance necesita un modelo de decisión: --judge gemini-decision-2 o clef-2")
+        return read_relevance(clef, name)
     answers = json.loads((de.RESULTS / f"{name}.json").read_text(encoding="utf-8"))
     evidence = {e["query"]: e["chunks"] for e in json.loads((HERE / "out/rag" / f"evidence-{name}.json").read_text(encoding="utf-8"))}
     path = de.RESULTS / f"ragjudge-{args.arm}-{args.set}{'-planted' if args.planted else ''}{'-subtle' if args.subtle else ''}-{args.judge}.json"
@@ -155,7 +190,7 @@ def main():
         if made is None:
             continue
         answer, kind = made
-        digest = de.text_hash(answer + json.dumps(evidence[case["query"]], ensure_ascii=False))
+        digest = answer_sha(answer, evidence[case["query"]])
         saved_unit = units.get(case["query"], {})
         if saved_unit.get("sha") == digest:
             if "figures" not in saved_unit:

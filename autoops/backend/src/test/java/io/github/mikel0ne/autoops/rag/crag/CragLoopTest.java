@@ -13,15 +13,17 @@ import io.github.mikel0ne.autoops.rag.RagResult;
 import io.github.mikel0ne.autoops.rag.RagService;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
 import static io.github.mikel0ne.autoops.rag.crag.TestSupport.grades;
-import static io.github.mikel0ne.autoops.rag.crag.TestSupport.variants;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class CragLoopTest {
+
+    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 25, 0.65);
 
     private final PromptLoader prompts = new PromptLoader();
 
@@ -35,7 +37,7 @@ class CragLoopTest {
     @Test
     void converges_on_first_pass_without_rewriting() {
         var retriever = new TestSupport.FakeRetriever(0.9);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props, List.of(grades("SUFFICIENT")), List.of())
                 .search("probes", 5);
@@ -51,7 +53,7 @@ class CragLoopTest {
     void reads_a_grading_whose_tokens_come_split_by_line_breaks() {
         String split = grades("SUFFICIENT").replace("SUFFICIENT", "SUFFIC\n\nIENT").replace("verdict", "\n\nverdict");
 
-        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 0, 0.5, 3, 12, 1), List.of(split), List.of())
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 0, 0.5, 3, 12), List.of(split), List.of())
                 .search("probes", 5);
 
         assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
@@ -66,7 +68,7 @@ class CragLoopTest {
                 throw new RateLimitException("quota exceeded");
             }
         };
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
         var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(down), props, prompts, LangfuseTestTracing.noop());
 
         RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 5);
@@ -74,6 +76,17 @@ class CragLoopTest {
         assertThat(result.chunks()).isNotEmpty();
         assertThat(result.confidence()).isEqualTo(Confidence.LOW);
         assertThat(result.iterations()).isZero();
+        assertThat(result.unjudged()).isTrue();
+    }
+
+    @Test
+    void gradings_that_cannot_be_read_on_any_round_are_not_an_abstention() {
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 1, 0.5, 3, 12),
+                List.of("not json", "not json"), List.of("reescrita")).search("probes", 5);
+
+        assertThat(result.confidence()).isEqualTo(Confidence.LOW);
+        assertThat(result.chunks()).isNotEmpty();
+        assertThat(result.unjudged()).isTrue();
     }
 
     @Test
@@ -82,18 +95,19 @@ class CragLoopTest {
                 {"chunks":[{"index":1,"verdict":"SUFFICIENT"}],
                  "parts":[{"part":"a","coverage":"COVERED"},{"part":"b","coverage":"NOT_COVERED"}]}""";
 
-        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 1, 0.5, 3, 12, 1),
+        RagResult result = service(new TestSupport.FakeRetriever(0.9), new CragProperties(5, 1, 0.5, 3, 12),
                 List.of(half, half.substring(0, 40)), List.of("reescrita")).search("a y b", 5);
 
         assertThat(result.iterations()).isEqualTo(1);
         assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
         assertThat(result.chunks()).isNotEmpty();
+        assertThat(result.unjudged()).isFalse();
     }
 
     @Test
     void caps_the_requested_k_at_k_max() {
         var retriever = new TestSupport.FakeRetriever(0.9);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         service(retriever, props, List.of(grades("SUFFICIENT")), List.of()).search("probes", 500);
 
@@ -103,7 +117,7 @@ class CragLoopTest {
     @Test
     void rewrites_once_and_improves() {
         var retriever = new TestSupport.FakeRetriever(0.2, 0.9);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(grades("INSUFFICIENT"), grades("SUFFICIENT", "INSUFFICIENT")), List.of("prbs reformulada"))
@@ -118,7 +132,7 @@ class CragLoopTest {
     @Test
     void always_terminates_and_keeps_nothing_when_all_is_insufficient() {
         var retriever = new TestSupport.FakeRetriever(0.2);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(grades("INSUFFICIENT"), grades("INSUFFICIENT", "INSUFFICIENT"),
@@ -140,7 +154,7 @@ class CragLoopTest {
         var n2 = new DocChunk("No responde a nada en concreto.", "Guía", "probes.md", "B", "", "test",
                 0.5, "", 0, 0);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(n1, n2)));
-        var props = new CragProperties(5, 0, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 0, 0.5, 3, 12);
         var chat = new TestSupport.ScriptedChatModel(
                 List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "NOT_COVERED"))),
                 List.of());
@@ -157,7 +171,7 @@ class CragLoopTest {
         var n1 = new DocChunk("Toca el tema pero no lo resuelve.", "Guía", "probes.md", "A", "", "test",
                 0.9, "", 0, 0);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(n1)));
-        var props = new CragProperties(5, 0, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 0, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(grades(List.of("AMBIGUOUS"), List.of("PARTIAL"))), List.of())
@@ -170,7 +184,7 @@ class CragLoopTest {
     @Test
     void high_but_irrelevant_score_does_not_skip_llm_grading() {
         var retriever = new TestSupport.FakeRetriever(5.0, 5.0);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(grades("INSUFFICIENT"), grades("INSUFFICIENT", "SUFFICIENT")), List.of("reformulada"))
@@ -182,29 +196,9 @@ class CragLoopTest {
     }
 
     @Test
-    void multi_query_fan_out_only_on_first_pass_is_fused_with_rrf() {
-        var retriever = new TestSupport.FakeRetriever(0.9, 0.5, 0.5);
-        var props = new CragProperties(2, 2, 0.5, 3, 12, 3, 1, null);
-        var chat = new TestSupport.ScriptedChatModel(
-                List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of(),
-                List.of(variants("variante uno", "variante dos")));
-        var graph = new CragGraph(retriever, TestSupport.provider(chat), props, prompts, LangfuseTestTracing.noop());
-
-        RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("consulta original", 0);
-
-        assertThat(retriever.calls).isEqualTo(3);
-        assertThat(retriever.receivedQueries)
-                .containsExactly("consulta original", "variante uno", "variante dos");
-        assertThat(retriever.receivedKs).containsExactly(2, 2, 2);
-
-        assertThat(result.chunks()).hasSize(2);
-        assertThat(result.iterations()).isZero();
-    }
-
-    @Test
-    void multi_query_n_one_behaves_like_a_single_retrieve() {
+    void the_first_pass_searches_the_question_as_asked() {
         var retriever = new TestSupport.FakeRetriever(0.9);
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         var chat = new TestSupport.ScriptedChatModel(List.of(grades("SUFFICIENT")), List.of());
         var graph = new CragGraph(retriever, TestSupport.provider(chat), props, prompts, LangfuseTestTracing.noop());
@@ -225,7 +219,7 @@ class CragLoopTest {
         var good2 = new DocChunk("El timeout recomendado para probes es 5s", "Guía", "probes.md",
                 "Timeouts", "", "test", 0.7, "", 0, 0);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(good1, bad, good2)));
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(grades("SUFFICIENT", "INSUFFICIENT", "SUFFICIENT")), List.of())
@@ -249,7 +243,7 @@ class CragLoopTest {
         var retriever = new TestSupport.MultiChunkRetriever(List.of(
                 List.of(good, bad1),
                 List.of(fresh1, fresh2)));
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props,
                 List.of(
@@ -274,7 +268,7 @@ class CragLoopTest {
         var retriever = new TestSupport.MultiChunkRetriever(
                 List.of(List.of(shortChunk)),
                 Map.of("doc-probes", List.of(part1, part2)));
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props, List.of(grades("SUFFICIENT")), List.of())
                 .search("timeouts de las probes", 5);
@@ -301,7 +295,7 @@ class CragLoopTest {
         var retriever = new TestSupport.MultiChunkRetriever(
                 List.of(List.of(n1, n2)),
                 Map.of("doc-x", List.of(f1, f2, f3)));
-        var props = new CragProperties(5, 2, 0.5, 3, 12, 1);
+        var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         RagResult result = service(retriever, props, List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of())
                 .search("timeouts", 5);
@@ -318,7 +312,7 @@ class CragLoopTest {
         var far = chunk("Núcleo lejano.", 0.0, 7900, 9);
         var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(hit)), Map.of("doc-z", List.of(hit, far)));
 
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1), List.of(grades("SUFFICIENT")), List.of())
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12), List.of(grades("SUFFICIENT")), List.of())
                 .search("timeouts", 5);
 
         assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("Núcleo del medio.\n\nNúcleo lejano.");
@@ -331,7 +325,7 @@ class CragLoopTest {
         var retriever = new TestSupport.MultiChunkRetriever(
                 List.of(List.of(chunk("Núcleo 5.", 0.9, 12000, 5), chunk("Núcleo 3.", 0.6, 12000, 3))), Map.of("doc-z", section));
 
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1),
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12),
                 List.of(grades("SUFFICIENT", "SUFFICIENT")), List.of()).search("timeouts", 5);
 
         assertThat(result.chunks()).extracting(DocChunk::text)
@@ -344,7 +338,7 @@ class CragLoopTest {
     void each_missing_part_of_a_compound_question_is_searched_on_its_own() {
         var retriever = new TestSupport.FakeRetriever(0.9);
 
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1),
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12),
                 List.of(grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED", "PARTIAL")),
                         grades(List.of("SUFFICIENT", "SUFFICIENT", "SUFFICIENT"), List.of("COVERED", "COVERED", "COVERED"))),
                 List.of("no debe usarse")).search("a, b y c", 5);
@@ -361,12 +355,122 @@ class CragLoopTest {
         var retriever = new TestSupport.FakeRetriever(0.9);
         String half = grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED"));
 
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12, 1), List.of(half, half, half), List.of("b con otras palabras"))
+        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12), List.of(half, half, half), List.of("b con otras palabras"))
                 .search("a y b", 5);
 
         assertThat(retriever.receivedQueries).containsExactly("a y b", "parte 2", "b con otras palabras");
         assertThat(result.iterations()).isEqualTo(2);
         assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
+    }
+
+    @Test
+    void a_retry_searches_both_lines_of_the_rewrite_and_orders_what_they_find_against_the_original_question() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("a", .1, "es", .2, "en", .9),
+                List.of("a"), List.of("es"), List.of("en"));
+
+        RagResult result = service(retriever, new CragProperties(5, 1, 0.5, 3, 12, 10, 10, 25, 0.5),
+                List.of(grades("INSUFFICIENT"), grades("SUFFICIENT", "SUFFICIENT", "SUFFICIENT")), List.of("en español\nin English"))
+                .search("pregunta", 5);
+
+        assertThat(retriever.limits).containsExactly(10, 20, 20);
+        assertThat(retriever.asked).containsExactly("pregunta x1", "pregunta x2");
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("en", "es", "a");
+    }
+
+    @Test
+    void a_low_decision_score_searches_again_although_the_grader_is_satisfied_and_both_findings_stay() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("dudoso", 0.2, "bueno", 0.9), List.of("dudoso"), List.of("bueno"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), grades("SUFFICIENT", "INSUFFICIENT")), List.of("reescrita"))
+                .search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("bueno", "dudoso");
+        assertThat(retriever.limits).containsExactly(10, 20);
+    }
+
+    @Test
+    void a_low_score_retry_that_finds_nothing_better_leaves_the_accepted_answer_as_it_was() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3, "otro", 0.1), List.of("aceptado"), List.of("otro"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), grades("INSUFFICIENT", "INSUFFICIENT"),
+                grades("INSUFFICIENT", "INSUFFICIENT")), List.of("r1", "r2")).search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(2);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+        assertThat(result.unjudged()).isFalse();
+        assertThat(retriever.limits).containsExactly(10, 20, 25);
+    }
+
+    @Test
+    void a_low_score_retry_with_unreadable_gradings_keeps_the_accepted_answer() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3, "otro", 0.1), List.of("aceptado"), List.of("otro"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT"), "not json", "not json"), List.of("r1", "r2")).search("q", 5);
+
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+    }
+
+    @Test
+    void a_low_score_retry_whose_search_or_grader_fails_keeps_the_accepted_answer() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("aceptado", 0.3), List.of("aceptado"));
+        retriever.failAfterFirst = true;
+        var scripted = new TestSupport.ScriptedChatModel(List.of(grades("SUFFICIENT")), List.of("r1"));
+        ChatModel downAfterRewrite = new ChatModel() {
+            private int calls;
+
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                if (++calls > 2) {
+                    throw new RateLimitException("quota exceeded");
+                }
+                return scripted.chat(request);
+            }
+        };
+        var graph = new CragGraph(retriever, TestSupport.provider(downAfterRewrite), SCORED, prompts, LangfuseTestTracing.noop());
+
+        RagResult result = new RagService(graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("q", 5);
+
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("aceptado");
+        assertThat(result.unjudged()).isFalse();
+    }
+
+    @Test
+    void without_a_score_of_the_decision_model_only_the_grader_decides() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of(), List.of("a"), List.of("b"));
+
+        RagResult result = service(retriever, SCORED, List.of(grades("SUFFICIENT")), List.of()).search("q", 5);
+
+        assertThat(result.iterations()).isZero();
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+    }
+
+    @Test
+    void a_score_at_the_threshold_does_not_search_again() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("a", 0.65), List.of("a"), List.of("b"));
+
+        assertThat(service(retriever, SCORED, List.of(grades("SUFFICIENT")), List.of()).search("q", 5).iterations()).isZero();
+    }
+
+    @Test
+    void a_retry_orders_every_merged_chunk_and_scores_only_the_new_ones_against_the_original_question() {
+        List<String> first = IntStream.range(0, 10).mapToObj(i -> "viejo" + i).toList();
+        List<String> second = IntStream.range(0, 20).mapToObj(i -> i < 3 ? "viejo" + i : "nuevo" + i).toList();
+        Map<String, Double> scores = new HashMap<>();
+        first.forEach(text -> scores.put(text, 0.1));
+        second.forEach(text -> scores.putIfAbsent(text, 0.2));
+        scores.put("nuevo19", 0.9);
+        var retriever = new TestSupport.ScoringRetriever(scores, first, second);
+
+        RagResult result = service(retriever, SCORED, List.of(grades("INSUFFICIENT"), grades("SUFFICIENT")), List.of("reescrita")).search("q", 5);
+
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("nuevo19");
+        assertThat(retriever.asked).containsExactly("q x10", "q x17");
     }
 
     private static DocChunk chunk(String text, double score, int sectionChars, int order) {

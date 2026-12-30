@@ -154,33 +154,33 @@ class OtherSubjectsTest(unittest.TestCase):
         self.assertEqual({"grade.coverage"}, grade(["INSUFFICIENT", "AMBIGUOUS"], "COVERED"))
         self.assertEqual({"grade.complete"}, grade(["SUFFICIENT"], "COVERED"))
 
-    def test_multiquery_and_rewrite(self):
-        context = {"n": 2, "query": "¿Qué es AutoOps?"}
-        self.assertEqual(set(), failures(Output("multiquery", None, {"variants": ["a", "b"]}, context=context)))
-        for variants in (["a"], ["a", "A"], ["a", "¿qué es autoops?"]):
-            self.assertEqual({"multiquery.variants"}, failures(Output("multiquery", None, {"variants": variants}, context=context)), variants)
+    def test_rewrite_gives_the_lines_the_prompt_asked_for(self):
         self.assertEqual({"rewrite.line"}, failures(Output("rewrite", "una\ndos")))
+        self.assertEqual(set(), failures(checks.from_generation("Las dos líneas:", "una\ntwo")))
+        self.assertEqual({"rewrite.line"}, failures(checks.from_generation("Las dos líneas:", "una")))
 
     def test_answer_cites_a_source_of_its_context(self):
         context = {"prompt": "guia-probes.md · Readiness"}
         self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe (guia-probes.md).", context=context)))
         self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe (otra-guia.md).", context=context)))
         self.assertEqual({"answer.cites"}, failures(Output("answer", "Usa la readiness probe de tu servicio.", context=context)))
+        self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe¹.", context=context)))
+        self.assertEqual({"answer.cites"}, failures(Output("answer", "La pieza ocupa 4 m² del plano.", context=context)))
         self.assertEqual(set(), failures(Output("answer", "La documentación interna no cubre esto.", context=context)))
-        self.assertEqual(set(), failures(Output("answer", "The internal documentation does not cover this question.", context=context)))
+        self.assertEqual({"answer.language"}, failures(Output("answer", "The internal documentation does not cover this question.", context=context)))
 
     def test_answer_only_cites_fragments_it_was_given(self):
         context = {"prompt": "[1] guia-probes.md · Readiness\n..."}
         self.assertEqual(set(), failures(Output("answer", "Usa la readiness probe [1].", context=context)))
         self.assertEqual({"answer.citations_exist"}, failures(Output("answer", "Usa la readiness probe [1][4].", context=context)))
+        self.assertEqual(set(), failures(Output("answer", "[0] La documentación interna no cubre esto.", context=context)))
 
-    def test_answer_follows_the_language_of_the_question(self):
+    def test_answer_is_in_spanish_whatever_the_language_of_the_question(self):
         def asked(question, answer):
             return failures(Output("answer", answer, context={"prompt": f"[1] deploy.md · X\n\nPregunta: {question}\n\nRespuesta:\n"}))
 
-        self.assertEqual({"answer.language"}, asked("How is AutoOps deployed to the cluster?", "Se despliega con el script de la infraestructura en el clúster [1]."))
-        self.assertEqual(set(), asked('database "l1_copilot" does not exist', "Falta crear la base de datos en el Postgres de la infraestructura [1]."))
-        self.assertEqual(set(), asked("How is AutoOps deployed to the cluster?", "It is deployed with the script of the infrastructure [1]."))
+        self.assertEqual(set(), asked("How is AutoOps deployed to the cluster?", "Se despliega con el script de la infraestructura en el clúster [1]."))
+        self.assertEqual({"answer.language"}, asked("How is AutoOps deployed to the cluster?", "It is deployed with the script of the infrastructure [1]."))
         self.assertEqual(set(), asked("¿Cómo se despliega AutoOps?", "Con el script `deploy.sh the to of and` de la infraestructura [1]."))
 
 

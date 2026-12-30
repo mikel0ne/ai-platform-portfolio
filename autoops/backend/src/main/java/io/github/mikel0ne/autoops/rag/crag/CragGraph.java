@@ -7,10 +7,8 @@ import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
 import io.github.mikel0ne.autoops.rag.crag.llm.Grader;
-import io.github.mikel0ne.autoops.rag.crag.llm.QueryVariantGenerator;
 import io.github.mikel0ne.autoops.rag.crag.nodes.ExpandNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.GradeNode;
-import io.github.mikel0ne.autoops.rag.crag.nodes.MultiQueryNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RetrieveNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RewriteNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.SearchPartsNode;
@@ -24,14 +22,8 @@ import org.bsc.langgraph4j.GraphStateException;
 import org.bsc.langgraph4j.StateGraph;
 import org.bsc.langgraph4j.hook.NodeHook;
 import org.bsc.langgraph4j.utils.EdgeMappings;
-import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.bsc.langgraph4j.GraphDefinition.END;
 import static org.bsc.langgraph4j.GraphDefinition.START;
@@ -40,7 +32,7 @@ import static org.bsc.langgraph4j.action.AsyncNodeAction.node_async;
 
 @Component
 @RequiredArgsConstructor
-public class CragGraph implements DisposableBean {
+public class CragGraph {
 
     private final DocRetriever retriever;
     private final ObjectProvider<ChatModel> chatModel;
@@ -50,16 +42,6 @@ public class CragGraph implements DisposableBean {
 
     // Compiled lazily so the ChatModel (and its API key) is not needed at startup.
     private volatile CompiledGraph<CragState> compiled;
-
-    private volatile ExecutorService retrievalExecutor;
-
-    @Override
-    public void destroy() {
-        ExecutorService executor = retrievalExecutor;
-        if (executor != null) {
-            executor.shutdown();
-        }
-    }
 
     public CompiledGraph<CragState> get() {
         CompiledGraph<CragState> local = compiled;
@@ -76,37 +58,29 @@ public class CragGraph implements DisposableBean {
 
     private CompiledGraph<CragState> build() {
         ChatModel llm = chatModel.getObject();
-        // Small on purpose: every variant embeds its query, and the embedding API has a per-minute quota.
-        ExecutorService executor = Executors.newFixedThreadPool(props.retrievalParallelism(), new RetrievalThreadFactory());
-        retrievalExecutor = executor;
         ChatModel tolerant = ControlCharTolerantChatModel.joining(llm);
-        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations());
+        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations(), props.minDecisionScore());
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
-        MultiQueryNode multiQuery = new MultiQueryNode(
-                retriever, AiServices.create(QueryVariantGenerator.class, tolerant), props.multiQueryN(),
-                props.rerankCandidates(), executor);
         try {
             return new StateGraph<>(CragState::new)
                     .addWrapCallNodeHook(nodeSpanHook(tracing))
-                    .addNode("multiQuery", node_async(multiQuery))
-                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
+                    .addNode("retrieve", node_async(new RetrieveNode(retriever, props)))
                     .addNode("topK", node_async(new TopKNode()))
                     .addNode("grade", node_async(grade))
                     .addNode("expand", node_async(new ExpandNode(retriever)))
                     .addNode("rewrite", node_async(rewrite))
-                    .addNode("searchParts", node_async(new SearchPartsNode(
-                            retriever, props.rerankCandidates(), props.kStep(), props.kMax())))
+                    .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
-                    .addEdge(START, "multiQuery")
-                    .addEdge("multiQuery", "topK")
+                    .addEdge(START, "retrieve")
                     .addEdge("retrieve", "topK")
                     .addEdge("topK", "grade")
 
                     // The iteration cap lives on the edge, which guarantees termination whatever the grader says.
                     .addConditionalEdges("grade",
                             edge_async(s -> {
-                                if (s.sufficient() || s.ungraded()) return "ok";
+                                if (s.ungraded()) return "ok";
+                                if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
                                 if (s.iterations() >= props.maxIterations()) return "ok";
                                 return SearchPartsNode.applies(s) ? "parts" : "retry";
                             }),
@@ -145,20 +119,9 @@ public class CragGraph implements DisposableBean {
 
     private static String observationType(String nodeId) {
         return switch (nodeId) {
-            case "multiQuery", "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
+            case "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
             case "retrieve", "searchParts" -> LangfuseAttributes.TYPE_RETRIEVER;
             default -> LangfuseAttributes.TYPE_SPAN;
         };
-    }
-
-    private static final class RetrievalThreadFactory implements ThreadFactory {
-        private final AtomicInteger count = new AtomicInteger();
-
-        @Override
-        public Thread newThread(Runnable r) {
-            Thread t = new Thread(r, "crag-retrieval-" + count.incrementAndGet());
-            t.setDaemon(true);
-            return t;
-        }
     }
 }

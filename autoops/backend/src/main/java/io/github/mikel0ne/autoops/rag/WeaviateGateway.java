@@ -7,6 +7,7 @@ import dev.langchain4j.exception.RateLimitException;
 import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseAttributes;
+import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseTracing;
 import io.github.mikel0ne.autoops.rag.crag.CragProperties;
 import io.opentelemetry.api.trace.Span;
@@ -69,13 +70,13 @@ public class WeaviateGateway implements DocRetriever {
     private static final int EXISTING_DOCS_LIMIT = 10_000;
 
     private final WeaviateClient client;
-    // Gemini embeds documents and queries with different task types (RETRIEVAL_DOCUMENT vs RETRIEVAL_QUERY).
     private final ObjectProvider<EmbeddingModel> docEmbeddingModel;
     @Qualifier("queryEmbeddingModel")
     private final ObjectProvider<EmbeddingModel> queryEmbeddingModel;
     private final WeaviateProperties props;
     private final CragProperties crag;
     private final LangfuseTracing tracing;
+    private final LlmProperties llm;
 
     public void ensureSchema() {
         Result<Boolean> exists = client.schema().exists().withClassName(props.className()).run();
@@ -197,7 +198,7 @@ public class WeaviateGateway implements DocRetriever {
 
     private List<Embedding> embedWithRetry(EmbeddingModel embedder, List<Chunk> batch) {
         List<TextSegment> segments = batch.stream()
-                .map(c -> TextSegment.from(props.contextualEmbeddings() ? contextual(c) : c.text())).toList();
+                .map(c -> TextSegment.from(EmbeddingInput.document(llm.embeddingModelName(), c, props.contextualEmbeddings()))).toList();
         for (int attempt = 1; ; attempt++) {
             try {
                 return embedder.embedAll(segments).content();
@@ -210,11 +211,6 @@ public class WeaviateGateway implements DocRetriever {
                 sleepSeconds(RATE_LIMIT_PAUSE.getSeconds());
             }
         }
-    }
-
-    public static String contextual(Chunk c) {
-        String title = c.title() == null || c.section().startsWith(c.title()) ? "" : c.title() + " > ";
-        return title + c.section() + "\n" + c.text();
     }
 
     void insert(List<Chunk> batch, List<Embedding> embeddings) {
@@ -271,13 +267,14 @@ public class WeaviateGateway implements DocRetriever {
     private Embedding embedQuery(String query) {
         Span span = tracing.child("embed.query", LangfuseAttributes.TYPE_SPAN);
         EmbeddingModel model = queryEmbeddingModel.getObject();
+        String input = EmbeddingInput.query(llm.embeddingModelName(), query);
         try {
-            return model.embed(query).content();
+            return model.embed(input).content();
         } catch (RateLimitException e) {
             tracing.fail(span, e);
             throw e;
         } catch (LangChain4jException e) {
-            return model.embed(query).content();
+            return model.embed(input).content();
         } finally {
             span.end();
         }

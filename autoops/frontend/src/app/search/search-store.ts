@@ -23,7 +23,7 @@ export class SearchStore {
       .subscribe({
         next: r => this.messages.update(m => [
           ...m,
-          { from: 'agent', text: r.answer, citations: r.citations, confidence: r.confidence, at: new Date() },
+          { from: 'agent', text: r.answer, citations: r.citations, confidence: r.confidence, cited: r.cited, at: new Date() },
         ]),
         error: () => this.messages.update(m => [
           ...m,

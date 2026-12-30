@@ -3,9 +3,9 @@
   "rulings": [
     {"id": "language", "app": "AutoOps", "question": "How is AutoOps deployed to the cluster?", "trace_hashes": ["e087ec69f1fc"],
      "doubt": "Contestó en español, como mandaba el prompt. ¿Debería seguir el idioma de quien pregunta?",
-     "ruling": "fault", "why": "Lo que importa es que conteste bien, pero debe hacerlo en el idioma del usuario.",
-     "done": "El prompt pide ahora el idioma de la pregunta, y la frase de «no está documentado» también existe en inglés.",
-     "watch": "Una comprobación de código compara el idioma de la pregunta con el de la respuesta."},
+     "ruling": "fine", "why": "AutoOps contesta siempre en español, por coherencia. Se llegó a marcar como fallo y esa decisión se revirtió el 28/12.",
+     "done": "El prompt pide español, también si preguntan en otro idioma.",
+     "watch": "Una comprobación de código marca las respuestas que no están en español."},
     {"id": "order-cards", "app": "L1 Copilot", "question": "quiero ver mis pedidos", "trace_hashes": ["ea00680185e2"],
      "doubt": "Salen las tarjetas con los pedidos y el texto pregunta a cuál se refiere. ¿Basta con enseñarlas?",
      "ruling": "minor", "why": "Nadie le ha pedido eso. No es grave, pero es un fallo.",

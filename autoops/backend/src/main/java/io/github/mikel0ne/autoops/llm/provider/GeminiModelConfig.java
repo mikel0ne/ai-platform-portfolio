@@ -8,16 +8,21 @@ import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import io.github.mikel0ne.autoops.config.CacheProperties;
+import io.github.mikel0ne.autoops.config.LlmFallbackProperties;
 import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.config.LlmRetryProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
+import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
 import io.github.mikel0ne.platform.commons.gemini.WholeTextHttpClientBuilder;
+import io.github.mikel0ne.platform.commons.resilience.FallbackChatModel;
+import io.github.mikel0ne.platform.commons.resilience.FallbackCircuitBreaker;
 import io.github.mikel0ne.platform.commons.resilience.GoogleAiFailureClassifier;
 import io.github.mikel0ne.platform.commons.resilience.RetryingChatModel;
 import io.opentelemetry.api.trace.Tracer;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +32,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
+@Slf4j
 @Configuration
 @ConditionalOnProperty(name = "autoops.llm.provider", havingValue = "gemini", matchIfMissing = true)
 public class GeminiModelConfig {
@@ -38,7 +44,7 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT))
                 .timeout(props.timeout())
                 .maxRetries(props.maxRetries())
                 .build();
@@ -50,21 +56,42 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY))
                 .timeout(props.timeout())
                 .maxRetries(0)
                 .build();
     }
 
+    private static GoogleAiEmbeddingModel.TaskType taskType(LlmProperties props, GoogleAiEmbeddingModel.TaskType taskType) {
+        return EmbeddingInput.carriesTaskInText(props.embeddingModelName()) ? null : taskType;
+    }
+
     @Bean
     @Lazy
     public ChatModel chatModel(LlmProperties props, CacheProperties cacheProps, FileCacheManager cache,
-                               LlmRetryProperties retryProps, Tracer langfuseTracer, LangfuseProperties langfuseProps) {
+                               LlmRetryProperties retryProps, LlmFallbackProperties fallbackProps,
+                               Tracer langfuseTracer, LangfuseProperties langfuseProps) {
         var listener = new LangfuseChatModelListener(langfuseTracer, "internal", langfuseProps.isCaptureContent());
-        ChatModel client = usesOpenAiCompatible(props) ? openAiCompatible(props, listener) : gemini(props, listener);
-        // One retry policy only: the client's own retries give up within seconds and would multiply these.
-        ChatModel model = new RetryingChatModel(client, new GoogleAiFailureClassifier(), retryProps.policy(), "internal");
+        ChatModel client = usesOpenAiCompatible(props) ? openAiCompatible(props, listener)
+                : gemini(props, props.chatModelName(), listener);
+        ChatModel model;
+        if (fallbackProps.appliesTo(props.chatModelName())) {
+            log.info("LLM fallback: {} answers when {} is out of quota or unavailable",
+                    fallbackProps.model(), props.chatModelName());
+            // The fallback stands in for the primary's retries: only the fallback keeps the retry policy.
+            model = new FallbackChatModel(client,
+                    withRetries(gemini(props, fallbackProps.model(), listener), retryProps),
+                    new FallbackCircuitBreaker("llm", fallbackProps.failureThreshold(), fallbackProps.openDuration()),
+                    () -> log.debug("Chat call answered by the fallback {}", fallbackProps.model()));
+        } else {
+            model = withRetries(client, retryProps);
+        }
         return cacheProps.isCacheEnabled() ? new CachingChatModel(model, cache) : model;
+    }
+
+    // One retry policy only: the client's own retries give up within seconds and would multiply these.
+    private static ChatModel withRetries(ChatModel client, LlmRetryProperties retryProps) {
+        return new RetryingChatModel(client, new GoogleAiFailureClassifier(), retryProps.policy(), "internal");
     }
 
     static boolean usesOpenAiCompatible(LlmProperties props) {
@@ -83,11 +110,11 @@ public class GeminiModelConfig {
                 .build();
     }
 
-    private static ChatModel gemini(LlmProperties props, ChatModelListener listener) {
+    private static ChatModel gemini(LlmProperties props, String modelName, ChatModelListener listener) {
         return GoogleAiGeminiChatModel.builder()
                 .httpClientBuilder(new WholeTextHttpClientBuilder(HttpClientBuilderLoader.loadHttpClientBuilder()))
                 .apiKey(props.apiKey())
-                .modelName(props.chatModelName())
+                .modelName(modelName)
                 .temperature(props.temperature())
                 .timeout(props.timeout())
                 .maxRetries(0)

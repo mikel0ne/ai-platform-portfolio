@@ -1,5 +1,5 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-29",
  "model": "gemini-3.1-flash-lite",
  "units": {
   "¿Qué endpoint debe usar la readiness probe en un servicio Spring Boot?": {
@@ -11,7 +11,7 @@
      "section": "guia-probes.md · Readiness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 622.9372000088915,
+     "ms": 24932.873100042343,
      "strict": true,
      "ok": true
     },
@@ -22,7 +22,7 @@
      "section": "estandar-microservicios.md · Estándar de microservicios Java",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 622.9372000088915,
+     "ms": 24932.873100042343,
      "strict": true,
      "ok": true
     }
@@ -44,7 +44,7 @@
      "section": "estandar-microservicios.md · Estructura y configuración",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 648.0069500394166,
+     "ms": 1720.0247501023114,
      "strict": true,
      "ok": true
     },
@@ -55,7 +55,7 @@
      "section": "guia-probes.md · Liveness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 648.0069500394166,
+     "ms": 1720.0247501023114,
      "strict": true,
      "ok": true
     }
@@ -77,7 +77,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 550.9513500146568,
+     "ms": 376.42165017314255,
      "strict": true,
      "ok": true
     },
@@ -88,7 +88,7 @@
      "section": "estandar-microservicios.md · Salud y ciclo de vida",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 550.9513500146568,
+     "ms": 376.42165017314255,
      "strict": true,
      "ok": true
     }
@@ -110,7 +110,7 @@
      "section": "estandar-microservicios.md · Contrato de API",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 336.8564499542117,
+     "ms": 452.4336501490325,
      "strict": true,
      "ok": true
     },
@@ -121,7 +121,7 @@
      "section": "guia-probes.md · Startup probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 336.8564499542117,
+     "ms": 452.4336501490325,
      "strict": true,
      "ok": true
     }
@@ -143,7 +143,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 426.80585000198334,
+     "ms": 261.7810498923063,
      "strict": true,
      "ok": true
     },
@@ -154,7 +154,7 @@
      "section": "estandar-microservicios.md · Resiliencia",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 426.80585000198334,
+     "ms": 261.7810498923063,
      "strict": true,
      "ok": true
     }
@@ -176,7 +176,7 @@
      "section": "estandar-microservicios.md · Despliegue",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 402.3691499605775,
+     "ms": 354.8746001906693,
      "strict": true,
      "ok": true
     },
@@ -187,7 +187,7 @@
      "section": "politica-recursos.md · Requests y limits de CPU",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 402.3691499605775,
+     "ms": 354.8746001906693,
      "strict": true,
      "ok": true
     }
@@ -209,7 +209,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 257.9590000677854,
+     "ms": 345.70314991287887,
      "strict": true,
      "ok": true
     },
@@ -220,7 +220,7 @@
      "section": "guia-probes.md · Guía interna de probes (liveness, readiness, startup)",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 257.9590000677854,
+     "ms": 345.70314991287887,
      "strict": true,
      "ok": true
     }
@@ -242,7 +242,7 @@
      "section": "guia-probes.md · Readiness probe",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 280.5750500410795,
+     "ms": 317.9241500329226,
      "strict": true,
      "ok": true
     },
@@ -253,7 +253,7 @@
      "section": "politica-recursos.md · Clases de calidad de servicio (QoS)",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 280.5750500410795,
+     "ms": 317.9241500329226,
      "strict": true,
      "ok": true
     }
@@ -275,7 +275,7 @@
      "section": "politica-recursos.md · Valores de referencia por tipo de servicio",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 291.169699979946,
+     "ms": 252.33784993179142,
      "strict": true,
      "ok": true
     },
@@ -286,7 +286,7 @@
      "section": "guia-probes.md · Liveness probe",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 291.169699979946,
+     "ms": 252.33784993179142,
      "strict": true,
      "ok": true
     }
@@ -308,7 +308,7 @@
      "section": "guia-probes.md · Startup probe",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 387.1587000321597,
+     "ms": 314.1467000823468,
      "strict": true,
      "ok": true
     },
@@ -319,7 +319,7 @@
      "section": "politica-recursos.md · Síntomas y diagnóstico",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 387.1587000321597,
+     "ms": 314.1467000823468,
      "strict": true,
      "ok": true
     }
@@ -341,7 +341,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 270.8184499060735,
+     "ms": 318.98809992708266,
      "strict": true,
      "ok": true
     },
@@ -352,7 +352,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 270.8184499060735,
+     "ms": 318.98809992708266,
      "strict": true,
      "ok": true
     }
@@ -374,7 +374,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 390.700799995102,
+     "ms": 563.3088499307632,
      "strict": true,
      "ok": true
     },
@@ -385,7 +385,7 @@
      "section": "estandar-microservicios.md · Estructura y configuración",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 390.700799995102,
+     "ms": 563.3088499307632,
      "strict": true,
      "ok": true
     }
@@ -407,7 +407,7 @@
      "section": "estandar-microservicios.md · Salud y ciclo de vida",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 297.0791000407189,
+     "ms": 464.58170004189014,
      "strict": true,
      "ok": true
     },
@@ -418,7 +418,7 @@
      "section": "politica-recursos.md · Requests y limits de CPU",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 297.0791000407189,
+     "ms": 464.58170004189014,
      "strict": true,
      "ok": true
     }
@@ -440,7 +440,7 @@
      "section": "politica-recursos.md · Clases de calidad de servicio (QoS)",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 303.2750999554992,
+     "ms": 424.6883001178503,
      "strict": true,
      "ok": true
     },
@@ -451,7 +451,7 @@
      "section": "estandar-microservicios.md · Contrato de API",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 303.2750999554992,
+     "ms": 424.6883001178503,
      "strict": true,
      "ok": true
     }
@@ -473,7 +473,7 @@
      "section": "estandar-microservicios.md · Contrato de API",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 467.6666499581188,
+     "ms": 295.3747999854386,
      "strict": true,
      "ok": true
     },
@@ -484,7 +484,7 @@
      "section": "politica-recursos.md · Valores de referencia por tipo de servicio",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 467.6666499581188,
+     "ms": 295.3747999854386,
      "strict": true,
      "ok": true
     }
@@ -506,7 +506,7 @@
      "section": "politica-recursos.md · Síntomas y diagnóstico",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 377.0653499523178,
+     "ms": 345.4611499328166,
      "strict": true,
      "ok": true
     },
@@ -517,7 +517,7 @@
      "section": "estandar-microservicios.md · Resiliencia",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 377.0653499523178,
+     "ms": 345.4611499328166,
      "strict": true,
      "ok": true
     }
@@ -539,7 +539,7 @@
      "section": "estandar-microservicios.md · Despliegue",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 539.0068499837071,
+     "ms": 317.0604498591274,
      "strict": true,
      "ok": true
     },
@@ -550,7 +550,7 @@
      "section": "guia-probes.md · Guía interna de probes (liveness, readiness, startup)",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 539.0068499837071,
+     "ms": 317.0604498591274,
      "strict": true,
      "ok": true
     }
@@ -572,7 +572,7 @@
      "section": "estandar-microservicios.md · Estándar de microservicios Java",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 395.1831499580294,
+     "ms": 449.96679993346334,
      "strict": true,
      "ok": true
     },
@@ -583,7 +583,7 @@
      "section": "observabilidad-logging.md · Logging",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 395.1831499580294,
+     "ms": 449.96679993346334,
      "strict": true,
      "ok": true
     }
@@ -605,7 +605,7 @@
      "section": "observabilidad-logging.md · Logging",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 308.5922999307513,
+     "ms": 547.7691001724452,
      "strict": true,
      "ok": true
     },
@@ -616,7 +616,7 @@
      "section": "estandar-microservicios.md · Estructura y configuración",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 308.5922999307513,
+     "ms": 547.7691001724452,
      "strict": true,
      "ok": true
     }
@@ -638,7 +638,7 @@
      "section": "estandar-microservicios.md · Salud y ciclo de vida",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 291.1394500406459,
+     "ms": 453.8598000071943,
      "strict": true,
      "ok": true
     },
@@ -649,7 +649,7 @@
      "section": "observabilidad-logging.md · Métricas",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 291.1394500406459,
+     "ms": 453.8598000071943,
      "strict": true,
      "ok": true
     }
@@ -671,7 +671,7 @@
      "section": "observabilidad-logging.md · Correlación en un incidente",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 257.0839000400156,
+     "ms": 338.8459999114275,
      "strict": true,
      "ok": true
     },
@@ -682,7 +682,7 @@
      "section": "estandar-microservicios.md · Contrato de API",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 257.0839000400156,
+     "ms": 338.8459999114275,
      "strict": true,
      "ok": true
     }
@@ -704,7 +704,7 @@
      "section": "estandar-microservicios.md · Resiliencia",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 623.1687000254169,
+     "ms": 297.1789001021534,
      "strict": true,
      "ok": true
     },
@@ -715,7 +715,7 @@
      "section": "guia-probes.md · Readiness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 623.1687000254169,
+     "ms": 297.1789001021534,
      "strict": true,
      "ok": true
     }
@@ -737,7 +737,7 @@
      "section": "guia-probes.md · Liveness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 428.36000001989305,
+     "ms": 373.7269500270486,
      "strict": true,
      "ok": true
     },
@@ -748,7 +748,7 @@
      "section": "estandar-microservicios.md · Despliegue",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 428.36000001989305,
+     "ms": 373.7269500270486,
      "strict": true,
      "ok": true
     }
@@ -770,7 +770,7 @@
      "section": "guia-probes.md · Readiness probe",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 394.53804993536323,
+     "ms": 288.6492002289742,
      "strict": true,
      "ok": true
     },
@@ -781,7 +781,7 @@
      "section": "politica-recursos.md · Síntomas y diagnóstico",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 394.53804993536323,
+     "ms": 288.6492002289742,
      "strict": true,
      "ok": true
     }
@@ -803,7 +803,7 @@
      "section": "guia-probes.md · Readiness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 274.3642999557778,
+     "ms": 298.1857501436025,
      "strict": true,
      "ok": true
     },
@@ -814,7 +814,7 @@
      "section": "observabilidad-logging.md · Logging",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 274.3642999557778,
+     "ms": 298.1857501436025,
      "strict": true,
      "ok": true
     }
@@ -836,7 +836,7 @@
      "section": "observabilidad-logging.md · Correlación en un incidente",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 471.6886000242084,
+     "ms": 312.06939998082817,
      "strict": true,
      "ok": true
     },
@@ -847,7 +847,7 @@
      "section": "estandar-microservicios.md · Resiliencia",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 471.6886000242084,
+     "ms": 312.06939998082817,
      "strict": true,
      "ok": true
     }
@@ -869,7 +869,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 429.90489990916103,
+     "ms": 237.90790000930429,
      "strict": true,
      "ok": true
     },
@@ -880,7 +880,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 429.90489990916103,
+     "ms": 237.90790000930429,
      "strict": true,
      "ok": true
     }
@@ -902,7 +902,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 435.79400004819036,
+     "ms": 238.60060004517436,
      "strict": true,
      "ok": true
     },
@@ -913,7 +913,7 @@
      "section": "estandar-microservicios.md · Estructura y configuración",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 435.79400004819036,
+     "ms": 238.60060004517436,
      "strict": true,
      "ok": true
     }
@@ -935,7 +935,7 @@
      "section": "politica-recursos.md · Valores de referencia por tipo de servicio",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 431.56489997636527,
+     "ms": 326.7482500523329,
      "strict": true,
      "ok": true
     },
@@ -946,7 +946,7 @@
      "section": "observabilidad-logging.md · Logging",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 431.56489997636527,
+     "ms": 326.7482500523329,
      "strict": true,
      "ok": true
     }
@@ -955,8 +955,8 @@
     "query": "Para una API Java estándar, ¿cuánta memoria declaro y con qué porcentaje dimensiono el heap?",
     "category": "multi-hop",
     "expected": "COVERED",
-    "got": "COVERED",
-    "ok": true
+    "got": "PARTIAL",
+    "ok": false
    }
   },
   "Si un pod se ha reiniciado, ¿cómo averiguo el motivo del crash y lo cruzo con la traza de la petición?": {
@@ -966,9 +966,9 @@
      "category": "multi-hop",
      "kind": "distractor",
      "section": "politica-recursos.md · Requests y limits de memoria",
-     "got": "SUFFICIENT",
+     "got": "AMBIGUOUS",
      "p": null,
-     "ms": 870.5819000024348,
+     "ms": 803.7640498951077,
      "strict": false,
      "ok": false
     },
@@ -979,7 +979,7 @@
      "section": "observabilidad-logging.md · Correlación en un incidente",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 870.5819000024348,
+     "ms": 803.7640498951077,
      "strict": true,
      "ok": true
     }
@@ -1001,7 +1001,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 407.21590002067387,
+     "ms": 257.20174983143806,
      "strict": true,
      "ok": true
     },
@@ -1012,7 +1012,7 @@
      "section": "politica-recursos.md · Requests y limits de CPU",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 407.21590002067387,
+     "ms": 257.20174983143806,
      "strict": true,
      "ok": true
     }
@@ -1034,7 +1034,7 @@
      "section": "guia-probes.md · Startup probe",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 381.6846499685198,
+     "ms": 316.65830011479557,
      "strict": true,
      "ok": true
     },
@@ -1042,11 +1042,11 @@
      "query": "¿Qué aporta el reordenado de resultados en la búsqueda de AutoOps?",
      "category": "hidden-section",
      "kind": "relevant",
-     "section": "03-weaviate.md · 3. Reranking (activo)",
-     "got": "SUFFICIENT",
+     "section": "03-weaviate.md · 3. Reranking",
+     "got": "AMBIGUOUS",
      "p": null,
-     "ms": 381.6846499685198,
-     "strict": true,
+     "ms": 316.65830011479557,
+     "strict": false,
      "ok": true
     }
    ],
@@ -1054,8 +1054,8 @@
     "query": "¿Qué aporta el reordenado de resultados en la búsqueda de AutoOps?",
     "category": "hidden-section",
     "expected": "COVERED",
-    "got": "COVERED",
-    "ok": true
+    "got": "PARTIAL",
+    "ok": false
    }
   },
   "¿Puede AutoOps borrar o reiniciar pods del clúster?": {
@@ -1067,7 +1067,7 @@
      "section": "02-arquitectura-sistema.md · ADR-006 — Acceso de solo lectura al clúster",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 1377.4259999627247,
+     "ms": 374.88889996893704,
      "strict": true,
      "ok": true
     },
@@ -1078,7 +1078,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 1377.4259999627247,
+     "ms": 374.88889996893704,
      "strict": true,
      "ok": true
     }
@@ -1100,7 +1100,7 @@
      "section": "observabilidad-logging.md · Observabilidad: logging, métricas y trazas",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 266.97845000308007,
+     "ms": 309.3211001250893,
      "strict": true,
      "ok": true
     },
@@ -1111,7 +1111,7 @@
      "section": "faq.md · Devoluciones y reembolsos",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 266.97845000308007,
+     "ms": 309.3211001250893,
      "strict": true,
      "ok": true
     }
@@ -1133,7 +1133,7 @@
      "section": "observabilidad-logging.md · Logging",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 505.0243998412043,
+     "ms": 1127.6704999618232,
      "strict": true,
      "ok": true
     }
@@ -1155,7 +1155,7 @@
      "section": "observabilidad-logging.md · Métricas",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 869.9695998802781,
+     "ms": 491.4246001280844,
      "strict": true,
      "ok": true
     }
@@ -1177,7 +1177,7 @@
      "section": "observabilidad-logging.md · Trazas",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 815.2389000169933,
+     "ms": 483.6507001891732,
      "strict": true,
      "ok": true
     }
@@ -1199,7 +1199,7 @@
      "section": "observabilidad-logging.md · Correlación en un incidente",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 620.4578999895602,
+     "ms": 615.7929999753833,
      "strict": true,
      "ok": true
     }
@@ -1221,7 +1221,7 @@
      "section": "politica-recursos.md · Política de recursos (requests y limits)",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 788.7606001459062,
+     "ms": 603.0342997983098,
      "strict": true,
      "ok": true
     }
@@ -1243,7 +1243,7 @@
      "section": "politica-recursos.md · Requests y limits de memoria",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 415.85684998426586,
+     "ms": 256.368950009346,
      "strict": true,
      "ok": true
     },
@@ -1254,7 +1254,7 @@
      "section": "07-operacion-troubleshooting.md · 6. Limpieza",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 415.85684998426586,
+     "ms": 256.368950009346,
      "strict": true,
      "ok": true
     }
@@ -1276,7 +1276,7 @@
      "section": "guia-probes.md · Liveness probe",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 322.7839999599382,
+     "ms": 366.59554997459054,
      "strict": true,
      "ok": true
     },
@@ -1287,7 +1287,7 @@
      "section": "observabilidad-logging.md · Observabilidad: logging, métricas y trazas",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 322.7839999599382,
+     "ms": 366.59554997459054,
      "strict": true,
      "ok": true
     }
@@ -1309,7 +1309,7 @@
      "section": "observabilidad-logging.md · Correlación en un incidente",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 295.7227500155568,
+     "ms": 336.3173499237746,
      "strict": true,
      "ok": true
     },
@@ -1320,7 +1320,7 @@
      "section": "estandar-microservicios.md · Contrato de API",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 295.7227500155568,
+     "ms": 336.3173499237746,
      "strict": true,
      "ok": true
     }
@@ -1342,7 +1342,7 @@
      "section": "politica-recursos.md · Clases de calidad de servicio (QoS)",
      "got": "SUFFICIENT",
      "p": null,
-     "ms": 435.85875001735985,
+     "ms": 404.67369998805225,
      "strict": true,
      "ok": true
     },
@@ -1353,7 +1353,7 @@
      "section": "guia-probes.md · Errores frecuentes",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 435.85875001735985,
+     "ms": 404.67369998805225,
      "strict": true,
      "ok": true
     }
@@ -1375,7 +1375,7 @@
      "section": "politica-recursos.md · Síntomas y diagnóstico",
      "got": "INSUFFICIENT",
      "p": null,
-     "ms": 583.3121000323445,
+     "ms": 797.7092997170985,
      "strict": true,
      "ok": true
     }
@@ -1388,5 +1388,6 @@
     "ok": true
    }
   }
- }
+ },
+ "prompt": "7367399b01ae"
 }

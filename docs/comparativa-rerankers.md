@@ -25,7 +25,7 @@ muy específica para la que hay modelos pequeños: se prefiere uno propio, sin c
 - **El primero.** La primera versión activó el módulo de reranking de Weaviate con su modelo habitual, `ms-marco-MiniLM-L-6-v2`. Era una elección razonable:
   viene integrado con la base de datos, corre en CPU y reordenar es lo que se recomienda para mejorar un RAG. Las respuestas parecían buenas.
 - **El hallazgo.** Después se evaluó cada etapa por separado, no solo el conjunto: qué encuentra la búsqueda, qué hace con ello el reranker, qué da por bueno el
-  evaluador y qué dice la respuesta. Ahí se vio: en las 33 preguntas difíciles la búsqueda sola ponía la sección correcta la primera en 23, y con el reranker en 16.
+  calificador de fragmentos y qué dice la respuesta. Ahí se vio: en las 33 preguntas difíciles la búsqueda sola ponía la sección correcta la primera en 23, y con el reranker en 16.
   El modelo se entrenó en inglés y los documentos están en español. El bucle correctivo lo compensaba, y por eso el conjunto parecía sano.
 - **La búsqueda de otro.** Se apagó. Lo sustituyó `bge-reranker-base`, alojado en Cloudflare y con solo un voto, que apenas aportaba (gana 6, pierde 4). Entonces se compararon
   las opciones de este documento con los mismos candidatos.
@@ -188,3 +188,18 @@ que se añade al final en el orden de la búsqueda.
 - Gemini recibió los candidatos en el orden de la búsqueda, así que su resultado incluye esa pista.
 - Los modelos locales truncan a 512 tokens; Horizon se entrenó con 384.
 - No se probaron GPU ni la versión «base» de Horizon.
+
+## `gemini-decision-2` como reranker (28/12/2026)
+
+Una llamada por pregunta con los 10 candidatos: una pregunta sí/no por fragmento, P(sí) como puntuación (`scripts/eval/out/rerank-route/dec.py`, modo `batch`).
+Desde esta medición ordena en AutoOps, con Horizon small de respaldo (ADR-015); las cifras de «desplegado» de arriba son las de Horizon.
+
+| Sección correcta | Horizon | `gemini-decision-2` | Gana / pierde | McNemar |
+|---|---|---|---|---|
+| 1.ª (238 sintéticas) | 134 | 151 | +43 −26 | p = 0,053 |
+| Entre las 5 (238) | 195 | 200 | +9 −4 | p = 0,27 |
+| 1.ª (33 difíciles) | 28 | 28 | +2 −2 | p = 1 |
+| Entre las 5 (33) | 30 | 32 | +2 −0 | p = 0,5 |
+
+El modelo se eligió con las mismas preguntas con las que se compara y ninguna diferencia es concluyente: falta confirmarlo con preguntas nuevas
+y medir su efecto en la respuesta final.

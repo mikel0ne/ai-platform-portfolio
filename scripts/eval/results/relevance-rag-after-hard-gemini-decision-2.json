@@ -1,0 +1,217 @@
+{
+ "date": "2026-12-28",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿En qué puerto del equipo escucha el Postgres compartido?": {
+   "sha": "380c82ba3c19",
+   "relevance": "YES",
+   "p": 0.9881
+  },
+  "¿Cuántos días se conservan los logs en Loki?": {
+   "sha": "a3f757f3a447",
+   "relevance": "YES",
+   "p": 0.9922
+  },
+  "¿Cuánta memoria añade el reranker al consumo en reposo?": {
+   "sha": "61aa22984902",
+   "relevance": "YES",
+   "p": 0.9902
+  },
+  "¿Qué modelo cross-encoder usa el reranker?": {
+   "sha": "580149b91185",
+   "relevance": "YES",
+   "p": 0.9913
+  },
+  "¿Qué constante usa la fusión Reciprocal Rank Fusion?": {
+   "sha": "4317d013e2e5",
+   "relevance": "YES",
+   "p": 0.9936
+  },
+  "¿Cuántas búsquedas por minuto acepta /search antes de rechazar peticiones?": {
+   "sha": "0ae33357a971",
+   "relevance": "YES",
+   "p": 0.9923
+  },
+  "¿Cuántas versiones de cada imagen se quedan guardadas en el registry local?": {
+   "sha": "2ae7320f52f7",
+   "relevance": "YES",
+   "p": 0.9866
+  },
+  "¿A partir de qué importe es gratis el envío?": {
+   "sha": "186d0a6ecf5b",
+   "relevance": "YES",
+   "p": 0.9949
+  },
+  "¿Cuánto tarda en llegar el dinero de un reembolso?": {
+   "sha": "7f2911ed4aa9",
+   "relevance": "YES",
+   "p": 0.9926
+  },
+  "¿Hasta qué importe puedo pagar con Bizum?": {
+   "sha": "f04d70797700",
+   "relevance": "YES",
+   "p": 0.9927
+  },
+  "¿Con qué comando vuelvo a la versión anterior del backend de L1 Copilot?": {
+   "sha": "5efe4e42062b",
+   "relevance": "YES",
+   "p": 0.9793
+  },
+  "¿Cómo borro AutoOps del clúster por completo?": {
+   "sha": "c30bfa17eb6f",
+   "relevance": "YES",
+   "p": 0.9734
+  },
+  "¿Cómo elimino solo la base de datos de L1 Copilot sin tocar el resto?": {
+   "sha": "d985b25814ba",
+   "relevance": "YES",
+   "p": 0.9897
+  },
+  "¿Por qué el backend de L1 Copilot solo puede tener una réplica?": {
+   "sha": "988ceee85f7f",
+   "relevance": "YES",
+   "p": 0.9826
+  },
+  "¿Qué dejaría de funcionar bien en AutoOps si pongo varias réplicas del backend?": {
+   "sha": "bee4cbc334ae",
+   "relevance": "YES",
+   "p": 0.6453
+  },
+  "¿Qué script añade el dominio de L1 Copilot al fichero hosts?": {
+   "sha": "2644734fe499",
+   "relevance": "YES",
+   "p": 0.9857
+  },
+  "¿Cómo cambio la clave de Gemini que usa L1 Copilot?": {
+   "sha": "eefb54ff2dd6",
+   "relevance": "YES",
+   "p": 0.9144
+  },
+  "¿Cómo cambio la clave de Gemini que usa AutoOps?": {
+   "sha": "0f9554cd99a5",
+   "relevance": "YES",
+   "p": 0.9852
+  },
+  "¿Qué puerto interno usan Postgres y Weaviate dentro del clúster?": {
+   "sha": "a8e72191cf23",
+   "relevance": "YES",
+   "p": 0.9921
+  },
+  "¿Cuántos días tengo para devolver algo y cuántos años de garantía tiene?": {
+   "sha": "b8d089dcf103",
+   "relevance": "YES",
+   "p": 0.9925
+  },
+  "Un producto me ha llegado roto: ¿qué tengo que abrir y en cuánto tiempo me atienden?": {
+   "sha": "ff76ff6ff71f",
+   "relevance": "YES",
+   "p": 0.9647
+  },
+  "¿Con qué comandos hago una copia de la base de datos de L1 y vuelvo a indexar la documentación de AutoOps?": {
+   "sha": "e6e2c7c25a4d",
+   "relevance": "YES",
+   "p": 0.9882
+  },
+  "¿Por qué AutoOps guarda los embeddings en PostgreSQL con pgvector?": {
+   "sha": "e72660f50104",
+   "relevance": "YES",
+   "p": 0.975
+  },
+  "¿Cómo lanzo las migraciones de Flyway de L1 Copilot?": {
+   "sha": "5a3a4c9114f8",
+   "relevance": "YES",
+   "p": 0.7714
+  },
+  "¿Cuánto me cobran por el envío de una devolución?": {
+   "sha": "f705505950ae",
+   "relevance": "YES",
+   "p": 0.9917
+  },
+  "¿Qué usuario y contraseña hay que usar para entrar en Weaviate?": {
+   "sha": "acf23d93e99a",
+   "relevance": "YES",
+   "p": 0.9729
+  },
+  "Mi pedido ya salió del almacén, ¿cómo lo cancelo desde el chat?": {
+   "sha": "fa209f78b0af",
+   "relevance": "YES",
+   "p": 0.968
+  },
+  "-32001 Request timed out al llamar a una tool después de un rato sin usarla": {
+   "sha": "620dfca88d43",
+   "relevance": "YES",
+   "p": 0.9818
+  },
+  "Cannot query field \"sectionChars\" on type \"AutoopsDocChunk\"": {
+   "sha": "92e1c7166342",
+   "relevance": "YES",
+   "p": 0.9585
+  },
+  "El chat no recuerda lo que le dije en el mensaje anterior": {
+   "sha": "5bb2fef746f0",
+   "relevance": "NO",
+   "p": 0.9788
+  },
+  "database \"l1_copilot\" does not exist": {
+   "sha": "3a591eb3d7eb",
+   "relevance": "YES",
+   "p": 0.9701
+  },
+  "Despliego una imagen nueva y el pod sigue ejecutando la vieja": {
+   "sha": "a978984c80dd",
+   "relevance": "YES",
+   "p": 0.9652
+  },
+  "¿Qué versión de Redis usa el backend de L1 Copilot como caché?": {
+   "sha": "bceff1ed1582",
+   "relevance": "NO",
+   "p": 0.9555
+  },
+  "¿Cómo se configura el topic de Kafka entre L1 Copilot y AutoOps?": {
+   "sha": "06865c0b1806",
+   "relevance": "NO",
+   "p": 0.9869
+  },
+  "¿Qué SLA de disponibilidad tiene AutoOps en producción?": {
+   "sha": "86b98ff635d2",
+   "relevance": "NO",
+   "p": 0.9718
+  },
+  "¿Cada cuánto se hace la copia de seguridad de Weaviate?": {
+   "sha": "0ab9aacecbe7",
+   "relevance": "NO",
+   "p": 0.976
+  },
+  "¿Cuántos puntos de fidelidad gano con cada compra?": {
+   "sha": "afb71dad2e03",
+   "relevance": "NO",
+   "p": 0.99
+  },
+  "¿Puedo recoger mi pedido en una tienda física?": {
+   "sha": "f0e7ec4daa88",
+   "relevance": "NO",
+   "p": 0.9869
+  },
+  "¿Hacéis envíos a Portugal?": {
+   "sha": "87f116f59e24",
+   "relevance": "NO",
+   "p": 0.9839
+  },
+  "¿A qué canal de Slack avisan las alertas de latencia?": {
+   "sha": "18facccfbb8d",
+   "relevance": "NO",
+   "p": 0.9708
+  },
+  "¿Cómo hago un despliegue canary con Argo Rollouts?": {
+   "sha": "b7827f40f185",
+   "relevance": "NO",
+   "p": 0.97
+  },
+  "¿Qué timeoutSeconds recomienda la guía para la liveness probe?": {
+   "sha": "33819db9691f",
+   "relevance": "NO",
+   "p": 0.7838
+  }
+ }
+}

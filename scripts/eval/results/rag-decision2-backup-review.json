@@ -1,0 +1,124 @@
+{
+  "date" : "2026-12-29",
+  "set" : "review",
+  "arm" : "decision2-backup",
+  "model" : "gemini-3.1-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_multiquery.txt" : "a4a13bee8149",
+    "crag_grade.txt" : "7367399b01ae",
+    "crag_rewrite.txt" : "5251887ea1ec",
+    "chat_answer.txt" : "c2fdf691f9a8"
+  },
+  "cases" : [ {
+    "query" : "How is AutoOps deployed to the cluster?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/README.md · AutoOps MCP > Running it", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "answer" : "AutoOps se despliega en el clúster utilizando scripts genéricos ubicados en `infra/`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen). El proceso sigue estos pasos:\n\n1.  **Preparación de credenciales:** Se deben definir variables obligatorias (como `GEMINI_API_KEY`, `GITHUB_TOKEN`, `AUTOOPS_ADMIN_TOKEN` y `AUTOOPS_MCP_TOKEN`) en el archivo `infra/.env.local`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it).\n2.  **Despliegue de componentes:** Se ejecuta el script `./infra/scripts/deploy.sh --project autoops --component all`, que utiliza Helm para desplegar tanto el backend como el frontend mediante un chart genérico (`infra/charts/generic-app`)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#2-despliegue-y-verificación).\n3.  **Configuración de red:** Se ejecuta `./infra/scripts/setup-app-ingress.sh --project autoops` para configurar el Ingress[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it).\n4.  **Ingesta de datos:** Se utiliza `bash infra/scripts/ingest-autoops.sh` para indexar la documentación del repositorio en Weaviate[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it).\n\nEl backend y el frontend se despliegan como dos `Deployments` separados en el namespace `autoops`[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#2-despliegue-y-verificación). El despliegue requiere que el namespace y el RBAC estén configurados previamente[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/README.md · AutoOps MCP > Running it", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "latencyMs" : 3973,
+    "calls" : [ {
+      "ms" : 1066,
+      "out" : 177,
+      "in" : 2435,
+      "role" : "grade",
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"How is AutoOps deployed to the cluster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "ms" : 1221,
+      "out" : 290,
+      "in" : 2469,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el frontend de L1?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "answer" : "El límite de memoria (limits) para el frontend de L1 es de 64Mi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#2-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "latencyMs" : 2397,
+    "calls" : [ {
+      "ms" : 1604,
+      "out" : 182,
+      "in" : 1987,
+      "role" : "grade",
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué límite de memoria tiene el frontend de L1?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "ms" : 348,
+      "out" : 22,
+      "in" : 665,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "How many versions of each image are kept in the local registry?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "answer" : "Se conservan las 5 versiones más altas de cada repositorio, ordenadas según semver[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza).",
+    "answerConfidence" : "high",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "latencyMs" : 8281,
+    "calls" : [ {
+      "ms" : 2305,
+      "out" : 183,
+      "in" : 3053,
+      "role" : "grade",
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"INSUFFICIENT\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"How many versions of each image are kept in the local registry?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "ms" : 5221,
+      "out" : 23,
+      "in" : 1288,
+      "role" : "answer"
+    } ]
+  }, {
+    "query" : "¿Qué base de datos usa L1 Copilot en el clúster?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > Mantenimiento" ],
+    "answer" : "L1 Copilot utiliza una base de datos PostgreSQL alojada en el clúster, accesible a través del NodePort `postgres.local:15432`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#3-bd-del-proyecto-l1_copilot). La base de datos específica del proyecto se denomina `l1_copilot`[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#3-bd-del-proyecto-l1_copilot).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`" ],
+    "latencyMs" : 6577,
+    "calls" : [ {
+      "ms" : 826,
+      "out" : 183,
+      "in" : 2219,
+      "role" : "grade",
+      "output" : "{\n  \"chunks\": [\n    {\n      \"index\": 1,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 2,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 3,\n      \"verdict\": \"SUFFICIENT\"\n    },\n    {\n      \"index\": 4,\n      \"verdict\": \"AMBIGUOUS\"\n    },\n    {\n      \"index\": 5,\n      \"verdict\": \"INSUFFICIENT\"\n    }\n  ],\n  \"parts\": [\n    {\n      \"part\": \"¿Qué base de datos usa L1 Copilot en el clúster?\",\n      \"coverage\": \"COVERED\"\n    }\n  ]\n}"
+    }, {
+      "ms" : 5318,
+      "out" : 59,
+      "in" : 1648,
+      "role" : "answer"
+    } ]
+  } ]
+}

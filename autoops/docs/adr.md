@@ -84,7 +84,7 @@ detail. The numbers match.
      oversized paragraph goes through the recursive splitter.
   3. ~~A neighbour window stored in each chunk.~~ Superseded by ADR-011.
   4. Richer metadata: title, URL with anchor, origin, parent document and hash.
-  5. Different embedding task types for indexing and for querying.
+  5. Different embedding task types for indexing and for querying. *`gemini-embedding-2` ignores them: see ADR-016.*
 - **Out of scope on purpose.** A service's source code. A diagnosis needs the code **as deployed now**, not a pre-embedded copy
   that ages; if needed it would be a live tool.
 - **Consequences.** A schema change in Weaviate, so a full reindex.
@@ -119,6 +119,8 @@ detail. The numbers match.
 
 ## ADR-013: a self-hosted reranker decides, with Gemini behind it
 
+*The order of the rerankers and the Gemini backup are superseded by ADR-015.*
+
 - **Context.** The first reranker, `ms-marco-MiniLM-L-6-v2`, came with the Weaviate module and was the natural starting point. The answers looked good, and only
   an evaluation stage by stage showed that it pushed the right section down: it knows English, and these documents are in Spanish. The vote of
   `bge-reranker-base` that replaced it added almost nothing (6 gained, 4 lost), that model is not trained for Spanish either, and it depended on
@@ -143,9 +145,82 @@ detail. The numbers match.
   questions both sections reached the model in 30. The rewrite recovered many of them, one more model call each time.
 - **Decision.** The first retry of a question of several parts gives each missing part its own search and its own reranking (three at most), with no
   model call. The grader has already named the parts and said which are missing. A second retry rewrites, as before.
+  What the grader had approved stays in front and the parts take turns after it, each bringing three to five chunks nobody else brought:
+  `(k-max - approved) / parts`, within those limits. If both do not fit in `k-max`, the last approved chunks are dropped.
 - **Alternatives.** Splitting before the first search needs a model call on every question, most of which are single. Splitting by punctuation or by "and" breaks
   with the language and with ordinary sentences. Query variants keep both halves in each sentence, so they do not separate them.
 - **Evidence.** With a grader that misses nothing, both sections reach the model in 81 of 111. In the whole loop, over 31 questions, model calls go from
   3.1 to 2.5 per question, and right answers from 24 to 25 with none lost.
 - **Consequences.** A retry of a compound question costs up to three searches and three rerankings, about 2.6 s each on this laptop, instead of one model call and
   one reranking. When the grader accepts half an answer as complete, nothing is searched.
+
+## ADR-015: `gemini-decision-2` reranks, the self-hosted model is the backup
+
+- **Context.** Horizon small does not read code well: when the passage with the answer is a command, a table or a diagram it often leaves it
+  down. Cleaning the markup and storing descriptions of the code did not improve it.
+- **Decision.**
+  1. `gemini-decision-2` gets the question and the ten passages in one call, with one yes/no question per passage, and P(yes) orders them.
+  2. On a 429, a timeout (3 s) or any other failure Horizon small orders them at once, with no retry; if it fails too, the search order stands.
+  3. The language-model reranker (`gemini-3.1-flash-lite`, a prompt and a daily cap) is removed: it would only act with both down, and it
+     spent the quota of the chat fallback model.
+- **Evidence.** On the 238 generated questions the right section comes first in 151 instead of 134 with Horizon (43 gained, 26 lost,
+  p = .053) and is in the top five in 200 instead of 195 (9 gained, 4 lost, p = .27). Where the answer is in code (86), first in 65 instead
+  of 48. On the 33 hard questions: 28 and 28 first, 32 and 30 in the top five. p99 of the call, 0.7 s.
+- **Not confirmed.** The model was chosen on these same questions, among several candidates: the gain has to be measured again on new ones,
+  and its effect on the final answer has not been measured. The evaluation harness still runs Horizon alone.
+- **Consequences.** Each reranking spends one request of a quota shared with the verifier and the safety judge of L1 Copilot, and the
+  passages go to Google (the grader already sends them). Beyond the per-minute limit of the free tier, searches are ordered by Horizon.
+
+## ADR-016: wider retries, a retry on a low score, and the embedding format Google documents
+
+- **Context.** With badly phrased questions the first search is what fails: the right section is among the ten candidates in 42 of 72. The grader does not
+  always notice, a retry read ten candidates again and cut them before ordering them, and the vectors were built without the format that
+  `gemini-embedding-2` expects.
+- **Decision.**
+  1. The first search keeps 10 candidates, the first retry 20 and the second 25 (30 until it was lowered), also in the search of each missing part. Everything merged is ordered; nothing is cut before.
+  2. The scores of `gemini-decision-2` are kept for the rest of the question, because it is always asked about the original one: a retry sends only the new
+     chunks. If it fails, Horizon scores all of them: scores of the two are never mixed in one order.
+  3. It also retries when the grader is satisfied but the best score is below 0.65 (0.5 until it was raised). Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
+     What the grader had accepted is kept: such a retry can add chunks, never take the answer away. The cap is still two retries.
+  4. A question is embedded as `task: search result | query: …` and a chunk as `title: <heading path> | text: …`, `none` without a title. Only for
+     `gemini-embedding-2`, which does not take a task type, so none is sent to it. The stored text and the keyword query do not change.
+- **Evidence.** Search only: questions whose right section is among the first N, with the plain text and with the documented format on both sides.
+
+  | Questions | 10 | 20 | 30 |
+  |---|---|---|---|
+  | Badly phrased (72) | 42 → 46 | 47 → 55 | 54 → 58 |
+  | Well phrased (72) | 62 → 58 | 66 → 67 | 68 → 69 |
+  | Hard, by hand (33) | 28 → 32 | 30 → 32 | 32 → 32 |
+  | Generated (238) | 205 → 200 | 219 → 220 | 227 → 226 |
+
+  The other task Google documents for a question, `task: question answering`, was measured with the same documents on the
+  first three sets (177 questions) and is no better: the section is among the first ten in 135 instead of 136 (2 gained, 3 lost),
+  and in the top five after `gemini-decision-2` in 132 instead of 133. The prefix stays.
+
+  On six badly phrased questions whose section was lost, the grader alone notices four, and together with the score, five (graded with Gemma, not with the deployed model). One call with 30 passages took 0.5 s, against a timeout of 3 s.
+- **Threshold raised from 0.5 to 0.65.** Checked on cases not used to choose it: 3 more failed searches are detected, for 1 more false alarm in 348.
+- **Measured after deploying (2026-12-30), with `gemini-3.5-flash-lite` as the grader and the threshold at 0.5.**
+  - Of the 72 badly phrased questions, 27 do not have the marked section among the five chunks read. A retry is asked for in 6 of those 27 (the grader in 6,
+    the low score in 5 of the same 6) and in 2 of the other 45. In most of the 21 left alone the grader accepts another section, and often the answer is right.
+  - Right answers, by the automatic checks: 49 without retries, 51 with them (2 gained, 0 lost, p = 0.50). An effect this small is not told apart from chance.
+  - If every lost question were retried, repeating the same question with 20 and then 30 candidates would bring the section into what is read in 13 of 27, and a
+    question rewritten by hand in 24. The width helps, but the retry is rarely asked for: that is the limit now.
+- **Not confirmed.** The format gains with badly phrased questions and loses a little in the first ten with well-phrased ones. The effect on the answers of the other question sets is not measured.
+- **Consequences.** The whole index has to be ingested again after deploying (done: 685 chunks). Horizon, when it stands in, reads up to about 40 chunks in the last retry: at about 0.26 s each that
+  is close to its 15 s limit, and past it the search order stands.
+
+## ADR-017: the retry rewrite names the concept and searches in Spanish and English
+
+- **Context.** A badly phrased question often lacks the technical name of what it asks about, and part of the documentation is in English,
+  where not even the well-phrased Spanish question finds it. The previous rewrite only tidied up the wording.
+- **Decision.** The rewrite receives the section titles of the chunks already read, infers the name of the concept, uses a name from those
+  titles only if it means exactly that, and returns two lines: the question in Spanish and in English. Both are searched, everything is
+  merged with what was already found and ordered against the original question.
+- **Evidence.** 60 new questions, with the deployed embeddings, reranker and chat model; the first search misses 12. Found by the first
+  retry among the 8 chunks read: same question 2, previous prompt 3, previous prompt plus its translation 6, new prompt with its Spanish
+  line alone 6, with both lines 10. Against the previous prompt, 7 gained and none lost (p = .016); against the previous prompt plus
+  translation, 4 gained (p = .12, not shown). One of the 10 was found by a wrong name. One sample per prompt.
+- **Not confirmed.** Only 3 of those 12 questions trigger a retry in the whole loop. Three words of the prompt changed after measuring
+  («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
+- **Removed.** The query variants before the first search, off since they measured no better.
+- **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.

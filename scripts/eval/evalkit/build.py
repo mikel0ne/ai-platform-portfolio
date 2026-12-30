@@ -212,23 +212,23 @@ def with_state(result, stale=False):
     return {**result, "ok": result["ok"] and not stale, "state": "pending" if stale else "pass" if result["ok"] else "fail"}
 
 
-def rag_prompts(gate, runs, config):
+def rag_prompts(gate, runs):
     """Each prompt the deployed RAG uses against the one its saved run really called: a prompt nobody called was never measured, and that fails."""
-    used = [role for role in rag.PROMPTS if role != "multiQuery" or config["multi_query"]]
+    used = list(rag.PROMPTS)
     never = [rag.PROMPTS[role] for role in used if not runs or any(role not in r["prompts"] for r in runs)]
     changed = [rag.PROMPTS[role] for role in used if rag.PROMPTS[role] not in never and any(r["prompts"][role] != prompt_hash([f"{gate['folder']}/{rag.PROMPTS[role]}"]) for r in runs)]
     measured = min((r["date"] for r in runs), default=None)
     parts = [*([f"sin medir nunca: {', '.join(never)}"] if never else []), *([f"han cambiado desde la medición del {measured}: {', '.join(changed)}"] if changed else [])]
     detail = "; ".join(parts) or f"los {len(used)} que se usan son los de la medición del {measured}"
     return with_state({**gate, "metric": "prompt", "value": int(not parts), "min": 1, "ok": not parts, "run": None, "measured": measured,
-                       "detail": detail + ("" if config["multi_query"] else "; el de reformular está apagado")}, stale=bool(changed) and not never)
+                       "detail": detail}, stale=bool(changed) and not never)
 
 
 def prompt_gates(spec, config, rag_runs=()):
     results = []
     for gate in spec["prompts"]:
         if "folder" in gate:
-            results.append(rag_prompts(gate, rag_runs, config))
+            results.append(rag_prompts(gate, rag_runs))
             continue
         same = prompt_hash(gate["files"]) == gate["sha"]
         results.append(with_state({**gate, "metric": "prompt", "value": int(same), "min": 1, "ok": same, "run": None,

@@ -1,0 +1,386 @@
+[
+ {
+  "query": "¿Qué experiencia profesional tiene la persona autora del portfolio?",
+  "category": "clear",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio"
+  ]
+ },
+ {
+  "query": "¿Por qué los controllers del backend de L1 no llevan /api en sus @RequestMapping?",
+  "category": "clear",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Routing `/api` → backend, `/` → frontend (mismo host)"
+  ]
+ },
+ {
+  "query": "cuando se da por bueno autoops? q tiene que cumplir",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/01-vision-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Criterios de éxito"
+  ]
+ },
+ {
+  "query": "donde está la plantilla de values para montar otra app java",
+  "category": "vague",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Inventario de ficheros"
+  ]
+ },
+ {
+  "query": "¿Por qué el chat de búsqueda y el servidor MCP van en la misma aplicación y no en dos?",
+  "category": "clear",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-002 — Una sola app con dos fronts sobre un núcleo RAG compartido"
+  ]
+ },
+ {
+  "query": "el deploy me aborta antes de construir la imagen diciendo q falta una variable, puedo saltármelo?",
+  "category": "colloquial",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Guarda de variables vacías"
+  ]
+ },
+ {
+  "query": "qué problema se supone que resuelve esto cuando una app peta en el cluster",
+  "category": "vague",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP > The problem"
+  ]
+ },
+ {
+  "query": "¿Las guías de despliegue del L1 Copilot hay que seguirlas todas en la misma sesión?",
+  "category": "clear",
+  "source": "l1-copilot/docs/infraestructura/README.md",
+  "sections": [
+   "Infraestructura — L1 Support Copilot"
+  ]
+ },
+ {
+  "query": "cuantos nodos tine el grafo del bakend y cuales son",
+  "category": "typos",
+  "source": "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > Vista de contenedores/componentes del backend (C4 nivel 2-3)"
+  ]
+ },
+ {
+  "query": "¿En qué fichero se ponen los secretos locales y se comparte entre todos los proyectos?",
+  "category": "clear",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Fuente de verdad única para Secrets (local + K8s)"
+  ]
+ },
+ {
+  "query": "¿Por qué las herramientas Java del agente no llevan la anotación @Tool?",
+  "category": "clear",
+  "source": "l1-copilot/docs/arquitectura/05-tools-java.md",
+  "sections": [
+   "05 — Tools Java"
+  ]
+ },
+ {
+  "query": "por dnd empiezo si quiero ponerme a implementar autoops",
+  "category": "colloquial",
+  "source": "autoops/docs/arquitectura/README.md",
+  "sections": [
+   "AutoOps MCP — Documentación de Arquitectura > Cómo usar esta documentación"
+  ]
+ },
+ {
+  "query": "quien pone el id del usuario, el modelo?",
+  "category": "vague",
+  "source": "l1-copilot/docs/arquitectura/README.md",
+  "sections": [
+   "Arquitectura — L1 Support Copilot > Reglas de oro del proyecto"
+  ]
+ },
+ {
+  "query": "¿Cómo se trocean los documentos antes de calcular los embeddings?",
+  "category": "clear",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 1. Componentes y responsabilidades > Núcleo RAG (LangChain4j + Weaviate + CRAG)"
+  ]
+ },
+ {
+  "query": "pq usasteis rancher y no minikube",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Decisiones de infraestructura > D-1: Rancher Desktop (k3s) como clúster local"
+  ]
+ },
+ {
+  "query": "dónde miro cómo se expone lo del mcp por traefik",
+  "category": "vague",
+  "source": "autoops/docs/infraestructura/README.md",
+  "sections": [
+   "AutoOps MCP — Infraestructura (despliegue real) > Índice de guías (diseño conceptual)"
+  ]
+ },
+ {
+  "query": "¿Qué componentes externos usa el backend de AutoOps según la vista de pájaro?",
+  "category": "clear",
+  "source": "autoops/docs/arquitectura/README.md",
+  "sections": [
+   "AutoOps MCP — Documentación de Arquitectura > Vista de pájaro"
+  ]
+ },
+ {
+  "query": "what does the token in the Authorization header look like and how is it signed?",
+  "category": "english",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot > API"
+  ]
+ },
+ {
+  "query": "en que puerto esta el regisrty de imagenes",
+  "category": "typos",
+  "source": "l1-copilot/docs/infraestructura/README.md",
+  "sections": [
+   "Infraestructura — L1 Support Copilot > Modelo de despliegue"
+  ]
+ },
+ {
+  "query": "¿Por qué se eligió Weaviate en lugar de pgvector?",
+  "category": "clear",
+  "source": "autoops/docs/infraestructura/03-weaviate.md",
+  "sections": [
+   "03 — Weaviate (base vectorial del RAG)"
+  ]
+ },
+ {
+  "query": "en la fase de las tools que test hay que tener en verde para darla por cerrada... lo de cancelar un pedido ya enviado",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 2 — Tools"
+  ]
+ },
+ {
+  "query": "qué hay que probar desde swagger antes de seguir",
+  "category": "vague",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación > Fase 4 — API REST"
+  ]
+ },
+ {
+  "query": "¿Cuántas imágenes Docker tiene AutoOps y qué script las construye?",
+  "category": "clear",
+  "source": "autoops/docs/infraestructura/04-dockerizacion.md",
+  "sections": [
+   "04 — Dockerización"
+  ]
+ },
+ {
+  "query": "esto es un chatbot?",
+  "category": "vague",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP"
+  ]
+ },
+ {
+  "query": "tengo que hacer kubectl apply a mano del rbac o lo hace algo?",
+  "category": "colloquial",
+  "source": "autoops/docs/infraestructura/02-topologia-kubernetes.md",
+  "sections": [
+   "02 — Topología Kubernetes: namespace, secret y RBAC"
+  ]
+ },
+ {
+  "query": "en qué documento vienen los contratos de las tools y el esquema de la base vectorial",
+  "category": "vague",
+  "source": "autoops/docs/arquitectura/README.md",
+  "sections": [
+   "AutoOps MCP — Documentación de Arquitectura > Índice"
+  ]
+ },
+ {
+  "query": "con que libreria se concta autoops a weviate y al api de kubernets",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/02-arquitectura-sistema.md",
+  "sections": [
+   "02 — Arquitectura del sistema > 2. Diagrama de componentes"
+  ]
+ },
+ {
+  "query": "¿En qué orden se plantearon las fases de implementación de AutoOps?",
+  "category": "clear",
+  "source": "autoops/docs/arquitectura/07-roadmap-implementacion.md",
+  "sections": [
+   "07 — Roadmap de implementación"
+  ]
+ },
+ {
+  "query": "como llega un secreto del .env hasta la variable dentro del pod",
+  "category": "colloquial",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Despliegue del L1 Support Copilot > Flujo Secret → variable de entorno"
+  ]
+ },
+ {
+  "query": "¿El backend crea o modifica las tablas de la base de datos al arrancar en el clúster?",
+  "category": "clear",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Decisiones de infraestructura > D-4: El esquema de la BD del proyecto se aplica con un script propio"
+  ]
+ },
+ {
+  "query": "puedo tirar de la etiqueta latest y listo?",
+  "category": "colloquial",
+  "source": "autoops/docs/infraestructura/04-dockerizacion.md",
+  "sections": [
+   "04 — Dockerización > 4. Ciclo de actualización"
+  ]
+ },
+ {
+  "query": "está terminado ya o quedan fases?",
+  "category": "vague",
+  "source": "l1-copilot/docs/arquitectura/09-plan-implementacion.md",
+  "sections": [
+   "09 — Plan de implementación"
+  ]
+ },
+ {
+  "query": "¿Qué módulos agrega el pom.xml de la raíz del monorepo?",
+  "category": "clear",
+  "source": "infra/INFRA.md",
+  "sections": [
+   "Infraestructura Local — Documentación > Estructura del repositorio (monorepo)"
+  ]
+ },
+ {
+  "query": "en que namesapce vive weaviate y se expone fuera?",
+  "category": "typos",
+  "source": "autoops/docs/infraestructura/README.md",
+  "sections": [
+   "AutoOps MCP — Infraestructura (despliegue real) > Componentes"
+  ]
+ },
+ {
+  "query": "¿Qué decisión de arquitectura dice que el acceso al clúster es de solo lectura y cómo se impone?",
+  "category": "clear",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP > Design decisions"
+  ]
+ },
+ {
+  "query": "qué pinta el ingestion service ese",
+  "category": "vague",
+  "source": "autoops/README.md",
+  "sections": [
+   "AutoOps MCP > Architecture"
+  ]
+ },
+ {
+  "query": "esto vale para produccion tal cual?",
+  "category": "colloquial",
+  "source": "l1-copilot/docs/infraestructura/01-vision-general.md",
+  "sections": [
+   "01 — Visión general de la infraestructura > Objetivo"
+  ]
+ },
+ {
+  "query": "¿Qué hace falta tener listo antes de desplegar el backend del L1 Copilot?",
+  "category": "clear",
+  "source": "l1-copilot/docs/infraestructura/04-backend.md",
+  "sections": [
+   "04 — Backend (Spring Boot + LangGraph4j)"
+  ]
+ },
+ {
+  "query": "si hay dos pedidos y pregunto dónde está el mío que hace",
+  "category": "vague",
+  "source": "l1-copilot/README.md",
+  "sections": [
+   "L1 Support Copilot"
+  ]
+ },
+ {
+  "query": "¿Qué escenarios deben funcionar para considerar exitoso el prototipo del L1 Copilot?",
+  "category": "clear",
+  "source": "l1-copilot/docs/arquitectura/01-vision-y-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > Criterios de éxito del prototipo"
+  ]
+ },
+ {
+  "query": "los datos que salen son de una empresa de verdad?",
+  "category": "colloquial",
+  "source": "README.md",
+  "sections": [
+   "AI Platform Portfolio > Notes"
+  ]
+ },
+ {
+  "query": "¿AutoOps escribe la respuesta final para el desarrollador o solo entrega datos?",
+  "category": "clear",
+  "source": "autoops/docs/arquitectura/01-vision-alcance.md",
+  "sections": [
+   "01 — Visión y alcance > La solución"
+  ]
+ },
+ {
+  "query": "dónde está lo de los reintentos cuando el modelo falla, en qué paquete",
+  "category": "vague",
+  "source": "l1-copilot/docs/arquitectura/07-organizacion-codigo.md",
+  "sections": [
+   "07 — Organización del código > Árbol de paquetes (estado real)"
+  ]
+ },
+ {
+  "query": "¿Qué guía explica el ingress y la prueba extremo a extremo del L1 Copilot?",
+  "category": "clear",
+  "source": "l1-copilot/docs/infraestructura/README.md",
+  "sections": [
+   "Infraestructura — L1 Support Copilot > Índice"
+  ]
+ },
+ {
+  "query": "que clase tiene la busqeda que devuelve chunks iteraciones y confianza",
+  "category": "typos",
+  "source": "autoops/docs/arquitectura/04-organizacion-codigo.md",
+  "sections": [
+   "04 — Organización del código > 3. Paquetes (`io.github.mikel0ne.autoops`)"
+  ]
+ },
+ {
+  "query": "se me llena el disco con la cache de docker, quien le pone límite?",
+  "category": "colloquial",
+  "source": "infra/rancher/provisioning/README.md",
+  "sections": [
+   "Rancher Desktop provisioning scripts"
+  ]
+ },
+ {
+  "query": "los comandos para levantarlo todo de cero seguidos",
+  "category": "vague",
+  "source": "l1-copilot/docs/infraestructura/README.md",
+  "sections": [
+   "Infraestructura — L1 Support Copilot > TL;DR (cuando todo está construido)"
+  ]
+ },
+ {
+  "query": "¿Qué base de datos usa el L1 Copilot en desarrollo y cuál en Kubernetes?",
+  "category": "clear",
+  "source": "l1-copilot/docs/arquitectura/README.md",
+  "sections": [
+   "Arquitectura — L1 Support Copilot > Stack resumido"
+  ]
+ }
+]

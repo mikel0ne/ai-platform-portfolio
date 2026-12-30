@@ -24,7 +24,7 @@ parámetros). Forma canónica de cada una:
       "url": "", "origin": "markdown-local", "score": 0.83 }
   ],
   "iterations": 1,          // vueltas del bucle CRAG consumidas
-  "confidence": "high",       // high | medium | low | none (cobertura de las partes de la pregunta según el LLM evaluador)
+  "confidence": "high",       // high | medium | low | none (cobertura de las partes de la pregunta según el calificador de fragmentos)
   "discardedCandidates": []   // solo con confidence none: hasta 3 candidatos descartados, como único material
 }
 ```
@@ -85,9 +85,9 @@ configurado responde `401`.
 
 Sin autenticación en el MVP (solo lectura de documentación pública interna). Reutiliza el núcleo RAG. Está limitado
 por un contador **global** en memoria (`autoops.search.max-requests-per-minute`, 30 por defecto): al superarlo
-responde `429` sin llamar al LLM, y solo vale con una réplica. Si el modelo falla o agota su cuota devuelve los
-documentos encontrados, sin comprobar y con confianza `low`; cualquier otro fallo del modelo responde `503`
-(`application/problem+json`) y no `500`.
+responde `429` sin llamar al LLM, y solo vale con una réplica. Si fallan el modelo, sus reintentos y el respaldo,
+al calificar o al redactar, responde `200` con un aviso de servicio no disponible, sin fuentes y con `confidence`
+`null`; un fallo del modelo fuera de esos dos pasos responde `503` (`application/problem+json`) y no `500`.
 
 ### POST `/search`
 
@@ -125,7 +125,11 @@ public record DocChunk(String text, String title, String source, String section,
                        double score, String docId, int sectionChars, int order) {}
 
 public record SearchRequest(@NotBlank @Size(max = 2000) String query) {}
-public record SearchResponse(String answer, List<DocChunk> citations, Confidence confidence) {}
+// confidence es la de la respuesta: la de la búsqueda, rebajada a low si el texto no conserva ninguna cita válida,
+// y none (sin fuentes) si el redactor marca con [0] que ningún fragmento contesta
+// confidence es null cuando los modelos no han contestado
+// cited: la respuesta lleva llamadas ¹ ² ³ y la cita n-ésima es la llamada n. Sin ellas, una respuesta redactada no lista fuentes
+public record SearchResponse(String answer, List<DocChunk> citations, Confidence confidence, boolean cited) {}
 
 public record RagResult(List<DocChunk> chunks, int iterations, Confidence confidence,
                         List<DocChunk> discardedCandidates) {}
@@ -151,7 +155,7 @@ relacional (sin gateway, no hay historial que persistir).
 erDiagram
     DOC_CHUNK {
         uuid   id PK
-        vector embedding "embebe el NUCLEO del chunk; dim = la del modelo configurado (gemini-embedding-2)"
+        vector embedding "embebe la ruta de encabezados y el NUCLEO del chunk; dim = la del modelo configurado (gemini-embedding-2)"
         text   text "ALMACENADO: el núcleo del chunk (sin ventana; el contexto extra lo da el CRAG en consulta)"
         string title "título del documento de origen"
         string source "fichero/page/path de origen"
@@ -159,7 +163,7 @@ erDiagram
         string url "permalink con ancla a la sección; vacío si el origen no es navegable"
         string origin "markdown-local | git | wikijs"
         string docId "id estable del documento padre"
-        string hash "SHA-256 del núcleo; ingesta incremental/dedupe futura"
+        string hash "SHA-256 del núcleo; sin uso todavía: cada ingesta vuelve a embeber todo"
         int    order "posición del chunk en el documento"
         int    sectionChars "tamaño total (caracteres) de la sección; el CRAG decide la expansión sin consultar"
     }
@@ -192,7 +196,7 @@ infraestructura `03-weaviate.md`):
   la clase con la nueva dimensión y **re-ingestar** el corpus (ver doc 06).
 - La **búsqueda híbrida** (vector + BM25 sobre `text`) se pide en la query y el **reranking** se hace fuera de Weaviate: ninguno
   cambia el esquema.
-- **Se embebe y se almacena el mismo texto (el núcleo)**: ya no se hornea la ventana de vecinos (ADR-010 quedó
+- **Se almacena el núcleo; se embebe el núcleo con su ruta de encabezados** (`title: … | text: …`, solo con `gemini-embedding-2`, ADR-016): ya no se hornea la ventana de vecinos (ADR-010 quedó
   superseded por ADR-011, doc 02). El contexto extra lo resuelve el bucle CRAG en consulta vía auto-merging de
   sección (`expand`, doc 03 §3.2), usando `sectionChars` para decidir sin consultar.
 

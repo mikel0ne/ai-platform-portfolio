@@ -1,0 +1,285 @@
+{
+  "date" : "2026-12-29",
+  "set" : "review",
+  "arm" : "decision2",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_multiquery.txt" : "a4a13bee8149",
+    "crag_grade.txt" : "7367399b01ae",
+    "crag_rewrite.txt" : "5251887ea1ec",
+    "chat_answer.txt" : "c2fdf691f9a8"
+  },
+  "cases" : [ {
+    "query" : "How is AutoOps deployed to the cluster?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/README.md · AutoOps MCP > Running it", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "answer" : "AutoOps se despliega utilizando el chart genérico de Helm `infra/charts/generic-app` y los valores parametrizados en `infra/values-autoops-backend.yaml` y `infra/values-autoops-frontend.yaml`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos). \n\nPara realizar el despliegue, se ejecutan los siguientes scripts en el clúster (por ejemplo, en k3s):\n- `bash infra/scripts/deploy.sh --project autoops --component all` (o `./infra/scripts/deploy.sh --project autoops --component all`), que utiliza el script `infra/scripts/deploy.sh` para resolver los nombres por convención y realizar el `helm upgrade --install` por componente[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it).\n- `bash infra/scripts/setup-app-ingress.sh --project autoops` para configurar el Ingress[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it).\n\nPreviamente, es obligatorio configurar las credenciales en `infra/.env.local` (a partir de `infra/.env.local.example`), incluyendo `GEMINI_API_KEY`, `GITHUB_TOKEN`, `AUTOOPS_ADMIN_TOKEN`, `AUTOOPS_MCP_TOKEN` y las claves del proyecto Langfuse[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/README.md#running-it). El namespace y el RBAC se aplican automáticamente antes del despliegue[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/README.md · AutoOps MCP > Running it" ],
+    "latencyMs" : 3958,
+    "calls" : [ {
+      "in" : 2435,
+      "role" : "grade",
+      "ms" : 1077,
+      "out" : 154,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"How is AutoOps deployed to the cluster?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 2469,
+      "role" : "answer",
+      "ms" : 1574,
+      "out" : 283
+    } ]
+  }, {
+    "query" : "What is the memory limit of the L1 Copilot backend?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar" ],
+    "answer" : "El límite de memoria (limits) del backend de L1 Copilot es de 1Gi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#3-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar" ],
+    "latencyMs" : 8577,
+    "calls" : [ {
+      "in" : 2118,
+      "role" : "grade",
+      "ms" : 5092,
+      "out" : 164,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"What is the memory limit of the L1 Copilot backend?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 261,
+      "role" : "rewrite",
+      "ms" : 440,
+      "out" : 17,
+      "output" : "What is the maximum RAM allocation capacity configured for the L1 Copilot backend service?"
+    }, {
+      "in" : 3777,
+      "role" : "grade",
+      "ms" : 1366,
+      "out" : 227,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"What is the memory limit of the L1 Copilot backend?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 992,
+      "role" : "answer",
+      "ms" : 421,
+      "out" : 22
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el backend de L1?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 4,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno", "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-6: Memoria conversacional en memoria (`BoundedMemorySaver`)" ],
+    "answer" : "El backend tiene un límite de memoria configurado mediante la variable `JAVA_TOOL_OPTIONS` con el valor `-XX:MaxRAMPercentage=75 -Dfile.encoding=UTF-8`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#2-configuración-por-entorno). \n\nPor otro lado, en cuanto a la memoria conversacional del sistema, se utiliza un checkpointer en memoria con un tope de 1000 conversaciones y un límite de 10 checkpoints por conversación[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/02-arquitectura-sistema.md#adr-6-memoria-conversacional-en-memoria-boundedmemorysaver).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno", "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-6: Memoria conversacional en memoria (`BoundedMemorySaver`)" ],
+    "latencyMs" : 2634,
+    "calls" : [ {
+      "in" : 1910,
+      "role" : "grade",
+      "ms" : 891,
+      "out" : 182,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué límite de memoria tiene el backend de L1?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1355,
+      "role" : "answer",
+      "ms" : 1223,
+      "out" : 90
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el backend de AutoOps?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 0,
+    "complete" : false,
+    "confidence" : "high",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 5. Consumo de recursos", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria", "autoops/docs/infraestructura/01-prerrequisitos.md · 01 — Prerrequisitos > Clúster local" ],
+    "answer" : "La documentación interna no cubre esto.",
+    "answerConfidence" : "low",
+    "sources" : [ ],
+    "latencyMs" : 18536,
+    "calls" : [ {
+      "in" : 1762,
+      "role" : "grade",
+      "ms" : 1073,
+      "out" : 156,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 4,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué límite de memoria tiene el backend de AutoOps?\",\n\"coverage\": \"PARTIAL\"\n}\n]\n}\n```"
+    }, {
+      "in" : 258,
+      "role" : "rewrite",
+      "ms" : 1323,
+      "out" : 18,
+      "output" : "¿Cuál es la asignación máxima de memoria configurada para el backend de AutoOps?"
+    }, {
+      "in" : 2702,
+      "role" : "grade",
+      "ms" : 5245,
+      "out" : 225,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué límite de memoria tiene el backend de AutoOps?\",\n\"coverage\": \"PARTIAL\"\n}\n]\n}\n```"
+    }, {
+      "in" : 264,
+      "role" : "rewrite",
+      "ms" : 5520,
+      "out" : 16,
+      "output" : "¿Cuál es el tope de memoria RAM asignado al backend de AutoOps?"
+    }, {
+      "in" : 3319,
+      "role" : "grade",
+      "ms" : 899,
+      "out" : 290,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"AMBIGUOUS\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué límite de memoria tiene el backend de AutoOps?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 858,
+      "role" : "answer",
+      "ms" : 2639,
+      "out" : 7
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el frontend de L1?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "answer" : "El frontend de L1 tiene un límite de memoria (*limits*) de 64Mi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#2-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "latencyMs" : 1819,
+    "calls" : [ {
+      "in" : 1987,
+      "role" : "grade",
+      "ms" : 735,
+      "out" : 159,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"SUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"¿Qué límite de memoria tiene el frontend de L1?\",\n\"coverage\": \"COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 665,
+      "role" : "answer",
+      "ms" : 722,
+      "out" : 21
+    } ]
+  }, {
+    "query" : "How many versions of each image are kept in the local registry?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "answer" : "En el registry local se conservan las 5 versiones más altas de cada repositorio (ordenadas por semver)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza).",
+    "answerConfidence" : "high",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "latencyMs" : 2143,
+    "calls" : [ {
+      "in" : 3053,
+      "role" : "grade",
+      "ms" : 948,
+      "out" : 184,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"INSUFFICIENT\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"How many versions of each image are kept in the local registry?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1288,
+      "role" : "answer",
+      "ms" : 442,
+      "out" : 28
+    } ]
+  }, {
+    "query" : "¿Qué base de datos usa L1 Copilot en el clúster?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > Mantenimiento" ],
+    "answer" : "En el clúster, L1 Copilot utiliza PostgreSQL (en perfiles `local` y `prod`)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil). En el perfil `local` se conecta a la base de datos en `postgres.local:15432`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil) y en `prod` utiliza la URL de `SPRING_DATASOURCE_URL` (por defecto la de `infra`)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil), con el nombre de base de datos `l1_copilot`[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#3-bd-del-proyecto-l1_copilot) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md#por-qué-la-url-jdbc-no-es-secreta).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 3. BD del proyecto: `l1_copilot`", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta" ],
+    "latencyMs" : 3888,
+    "calls" : [ {
+      "in" : 2219,
+      "role" : "grade",
+      "ms" : 2510,
+      "out" : 184,
+      "output" : "```json\n{\n\"chunks\": [\n  {\n    \"index\": 1,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 2,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 3,\n    \"verdict\": \"SUFFICIENT\"\n  },\n  {\n    \"index\": 4,\n    \"verdict\": \"AMBIGUOUS\"\n  },\n  {\n    \"index\": 5,\n    \"verdict\": \"INSUFFICIENT\"\n  }\n],\n\"parts\": [\n  {\n    \"part\": \"¿Qué base de datos usa L1 Copilot en el clúster?\",\n    \"coverage\": \"COVERED\"\n  }\n]\n}\n```"
+    }, {
+      "in" : 1648,
+      "role" : "answer",
+      "ms" : 934,
+      "out" : 101
+    } ]
+  }, {
+    "query" : "Which Redis version does the AutoOps backend use as a cache?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/README.md · AutoOps MCP > The problem", "README.md · AI Platform Portfolio > 1. Corrective RAG", "autoops/README.md · AutoOps MCP > Running it" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "answerConfidence" : "none",
+    "sources" : [ ],
+    "latencyMs" : 5932,
+    "calls" : [ {
+      "in" : 2472,
+      "role" : "grade",
+      "ms" : 1171,
+      "out" : 164,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"Which Redis version does the AutoOps backend use as a cache?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 261,
+      "role" : "rewrite",
+      "ms" : 448,
+      "out" : 15,
+      "output" : "What is the Redis version used as a cache by the AutoOps backend?"
+    }, {
+      "in" : 3084,
+      "role" : "grade",
+      "ms" : 810,
+      "out" : 230,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"Which Redis version does the AutoOps backend use as a cache?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    }, {
+      "in" : 263,
+      "role" : "rewrite",
+      "ms" : 479,
+      "out" : 14,
+      "output" : "What specific Redis version serves as the cache for the AutoOps backend?"
+    }, {
+      "in" : 3531,
+      "role" : "grade",
+      "ms" : 1077,
+      "out" : 298,
+      "output" : "```json\n{\n\"chunks\": [\n{\n\"index\": 1,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 2,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 3,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 4,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 5,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 6,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 7,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 8,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 9,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 10,\n\"verdict\": \"INSUFFICIENT\"\n},\n{\n\"index\": 11,\n\"verdict\": \"INSUFFICIENT\"\n}\n],\n\"parts\": [\n{\n\"part\": \"Which Redis version does the AutoOps backend use as a cache?\",\n\"coverage\": \"NOT_COVERED\"\n}\n]\n}\n```"
+    } ]
+  } ]
+}

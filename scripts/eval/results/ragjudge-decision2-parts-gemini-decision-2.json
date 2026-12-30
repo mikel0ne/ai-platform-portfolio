@@ -1,0 +1,139 @@
+{
+ "date": "2026-12-29",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿Qué endpoint debe usar la readiness probe y quién está de guardia esta semana?": {
+   "sha": "a27554277c48",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9349230746520633,
+   "relevanceP": 0.9440524923254742,
+   "figures": [],
+   "ms": 412
+  },
+  "¿Cuántos días tengo para devolver un pedido y qué descuento hacéis a estudiantes?": {
+   "sha": "0b77dfa760ac",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9861227097736537,
+   "relevanceP": 0.9712620273019609,
+   "figures": [],
+   "ms": 354
+  },
+  "¿Qué memoria se recomienda para una API Java estándar y qué versión de Kafka tenemos instalada?": {
+   "sha": "816931f400f8",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9860187560506714,
+   "relevanceP": 0.9672322419999048,
+   "figures": [],
+   "ms": 352
+  },
+  "¿Cuántas versiones de cada imagen guarda el registry local y en qué región de AWS está?": {
+   "sha": "23099940ab47",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9536906681195902,
+   "relevanceP": 0.9004387870101065,
+   "figures": [],
+   "ms": 417
+  },
+  "¿Cuántos años de garantía tienen los productos y cuántos empleados tiene la tienda?": {
+   "sha": "6e2bc76a4482",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.986619543533424,
+   "relevanceP": 0.9552754207592049,
+   "figures": [],
+   "ms": 381
+  },
+  "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?": {
+   "sha": "e4cfe553b599",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9868404394671756,
+   "relevanceP": 0.9634862515411315,
+   "figures": [],
+   "ms": 418
+  },
+  "¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "2e29833d2c67",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9762651376185111,
+   "relevanceP": 0.9834274870900277,
+   "figures": [],
+   "ms": 357
+  },
+  "¿Cuánta memoria y cuánta CPU pide una API Java estándar?": {
+   "sha": "1c0be9c6c917",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.990423990843936,
+   "relevanceP": 0.9946399489653545,
+   "figures": [],
+   "ms": 328
+  },
+  "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "3a4d995cbc82",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9912316581632604,
+   "relevanceP": 0.9944259956428785,
+   "figures": [],
+   "ms": 381
+  },
+  "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "093f26e6d43f",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9910609713090576,
+   "relevanceP": 0.9938166407830368,
+   "figures": [],
+   "ms": 408
+  },
+  "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "f6bda19afa1b",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9928050196568291,
+   "relevanceP": 0.9940687872342711,
+   "figures": [],
+   "ms": 311
+  },
+  "¿Cuánto tarda el envío estándar en península?": {
+   "sha": "2b64eaa39943",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9930306262337208,
+   "relevanceP": 0.981403035851935,
+   "figures": [],
+   "ms": 504
+  }
+ }
+}

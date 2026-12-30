@@ -9,6 +9,9 @@ Corrective RAG (CRAG) adds that question. This is how I built it in Java for the
 AutoOps, an MCP server, with Weaviate, LangChain4j and LangGraph4j. On 77 blind questions, 70 end right from the search to the citation, and it
 says it does not know in 22 of the 24 that the documents do not cover. Getting there took removing as much as adding.
 
+> **Pending re-measurement.** These end-to-end RAG figures were measured with the design of 26 December or earlier. The prompts,
+> the reranker, the embedding format and the retries have changed since, so they do not measure the current pipeline.
+
 ## Why a graph
 
 The flow has a cycle: retrieve, judge, and if the evidence is weak, rewrite the question and try again. A chain cannot express that, and
@@ -16,15 +19,13 @@ a `while` loop can, until you want to trace each step or change one without touc
 
 ```java
 new StateGraph<>(CragState::new)
-        .addNode("multiQuery", node_async(multiQuery))
         .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
         .addNode("searchParts", node_async(searchParts))
-        .addEdge(START, "multiQuery")
-        .addEdge("multiQuery", "topK")
+        .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
@@ -46,7 +47,7 @@ exit.
 The first version did what most tutorials recommend: rewrite the question into variants, search with all of them, merge the lists with Reciprocal
 Rank Fusion and reorder the result with a cross-encoder. Then I measured each step on its own.
 
-The variants added calls and found nothing more, so they are off: the `multiQuery` node above is still there, set to search with the question alone.
+The variants added calls and found nothing more, so I removed them: the first pass searches with the question alone.
 
 The reranker taught me more. I started with the one the Weaviate module brings, `ms-marco-MiniLM-L-6-v2`: it was integrated, it ran on CPU, and reranking is what
 everybody recommends. The answers were good and nothing looked wrong. The problem only appeared when I evaluated each stage on its own instead of the whole: on 33 hard

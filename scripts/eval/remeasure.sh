@@ -2,7 +2,6 @@
 # Measures what is deployed with the production model, in order of importance, until the daily quota runs out. Every step resumes
 # where it stopped, so the same command the next day finishes the job. About 480 of the 500 requests a day of the free tier.
 #   GEMINI_API_KEY in the environment; for the RAG, also: kubectl port-forward svc/weaviate 8088:8080 -n infra
-#   and kubectl port-forward svc/reranker 8091:8080 -n infra
 #   bash scripts/eval/remeasure.sh [router|conversations|rag|judge ...]
 #   bash scripts/eval/remeasure.sh answers   the final answer with and without the reranker (rag_answer_effect.py); about 370 requests
 #   bash scripts/eval/remeasure.sh blind2    the second blind sets, measured once: another day, they do not fit in the same quota
@@ -10,11 +9,11 @@
 # then measured_cost.py says what each one cost. LANGFUSE=off skips it.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
-MODEL=gemini-3.5-flash-lite
+MODEL=${MODEL:-gemini-3.5-flash-lite}
 VARIANT=${VARIANT:-contract}
-RAG_ARM=horizon
+RAG_ARM=${RAG_ARM:-decision2}
 : "${GEMINI_API_KEY:?missing}"
-export COPILOT_LLMFALLBACK_ENABLED=false
+export COPILOT_LLMFALLBACK_ENABLED=false AUTOOPS_LLMFALLBACK_ENABLED=false
 ENV_FILE=${ENV_FILE:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/infra/.env.local}
 LANGFUSE_HOST=${LANGFUSE_HOST:-http://langfuse.local}
 SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -48,17 +47,17 @@ router() { # cases file, variant, set of router_result.py
 
 rag() { # sets
   local set
-  curl -fsS -m 5 -o /dev/null http://127.0.0.1:8088/v1/.well-known/ready && curl -fsS -m 5 -o /dev/null "${RAG_RERANKER_URL:-http://127.0.0.1:8091}/ready" \
+  curl -fsS -m 5 -o /dev/null http://127.0.0.1:8088/v1/.well-known/ready \
     || { echo "rag not measured: a port-forward is missing (see the top of this script)" >&2; return 1; }
   for set in $1; do
-    RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain \
+    RAG_EVAL=true RAG_EVAL_ARM=$RAG_ARM RAG_EVAL_SET=$set AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalTitled \
       AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest | grep -A40 '^Hybrid' || break
   done
 }
 
 rag_answers() { # arm, how many candidates the reranker reads
   RAG_EVAL=true RAG_EVAL_ARM=$1 RAG_EVAL_SET=synthetic RAG_RESULT_PREFIX=answers- RAG_EVAL_QUERIES="$(cygpath -m "$PWD" 2>/dev/null || pwd)/scripts/eval/out/rag/answer-queries.json" \
-    AUTOOPS_CRAG_RERANKCANDIDATES=$2 AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalPlain AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 \
+    AUTOOPS_CRAG_RERANKCANDIDATES=$2 AUTOOPS_LLM_CHAT_MODEL_NAME=$MODEL AUTOOPS_WEAVIATE_CLASS_NAME=RagEvalTitled AUTOOPS_CRAG_RETRIEVALPARALLELISM=1 \
     RAG_EVAL_MIN_HIT=0 RAG_EVAL_MIN_ABSTENTION=0 RAG_EVAL_MIN_SECURITY=0 maven autoops/backend RagEvalTest > scripts/eval/out/rag/answers.log 2>&1 \
     && ! grep -q 'not measured, out of quota' scripts/eval/out/rag/answers.log
 }
@@ -67,16 +66,20 @@ answers() { # both versions advance together, so a run cut short leaves complete
   local count
   for count in 12 24 36 48 60 72; do
     python3 scripts/eval/rag_answer_effect.py --queries "$count"
-    rag_answers horizon 10 && rag_answers no-reranker 0 || { echo "stopped at the first $count questions: run it again to resume" >&2; return 1; }
+    rag_answers "$RAG_ARM" 10 && rag_answers "no-reranker-$RAG_ARM" 0 || { echo "stopped at the first $count questions: run it again to resume" >&2; return 1; }
     echo "$count questions with both versions"
   done
-  python3 scripts/eval/rag_answer_effect.py --judge --env-file "$ENV_FILE" && python3 scripts/eval/rag_answer_effect.py
+  RAG_ANSWER_ARM=$RAG_ARM python3 scripts/eval/rag_answer_effect.py --judge --env-file "$ENV_FILE" && RAG_ANSWER_ARM=$RAG_ARM python3 scripts/eval/rag_answer_effect.py
 }
 
-judge() { # sets. Cloudflare, free up to 10,000 neurons a day: what backs each answer, and what the judge misses
-  local set
+judge() { # sets. The report takes the support and the relevance from gemini-decision-2; clef-2 is the second opinion (Cloudflare, free up to 10,000 neurons a day)
+  local set model
   for set in $1; do
-    [ -f "scripts/eval/results/rag-$RAG_ARM-$set.json" ] && python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge clef-2
+    [ -f "scripts/eval/results/rag-$RAG_ARM-$set.json" ] || continue
+    python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge gemini-decision-2 --relevance
+    for model in gemini-decision-2 clef-2; do
+      python3 scripts/eval/rag_judge_eval.py --arm "$RAG_ARM" --set "$set" --judge "$model"
+    done
   done
 }
 

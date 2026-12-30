@@ -1,0 +1,27 @@
+{
+ "date": "2026-12-29",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "132f1f36aea4",
+   "relevance": "YES",
+   "p": 0.9784
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "c488e289bea3",
+   "relevance": "YES",
+   "p": 0.9911
+  },
+  "How many versions of each image are kept in the local registry?": {
+   "sha": "4b0f249d13c6",
+   "relevance": "YES",
+   "p": 0.9807
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "6821e628169a",
+   "relevance": "YES",
+   "p": 0.9895
+  }
+ }
+}
