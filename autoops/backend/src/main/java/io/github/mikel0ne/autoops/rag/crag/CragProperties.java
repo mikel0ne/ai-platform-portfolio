@@ -14,8 +14,8 @@ public record CragProperties(
         Integer kMax,
         Integer rerankCandidates,
         Integer rerankCandidatesStep,
-        Double minDecisionScore,
-        Integer maxRerankPassages
+        Integer rerankCandidatesMax,
+        Double minDecisionScore
 ) {
     @ConstructorBinding
     public CragProperties {
@@ -26,8 +26,8 @@ public record CragProperties(
         if (kMax == null) kMax = 12;
         if (rerankCandidates == null) rerankCandidates = 0;
         if (rerankCandidatesStep == null) rerankCandidatesStep = 10;
+        if (rerankCandidatesMax == null) rerankCandidatesMax = 25;
         if (minDecisionScore == null) minDecisionScore = 0.65;
-        if (maxRerankPassages == null || maxRerankPassages < 1) maxRerankPassages = 60;
     }
 
     public CragProperties(Integer k, Integer maxIterations, Double alpha, Integer kStep, Integer kMax) {
@@ -36,6 +36,7 @@ public record CragProperties(
 
     // Without a reranker, more candidates would only be cut again.
     public int candidatesAt(int k, int retry) {
-        return rerankCandidates > 0 ? Math.max(k, rerankCandidates + retry * rerankCandidatesStep) : k;
+        int widened = Math.min(rerankCandidates + retry * rerankCandidatesStep, Math.max(rerankCandidates, rerankCandidatesMax));
+        return rerankCandidates > 0 ? Math.max(k, widened) : k;
     }
 }

@@ -26,7 +26,7 @@ RESOURCES = HERE.parents[1] / "autoops/backend/src/test/resources"
 RESULTS = HERE / "results"
 REPLAY = RESULTS / "vague-retrieval-decision2.json"
 HORIZON_REPLAY = RESULTS / "vague-retrieval.json"
-K, K_STEP, K_MAX, READ, READ_STEP = 5, 3, 12, 10, 10
+K, K_STEP, K_MAX, READ, READ_STEP, READ_MAX = 5, 3, 12, 10, 10, 25
 
 
 def rank(case, chunks):
@@ -91,7 +91,7 @@ def replay(case, row, engine):
             lines = [line.strip() for line in previous["output"].splitlines() if line.strip()][:2] or [pending or query]
             text = lines[0]
             k = min(k + K_STEP, K_MAX)
-            found = [engine.search(line, max(k, READ + READ_STEP * (len(rounds) + 1))) for line in lines]
+            found = [engine.search(line, max(k, min(READ + READ_STEP * (len(rounds) + 1), READ_MAX))) for line in lines]
             fresh = rrf(found)
             merged = rrf([state, *found])
             state = engine.rerank(query, merged)[:k]
@@ -101,7 +101,7 @@ def replay(case, row, engine):
         elif call and call["role"] == "grade":
             kept, parts = missing_parts(query, parsed(previous["output"]), len(state))
             k = min(k + K_STEP, K_MAX)
-            found = [engine.rerank(p, engine.search(p, max(k, READ + READ_STEP * (len(rounds) + 1))))[:k] for p in parts[:3]]
+            found = [engine.rerank(p, engine.search(p, max(k, min(READ + READ_STEP * (len(rounds) + 1), READ_MAX))))[:k] for p in parts[:3]]
             state = unique([state[i] for i in kept] + compound.in_turns(found))[:k]
             rounds.append({"kind": "parts", "text": " | ".join(parts), "k": k, "searchRank": max(rank(case, f) for f in found), "rank": rank(case, state),
                            "top": [f"{c['source']} · {c['section']}" for c in state[:K]]})

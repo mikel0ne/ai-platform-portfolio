@@ -177,7 +177,7 @@ detail. The numbers match.
   always notice, a retry read ten candidates again and cut them before ordering them, and the vectors were built without the format that
   `gemini-embedding-2` expects.
 - **Decision.**
-  1. The first search keeps 10 candidates, the first retry 20 and the second 30, also in the search of each missing part. Everything merged is ordered; nothing is cut before.
+  1. The first search keeps 10 candidates, the first retry 20 and the second 25 (30 until it was lowered), also in the search of each missing part. Everything merged is ordered; nothing is cut before.
   2. The scores of `gemini-decision-2` are kept for the rest of the question, because it is always asked about the original one: a retry sends only the new
      chunks. If it fails, Horizon scores all of them: scores of the two are never mixed in one order.
   3. It also retries when the grader is satisfied but the best score is below 0.65 (0.5 until it was raised). Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
@@ -222,8 +222,5 @@ detail. The numbers match.
   translation, 4 gained (p = .12, not shown). One of the 10 was found by a wrong name. One sample per prompt.
 - **Not confirmed.** Only 3 of those 12 questions trigger a retry in the whole loop. Three words of the prompt changed after measuring
   («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
-- **Cap.** One reranker call gets at most 60 passages (`autoops.crag.max-rerank-passages`); the true maximum without it is 72. What was
-  already read or scored stays, and the new finds of the two searches take turns by rank. `gemini-decision-2` answered 72 passages in
-  about 1 s, so the cap bounds the free-tier token quota and the backup, not the timeout.
 - **Removed.** The query variants before the first search, off since they measured no better.
 - **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.

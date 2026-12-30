@@ -176,8 +176,8 @@ Estrategias, por orden de retorno:
 
 1. **Búsqueda híbrida** (vector + BM25) — nativa en Weaviate, con `alpha` configurable (`autoops.crag.alpha`).
 2. **Reranking** — `RerankingRetriever` da los primeros resultados (título, sección y texto) y la pregunta
-   original a un reranker, y su orden es el definitivo. Son 10 en la primera búsqueda (`rerank-candidates`), 20 en el primer reintento y 30 en el
-   segundo (`rerank-candidates-step`), más los de la vuelta anterior, sin recortar antes de ordenar. `FallbackReranker` prueba dos: **`gemini-decision-2`** (API de decisiones de
+   original a un reranker, y su orden es el definitivo. Son 10 en la primera búsqueda (`rerank-candidates`), 20 en el primer reintento y 25 en el
+   segundo (`rerank-candidates-step`, con tope `rerank-candidates-max`), más los de la vuelta anterior, sin recortar antes de ordenar. `FallbackReranker` prueba dos: **`gemini-decision-2`** (API de decisiones de
    Gemini: una llamada por reordenación, una pregunta sí/no por fragmento, y P(sí) es la puntuación) y **Horizon small**, un cross-encoder
    desplegado en el clúster (`infra/components/reranker`), si el primero da 429, tarda más de 3 s o falla; el salto es inmediato, sin
    reintentos. Tras 5 fallos seguidos (tiempo agotado, conexión o 5xx; un 429 o un 503 no cuentan) un reranker se salta durante 30 s y
@@ -274,7 +274,7 @@ public class CragState extends AgentState {
 `retrieve` junta lo que ya había con lo que trae cada búsqueda mediante **Reciprocal Rank Fusion** (`RrfFusion`,
 constante `k=60` del paper de Cormack et al.): suma `1 / (60 + rango)` por cada lista en la que aparece un fragmento,
 deduplicado por contenido porque no tiene id propio, y ordena por esa puntuación. Con el reranker activo, el orden
-final lo decide él contra la pregunta original, y una llamada recibe como mucho 60 fragmentos (`max-rerank-passages`).
+final lo decide él contra la pregunta original.
 
 ### 3.3 Construcción del grafo
 
