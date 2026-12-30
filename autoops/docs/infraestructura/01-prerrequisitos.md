@@ -52,7 +52,7 @@ El Ingress enruta por el host `autoops.local`. Añadir al fichero `hosts` (como 
 ## Credenciales del proveedor LLM
 
 AutoOps usa un proveedor LLM/embeddings **abstraído**; por defecto **Google AI Studio (Gemini, capa gratuita)**.
-El LLM es de **uso interno** (variantes, calificación y reformulación en el RAG correctivo, y redacción del chat); el razonamiento de cara al
+El LLM es de **uso interno** (calificación y reformulación en el RAG correctivo, y redacción del chat); el razonamiento de cara al
 usuario lo pone el cliente MCP.
 
 1. Crear API key gratuita en <https://aistudio.google.com/app/apikey>.

@@ -153,7 +153,7 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
 - **Razones:** el usuario quiere un RAG que **valide si los resultados son buenos** y reaccione. La calificación
   la hace el LLM interno (juzga si los chunks responden a la pregunta; el score crudo del reranker/híbrido no
   es un proxy fiable, así que no decide por sí solo); la reformulación también usa el LLM interno, y cada
-  reintento además **amplía `k`** y los candidatos de la búsqueda (10, 20 y 30). Una nota baja de `gemini-decision-2` también
+  reintento además **amplía `k`** y los candidatos de la búsqueda (10, 20 y 25). Una nota baja de `gemini-decision-2` también
   provoca un reintento (ADR-016).
 - **Consecuencias:** el servidor incorpora un LLM pequeño de uso **interno** (calificar/reformular), distinto
   del razonamiento del cliente.

@@ -19,7 +19,7 @@ a `while` loop can, until you want to trace each step or change one without touc
 
 ```java
 new StateGraph<>(CragState::new)
-        .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
+        .addNode("retrieve", node_async(new RetrieveNode(retriever, props)))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
@@ -29,7 +29,8 @@ new StateGraph<>(CragState::new)
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
-            if (s.sufficient() || s.ungraded()) return "ok";
+            if (s.ungraded()) return "ok";
+            if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
             if (s.iterations() >= props.maxIterations()) return "ok";
             return SearchPartsNode.applies(s) ? "parts" : "retry";
         }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
@@ -68,9 +69,13 @@ The gain is clear, and it reaches the answer. In the 24 questions where the rera
 from 18 to all 24. They were failing for lack of the information, and now they have it. On the rest the answers stay level, because the corrective loop was
 already recovering many of the misses.
 
+Since then `gemini-decision-2` decides the order and Horizon small is its backup. It did better on the same questions used to
+choose it, which still has to be confirmed on new ones. The reranker figures in this article are Horizon's.
+
 There is a second temptation with a reranker: using its score as a verdict, which needs no model call. The score says which chunk is *closer* to
 the question than the others, not that the chunk answers it. When the documentation has nothing on the topic, some chunk still comes first. So a model
-grades each chunk.
+grades each chunk. The score does one thing on its own: a best `gemini-decision-2` score below 0.65 asks for another search
+even if the grader is satisfied, without taking away what the grader had accepted.
 
 ## Grade the question the user asked, not your own variants
 
@@ -90,11 +95,11 @@ Knowing which half is missing is good for something else. A question that asks f
 too: one half hides the other. On 111 such questions, both sections reached the model in 30.
 
 Variants do not fix it, because they say the same in other words and keep both halves in the sentence. What works is giving each missing part its own search and its own
-reranking: 81 of 111, with a grader that misses nothing. It needs no model call, because the parts are already separated:
+reranking: 81 of 111, with a grader that misses nothing. It needs no model call, because the parts are already separated, and each part brings three to five new chunks:
 
 ```java
 List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
-        .map(part -> ranked(part, retriever.candidates(part, pool), k))
+        .map(part -> ranked(part, retriever.candidates(part, pool)))
         .toList();
 ```
 
@@ -108,7 +113,8 @@ Two details took longer than the graph itself:
   not undo what an earlier round had judged. The opposite default would hand unchecked evidence to the reader as checked. If the
   model cannot be reached at all, the search results go back marked as unjudged, with low confidence.
 
-Each retry runs one rewritten query, or one search per missing part, with a larger `k`. There are two at most, which keeps the
+Each retry runs one rewritten query, searched in Spanish and in English, or one search per missing part, with a larger `k` and more
+candidates for the reranker (10, then 20, then 25). Chunks already scored are not scored again. There are two retries at most, which keeps the
 worst case bounded: in this kind of system the cost is in the loop.
 
 ## Give the section back, not the chunk

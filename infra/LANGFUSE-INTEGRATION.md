@@ -112,7 +112,6 @@ search_docs | search                       root
 │  │  ├─ gemini.chat                      generation  ChatModelListener
 │  │  ├─ weaviate.candidates              retriever   WeaviateGateway
 │  │  └─ rerank                           retriever   RerankingRetriever; metadata `reranker` = who ordered
-│  │     └─ gemini.chat                   generation  only when Horizon did not answer
 │  └─ expand                              weaviate.fullSection / weaviate.neighboursInSection
 └─ compose (only /search)                 chain       AnswerComposer
    └─ gemini.chat                         generation

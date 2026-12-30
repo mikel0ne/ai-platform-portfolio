@@ -6,8 +6,9 @@ and confidence level**. No login, history or Kubernetes access.
 
 ## Contract
 
-`POST /search` with `{ query }` returns `{ answer, citations: [{ source, title, section, url, origin, score }], confidence }`,
-where `confidence` is `high | medium | low | none`.
+`POST /search` with `{ query }` returns `{ answer, citations: [{ source, title, section, url, origin, score }], confidence, cited }`,
+where `confidence` is `high | medium | low | none`, or `null` when the models did not answer, and `cited` says whether the
+answer carries the footnotes of its citations.
 
 ## Development
 

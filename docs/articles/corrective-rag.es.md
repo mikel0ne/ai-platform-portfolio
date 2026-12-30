@@ -21,7 +21,7 @@ cadena no puede expresar eso, y un bucle `while` sí, hasta que quieres trazar c
 
 ```java
 new StateGraph<>(CragState::new)
-        .addNode("retrieve", node_async(new RetrieveNode(retriever, props.rerankCandidates())))
+        .addNode("retrieve", node_async(new RetrieveNode(retriever, props)))
         .addNode("topK", node_async(new TopKNode()))
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
@@ -31,7 +31,8 @@ new StateGraph<>(CragState::new)
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
-            if (s.sufficient() || s.ungraded()) return "ok";
+            if (s.ungraded()) return "ok";
+            if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
             if (s.iterations() >= props.maxIterations()) return "ok";
             return SearchPartsNode.applies(s) ? "parts" : "retry";
         }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
@@ -71,9 +72,13 @@ La mejora es clara y llega a la respuesta. En las 24 preguntas donde el reordena
 respuestas correctas pasan de 18 a las 24. Fallaban por falta de información, y ahora la tienen. En el resto quedan a la par, porque el ciclo de
 reintentos ya recuperaba muchos de los fallos.
 
+Desde entonces el orden lo decide `gemini-decision-2` y Horizon small queda de respaldo. Lo hizo mejor con las mismas preguntas
+con las que se eligió, y falta confirmarlo con otras nuevas. Las cifras del reordenador de este artículo son de Horizon.
+
 Hay una segunda tentación con un reordenador: usar su puntuación como veredicto, porque no cuesta una llamada al modelo.
 La puntuación dice qué trozo se parece *más* a la pregunta que los otros, no que la responda. Cuando la documentación no
-tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo evalúa cada trozo.
+tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo evalúa cada trozo. La puntuación sí hace una cosa por sí sola: una mejor nota de `gemini-decision-2` por debajo
+de 0,65 pide otra búsqueda aunque el calificador esté conforme, sin quitar lo que este había aceptado.
 
 ## Evaluar la pregunta del usuario, no tus variantes
 
@@ -94,11 +99,11 @@ Saber qué mitad falta sirve para algo más. Una pregunta doble se convierte en 
 entera: una mitad tapa a la otra. En 111 preguntas dobles, las dos secciones llegaban al modelo en 30.
 
 Las variantes no lo arreglan, porque dicen lo mismo con otras palabras y mantienen las dos mitades en la frase. Lo que funciona es darle a cada parte que falta
-su propia búsqueda y su propia reordenación: 81 de 111, con un calificador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas:
+su propia búsqueda y su propia reordenación: 81 de 111, con un calificador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas, y cada una aporta de tres a cinco trozos nuevos:
 
 ```java
 List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
-        .map(part -> ranked(part, retriever.candidates(part, pool), k))
+        .map(part -> ranked(part, retriever.candidates(part, pool)))
         .toList();
 ```
 
@@ -113,7 +118,8 @@ Dos detalles llevaron más tiempo que el grafo:
   que una vuelta anterior ya había juzgado. Lo contrario entregaría al lector pruebas sin revisar como si estuvieran revisadas.
   Si no se puede llegar al modelo, los resultados de la búsqueda vuelven marcados como no evaluados, con confianza baja.
 
-Cada reintento lanza una pregunta reescrita, o una búsqueda por cada parte que falta, con una `k` mayor. Como mucho hay dos,
+Cada reintento lanza una pregunta reescrita, que se busca en español y en inglés, o una búsqueda por cada parte que falta, con una `k` mayor
+y más candidatos para el reordenador (10, luego 20 y luego 25). Los trozos ya puntuados no se vuelven a puntuar. Como mucho hay dos reintentos,
 lo que acota el peor caso: en este tipo de sistema el coste está en el ciclo.
 
 ## Devolver la sección, no el trozo
