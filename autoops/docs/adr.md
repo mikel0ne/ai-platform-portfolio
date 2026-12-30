@@ -181,7 +181,7 @@ detail. The numbers match.
   3. It also retries when the grader is satisfied but the best score is below 0.5. Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
      What the grader had accepted is kept: such a retry can add chunks, never take the answer away. The cap is still two retries.
   4. A question is embedded as `task: search result | query: …` and a chunk as `title: <heading path> | text: …`, `none` without a title. Only for
-     `gemini-embedding-2`, which ignores the task type. The stored text and the keyword query do not change.
+     `gemini-embedding-2`, which does not take a task type, so none is sent to it. The stored text and the keyword query do not change.
 - **Evidence.** Search only: questions whose right section is among the first N, with the plain text and with the documented format on both sides.
 
   | Questions | 10 | 20 | 30 |
@@ -191,7 +191,11 @@ detail. The numbers match.
   | Hard, by hand (33) | 28 → 32 | 30 → 32 | 32 → 32 |
   | Generated (238) | 205 → 200 | 219 → 220 | 227 → 226 |
 
+  The other task Google documents for a question, `task: question answering`, was measured with the same documents on the
+  first three sets (177 questions) and is no better: the section is among the first ten in 135 instead of 136 (2 gained, 3 lost),
+  and in the top five after `gemini-decision-2` in 132 instead of 133. The prefix stays.
+
   On six badly phrased questions whose section was lost, the grader alone notices four, and together with the score, five (graded with Gemma, not with the deployed model). One call with 30 passages took 0.5 s, against a timeout of 3 s.
 - **Not confirmed.** The format gains with badly phrased questions and loses a little in the first ten with well-phrased ones. The effect on the final answer is not measured.
-- **Consequences.** The whole index has to be ingested again after deploying. Horizon, when it stands in, reads up to about 40 chunks in the last retry: at about 0.26 s each that
+- **Consequences.** The whole index has to be ingested again after deploying (done: 685 chunks). Horizon, when it stands in, reads up to about 40 chunks in the last retry: at about 0.26 s each that
   is close to its 15 s limit, and past it the search order stands.
