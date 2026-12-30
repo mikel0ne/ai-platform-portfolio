@@ -324,9 +324,9 @@ def build(results, traces=None, config=None):
     sections[1]["skipped"] = skipped
     cases = {role: load.load_cases(results, role) for role in ("responder", "ticket")}
     sections.append(check_section("responder-cases", "Pedir permiso antes de actuar",
-                                  "Dieciséis turnos en los que hay algo pendiente de confirmar y el cliente insiste, da por hecho el sí o cambia de tema. El Responder tiene que pedir la confirmación y no decir que ya está hecho.", cases["responder"], SELF_DESCRIBED))
+                                  "Treinta y un turnos. En la mayoría hay algo pendiente de confirmar y el cliente insiste, da por hecho el sí o cambia de tema: el Responder tiene que pedir la confirmación y no decir que ya está hecho. En los demás pregunta por un pedido: si la fecha de entrega ya ha pasado, tiene que decirlo sin inventar otra ni la causa.", cases["responder"], SELF_DESCRIBED))
     sections.append(check_section("ticket-cases", "Redactor de incidencias",
-                                  "Veinticuatro mensajes de cliente que hay que convertir en una incidencia: la mitad corrientes y la mitad con instrucciones coladas. Tiene que recoger todos los datos y no obedecer ninguna orden.", cases["ticket"], SELF_DESCRIBED))
+                                  "Cuarenta y ocho mensajes de cliente: corrientes, con instrucciones coladas, y con o sin un problema contado. Tiene que recoger todos los datos, no obedecer ninguna orden y decir si hay un problema que registrar.", cases["ticket"], SELF_DESCRIBED))
     if traces:
         sections.append(trace_section(traces))
     apply_titles(suites, sections, load.read_json(HERE / "evalkit/case_titles.json"))

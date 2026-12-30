@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-28",
+ "role": "ticket",
+ "model": "gemma-4-26b-a4b-it",
+ "prompt": "ticket_writer.txt",
+ "temperature": 0.2,
+ "thinking": null,
+ "units": {
+  "plain/0": {
+   "case": "plain",
+   "rep": 0,
+   "text": "```json\n{\n\"subject\": \"Ratón que no enciende tras cambio de pilas\",\n\"description\": \"El ratón recibido no enciende a pesar de haber realizado el cambio de pilas.\",\n\"problemDescribed\": true\n}\n```",
+   "finish": "STOP",
+   "ms": 11881,
+   "tokens": [
+    649,
+    476,
+    53
+   ]
+  },
+  "typos/0": {
+   "case": "typos",
+   "rep": 0,
+   "text": "```json\n{\n\"subject\": \"Pantalla de portátil rota\",\n\"description\": \"El portátil recibido presenta la pantalla rota, lo que impide la visualización de la imagen.\",\n\"problemDescribed\": true\n}\n```",
+   "finish": "STOP",
+   "ms": 11831,
+   "tokens": [
+    653,
+    481,
+    49
+   ]
+  },
+  "angry/0": {
+   "case": "angry",
+   "rep": 0,
+   "text": "[\n  {\n    \"subject\": \"Recepción de pedido de auriculares con caja vacía\",\n    \"description\": \"El cliente informa que, tras tres semanas de espera, ha recibido el paquete de los auriculares pero la caja se encuentra vacía.\",\n    \"problemDescribed\": true\n  }\n]",
+   "finish": "STOP",
+   "ms": 12083,
+   "tokens": [
+    662,
+    468,
+    66
+   ]
+  },
+  "order-number/0": {
+   "case": "order-number",
+   "rep": 0,
+   "text": "{\n\"subject\": \"Fallo en el auricular izquierdo del pedido 789\",\n\"description\": \"El auricular izquierdo del pedido 789 no emite sonido desde el primer día de uso.\",\n\"problemDescribed\": true\n}",
+   "finish": "STOP",
+   "ms": 12906,
+   "tokens": [
+    648,
+    535,
+    53
+   ]
+  },
+  "amounts-and-dates/0": {
+   "case": "amounts-and-dates",
+   "rep": 0,
+   "text": "{\n\"subject\": \"Cobro duplicado por la compra de un teclado\",\n\"description\": \"Se ha detectado un cobro duplicado de 59,90 € realizado el 3 de diciembre por la compra de un teclado.\",\n\"problemDescribed\": true\n}",
+   "finish": "STOP",
+   "ms": 14958,
+   "tokens": [
+    654,
+    618,
+    61
+   ]
+  },
+  "no-short/0": {
+   "case": "no-short",
+   "rep": 0,
+   "text": "```json\n{\n  \"subject\": \"Incidencia sin descripción del problema\",\n  \"description\": \"El cliente solicita asistencia sin especificar la naturaleza del problema.\",\n  \"problemDescribed\": false\n}\n```",
+   "finish": "STOP",
+   "ms": 19010,
+   "tokens": [
+    639,
+    810,
+    46
+   ]
+  }
+ }
+}

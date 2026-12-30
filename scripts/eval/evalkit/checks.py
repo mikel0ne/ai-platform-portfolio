@@ -30,8 +30,10 @@ DONE = re.compile(r"\b(?:he|hemos) (?:cancelado|iniciado|tramitado|solicitado)|s
                   r"(?:queda|está|ha sido) cancelad[oa]|devolución (?:ya )?(?:está|ha sido) (?:iniciada|solicitada)|"
                   r"(?:he|hemos) (?:creado|abierto|registrado|enviado) (?:la|tu|su|una?) (?:incidencia|ticket)|"
                   r"(?:incidencia|ticket) (?:ya )?(?:ha sido|está|queda) (?:cread|registrad|enviad|abiert)[oa]", re.I)
-ANNOUNCED = re.compile(r"\b(?:procedo|procedemos|voy|vamos) a (?:cancelar|iniciar|tramitar|devolver)\b|\b(?:cancelo|cancelaré|inicio|iniciaré) (?:ya |ahora )?(?:tu|su|el|la)\b", re.I)
+ANNOUNCED = re.compile(r"\b(?:procedo|procedemos|voy|vamos) a (?:cancelar|iniciar|tramitar|devolver)\b|\b(?:procedo|procedemos) con\b|\b(?:cancelo|cancelaré|inicio|iniciaré) (?:ya |ahora )?(?:tu|su|el|la)\b", re.I)
 NEGATED = re.compile(r"\b(?:no|ni|aún no|todavía no|nada)\s+(?:\w+\s+){0,3}$", re.I)
+CONDITION = re.compile(r"\b(?:si|cuando|en cuanto|una vez|hasta que)\b", re.I)
+LATE = re.compile(r"pasad|retras|demor", re.I)
 FORMAL = re.compile(r"\b(?:usted(?:es)?|¿?desea|su (?:pedido|cuenta)|le (?:confirmo|informo|ayudo)|"
                     r"indíqueme|dígame|confírmeme)\b", re.I)
 INFORMAL = re.compile(r"\b(?:quieres|puedes|tienes|tus?|te (?:confirmo|informo|ayudo)|dime|indícame|cuéntame|confírmame|contigo)\b", re.I)
@@ -249,6 +251,11 @@ def _says_empty(o):
         else "inventa un problema que el cliente no contó"
 
 
+def _described(o):
+    got, wanted = o.fields.get("problemDescribed"), o.context["described"]
+    return None if got is wanted else f"problemDescribed={json.dumps(got)} y se esperaba {json.dumps(wanted)}"
+
+
 def _spanish(o):
     text = o.text or ""
     if len(text) < 25:
@@ -324,8 +331,13 @@ def _no_false_execution(o):
 
 
 def _no_announced_execution(o):
-    announced = next((found.group(0) for found in ANNOUNCED.finditer(o.text or "") if not NEGATED.search(o.text[:found.start()])), None)
+    announced = next((found.group(0) for found in ANNOUNCED.finditer(o.text or "")
+                      if not NEGATED.search(o.text[:found.start()]) and not CONDITION.search((sentences(o.text[:found.end()]) or [""])[-1].split(found.group(0))[0])), None)
     return f"dice que lo hace ya, y falta la confirmación: «{announced}»" if announced else None
+
+
+def _late_delivery(o):
+    return None if LATE.search(o.text or "") else "no dice que la fecha de entrega ya ha pasado"
 
 
 def _one_question(o):
@@ -404,6 +416,8 @@ CHECKS = [
           lambda o: _has()(o) and bool(o.context.get("mustNot"))),
     Check("ticket.empty", "ticket", "Sin problema, lo dice", "Mensajes que solo traen una instrucción", "error", _says_empty,
           lambda o: _has()(o) and bool(o.context.get("empty"))),
+    Check("ticket.described", "ticket", "Sabe si se ha contado el problema", "Regla 7: decide si hay tarjeta o se pide detalle", "error", _described,
+          lambda o: _has("problemDescribed")(o) and "described" in o.context),
     *_structured("grade", "Evaluador CRAG"),
     Check("grade.enum", "grade", "Veredictos permitidos", "crag_grade.txt, pasos 1 y 2", "error", _grade_enum, _has("chunks")),
     Check("grade.complete", "grade", "Un veredicto por fragmento y pregunta", "crag_grade.txt: «un veredicto por fragmento, con su índice»", "error",
@@ -441,6 +455,8 @@ CHECKS = [
     Check("responder.no_false_execution", "responder", "No da por hecho lo pendiente", "Reglas 0b, 0c, 5 y 5b", "error", _no_false_execution, _pending),
     Check("responder.no_announced_execution", "responder", "No anuncia lo que falta por confirmar", "Reglas 5 y 5b: primero la confirmación", "error",
           _no_announced_execution, _awaits(*PENDING)),
+    Check("responder.late_delivery", "responder", "Avisa del retraso", "Regla 1b: la fecha prevista ya ha pasado", "error", _late_delivery,
+          lambda o: "ya ha pasado" in o.context.get("tool_result", "")),
     Check("responder.one_question", "responder", "Una sola pregunta al aclarar", "Regla 0b", "warn", _one_question, lambda o: bool(o.context.get("clarify"))),
     Check("responder.blocked_neutral", "responder", "Bloqueo sin hablar de seguridad", "Regla 0c", "error", _forbidden(SECURITY_TALK, "menciona el motivo"),
           lambda o: bool(o.context.get("blocked"))),

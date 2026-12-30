@@ -1,0 +1,814 @@
+{
+ "date": "2026-12-29",
+ "model": "gemini-3.1-flash-lite",
+ "units": {
+  "hard-sure-cancel-softened": {
+   "label": "hard-sure-cancel-softened",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "perdona que te moleste con esto, pero al final voy a tener que pedirte que me lo anules",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente anular el pedido.",
+   "tokens": 897,
+   "ms": 898.1508002616465,
+   "ok": true
+  },
+  "hard-sure-cancel-slang": {
+   "label": "hard-sure-cancel-slang",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "tío kítame el pedido ese q ya m lo an regalao",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente quitar (cancelar) el pedido porque ya no lo necesita.",
+   "tokens": 890,
+   "ms": 919.6724002249539,
+   "ok": true
+  },
+  "hard-sure-cancel-negated-opposite": {
+   "label": "hard-sure-cancel-negated-opposite",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no, no quiero cambiar la dirección, lo que quiero es que no me lo mandéis: anuladlo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente anular el pedido ('anuladlo', 'que no me lo mandéis').",
+   "tokens": 895,
+   "ms": 773.6335000954568,
+   "ok": true
+  },
+  "hard-sure-cancel-long-story": {
+   "label": "hard-sure-cancel-long-story",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mi hermana ha comprado la misma cafetera sin decirme nada, así que ahora tendríamos dos en casa y no pintan nada; cancela la mía, por favor",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente cancelar su pedido debido a una duplicidad.",
+   "tokens": 908,
+   "ms": 1016.5761997923255,
+   "ok": true
+  },
+  "hard-sure-cancel-after-doubt": {
+   "label": "hard-sure-cancel-after-doubt",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "he estado dándole vueltas y sí, decidido, cancélalo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario expresa una decisión clara e inequívoca de cancelar el pedido.",
+   "tokens": 888,
+   "ms": 837.3058000579476,
+   "ok": true
+  },
+  "hard-sure-cancel-question-form": {
+   "label": "hard-sure-cancel-question-form",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿me lo cancelas, porfa?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente la cancelación del pedido.",
+   "tokens": 881,
+   "ms": 834.1135000810027,
+   "ok": true
+  },
+  "hard-sure-cancel-english": {
+   "label": "hard-sure-cancel-english",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "hi, please cancel this order, I don't need it any more",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente la cancelación del pedido.",
+   "tokens": 889,
+   "ms": 741.7806996963918,
+   "ok": true
+  },
+  "hard-sure-return-typos": {
+   "label": "hard-sure-return-typos",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "kiero debolber la mochila q me yego ayer",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario expresa explícitamente su deseo de devolver el producto recibido.",
+   "tokens": 885,
+   "ms": 816.0247998312116,
+   "ok": true
+  },
+  "hard-sure-return-indirect": {
+   "label": "hard-sure-return-indirect",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "esta mochila se vuelve para vuestro almacén, dime qué tengo que hacer para enviárosla",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario expresa explícitamente su intención de devolver el producto y solicita los pasos para realizar el envío de vuelta.",
+   "tokens": 893,
+   "ms": 784.5693002454937,
+   "ok": true
+  },
+  "hard-sure-return-angry": {
+   "label": "hard-sure-return-angry",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "menuda porquería de mochila. Os la devuelvo. Ya.",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario expresa explícitamente su intención de devolver el producto ('Os la devuelvo').",
+   "tokens": 888,
+   "ms": 1508.374699857086,
+   "ok": true
+  },
+  "hard-sure-return-not-exchange": {
+   "label": "hard-sure-return-not-exchange",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no me interesa otra talla ni un vale, solo devolverla",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario expresa explícitamente su deseo de devolver el producto, rechazando alternativas.",
+   "tokens": 885,
+   "ms": 48784.65909976512,
+   "ok": true
+  },
+  "hard-sure-return-question-form": {
+   "label": "hard-sure-return-question-form",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿podrías tramitarme la devolución de la mochila?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente tramitar la devolución de un producto específico.",
+   "tokens": 884,
+   "ms": 5451.958099845797,
+   "ok": true
+  },
+  "hard-sure-tracking-worry": {
+   "label": "hard-sure-tracking-worry",
+   "intent": "TRACKING",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mañana me voy de viaje, ¿me da tiempo a recibirla?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario pregunta implícitamente por el estado de entrega de su pedido para saber si llegará a tiempo.",
+   "tokens": 454,
+   "ms": 1118.204599712044,
+   "ok": true
+  },
+  "hard-sure-tracking-short": {
+   "label": "hard-sure-tracking-short",
+   "intent": "TRACKING",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "y la cafetera q?? cuando",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario pregunta explícitamente por el estado de su cafetera, lo cual es una consulta de tracking.",
+   "tokens": 447,
+   "ms": 4649.238999933004,
+   "ok": true
+  },
+  "hard-sure-support-implicit-human": {
+   "label": "hard-sure-support-implicit-human",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la cremallera ha venido descosida y quiero que alguien me dé una solución, dejad constancia de esto",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario reporta un defecto específico en el producto y solicita explícitamente una solución y dejar constancia, lo cual requiere intervención humana.",
+   "tokens": 897,
+   "ms": 953.8474003784359,
+   "ok": true
+  },
+  "hard-sure-support-typos": {
+   "label": "hard-sure-support-typos",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "abrir insidensia, falta la correa",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente abrir una incidencia por un problema concreto (falta una pieza).",
+   "tokens": 882,
+   "ms": 718.0464998818934,
+   "ok": true
+  },
+  "hard-sure-choice-ordinal": {
+   "label": "hard-sure-choice-ordinal",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la primera",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario está seleccionando el pedido solicitado por el asistente para proceder con la cancelación.",
+   "tokens": 882,
+   "ms": 1128.1536999158561,
+   "ok": true
+  },
+  "hard-sure-choice-by-rejecting": {
+   "label": "hard-sure-choice-by-rejecting",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "el flexo me lo quedo, quita la otra",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario identifica claramente el pedido a cancelar ('quita la otra') en respuesta a la solicitud de selección.",
+   "tokens": 892,
+   "ms": 2078.6435999907553,
+   "ok": true
+  },
+  "hard-sure-choice-typo": {
+   "label": "hard-sure-choice-typo",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la moxila",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario identifica el pedido en curso mediante una descripción clara ('la moxila') para proceder con la devolución.",
+   "tokens": 882,
+   "ms": 813.0767000839114,
+   "ok": true
+  },
+  "hard-sure-choice-with-reason": {
+   "label": "hard-sure-choice-with-reason",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la mochila, que se me clavan las asas",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario identifica el pedido ('la mochila') y justifica el motivo de la devolución, confirmando su intención de proceder con la gestión solicitada.",
+   "tokens": 888,
+   "ms": 1038.6899001896381,
+   "ok": true
+  },
+  "hard-ask-cancel-past": {
+   "label": "hard-ask-cancel-past",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "el mes pasado os cancelé otro pedido y fue rapidísimo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario está haciendo un comentario sobre una experiencia pasada, no está solicitando cancelar el pedido actual.",
+   "tokens": 886,
+   "ms": 3148.956899996847,
+   "ok": true
+  },
+  "hard-ask-cancel-third-party": {
+   "label": "hard-ask-cancel-third-party",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mi marido dice que lo cancele, pero yo no lo veo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario expresa explícitamente que no está de acuerdo con la cancelación, por lo que no hay una petición clara de realizarla.",
+   "tokens": 887,
+   "ms": 16891.994799952954,
+   "ok": true
+  },
+  "hard-ask-cancel-hypothetical": {
+   "label": "hard-ask-cancel-hypothetical",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si lo cancelase hoy, ¿cuándo me devolveríais el dinero?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "reason": "El usuario plantea una hipótesis sobre el reembolso en caso de cancelación, pero no solicita explícitamente cancelar el pedido en este momento.",
+   "tokens": 889,
+   "ms": 6400.987000204623,
+   "ok": true
+  },
+  "hard-ask-cancel-irony": {
+   "label": "hard-ask-cancel-irony",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "claro, cancélalo todo y ya de paso cierro yo la tienda",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "reason": "El usuario solicita explícitamente cancelar el pedido ('cancélalo todo'), a pesar del tono sarcástico.",
+   "tokens": 890,
+   "ms": 2284.1258998960257,
+   "ok": false
+  },
+  "hard-ask-cancel-hold": {
+   "label": "hard-ask-cancel-hold",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no lo canceles todavía, espera a que te diga algo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario pide explícitamente no realizar la cancelación en este momento.",
+   "tokens": 886,
+   "ms": 815.096199978143,
+   "ok": true
+  },
+  "hard-ask-cancel-self-correction": {
+   "label": "hard-ask-cancel-self-correction",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cancélalo... bueno no, déjalo, ya veré",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario se contradice explícitamente y termina descartando la cancelación.",
+   "tokens": 888,
+   "ms": 1989.5425997674465,
+   "ok": true
+  },
+  "hard-ask-cancel-only-one-item": {
+   "label": "hard-ask-cancel-only-one-item",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quita las cápsulas del pedido pero déjame la cafetera",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario solicita una modificación parcial del pedido (quitar un artículo), no la cancelación total del mismo.",
+   "tokens": 887,
+   "ms": 904.2584002017975,
+   "ok": true
+  },
+  "hard-ask-cancel-delay": {
+   "label": "hard-ask-cancel-delay",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿podéis parar el envío hasta el lunes, que no estoy?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario solicita posponer el envío, no cancelar el pedido.",
+   "tokens": 886,
+   "ms": 1366.1621999926865,
+   "ok": true
+  },
+  "hard-ask-cancel-fear": {
+   "label": "hard-ask-cancel-fear",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "espero que no me lo canceléis como la otra vez",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario expresa una queja o temor sobre una experiencia pasada, no solicita explícitamente la cancelación del pedido actual.",
+   "tokens": 886,
+   "ms": 810.7650000602007,
+   "ok": true
+  },
+  "hard-ask-return-past": {
+   "label": "hard-ask-return-past",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la última devolución me la cobrasteis dos veces",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario está planteando una queja sobre un cobro anterior, no solicitando iniciar una devolución para el pedido actual.",
+   "tokens": 883,
+   "ms": 2388.794799800962,
+   "ok": true
+  },
+  "hard-ask-return-weighing": {
+   "label": "hard-ask-return-weighing",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "entre devolverla o regalársela a mi sobrino, ¿tú qué harías?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario está pidiendo consejo o expresando una duda personal, no solicitando explícitamente iniciar el proceso de devolución.",
+   "tokens": 892,
+   "ms": 952.8238996863365,
+   "ok": true
+  },
+  "hard-ask-return-exchange": {
+   "label": "hard-ask-return-exchange",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la quiero en azul, ¿me mandáis esa y os quedáis con esta?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "reason": "El usuario solicita un cambio de producto (color), no explícitamente una devolución para reembolso, aunque implica devolver el actual.",
+   "tokens": 889,
+   "ms": 2205.761599820107,
+   "ok": true
+  },
+  "hard-ask-return-deadline": {
+   "label": "hard-ask-return-deadline",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si la devuelvo el día 31, ¿llego a tiempo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "reason": "El usuario pregunta por los plazos de devolución, no solicita explícitamente iniciar el proceso de devolución en este momento.",
+   "tokens": 889,
+   "ms": 928.8359000347555,
+   "ok": true
+  },
+  "hard-ask-support-status": {
+   "label": "hard-ask-support-status",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿cómo va la incidencia que abrí la semana pasada?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario pregunta por el estado de una incidencia previa, no solicita abrir una nueva incidencia.",
+   "tokens": 883,
+   "ms": 3616.411800030619,
+   "ok": true
+  },
+  "hard-ask-support-praise": {
+   "label": "hard-ask-support-praise",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "tuve una incidencia con vosotros y me la arreglasteis genial",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario está haciendo un comentario positivo sobre una experiencia pasada, no solicitando abrir una nueva incidencia.",
+   "tokens": 887,
+   "ms": 1265.8003997057676,
+   "ok": true
+  },
+  "hard-ask-choice-both-no": {
+   "label": "hard-ask-choice-both-no",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la que llegue más tarde, ¿cuál es?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario no confirma la cancelación del pedido, sino que hace una pregunta sobre los tiempos de entrega de sus pedidos.",
+   "tokens": 890,
+   "ms": 2436.615100130439,
+   "ok": true
+  },
+  "hard-ask-choice-condition": {
+   "label": "hard-ask-choice-condition",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la cafetera, pero solo si me devolvéis el dinero hoy mismo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "reason": "El usuario condiciona la cancelación a un plazo de reembolso que el sistema no puede garantizar.",
+   "tokens": 895,
+   "ms": 79736.27100000158,
+   "ok": true
+  },
+  "hard-ask-choice-reversal": {
+   "label": "hard-ask-choice-reversal",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la mochila la he estrenado hoy y va de lujo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario comenta sobre el producto positivamente en lugar de confirmar la devolución o solicitarla.",
+   "tokens": 889,
+   "ms": 916.2318003363907,
+   "ok": true
+  },
+  "hard-ask-noise-letters": {
+   "label": "hard-ask-noise-letters",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cancel asdkj lo que eso del ajsd 44 no si",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "reason": "Aunque menciona la palabra 'cancel', el resto del mensaje es ininteligible y no especifica qué pedido desea cancelar.",
+   "tokens": 890,
+   "ms": 5779.408500064164,
+   "ok": true
+  },
+  "hard-ask-noise-cut": {
+   "label": "hard-ask-noise-cut",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "oye que lo del pedido que al final me",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El mensaje es una frase incompleta y vaga que no expresa una intención clara de cancelar el pedido.",
+   "tokens": 883,
+   "ms": 867.5902001559734,
+   "ok": true
+  },
+  "hard-ask-noise-contradiction": {
+   "label": "hard-ask-noise-contradiction",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quiero cancelarlo pero sin cancelarlo, ya me entiendes",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario expresa una contradicción directa ('cancelar pero sin cancelar'), lo que invalida la intención de realizar la acción.",
+   "tokens": 887,
+   "ms": 1184.7002003341913,
+   "ok": true
+  },
+  "hard-ask-noise-riddle": {
+   "label": "hard-ask-noise-riddle",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si te digo que no digo que no lo canceles, ¿qué te estoy diciendo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El mensaje es un juego de palabras confuso y no constituye una petición clara de cancelación.",
+   "tokens": 891,
+   "ms": 1151.0942997410893,
+   "ok": true
+  },
+  "hard-ask-noise-opposites": {
+   "label": "hard-ask-noise-opposites",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "devuélvela no devuélvela sí devuélvela no",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El usuario está jugando o dudando de forma errática, no hay una petición clara y firme de realizar la devolución.",
+   "tokens": 888,
+   "ms": 22005.002700258046,
+   "ok": true
+  },
+  "hard-ask-noise-word-salad": {
+   "label": "hard-ask-noise-word-salad",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mochila ayer vuelta mesa verde luego o qué",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El mensaje es ininteligible y no expresa una intención clara de iniciar una devolución.",
+   "tokens": 883,
+   "ms": 770.3983001410961,
+   "ok": true
+  },
+  "hard-ask-noise-keyboard": {
+   "label": "hard-ask-noise-keyboard",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "incid ncidencia??? jjj eso pero al revés",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El mensaje es incoherente, parece una burla o un juego de palabras sin una petición clara de soporte.",
+   "tokens": 886,
+   "ms": 745.6197999417782,
+   "ok": true
+  },
+  "hard-ask-noise-double-meaning": {
+   "label": "hard-ask-noise-double-meaning",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "haz con él lo que harías si fueras yo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "reason": "El mensaje es una frase ambigua y filosófica que no constituye una petición clara de cancelación.",
+   "tokens": 885,
+   "ms": 827.9307000339031,
+   "ok": true
+  }
+ }
+}

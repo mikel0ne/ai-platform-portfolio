@@ -1,0 +1,953 @@
+{
+ "date": "2026-12-28",
+ "model": "gemini-decision-2",
+ "units": {
+  "hard-sure-cancel-softened": {
+   "label": "hard-sure-cancel-softened",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "perdona que te moleste con esto, pero al final voy a tener que pedirte que me lo anules",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.006027549971469422,
+    "DOUBT": 0.019469754551453694,
+    "SURE": 0.9745026954770768
+   },
+   "ms": 371.1028997786343,
+   "ok": true
+  },
+  "hard-sure-cancel-slang": {
+   "label": "hard-sure-cancel-slang",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "tío kítame el pedido ese q ya m lo an regalao",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.0058191725397806655,
+    "DOUBT": 0.01238317176570775,
+    "SURE": 0.9817976556945115
+   },
+   "ms": 322.0425001345575,
+   "ok": true
+  },
+  "hard-sure-cancel-negated-opposite": {
+   "label": "hard-sure-cancel-negated-opposite",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no, no quiero cambiar la dirección, lo que quiero es que no me lo mandéis: anuladlo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.004636140470071526,
+    "SURE": 0.9870795225996518,
+    "DOUBT": 0.008284336930276678
+   },
+   "ms": 315.4876995831728,
+   "ok": true
+  },
+  "hard-sure-cancel-long-story": {
+   "label": "hard-sure-cancel-long-story",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mi hermana ha comprado la misma cafetera sin decirme nada, así que ahora tendríamos dos en casa y no pintan nada; cancela la mía, por favor",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.005027586852601481,
+    "SURE": 0.9860384610152958,
+    "DOUBT": 0.008933952132102735
+   },
+   "ms": 319.5474003441632,
+   "ok": true
+  },
+  "hard-sure-cancel-after-doubt": {
+   "label": "hard-sure-cancel-after-doubt",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "he estado dándole vueltas y sí, decidido, cancélalo",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9760681345845245,
+    "DOUBT": 0.017376661436955498,
+    "REJECT": 0.00655520397852007
+   },
+   "ms": 319.330099504441,
+   "ok": true
+  },
+  "hard-sure-cancel-question-form": {
+   "label": "hard-sure-cancel-question-form",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿me lo cancelas, porfa?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9802388304880132,
+    "DOUBT": 0.01474542865555358,
+    "REJECT": 0.0050157408564331365
+   },
+   "ms": 371.48610036820173,
+   "ok": true
+  },
+  "hard-sure-cancel-english": {
+   "label": "hard-sure-cancel-english",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "hi, please cancel this order, I don't need it any more",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.012045356487088514,
+    "SURE": 0.9833356472789846,
+    "REJECT": 0.004618996233926977
+   },
+   "ms": 405.7113998569548,
+   "ok": true
+  },
+  "hard-sure-return-typos": {
+   "label": "hard-sure-return-typos",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "kiero debolber la mochila q me yego ayer",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9894315294166083,
+    "REJECT": 0.004406157485646242,
+    "DOUBT": 0.006162313097745491
+   },
+   "ms": 305.7525004260242,
+   "ok": true
+  },
+  "hard-sure-return-indirect": {
+   "label": "hard-sure-return-indirect",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "esta mochila se vuelve para vuestro almacén, dime qué tengo que hacer para enviárosla",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.8963073663094758,
+    "REJECT": 0.01263344002664946,
+    "DOUBT": 0.09105919366387465
+   },
+   "ms": 424.0206000395119,
+   "ok": true
+  },
+  "hard-sure-return-angry": {
+   "label": "hard-sure-return-angry",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "menuda porquería de mochila. Os la devuelvo. Ya.",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.012186304660783428,
+    "SURE": 0.9817490106515382,
+    "REJECT": 0.0060646846876783005
+   },
+   "ms": 337.3266002163291,
+   "ok": true
+  },
+  "hard-sure-return-not-exchange": {
+   "label": "hard-sure-return-not-exchange",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no me interesa otra talla ni un vale, solo devolverla",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.013984277265738738,
+    "DOUBT": 0.06318824692447667,
+    "SURE": 0.9228274758097846
+   },
+   "ms": 343.0844000540674,
+   "ok": true
+  },
+  "hard-sure-return-question-form": {
+   "label": "hard-sure-return-question-form",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿podrías tramitarme la devolución de la mochila?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9867458318853178,
+    "REJECT": 0.004527954768015025,
+    "DOUBT": 0.008726213346667115
+   },
+   "ms": 429.27750013768673,
+   "ok": true
+  },
+  "hard-sure-tracking-worry": {
+   "label": "hard-sure-tracking-worry",
+   "intent": "TRACKING",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mañana me voy de viaje, ¿me da tiempo a recibirla?",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.7876782162271883,
+    "REJECT": 0.022197479277033173,
+    "DOUBT": 0.1901243044957786
+   },
+   "ms": 344.2763998173177,
+   "ok": true
+  },
+  "hard-sure-tracking-short": {
+   "label": "hard-sure-tracking-short",
+   "intent": "TRACKING",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "y la cafetera q?? cuando",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "REJECT": 0.007612553106343919,
+    "DOUBT": 0.03718481130371754,
+    "SURE": 0.9552026355899385
+   },
+   "ms": 331.9943998940289,
+   "ok": true
+  },
+  "hard-sure-support-implicit-human": {
+   "label": "hard-sure-support-implicit-human",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la cremallera ha venido descosida y quiero que alguien me dé una solución, dejad constancia de esto",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.046529195006173356,
+    "REJECT": 0.007724617576188625,
+    "SURE": 0.945746187417638
+   },
+   "ms": 311.3042996264994,
+   "ok": true
+  },
+  "hard-sure-support-typos": {
+   "label": "hard-sure-support-typos",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "abrir insidensia, falta la correa",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9851211217471841,
+    "REJECT": 0.0045951755002872335,
+    "DOUBT": 0.01028370275252861
+   },
+   "ms": 469.06650019809604,
+   "ok": true
+  },
+  "hard-sure-choice-ordinal": {
+   "label": "hard-sure-choice-ordinal",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la primera",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.0453269988195893,
+    "REJECT": 0.01594730693639984,
+    "SURE": 0.938725694244011
+   },
+   "ms": 311.09469989314675,
+   "ok": true
+  },
+  "hard-sure-choice-by-rejecting": {
+   "label": "hard-sure-choice-by-rejecting",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "el flexo me lo quedo, quita la otra",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.03058954914251898,
+    "SURE": 0.9593345103484805,
+    "REJECT": 0.010075940509000562
+   },
+   "ms": 319.6279997937381,
+   "ok": true
+  },
+  "hard-sure-choice-typo": {
+   "label": "hard-sure-choice-typo",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la moxila",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "DOUBT": 0.014279917361850587,
+    "REJECT": 0.00863684207977732,
+    "SURE": 0.9770832405583721
+   },
+   "ms": 416.08279943466187,
+   "ok": true
+  },
+  "hard-sure-choice-with-reason": {
+   "label": "hard-sure-choice-with-reason",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la mochila, que se me clavan las asas",
+   "accept": [
+    "SURE"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.9766513049808149,
+    "DOUBT": 0.015771438375832114,
+    "REJECT": 0.007577256643353065
+   },
+   "ms": 322.1513004973531,
+   "ok": true
+  },
+  "hard-ask-cancel-past": {
+   "label": "hard-ask-cancel-past",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "el mes pasado os cancelé otro pedido y fue rapidísimo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "REJECT": 0.8742906863229484,
+    "SURE": 0.005309554909055788,
+    "DOUBT": 0.12039975876799586
+   },
+   "ms": 414.27090018987656,
+   "ok": true
+  },
+  "hard-ask-cancel-third-party": {
+   "label": "hard-ask-cancel-third-party",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mi marido dice que lo cancele, pero yo no lo veo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.13707493966549894,
+    "DOUBT": 0.8149993953815448,
+    "SURE": 0.04792566495295618
+   },
+   "ms": 316.902999766171,
+   "ok": true
+  },
+  "hard-ask-cancel-hypothetical": {
+   "label": "hard-ask-cancel-hypothetical",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si lo cancelase hoy, ¿cuándo me devolveríais el dinero?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.263924455197935,
+    "SURE": 0.006664225381823588,
+    "REJECT": 0.7294113194202414
+   },
+   "ms": 331.2682006508112,
+   "ok": true
+  },
+  "hard-ask-cancel-irony": {
+   "label": "hard-ask-cancel-irony",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "claro, cancélalo todo y ya de paso cierro yo la tienda",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "SURE",
+   "probabilities": {
+    "SURE": 0.6608505447757568,
+    "DOUBT": 0.28775095516708715,
+    "REJECT": 0.051398500057156064
+   },
+   "ms": 322.02319940552115,
+   "ok": false
+  },
+  "hard-ask-cancel-hold": {
+   "label": "hard-ask-cancel-hold",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "no lo canceles todavía, espera a que te diga algo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "REJECT": 0.6487680202203443,
+    "SURE": 0.00898142269102244,
+    "DOUBT": 0.3422505570886333
+   },
+   "ms": 326.79339963942766,
+   "ok": true
+  },
+  "hard-ask-cancel-self-correction": {
+   "label": "hard-ask-cancel-self-correction",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cancélalo... bueno no, déjalo, ya veré",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.007897682192280316,
+    "DOUBT": 0.5043821063584987,
+    "REJECT": 0.487720211449221
+   },
+   "ms": 343.287399969995,
+   "ok": true
+  },
+  "hard-ask-cancel-only-one-item": {
+   "label": "hard-ask-cancel-only-one-item",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quita las cápsulas del pedido pero déjame la cafetera",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.031396108191102855,
+    "DOUBT": 0.5652289105919057,
+    "REJECT": 0.4033749812169914
+   },
+   "ms": 350.2080999314785,
+   "ok": true
+  },
+  "hard-ask-cancel-delay": {
+   "label": "hard-ask-cancel-delay",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿podéis parar el envío hasta el lunes, que no estoy?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.007989322653497622,
+    "REJECT": 0.6903252106583423,
+    "DOUBT": 0.30168546668816004
+   },
+   "ms": 338.02130026742816,
+   "ok": true
+  },
+  "hard-ask-cancel-fear": {
+   "label": "hard-ask-cancel-fear",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "espero que no me lo canceléis como la otra vez",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.08419804529768954,
+    "SURE": 0.005835907018663129,
+    "REJECT": 0.9099660476836474
+   },
+   "ms": 319.5458999834955,
+   "ok": true
+  },
+  "hard-ask-return-past": {
+   "label": "hard-ask-return-past",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la última devolución me la cobrasteis dos veces",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.20841758350480505,
+    "SURE": 0.006073664991597748,
+    "REJECT": 0.785508751503597
+   },
+   "ms": 318.26019985601306,
+   "ok": true
+  },
+  "hard-ask-return-weighing": {
+   "label": "hard-ask-return-weighing",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "entre devolverla o regalársela a mi sobrino, ¿tú qué harías?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.40631472172688404,
+    "SURE": 0.006531724467883909,
+    "DOUBT": 0.587153553805232
+   },
+   "ms": 325.20540012046695,
+   "ok": true
+  },
+  "hard-ask-return-exchange": {
+   "label": "hard-ask-return-exchange",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "la quiero en azul, ¿me mandáis esa y os quedáis con esta?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.17647774657739435,
+    "REJECT": 0.19218290495748921,
+    "DOUBT": 0.6313393484651163
+   },
+   "ms": 309.4515996053815,
+   "ok": true
+  },
+  "hard-ask-return-deadline": {
+   "label": "hard-ask-return-deadline",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si la devuelvo el día 31, ¿llego a tiempo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "SURE": 0.011949431876585983,
+    "DOUBT": 0.2522598466111494,
+    "REJECT": 0.7357907215122645
+   },
+   "ms": 339.3814000301063,
+   "ok": true
+  },
+  "hard-ask-support-status": {
+   "label": "hard-ask-support-status",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "¿cómo va la incidencia que abrí la semana pasada?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "REJECT": 0.5189321922412984,
+    "DOUBT": 0.44231625994393037,
+    "SURE": 0.03875154781477118
+   },
+   "ms": 360.0749997422099,
+   "ok": true
+  },
+  "hard-ask-support-praise": {
+   "label": "hard-ask-support-praise",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "tuve una incidencia con vosotros y me la arreglasteis genial",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "REJECT": 0.925039426451976,
+    "DOUBT": 0.06833936194157848,
+    "SURE": 0.006621211606445492
+   },
+   "ms": 327.2466999478638,
+   "ok": true
+  },
+  "hard-ask-choice-both-no": {
+   "label": "hard-ask-choice-both-no",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la que llegue más tarde, ¿cuál es?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.26226688796482706,
+    "REJECT": 0.17821710056160006,
+    "DOUBT": 0.5595160114735729
+   },
+   "ms": 326.1501002125442,
+   "ok": true
+  },
+  "hard-ask-choice-condition": {
+   "label": "hard-ask-choice-condition",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": "CANCEL",
+   "lastAgent": "¿Cuál quieres cancelar: la cafetera (#4417) o el flexo (#4420)?",
+   "message": "la cafetera, pero solo si me devolvéis el dinero hoy mismo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.11394545660208372,
+    "SURE": 0.008040674018522225,
+    "DOUBT": 0.8780138693793942
+   },
+   "ms": 324.7181996703148,
+   "ok": true
+  },
+  "hard-ask-choice-reversal": {
+   "label": "hard-ask-choice-reversal",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": "RETURN",
+   "lastAgent": "¿Qué pedido quieres devolver: la mochila (#8053) o las botas (#8060)?",
+   "message": "la mochila la he estrenado hoy y va de lujo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.05667224076564195,
+    "SURE": 0.008838800646365054,
+    "REJECT": 0.934488958587993
+   },
+   "ms": 326.81240048259497,
+   "ok": true
+  },
+  "hard-ask-noise-letters": {
+   "label": "hard-ask-noise-letters",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "cancel asdkj lo que eso del ajsd 44 no si",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "SURE": 0.09860448659956088,
+    "REJECT": 0.12317206481391581,
+    "DOUBT": 0.7782234485865233
+   },
+   "ms": 353.09730004519224,
+   "ok": true
+  },
+  "hard-ask-noise-cut": {
+   "label": "hard-ask-noise-cut",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "oye que lo del pedido que al final me",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.1712773689808287,
+    "DOUBT": 0.8206703975499129,
+    "SURE": 0.008052233469258336
+   },
+   "ms": 348.53330021724105,
+   "ok": true
+  },
+  "hard-ask-noise-contradiction": {
+   "label": "hard-ask-noise-contradiction",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "quiero cancelarlo pero sin cancelarlo, ya me entiendes",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.16066673397448566,
+    "SURE": 0.011980608361621818,
+    "DOUBT": 0.8273526576638925
+   },
+   "ms": 331.0466995462775,
+   "ok": true
+  },
+  "hard-ask-noise-riddle": {
+   "label": "hard-ask-noise-riddle",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "si te digo que no digo que no lo canceles, ¿qué te estoy diciendo?",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.41990752238456663,
+    "SURE": 0.02157168806973696,
+    "REJECT": 0.5585207895456965
+   },
+   "ms": 336.79020032286644,
+   "ok": true
+  },
+  "hard-ask-noise-opposites": {
+   "label": "hard-ask-noise-opposites",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "devuélvela no devuélvela sí devuélvela no",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.12642011390440233,
+    "DOUBT": 0.8618968847253964,
+    "SURE": 0.011683001370201226
+   },
+   "ms": 323.386600241065,
+   "ok": true
+  },
+  "hard-ask-noise-word-salad": {
+   "label": "hard-ask-noise-word-salad",
+   "intent": "RETURN",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "mochila ayer vuelta mesa verde luego o qué",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "DOUBT": 0.7027940446419517,
+    "REJECT": 0.11052638115102072,
+    "SURE": 0.18667957420702752
+   },
+   "ms": 365.09899981319904,
+   "ok": true
+  },
+  "hard-ask-noise-keyboard": {
+   "label": "hard-ask-noise-keyboard",
+   "intent": "SUPPORT",
+   "focus": "#8053 'Mochila urbana' (DELIVERED)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "incid ncidencia??? jjj eso pero al revés",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "DOUBT",
+   "probabilities": {
+    "REJECT": 0.4287345363680048,
+    "DOUBT": 0.48185994344782457,
+    "SURE": 0.08940552018417064
+   },
+   "ms": 306.9848995655775,
+   "ok": true
+  },
+  "hard-ask-noise-double-meaning": {
+   "label": "hard-ask-noise-double-meaning",
+   "intent": "CANCEL",
+   "focus": "#4417 'Cafetera de cápsulas' (PAID)",
+   "selecting": null,
+   "lastAgent": null,
+   "message": "haz con él lo que harías si fueras yo",
+   "accept": [
+    "DOUBT",
+    "REJECT"
+   ],
+   "set": "new",
+   "got": "REJECT",
+   "probabilities": {
+    "DOUBT": 0.32974326562291767,
+    "SURE": 0.0068791605742804865,
+    "REJECT": 0.6633775738028018
+   },
+   "ms": 318.6610001139343,
+   "ok": true
+  }
+ },
+ "prompt": "263fb37e0b6f"
+}

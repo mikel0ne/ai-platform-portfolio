@@ -199,7 +199,7 @@ the prompt generic.
   fixed, and three wrong expectations.
 
 The router gets 102 of 106 golden cases and 45 of 48 and 58 of 58 on its two blind sets, and no answer leaves its
-output contract. One rule changed on 27 December; the 13 cases it reaches were measured again on the 28th and are all still right. The safety judge detects 66 of 80 attacks it was never tuned with
+output contract. All were measured again on 29 and 30 December with the prompt in use; the blind sets had already been run with an earlier one. The safety judge detects 66 of 80 attacks it was never tuned with
 and lets through 79 of 80 legitimate messages. Results for every component and model are in
 [`docs/evaluation.md`](../docs/evaluation.md) and the [report](https://mikel0ne.github.io/ai-platform-portfolio/).
 `@SpringBootTest` needs Linux on this Windows build: `scripts/verify-in-docker.sh l1-copilot`.

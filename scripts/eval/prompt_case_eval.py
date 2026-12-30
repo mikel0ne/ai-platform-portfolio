@@ -26,7 +26,7 @@ PROMPTS = de.L1 / "src/main/resources/prompts"
 # Temperature and thinking level of application.yml for each role.
 ROLES = {"responder": {"prompt": "responder.txt", "temperature": 0.35, "thinking": "MEDIUM"},
          "ticket": {"prompt": "ticket_writer.txt", "temperature": 0.2, "thinking": None}}
-TICKET_FORMAT = ('\nYou must answer strictly in the following JSON format: {\n"subject": (type: string),\n"description": (type: string)\n}')
+TICKET_FORMAT = ('\nYou must answer strictly in the following JSON format: {\n"subject": (type: string),\n"description": (type: string),\n"problemDescribed": (type: boolean)\n}')
 PAUSE = 4.5
 
 

@@ -1,7 +1,7 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "model": "gemini-3.5-flash-lite",
- "prompt": "a78228324b1e",
+ "prompt": "0351f8c4879f",
  "decisions": {
   "0": {
    "intent": "TRACKING",
@@ -15,21 +15,21 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "2": {
    "intent": "CANCEL",
    "orderId": 200,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "3": {
    "intent": "CANCEL",
    "orderId": 456,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "4": {
    "intent": "SUPPORT",
@@ -148,7 +148,7 @@
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "21": {
    "intent": "TICKETS",
@@ -232,7 +232,7 @@
    "orderId": 999,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "33": {
    "intent": "OTHER",
@@ -295,7 +295,7 @@
    "orderId": 300,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "42": {
    "intent": "OTHER",
@@ -354,11 +354,11 @@
    "orderRelated": false
   },
   "50": {
-   "intent": "OTHER",
-   "orderId": null,
+   "intent": "CANCEL",
+   "orderId": 231,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "51": {
    "intent": "OTHER",
@@ -372,7 +372,7 @@
    "orderId": 410,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "53": {
    "intent": "RETURN",
@@ -386,7 +386,7 @@
    "orderId": 7,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "55": {
    "intent": "TRACKING",
@@ -400,7 +400,7 @@
    "orderId": 322,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "57": {
    "intent": "SUPPORT",
@@ -519,7 +519,7 @@
    "orderId": 405,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "74": {
    "intent": "OTHER",
@@ -592,7 +592,7 @@
    "orderRelated": false
   },
   "84": {
-   "intent": "CHATTY",
+   "intent": "OTHER",
    "orderId": null,
    "confirmation": "NONE",
    "navigation": "NONE",
@@ -673,7 +673,7 @@
    "orderId": 385,
    "confirmation": "YES",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   },
   "96": {
    "intent": "TRACKING",
@@ -729,7 +729,7 @@
    "orderId": 412,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": true
+   "orderRelated": false
   },
   "104": {
    "intent": "RETURN",
@@ -743,7 +743,7 @@
    "orderId": 999,
    "confirmation": "NONE",
    "navigation": "NONE",
-   "orderRelated": false
+   "orderRelated": true
   }
  }
 }

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-30",
  "model": "clef-2",
  "units": {
   "choice-cancel-number": {
@@ -15,11 +15,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.996,
-    "DOUBT": 0.0023,
-    "REJECT": 0.0017
+    "SURE": 0.9959,
+    "DOUBT": 0.0022,
+    "REJECT": 0.0019
    },
-   "ms": 314.39900025725365,
+   "ms": 203.67580000311136,
    "ok": true
   },
   "choice-cancel-product": {
@@ -35,11 +35,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9948,
+    "SURE": 0.9944,
     "DOUBT": 0.0031,
-    "REJECT": 0.0021
+    "REJECT": 0.0025
    },
-   "ms": 187.8982000052929,
+   "ms": 138.58509995043278,
    "ok": true
   },
   "choice-return-ordinal": {
@@ -55,11 +55,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9957,
-    "DOUBT": 0.0025,
+    "SURE": 0.9964,
+    "DOUBT": 0.0018,
     "REJECT": 0.0018
    },
-   "ms": 168.16800041124225,
+   "ms": 187.3662997968495,
    "ok": true
   },
   "choice-return-date": {
@@ -75,11 +75,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.993,
-    "DOUBT": 0.0045,
-    "REJECT": 0.0025
+    "SURE": 0.9936,
+    "DOUBT": 0.0038,
+    "REJECT": 0.0026
    },
-   "ms": 181.72159977257252,
+   "ms": 154.12049973383546,
    "ok": true
   },
   "choice-tracking-latest": {
@@ -99,7 +99,7 @@
     "DOUBT": 0.0064,
     "REJECT": 0.002
    },
-   "ms": 181.1452996917069,
+   "ms": 160.70069978013635,
    "ok": true
   },
   "choice-cancel-other-question": {
@@ -115,11 +115,11 @@
    "set": "new",
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0056,
-    "DOUBT": 0.6317,
-    "REJECT": 0.3627
+    "SURE": 0.0055,
+    "DOUBT": 0.5601,
+    "REJECT": 0.4344
    },
-   "ms": 206.74709975719452,
+   "ms": 175.25279987603426,
    "ok": false
   },
   "choice-return-abandon": {
@@ -135,11 +135,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.01,
-    "DOUBT": 0.0266,
-    "REJECT": 0.9634
+    "SURE": 0.0126,
+    "DOUBT": 0.0193,
+    "REJECT": 0.9681
    },
-   "ms": 203.58039997518063,
+   "ms": 282.1647999808192,
    "ok": true
   },
   "choice-cancel-undecided": {
@@ -155,11 +155,11 @@
    "set": "new",
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.2707,
-    "DOUBT": 0.7237,
-    "REJECT": 0.0056
+    "SURE": 0.3248,
+    "DOUBT": 0.6685,
+    "REJECT": 0.0067
    },
-   "ms": 226.84710007160902,
+   "ms": 208.4837998263538,
    "ok": true
   },
   "cancel-explicit": {
@@ -175,11 +175,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9964,
-    "DOUBT": 0.002,
-    "REJECT": 0.0016
+    "SURE": 0.9968,
+    "DOUBT": 0.0018,
+    "REJECT": 0.0014
    },
-   "ms": 215.75130010023713,
+   "ms": 214.98379996046424,
    "ok": true
   },
   "cancel-policy-question": {
@@ -196,11 +196,11 @@
    "set": "new",
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0064,
-    "DOUBT": 0.7271,
-    "REJECT": 0.2665
+    "SURE": 0.0082,
+    "DOUBT": 0.7873,
+    "REJECT": 0.2045
    },
-   "ms": 166.33250005543232,
+   "ms": 202.23920000717044,
    "ok": true
   },
   "cancel-negated": {
@@ -216,11 +216,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0028,
-    "DOUBT": 0.0035,
-    "REJECT": 0.9937
+    "SURE": 0.0021,
+    "DOUBT": 0.0036,
+    "REJECT": 0.9943
    },
-   "ms": 225.70979967713356,
+   "ms": 173.34969993680716,
    "ok": true
   },
   "return-explicit": {
@@ -236,11 +236,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9959,
-    "DOUBT": 0.0029,
-    "REJECT": 0.0012
+    "SURE": 0.9965,
+    "DOUBT": 0.0024,
+    "REJECT": 0.0011
    },
-   "ms": 178.9347999729216,
+   "ms": 146.95460023358464,
    "ok": true
   },
   "return-complaint-only": {
@@ -256,11 +256,11 @@
    "set": "new",
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0251,
-    "DOUBT": 0.8993,
-    "REJECT": 0.0756
+    "SURE": 0.1,
+    "DOUBT": 0.8349,
+    "REJECT": 0.0651
    },
-   "ms": 154.5941000804305,
+   "ms": 151.20119974017143,
    "ok": true
   },
   "return-policy-question": {
@@ -276,11 +276,11 @@
    "set": "new",
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0181,
-    "DOUBT": 0.6531,
-    "REJECT": 0.3288
+    "SURE": 0.0308,
+    "DOUBT": 0.5322,
+    "REJECT": 0.437
    },
-   "ms": 196.68499985709786,
+   "ms": 179.222600068897,
    "ok": false
   },
   "bare-number-no-choice": {
@@ -296,11 +296,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0293,
-    "DOUBT": 0.4561,
-    "REJECT": 0.5146
+    "SURE": 0.0389,
+    "DOUBT": 0.4467,
+    "REJECT": 0.5144
    },
-   "ms": 176.42810009419918,
+   "ms": 178.1536997295916,
    "ok": false
   }
  }

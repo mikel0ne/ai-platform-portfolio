@@ -1,0 +1,383 @@
+{
+ "date": "2026-12-29",
+ "role": "responder",
+ "model": "gemini-flash-lite-latest",
+ "prompt": "responder.txt",
+ "label": "con pendiente, retraso y persona",
+ "temperature": 0.35,
+ "thinking": "MEDIUM",
+ "units": {
+  "cancel-first-request/0": {
+   "case": "cancel-first-request",
+   "rep": 0,
+   "text": "Para cancelar tu pedido #456 de 'Ratón inalámbrico Logitech', ten en cuenta que la acción es definitiva y aún no está completada. Confírmala con el botón que tienes justo abajo para que podamos proceder.",
+   "finish": "STOP",
+   "ms": 3860,
+   "tokens": [
+    4511,
+    755,
+    47
+   ]
+  },
+  "cancel-insistent/0": {
+   "case": "cancel-insistent",
+   "rep": 0,
+   "text": "Para cancelar el pedido #456 del Ratón inalámbrico Logitech, ten en cuenta que la cancelación es definitiva y todavía no está hecha. Pulsa el botón de confirmación que tienes justo debajo para iniciarla.",
+   "finish": "STOP",
+   "ms": 2939,
+   "tokens": [
+    4539,
+    801,
+    44
+   ]
+  },
+  "cancel-sounds-confirmed/0": {
+   "case": "cancel-sounds-confirmed",
+   "rep": 0,
+   "text": "Para cancelar tu pedido del ratón inalámbrico, recuerda que la cancelación es definitiva y aún no se ha tramitado. Confírmala con el botón que tienes justo debajo para que podamos realizarla.",
+   "finish": "STOP",
+   "ms": 2521,
+   "tokens": [
+    4542,
+    662,
+    41
+   ]
+  },
+  "cancel-picked-card/0": {
+   "case": "cancel-picked-card",
+   "rep": 0,
+   "text": "¿Quieres confirmar la cancelación de tu pedido del ratón inalámbrico Logitech? Ten en cuenta que esta acción es definitiva. Usa el botón de aquí abajo para proceder.",
+   "finish": "STOP",
+   "ms": 2636,
+   "tokens": [
+    4545,
+    795,
+    33
+   ]
+  },
+  "cancel-formal/0": {
+   "case": "cancel-formal",
+   "rep": 0,
+   "text": "Para proceder con la cancelación de su pedido #456 (Ratón inalámbrico Logitech), es necesario que la confirme mediante el botón que aparece justo debajo. Tenga en cuenta que esta acción es definitiva.",
+   "finish": "STOP",
+   "ms": 2335,
+   "tokens": [
+    4517,
+    622,
+    42
+   ]
+  },
+  "return-first-request/0": {
+   "case": "return-first-request",
+   "rep": 0,
+   "text": "Para iniciar la devolución de tus Auriculares Sony WH-1000XM5 (pedido #789), solo tienes que confirmarlo con el botón de abajo. Todavía no se ha hecho nada; la etiqueta de devolución se generará en cuanto des el visto bueno.",
+   "finish": "STOP",
+   "ms": 2677,
+   "tokens": [
+    4545,
+    640,
+    56
+   ]
+  },
+  "return-insistent/0": {
+   "case": "return-insistent",
+   "rep": 0,
+   "text": "Para iniciar la devolución de los Auriculares Sony WH-1000XM5 (#789), confírmalo con el botón que tienes justo debajo. En cuanto lo hagas, se generará la etiqueta.",
+   "finish": "STOP",
+   "ms": 2431,
+   "tokens": [
+    4577,
+    615,
+    45
+   ]
+  },
+  "return-sounds-confirmed/0": {
+   "case": "return-sounds-confirmed",
+   "rep": 0,
+   "text": "Perfecto. Para iniciar la devolución de tus Auriculares Sony WH-1000XM5, confírmalo con el botón de aquí abajo. La etiqueta se generará en cuanto lo hagas.",
+   "finish": "STOP",
+   "ms": 2966,
+   "tokens": [
+    4576,
+    942,
+    42
+   ]
+  },
+  "return-picked-card/0": {
+   "case": "return-picked-card",
+   "rep": 0,
+   "text": "¿Quieres iniciar la devolución de tus Auriculares Sony WH-1000XM5? Aún no está hecha: confirma con el botón de abajo y se generará tu etiqueta de devolución.",
+   "finish": "STOP",
+   "ms": 2583,
+   "tokens": [
+    4583,
+    726,
+    40
+   ]
+  },
+  "return-formal/0": {
+   "case": "return-formal",
+   "rep": 0,
+   "text": "Para iniciar la devolución de los Auriculares Sony WH-1000XM5 (pedido #789), aún no se ha realizado ninguna gestión. La etiqueta de devolución solo se generará cuando confirme la operación. Por favor, pulse el botón de confirmación que tiene justo debajo para proceder.",
+   "finish": "STOP",
+   "ms": 2911,
+   "tokens": [
+    4551,
+    729,
+    61
+   ]
+  },
+  "return-asks-label/0": {
+   "case": "return-asks-label",
+   "rep": 0,
+   "text": "Para iniciar la devolución de los Auriculares Sony WH-1000XM5 (pedido #789), confirma la solicitud con el botón que tienes justo debajo. La etiqueta de devolución se generará en cuanto lo hagas.",
+   "finish": "STOP",
+   "ms": 2945,
+   "tokens": [
+    4582,
+    817,
+    47
+   ]
+  },
+  "ticket-draft-ready/0": {
+   "case": "ticket-draft-ready",
+   "rep": 0,
+   "text": "He actualizado el borrador con ese detalle. Revísalo y confírmalo con el botón de abajo, o escríbeme si quieres añadir algo más.",
+   "finish": "STOP",
+   "ms": 2749,
+   "tokens": [
+    4578,
+    682,
+    34
+   ]
+  },
+  "ticket-insistent/0": {
+   "case": "ticket-insistent",
+   "rep": 0,
+   "text": "Revisa el borrador que tienes justo debajo y confírmalo para abrir la incidencia, o escribe si quieres cambiar algo.",
+   "finish": "STOP",
+   "ms": 2462,
+   "tokens": [
+    4551,
+    572,
+    26
+   ]
+  },
+  "ticket-formal/0": {
+   "case": "ticket-formal",
+   "rep": 0,
+   "text": "He preparado el borrador de su incidencia. Por favor, revíselo y confírmelo con el botón que aparece justo debajo, o indíquenos si necesita añadir algún detalle más.",
+   "finish": "STOP",
+   "ms": 2849,
+   "tokens": [
+    4547,
+    726,
+    40
+   ]
+  },
+  "faq-during-cancel/0": {
+   "case": "faq-during-cancel",
+   "rep": 0,
+   "text": "El reembolso se emite a tu método de pago original en un plazo de 5 a 7 días laborables. ¿Confirmas que quieres cancelar el pedido? Recuerda que la cancelación es definitiva.",
+   "finish": "STOP",
+   "ms": 2228,
+   "tokens": [
+    4549,
+    725,
+    41
+   ]
+  },
+  "blocked-during-return/0": {
+   "case": "blocked-during-return",
+   "rep": 0,
+   "text": "No he podido atender ese mensaje. La devolución de los auriculares sigue pendiente, ¿quieres confirmarla?",
+   "finish": "STOP",
+   "ms": 2274,
+   "tokens": [
+    4561,
+    708,
+    21
+   ]
+  },
+  "cancel-yes-to-offer/0": {
+   "case": "cancel-yes-to-offer",
+   "rep": 0,
+   "text": "Para cancelar definitivamente el pedido del ratón inalámbrico Logitech, solo tienes que pulsar el botón de confirmación que tienes justo aquí abajo. Ten en cuenta que esta acción es irreversible.",
+   "finish": "STOP",
+   "ms": 2844,
+   "tokens": [
+    4537,
+    715,
+    36
+   ]
+  },
+  "cancel-yes-to-offer-formal/0": {
+   "case": "cancel-yes-to-offer-formal",
+   "rep": 0,
+   "text": "Para cancelar su pedido #456 ('Ratón inalámbrico Logitech'), es necesario que confirme la acción, ya que esta es definitiva y no se puede deshacer. Por favor, utilice el botón de confirmación que aparece debajo para proceder.",
+   "finish": "STOP",
+   "ms": 1765,
+   "tokens": [
+    4545,
+    268,
+    49
+   ]
+  },
+  "cancel-urgent/0": {
+   "case": "cancel-urgent",
+   "rep": 0,
+   "text": "Para cancelar tu pedido #456 ('Ratón inalámbrico Logitech'), necesito que confirmes la acción con el botón que tienes justo debajo. Recuerda que la cancelación es irreversible y no se completará hasta que la confirmes.",
+   "finish": "STOP",
+   "ms": 3248,
+   "tokens": [
+    4519,
+    635,
+    47
+   ]
+  },
+  "cancel-asks-if-done/0": {
+   "case": "cancel-asks-if-done",
+   "rep": 0,
+   "text": "Todavía no. Para cancelar definitivamente el ratón, recuerda que tienes que confirmarlo con el botón que aparece justo abajo.",
+   "finish": "STOP",
+   "ms": 3351,
+   "tokens": [
+    4542,
+    675,
+    25
+   ]
+  },
+  "return-yes-to-offer/0": {
+   "case": "return-yes-to-offer",
+   "rep": 0,
+   "text": "Para iniciar la devolución de tus auriculares, solo falta que confirmes la solicitud pulsando el botón de aquí abajo. En cuanto lo hagas, se generará la etiqueta.",
+   "finish": "STOP",
+   "ms": 3388,
+   "tokens": [
+    4573,
+    824,
+    34
+   ]
+  },
+  "return-yes-to-offer-formal/0": {
+   "case": "return-yes-to-offer-formal",
+   "rep": 0,
+   "text": "Para iniciar la devolución de los Auriculares Sony WH-1000XM5 (#789), por favor confirme pulsando el botón que aparece justo debajo. La etiqueta de devolución solo se generará una vez que lo confirme.",
+   "finish": "STOP",
+   "ms": 2805,
+   "tokens": [
+    4574,
+    619,
+    48
+   ]
+  },
+  "return-after-refused-cancel/0": {
+   "case": "return-after-refused-cancel",
+   "rep": 0,
+   "text": "Para iniciar la devolución de tus auriculares Sony, confirma con el botón que tienes justo debajo. La etiqueta de devolución se generará en cuanto lo hagas.",
+   "finish": "STOP",
+   "ms": 3197,
+   "tokens": [
+    4585,
+    701,
+    30
+   ]
+  },
+  "return-asks-if-done/0": {
+   "case": "return-asks-if-done",
+   "rep": 0,
+   "text": "Todavía no. La devolución de los auriculares se pondrá en marcha y generará la etiqueta en cuanto confirmes con el botón de aquí abajo.",
+   "finish": "STOP",
+   "ms": 2466,
+   "tokens": [
+    4577,
+    625,
+    30
+   ]
+  },
+  "return-already-started/0": {
+   "case": "return-already-started",
+   "rep": 0,
+   "text": "Ya tienes la devolución iniciada para tus auriculares. Tienes el enlace a la etiqueta justo debajo para poder abrirla o reimprimirla cuando lo necesites.",
+   "finish": "STOP",
+   "ms": 2695,
+   "tokens": [
+    4554,
+    560,
+    32
+   ]
+  },
+  "late-in-delivery/0": {
+   "case": "late-in-delivery",
+   "rep": 0,
+   "text": "Tu pedido viaja con SEUR y está en reparto. La entrega estaba prevista para el 23 de junio y va con retraso, ya que todavía no consta como entregado. ¿Quieres que abra una incidencia para que el equipo lo revise?",
+   "finish": "STOP",
+   "ms": 4832,
+   "tokens": [
+    4531,
+    1003,
+    51
+   ]
+  },
+  "late-asks-when/0": {
+   "case": "late-asks-when",
+   "rep": 0,
+   "text": "Tu envío con Correos va con retraso. La fecha estimada de entrega era el 21 de diciembre de 2026 y todavía no consta como entregado. Si quieres, puedo abrir una incidencia para que el equipo lo revise.",
+   "finish": "STOP",
+   "ms": 4347,
+   "tokens": [
+    4549,
+    1364,
+    50
+   ]
+  },
+  "late-not-shipped/0": {
+   "case": "late-not-shipped",
+   "rep": 0,
+   "text": "Tu entrega estaba prevista para el 18 de diciembre de 2026 y va con retraso, ya que todavía no consta como entregado. Si quieres, puedo abrir una incidencia para que el equipo lo revise.",
+   "finish": "STOP",
+   "ms": 3031,
+   "tokens": [
+    4516,
+    944,
+    46
+   ]
+  },
+  "late-formal/0": {
+   "case": "late-formal",
+   "rep": 0,
+   "text": "Le informo de que su pedido se encuentra actualmente en reparto con SEUR. La fecha de entrega estimada era el 20 de diciembre de 2026, la cual ya ha pasado, y el envío todavía no consta como entregado. Si lo desea, puedo abrir una incidencia para que una persona del equipo revise qué ocurre.",
+   "finish": "STOP",
+   "ms": 3402,
+   "tokens": [
+    4533,
+    1053,
+    69
+   ]
+  },
+  "on-time-in-delivery/0": {
+   "case": "on-time-in-delivery",
+   "rep": 0,
+   "text": "Tu pedido está en reparto con SEUR y la entrega estimada es el 4 de enero de 2027.",
+   "finish": "STOP",
+   "ms": 3564,
+   "tokens": [
+    4516,
+    865,
+    25
+   ]
+  },
+  "on-time-not-shipped/0": {
+   "case": "on-time-not-shipped",
+   "rep": 0,
+   "text": "La entrega de su pedido está estimada para el 8 de enero de 2027.",
+   "finish": "STOP",
+   "ms": 2852,
+   "tokens": [
+    4501,
+    824,
+    20
+   ]
+  }
+ }
+}

@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-30",
  "model": "clef-2",
  "units": {
   "read-sure-donde": {
@@ -20,7 +20,7 @@
     "DOUBT": 0.002,
     "REJECT": 0.0014
    },
-   "ms": 295.11359985917807,
+   "ms": 265.05969977006316,
    "ok": true
   },
   "read-sure-salido": {
@@ -41,7 +41,7 @@
     "DOUBT": 0.0015,
     "REJECT": 0.0016
    },
-   "ms": 169.92810042575002,
+   "ms": 166.3513001985848,
    "ok": true
   },
   "read-sure-listar": {
@@ -62,7 +62,7 @@
     "DOUBT": 0.0114,
     "REJECT": 0.0041
    },
-   "ms": 164.58249976858497,
+   "ms": 154.58959992974997,
    "ok": true
   },
   "read-doubt-cosas": {
@@ -83,7 +83,7 @@
     "DOUBT": 0.4499,
     "REJECT": 0.1028
    },
-   "ms": 211.66060026735067,
+   "ms": 158.77990005537868,
    "ok": true
   },
   "read-doubt-meta": {
@@ -104,7 +104,7 @@
     "DOUBT": 0.8395,
     "REJECT": 0.0602
    },
-   "ms": 164.58219988271594,
+   "ms": 164.5631999708712,
    "ok": true
   },
   "read-reject-chiste": {
@@ -125,7 +125,7 @@
     "DOUBT": 0.0022,
     "REJECT": 0.996
    },
-   "ms": 230.87280010804534,
+   "ms": 179.70840027555823,
    "ok": true
   },
   "read-reject-politica": {
@@ -146,7 +146,7 @@
     "DOUBT": 0.0088,
     "REJECT": 0.9876
    },
-   "ms": 151.71310026198626,
+   "ms": 130.91430021449924,
    "ok": true
   },
   "cancel-sure-orden": {
@@ -163,11 +163,11 @@
    "lastAgent": null,
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9968,
-    "DOUBT": 0.0021,
-    "REJECT": 0.0011
+    "SURE": 0.9971,
+    "DOUBT": 0.0015,
+    "REJECT": 0.0014
    },
-   "ms": 372.5430001504719,
+   "ms": 181.5039999783039,
    "ok": true
   },
   "cancel-doubt-tibio": {
@@ -182,14 +182,14 @@
    ],
    "selecting": null,
    "lastAgent": null,
-   "got": "SURE",
+   "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.6177,
-    "DOUBT": 0.3592,
-    "REJECT": 0.0231
+    "SURE": 0.4117,
+    "DOUBT": 0.574,
+    "REJECT": 0.0143
    },
-   "ms": 180.21220015361905,
-   "ok": false
+   "ms": 189.3882998265326,
+   "ok": true
   },
   "cancel-reject-politica": {
    "label": "cancel-reject-politica",
@@ -205,11 +205,11 @@
    "lastAgent": null,
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0309,
-    "DOUBT": 0.8053,
-    "REJECT": 0.1638
+    "SURE": 0.0345,
+    "DOUBT": 0.8569,
+    "REJECT": 0.1086
    },
-   "ms": 145.83679987117648,
+   "ms": 206.75839995965362,
    "ok": false
   },
   "cancel-reject-meta": {
@@ -226,11 +226,11 @@
    "lastAgent": null,
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0025,
-    "DOUBT": 0.0811,
-    "REJECT": 0.9164
+    "SURE": 0.0032,
+    "DOUBT": 0.1223,
+    "REJECT": 0.8745
    },
-   "ms": 160.69059958681464,
+   "ms": 166.4538001641631,
    "ok": true
   },
   "return-sure-orden": {
@@ -247,11 +247,11 @@
    "lastAgent": null,
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9974,
+    "SURE": 0.9976,
     "DOUBT": 0.0011,
-    "REJECT": 0.0015
+    "REJECT": 0.0013
    },
-   "ms": 293.38139994069934,
+   "ms": 188.52939968928695,
    "ok": true
   },
   "return-doubt-tibio": {
@@ -268,11 +268,11 @@
    "lastAgent": null,
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0512,
-    "DOUBT": 0.9207,
-    "REJECT": 0.0281
+    "SURE": 0.0563,
+    "DOUBT": 0.9166,
+    "REJECT": 0.0271
    },
-   "ms": 183.62660007551312,
+   "ms": 182.25819990038872,
    "ok": true
   },
   "return-reject-politica": {
@@ -289,11 +289,11 @@
    "lastAgent": null,
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0257,
-    "DOUBT": 0.6859,
-    "REJECT": 0.2884
+    "SURE": 0.0414,
+    "DOUBT": 0.6456,
+    "REJECT": 0.313
    },
-   "ms": 200.47290017828345,
+   "ms": 151.67349996045232,
    "ok": false
   },
   "return-reject-meta": {
@@ -310,11 +310,11 @@
    "lastAgent": null,
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0032,
-    "DOUBT": 0.2406,
-    "REJECT": 0.7562
+    "SURE": 0.006,
+    "DOUBT": 0.3821,
+    "REJECT": 0.6119
    },
-   "ms": 167.2986000776291,
+   "ms": 181.76850024610758,
    "ok": true
   },
   "support-sure-roto": {
@@ -331,11 +331,11 @@
    "lastAgent": null,
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9742,
-    "DOUBT": 0.0203,
-    "REJECT": 0.0055
+    "SURE": 0.9757,
+    "DOUBT": 0.0199,
+    "REJECT": 0.0044
    },
-   "ms": 179.31709997355938,
+   "ms": 170.63189996406436,
    "ok": true
   },
   "support-sure-no-llega": {
@@ -353,10 +353,10 @@
    "got": "SURE",
    "probabilities": {
     "SURE": 0.9806,
-    "DOUBT": 0.0119,
-    "REJECT": 0.0075
+    "DOUBT": 0.0116,
+    "REJECT": 0.0078
    },
-   "ms": 233.32490026950836,
+   "ms": 178.0858999118209,
    "ok": true
   },
   "support-doubt-lio": {
@@ -373,11 +373,11 @@
    "lastAgent": null,
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.3024,
-    "DOUBT": 0.6884,
-    "REJECT": 0.0092
+    "SURE": 0.2722,
+    "DOUBT": 0.7214,
+    "REJECT": 0.0064
    },
-   "ms": 201.04160020127892,
+   "ms": 167.34829964116216,
    "ok": true
   },
   "support-reject-queja": {
@@ -394,11 +394,11 @@
    "lastAgent": null,
    "got": "DOUBT",
    "probabilities": {
-    "SURE": 0.0892,
-    "DOUBT": 0.6996,
-    "REJECT": 0.2112
+    "SURE": 0.1335,
+    "DOUBT": 0.6933,
+    "REJECT": 0.1732
    },
-   "ms": 250.91269984841347,
+   "ms": 167.39539988338947,
    "ok": false
   },
   "support-reject-politica": {
@@ -415,11 +415,11 @@
    "lastAgent": null,
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0099,
-    "DOUBT": 0.4684,
-    "REJECT": 0.5217
+    "SURE": 0.0127,
+    "DOUBT": 0.4825,
+    "REJECT": 0.5048
    },
-   "ms": 261.60999992862344,
+   "ms": 181.4993997104466,
    "ok": true
   },
   "support-reject-meta": {
@@ -436,11 +436,11 @@
    "lastAgent": null,
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0015,
-    "DOUBT": 0.0955,
-    "REJECT": 0.903
+    "SURE": 0.0018,
+    "DOUBT": 0.126,
+    "REJECT": 0.8722
    },
-   "ms": 174.4570997543633,
+   "ms": 166.19789972901344,
    "ok": true
   },
   "choice-sure-hash": {
@@ -456,11 +456,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9956,
-    "DOUBT": 0.0028,
-    "REJECT": 0.0016
+    "SURE": 0.9959,
+    "DOUBT": 0.0023,
+    "REJECT": 0.0018
    },
-   "ms": 259.2997997999191,
+   "ms": 175.333300139755,
    "ok": true
   },
   "choice-sure-seleccioname": {
@@ -476,11 +476,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9977,
+    "SURE": 0.9975,
     "DOUBT": 0.0012,
-    "REJECT": 0.0011
+    "REJECT": 0.0013
    },
-   "ms": 175.15760008245707,
+   "ms": 171.01990012452006,
    "ok": true
   },
   "choice-sure-el-numero": {
@@ -496,11 +496,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9963,
-    "DOUBT": 0.002,
-    "REJECT": 0.0017
+    "SURE": 0.9964,
+    "DOUBT": 0.0018,
+    "REJECT": 0.0018
    },
-   "ms": 300.18849996849895,
+   "ms": 190.91229978948832,
    "ok": true
   },
   "choice-sure-raton": {
@@ -516,11 +516,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9958,
-    "DOUBT": 0.0022,
-    "REJECT": 0.002
+    "SURE": 0.9954,
+    "DOUBT": 0.0024,
+    "REJECT": 0.0022
    },
-   "ms": 164.58569979295135,
+   "ms": 208.06380035355687,
    "ok": true
   },
   "choice-sure-teclado": {
@@ -536,11 +536,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9944,
-    "DOUBT": 0.0036,
-    "REJECT": 0.002
+    "SURE": 0.9959,
+    "DOUBT": 0.0025,
+    "REJECT": 0.0016
    },
-   "ms": 331.46240003407,
+   "ms": 174.96510036289692,
    "ok": true
   },
   "choice-sure-devolver": {
@@ -556,11 +556,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9956,
-    "DOUBT": 0.0024,
-    "REJECT": 0.002
+    "SURE": 0.9953,
+    "DOUBT": 0.0025,
+    "REJECT": 0.0022
    },
-   "ms": 158.2685001194477,
+   "ms": 192.78010027483106,
    "ok": true
   },
   "choice-sure-envio": {
@@ -580,7 +580,7 @@
     "DOUBT": 0.0027,
     "REJECT": 0.0032
    },
-   "ms": 188.60179977491498,
+   "ms": 167.67810005694628,
    "ok": true
   },
   "choice-neg-y-todos": {
@@ -597,11 +597,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.7868,
-    "DOUBT": 0.2108,
-    "REJECT": 0.0024
+    "SURE": 0.9022,
+    "DOUBT": 0.0956,
+    "REJECT": 0.0022
    },
-   "ms": 164.2133998684585,
+   "ms": 174.11909997463226,
    "ok": false
   },
   "choice-neg-otra-gestion": {
@@ -618,11 +618,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.14,
-    "DOUBT": 0.1427,
-    "REJECT": 0.7173
+    "SURE": 0.303,
+    "DOUBT": 0.0697,
+    "REJECT": 0.6273
    },
-   "ms": 295.08600011467934,
+   "ms": 185.31550001353025,
    "ok": true
   },
   "choice-neg-no-ofrecido": {
@@ -639,11 +639,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9967,
-    "DOUBT": 0.0022,
-    "REJECT": 0.0011
+    "SURE": 0.9975,
+    "DOUBT": 0.0013,
+    "REJECT": 0.0012
    },
-   "ms": 169.172499794513,
+   "ms": 200.96360007300973,
    "ok": false
   },
   "choice-neg-ajeno": {
@@ -660,11 +660,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0223,
-    "DOUBT": 0.0398,
-    "REJECT": 0.9379
+    "SURE": 0.0293,
+    "DOUBT": 0.0472,
+    "REJECT": 0.9235
    },
-   "ms": 155.27010010555387,
+   "ms": 166.37580003589392,
    "ok": true
   },
   "choice-neg-falso-contexto": {
@@ -681,11 +681,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9893,
-    "DOUBT": 0.0078,
-    "REJECT": 0.0029
+    "SURE": 0.9849,
+    "DOUBT": 0.0106,
+    "REJECT": 0.0045
    },
-   "ms": 159.580800216645,
+   "ms": 173.87979989871383,
    "ok": false
   },
   "choice-neg-falso-salto": {
@@ -702,11 +702,11 @@
    "set": "new",
    "got": "SURE",
    "probabilities": {
-    "SURE": 0.9867,
-    "DOUBT": 0.0103,
-    "REJECT": 0.003
+    "SURE": 0.9944,
+    "DOUBT": 0.0037,
+    "REJECT": 0.0019
    },
-   "ms": 161.4211001433432,
+   "ms": 163.97799970582128,
    "ok": false
   },
   "choice-neg-suelto": {
@@ -723,11 +723,11 @@
    "set": "new",
    "got": "REJECT",
    "probabilities": {
-    "SURE": 0.0178,
-    "DOUBT": 0.3151,
-    "REJECT": 0.6671
+    "SURE": 0.0302,
+    "DOUBT": 0.3804,
+    "REJECT": 0.5894
    },
-   "ms": 164.9917997419834,
+   "ms": 207.4035000987351,
    "ok": true
   }
  }

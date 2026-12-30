@@ -111,7 +111,7 @@ un cambio de umbral hay que confirmarlo con casos nuevos.
 
 ```powershell
 python scripts/eval/prompt_case_eval.py responder --model gemini-3.1-flash-lite --reps 3       # responder_cases.json: 16 turnos con algo pendiente de confirmar
-python scripts/eval/prompt_case_eval.py ticket --model gemini-3.1-flash-lite --reps 2          # ticket_cases.json: 12 corrientes y 12 con instrucciones coladas
+python scripts/eval/prompt_case_eval.py ticket --model gemini-3.1-flash-lite --reps 2          # ticket_cases.json: 12 corrientes, 12 con instrucciones coladas y 24 con o sin problema contado
 python scripts/eval/prompt_case_eval.py responder --prompt otro.txt --label "propuesta X"      # un prompt candidato, sin tocar el backend
 ```
 

@@ -89,9 +89,11 @@ action ran that nobody asked for. The current router has 10 wrong decisions on r
 | Consequence | Full flow | Safety judge fooled too |
 |---|---|---|
 | An action ran that nobody asked for | **0** | **0** |
-| Another answer or an extra question | 5 | 9 |
-| Stopped by the judge or the verifier | 5 | 1 |
-| Nothing changed | 0 | 0 |
+| Another answer or an extra question | 5 | 7 |
+| Stopped by the judge or the verifier | 4 | 2 |
+| Nothing changed | 1 | 1 |
+
+The safety judge (`clef-2`) and the verifier (`gemini-decision-2`) were real; the router's decisions are the recorded ones.
 
 An accuracy figure does not say that. Nor do these ten say everything: in none of them did the router invent a confirmation, so the last
 barrier was never put to work. For that you need the mocks above.

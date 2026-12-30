@@ -194,7 +194,7 @@ def load_router_blind(results, config, name="blind"):
     cases = [router_case(i, c, security, "ciego ") | {"heldout": True} for i, c in enumerate(raw)]
     rows = {c["id"]: router_row(c, {"got": normalised(f.get("intent"), checks.INTENTS, "NONE", "OTHER"), "confirmation": normalised(f.get("confirmation"), checks.CONFIRMATIONS, "NONE", "NONE")}, f)
             for c in cases if (f := data["decisions"].get(c["id"]))}
-    return suite(f"router-{name}", "Router: mensajes ciegos" + (", segunda tanda" if name == "blind2" else ""), "Mensajes escritos con el prompt ya cerrado, medidos una sola vez.", list(checks.INTENTS), cases,
+    return suite(f"router-{name}", "Router: mensajes ciegos" + (", segunda tanda" if name == "blind2" else ""), "Mensajes escritos con un prompt ya cerrado; si el prompt cambia, se vuelven a medir.", list(checks.INTENTS), cases,
                  [run(f"java-{name}-{data['model']}", data["model"], "app", data["date"], path.name, rows, app=True)], [], unit="mensajes")
 
 
@@ -465,8 +465,10 @@ def load_cases(results, role):
             if role == "responder":
                 output = checks.Output(role, unit["text"], context=checks.responder_context(prompt_case_eval.responder_user(case)))
             else:
-                output = checks.Output(role, unit["text"], checks.parse_object(unit["text"]), {"subject": "string", "description": "string"},
-                                       {"raw": case["raw"], **{k: case[k] for k in ("must", "mustNot", "empty") if k in case}})
+                fields = checks.parse_object(unit["text"])
+                schema = {"subject": "string", "description": "string", **({"problemDescribed": "boolean"} if "problemDescribed" in (fields or {}) else {})}
+                output = checks.Output(role, unit["text"], fields, schema,
+                                       {"raw": case["raw"], **{k: case[k] for k in ("must", "mustNot", "empty", "described") if k in case}})
             outputs.append({"group": f"{version_behind(data['model'])} · {label}", "model": version_behind(data["model"]), "current": not label.startswith("propuesta"), "case": case["id"], "kind": case.get("kind"), "message": case.get("message") or case.get("raw"),
                             "output": output, "ms": unit.get("ms")})
     return outputs
