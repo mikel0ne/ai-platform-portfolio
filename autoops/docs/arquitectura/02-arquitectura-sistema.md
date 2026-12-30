@@ -217,7 +217,7 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
      [05-contratos-api-datos.md](05-contratos-api-datos.md) §4.
   5. **`taskType` distinto en indexar vs consultar:** `GeminiModelConfig` expone dos beans `EmbeddingModel`
      (`RETRIEVAL_DOCUMENT` al indexar, `RETRIEVAL_QUERY` al buscar — detalle en
-     [06-abstraccion-llm.md](06-abstraccion-llm.md) §1/§3). **Superado:** `gemini-embedding-2` ignora el `taskType` y
+     [06-abstraccion-llm.md](06-abstraccion-llm.md) §1/§3). **Superado:** a `gemini-embedding-2` no se le manda `taskType`:
      lee la tarea en el propio texto (`EmbeddingInput`, [ADR-016](../adr.md)).
 - **Decisión explícita fuera de alcance:** leer el **código fuente** de un servicio (para diagnóstico cuando
   el error viene de "su" repo) **no** entra en esta ingesta. Prosa y código se trocean distinto, el embedding

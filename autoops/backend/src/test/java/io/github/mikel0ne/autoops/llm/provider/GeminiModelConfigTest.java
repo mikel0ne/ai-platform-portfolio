@@ -10,6 +10,8 @@ import io.github.mikel0ne.platform.commons.resilience.RetryPolicy;
 import io.github.mikel0ne.platform.commons.resilience.RetryingChatModel;
 import io.opentelemetry.api.OpenTelemetry;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -18,6 +20,7 @@ import org.springframework.core.io.ClassPathResource;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -32,6 +35,23 @@ class GeminiModelConfigTest {
     @Test
     void any_other_model_has_the_backup_behind_it() {
         assertThat(chatModel("gemini-x")).isInstanceOf(FallbackChatModel.class);
+    }
+
+    @Test
+    void a_model_that_reads_the_task_in_the_text_is_sent_no_task_type() {
+        assertThat(embeddingModels("gemini-embedding-2")).allSatisfy(model ->
+                assertThat(model).extracting("taskType").isNull());
+    }
+
+    @Test
+    void any_other_embedding_model_keeps_one_task_type_per_side() {
+        assertThat(embeddingModels("gemini-embedding-001")).extracting("taskType").containsExactly(
+                GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY);
+    }
+
+    private static List<EmbeddingModel> embeddingModels(String name) {
+        LlmProperties props = new LlmProperties("gemini", "test-key", "gemini-x", name, null, null, null, null);
+        return List.of(new GeminiModelConfig().embeddingModel(props), new GeminiModelConfig().queryEmbeddingModel(props));
     }
 
     private static ChatModel chatModel(String name) {

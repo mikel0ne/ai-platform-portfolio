@@ -15,8 +15,8 @@ El servidor solo usa modelos en dos puntos **internos**:
 | **LLM interno** del bucle CRAG (`multiQuery`, `grade`, `rewrite`) | `ChatModel` | Generar variantes de la consulta, calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
 
-Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que sirve para otros
-modelos de Google pero que `gemini-embedding-2` **ignora**. Este lee la tarea en el propio texto, y se lo pone `EmbeddingInput`: la pregunta va como
+Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que se manda a otros
+modelos de Google pero no a `gemini-embedding-2`, que no lo admite. Este lee la tarea en el propio texto, y se lo pone `EmbeddingInput`: la pregunta va como
 `task: search result | query: …` y el fragmento como `title: <ruta de encabezados> | text: …` (`none` si no hay título). El texto guardado y la
 búsqueda por palabras no cambian. Medidas en el [ADR-016](../adr.md).
 
@@ -84,7 +84,7 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT))   // null con gemini-embedding-2
                 .timeout(props.timeout())
                 .maxRetries(props.maxRetries())
                 .build();
@@ -96,7 +96,7 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY))   // null con gemini-embedding-2
                 .timeout(props.timeout())
                 .maxRetries(props.maxRetries())
                 .build();

@@ -12,6 +12,7 @@ import io.github.mikel0ne.autoops.config.LlmFallbackProperties;
 import io.github.mikel0ne.autoops.config.LlmProperties;
 import io.github.mikel0ne.autoops.config.LlmRetryProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
+import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
@@ -43,7 +44,7 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_DOCUMENT))
                 .timeout(props.timeout())
                 .maxRetries(props.maxRetries())
                 .build();
@@ -55,10 +56,14 @@ public class GeminiModelConfig {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(props.apiKey())
                 .modelName(props.embeddingModelName())
-                .taskType(GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY)
+                .taskType(taskType(props, GoogleAiEmbeddingModel.TaskType.RETRIEVAL_QUERY))
                 .timeout(props.timeout())
                 .maxRetries(0)
                 .build();
+    }
+
+    private static GoogleAiEmbeddingModel.TaskType taskType(LlmProperties props, GoogleAiEmbeddingModel.TaskType taskType) {
+        return EmbeddingInput.carriesTaskInText(props.embeddingModelName()) ? null : taskType;
     }
 
     @Bean
