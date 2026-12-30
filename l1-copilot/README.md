@@ -1,6 +1,6 @@
 # L1 Support Copilot
 
-A **level-1 support agent** for an e-commerce site, built with **Spring Boot, LangChain4j,
+A **level-1 agentic support workflow** for an e-commerce site, built with **Spring Boot, LangChain4j,
 LangGraph4j and Gemini**. It tracks orders, cancels them, starts returns, looks up tickets and escalates to a
 human by opening one, with real effects on the database.
 
@@ -22,7 +22,7 @@ reference resolution ("the laptop" -> #123).
 ## The problem
 
 Classic support bots either follow rigid menus or let the LLM decide everything, including whether an order
-can be cancelled. This agent splits the work: **the LLM classifies, Java code decides**. Routing is a set of
+can be cancelled. This workflow splits the work: **the LLM classifies, Java code decides**. Routing is a set of
 pure functions over the graph state, business rules live in the domain services (`OrderStatus.isCancellable()`, not a
 prompt) and every irreversible action needs an explicit confirmation from the user.
 
@@ -30,7 +30,7 @@ That makes it an **agentic workflow, not an autonomous agent**: the model interp
 but it never picks a tool nor the next step. The trade-off is deliberate. A new capability needs a new intent and new
 code; in return, what a manipulated or mistaken model can cause is a short, known list, and it is covered by tests.
 
-## Agent graph
+## Workflow graph
 
 Every HTTP turn runs the graph from start to end; the in-memory checkpointer (`BoundedMemorySaver`), keyed by user and conversation id,
 carries the state into the next turn.
@@ -73,7 +73,7 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 
 | ADR | Decision |
 |---|---|
-| 1 | LangGraph4j state graph instead of LangChain4j chains: the agent needs cycles and shared mutable state. |
+| 1 | LangGraph4j state graph instead of LangChain4j chains: the workflow needs cycles and shared mutable state. |
 | 2 | One HTTP turn is one graph invocation that always reaches the end; the checkpointer resumes it. |
 | 3 | The LLM only produces a label and slots (structured output); Java `switch` edges route, domain services enforce the rules. |
 | 4 | The `userId` comes from the session, never from the user's text, so a prompt cannot reach another user's data. |
@@ -95,7 +95,7 @@ Other choices visible in the code:
   change, and the turns of a conversation run one at a time. Twelve parallel clicks used to open nine tickets; now one
   (`ParallelConfirmationTest`).
 - **Per-role conversation memory**: each LLM sees its own window of the history, which stores only the user's
-  messages and the agent's final replies.
+  messages and the copilot's final replies.
 - **Retries around every model call** (`copilot.llm-retry`): up to 4 attempts; overloads (503) and timeouts back
   off 2 s, 4 s, 8 s; a per-minute 429 waits the window the provider reports (70 s at most); a daily 429 or an
   invalid request fails at once. Gemma's free tier (16,000 input tokens per minute) needs it.

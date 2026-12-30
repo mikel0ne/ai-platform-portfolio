@@ -9,7 +9,7 @@ trigger on its own, and tool access that is safe by construction.
 | | Project | In one line |
 |---|---|---|
 | 1 | [Corrective RAG](#1-corrective-rag) | Retrieval that checks its own evidence before answering, and says how confident it is. |
-| 2 | [L1 Support Copilot](#2-l1-support-copilot) | A support agent where the LLM classifies and the code decides. |
+| 2 | [L1 Support Copilot](#2-l1-support-copilot) | An agentic support workflow where the LLM classifies and the code decides. |
 | 3 | [AutoOps MCP server](#3-autoops-mcp-server) | Read-only Kubernetes, logs and docs for any MCP client (Claude Code, Copilot). |
 
 **What came out of it**, measured over 1,026 test cases and 15,385 graded answers from 14 models, all of them saved in this repository:
@@ -100,7 +100,7 @@ its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/au
 
 ## 2. L1 Support Copilot
 
-[A level-1 support agent](l1-copilot/README.md) for an e-commerce site: it tracks, cancels and returns orders
+[A level-1 agentic support workflow](l1-copilot/README.md) for an e-commerce site: it tracks, cancels and returns orders
 and opens tickets, with real effects on the database. Letting the LLM decide whether an order can be
 cancelled is the failure mode it is designed against: **the LLM classifies, the code decides**. It is an agentic
 workflow rather than an autonomous agent: the model never picks a tool nor the next step, so what a fooled model can
@@ -329,7 +329,7 @@ scripts/        Local start/stop of the L1 Copilot, verify-in-docker, and the sc
 
 - **Internal docs are in Spanish**, except the ADRs and the threat model. Architecture docs and infrastructure guides live in each project's
   `docs/` folder and in [`infra/INFRA.md`](infra/INFRA.md). Code, scripts, configuration and READMEs are in English.
-- **Product language is Spanish.** The L1 agent talks to Spanish-speaking customers and the RAG's documents are in
+- **Product language is Spanish.** The L1 support workflow talks to Spanish-speaking customers and the RAG's documents are in
   Spanish (it answers in the language of the question), so LLM prompts, UI texts and demo data are in Spanish.
 - **Synthetic demo data.** The RAG corpus (`autoops/corpus`), the wiki pages (`wiki/content`), the
   e-commerce seed (orders, users, tickets) and the FAQ are invented for the demo. No real company data.
