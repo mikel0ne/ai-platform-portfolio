@@ -45,7 +45,7 @@ class SearchPartsNodeTest {
     }
 
     private final PartRetriever retriever = new PartRetriever();
-    private final SearchPartsNode node = new SearchPartsNode(retriever, new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.5));
+    private final SearchPartsNode node = new SearchPartsNode(retriever, new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.5, 60));
 
     @Test
     void what_was_already_good_goes_first_and_the_parts_take_turns() {

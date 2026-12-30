@@ -221,5 +221,8 @@ detail. The numbers match.
   translation, 4 gained (p = .12, not shown). One of the 10 was found by a wrong name. One sample per prompt.
 - **Not confirmed.** Only 3 of those 12 questions trigger a retry in the whole loop. Three words of the prompt changed after measuring
   («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
+- **Cap.** One reranker call gets at most 60 passages (`autoops.crag.max-rerank-passages`); the true maximum without it is 72. What was
+  already read or scored stays, and the new finds of the two searches take turns by rank. `gemini-decision-2` answered 72 passages in
+  about 1 s, so the cap bounds the free-tier token quota and the backup, not the timeout.
 - **Removed.** The query variants before the first search, off since they measured no better.
 - **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.

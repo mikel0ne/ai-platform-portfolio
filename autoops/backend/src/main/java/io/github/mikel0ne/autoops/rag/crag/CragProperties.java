@@ -14,7 +14,8 @@ public record CragProperties(
         Integer kMax,
         Integer rerankCandidates,
         Integer rerankCandidatesStep,
-        Double minDecisionScore
+        Double minDecisionScore,
+        Integer maxRerankPassages
 ) {
     @ConstructorBinding
     public CragProperties {
@@ -26,10 +27,11 @@ public record CragProperties(
         if (rerankCandidates == null) rerankCandidates = 0;
         if (rerankCandidatesStep == null) rerankCandidatesStep = 10;
         if (minDecisionScore == null) minDecisionScore = 0.5;
+        if (maxRerankPassages == null || maxRerankPassages < 1) maxRerankPassages = 60;
     }
 
     public CragProperties(Integer k, Integer maxIterations, Double alpha, Integer kStep, Integer kMax) {
-        this(k, maxIterations, alpha, kStep, kMax, null, null, null);
+        this(k, maxIterations, alpha, kStep, kMax, null, null, null, null);
     }
 
     // Without a reranker, more candidates would only be cut again.

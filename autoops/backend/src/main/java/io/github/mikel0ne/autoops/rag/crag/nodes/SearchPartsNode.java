@@ -37,7 +37,7 @@ public class SearchPartsNode implements NodeAction<CragState> {
         List<DocChunk> approved = state.judgedCandidates();
         int quota = Math.max(MIN_PER_PART, Math.min(MAX_PER_PART, (props.kMax() - approved.size()) / parts.size()));
         int k = Math.min(state.k() + props.kStep(), props.kMax());
-        int pool = props.candidatesAt(k, state.iterations() + 1);
+        int pool = Math.min(props.candidatesAt(k, state.iterations() + 1), props.maxRerankPassages());
         List<List<DocChunk>> found = parts.stream().map(part -> ranked(part, retriever.candidates(part, pool))).toList();
 
         List<DocChunk> merged = new ArrayList<>(approved.stream().limit(Math.max(0, props.kMax() - quota * parts.size())).toList());

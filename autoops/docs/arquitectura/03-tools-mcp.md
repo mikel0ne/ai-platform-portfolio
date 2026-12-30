@@ -274,7 +274,7 @@ public class CragState extends AgentState {
 `retrieve` junta lo que ya había con lo que trae cada búsqueda mediante **Reciprocal Rank Fusion** (`RrfFusion`,
 constante `k=60` del paper de Cormack et al.): suma `1 / (60 + rango)` por cada lista en la que aparece un fragmento,
 deduplicado por contenido porque no tiene id propio, y ordena por esa puntuación. Con el reranker activo, el orden
-final lo decide él contra la pregunta original.
+final lo decide él contra la pregunta original, y una llamada recibe como mucho 60 fragmentos (`max-rerank-passages`).
 
 ### 3.3 Construcción del grafo
 

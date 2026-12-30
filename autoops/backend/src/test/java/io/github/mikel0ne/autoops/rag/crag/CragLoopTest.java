@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class CragLoopTest {
 
-    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.5);
+    private static final CragProperties SCORED = new CragProperties(5, 2, 0.5, 3, 12, 10, 10, 0.5, 60);
 
     private final PromptLoader prompts = new PromptLoader();
 
@@ -368,7 +368,7 @@ class CragLoopTest {
         var retriever = new TestSupport.ScoringRetriever(Map.of("a", .1, "es", .2, "en", .9),
                 List.of("a"), List.of("es"), List.of("en"));
 
-        RagResult result = service(retriever, new CragProperties(5, 1, 0.5, 3, 12, 10, 10, 0.5),
+        RagResult result = service(retriever, new CragProperties(5, 1, 0.5, 3, 12, 10, 10, 0.5, 60),
                 List.of(grades("INSUFFICIENT"), grades("SUFFICIENT", "SUFFICIENT", "SUFFICIENT")), List.of("en español\nin English"))
                 .search("pregunta", 5);
 
