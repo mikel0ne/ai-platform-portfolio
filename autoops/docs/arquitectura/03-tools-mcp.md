@@ -255,7 +255,8 @@ public class CragState extends AgentState {
   proxy fiable de relevancia (en producción se vio un fragmento irrelevante con score muy alto y uno relevante con
   score muy bajo). Una nota baja sí pide otra búsqueda, aunque el calificador esté conforme, y solo si ordenó
   `gemini-decision-2`. Lo que ya había aceptado se conserva: si el reintento encuentra otra respuesta completa, van las dos; si no
-  la encuentra, o falla la búsqueda o el calificador, queda la aceptada.
+  la encuentra, o falla la búsqueda o el calificador, queda la aceptada. Lo mismo con una respuesta parcial: una vuelta posterior que
+  no da por cubierta ninguna parte, ni en parte, no la borra.
 - **`expand`** — solo si `sufficient`. Aplica **auto-merging acotado a la sección** (patrón
   Parent-Document/Auto-Merging): agrupa los fragmentos por `(docId, section)` y decide por grupo de forma
   **determinista y sin consultar**, usando `sectionChars` (el tamaño de la sección, que ya viaja con cada

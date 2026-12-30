@@ -88,11 +88,11 @@ public class GradeNode implements NodeAction<CragState> {
         boolean sufficient = coverage.stream().allMatch(Coverage.COVERED::equals);
 
         boolean last = state.iterations() >= maxIterations;
-        // This round exists only because the score was low: if it finds no full answer, the accepted one stands.
-        if (state.accepted() && !sufficient) {
+        // A later round may add to what was found, never take it away: neither an accepted answer nor a partial one.
+        if (state.accepted() && !sufficient || rejectsWhatWasFound(state, coverage)) {
             return last
-                    ? Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, true, CragState.CANDIDATES, state.judgedCandidates(),
-                            CragState.COVERAGE, state.judgedCoverage(), CragState.MISSING_PARTS, List.of())
+                    ? Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, state.accepted(), CragState.CANDIDATES, state.judgedCandidates(),
+                            CragState.COVERAGE, state.judgedCoverage(), CragState.MISSING_PARTS, state.accepted() ? List.of() : missing)
                     : Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.CANDIDATES, candidates,
                             CragState.COVERAGE, coverage, CragState.MISSING_PARTS, missing);
         }
@@ -109,6 +109,11 @@ public class GradeNode implements NodeAction<CragState> {
             update.put(CragState.JUDGED_COVERAGE, coverage);
         }
         return update;
+    }
+
+    private static boolean rejectsWhatWasFound(CragState state, List<Coverage> coverage) {
+        return coverage.stream().allMatch(Coverage.NOT_COVERED::equals)
+                && state.judgedCoverage().stream().anyMatch(previous -> previous != Coverage.NOT_COVERED);
     }
 
     // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.

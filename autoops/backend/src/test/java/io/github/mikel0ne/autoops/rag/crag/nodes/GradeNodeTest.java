@@ -81,6 +81,26 @@ class GradeNodeTest {
     }
 
     @Test
+    void a_round_that_rejects_everything_does_not_undo_an_earlier_partial_answer() {
+        var node = new GradeNode((q, c) -> new GradeResult(List.of(), List.of(new PartGrade("q", Coverage.NOT_COVERED))), 2, 0.5);
+
+        Map<String, Object> retry = node.apply(afterPartialRound(1));
+        Map<String, Object> last = node.apply(afterPartialRound(2));
+
+        assertThat(retry).containsEntry("sufficient", false).doesNotContainKeys("judgedCandidates", "judgedCoverage");
+        assertThat(last).containsEntry("sufficient", false);
+        assertThat(last.get("candidates")).isEqualTo(List.of(A));
+        assertThat(last.get("coverage")).isEqualTo(List.of(Coverage.PARTIAL));
+    }
+
+    private static CragState afterPartialRound(int iterations) {
+        Map<String, Object> data = new HashMap<>(state(iterations).data());
+        data.put("judgedCandidates", List.of(A));
+        data.put("judgedCoverage", List.of(Coverage.PARTIAL));
+        return new CragState(data);
+    }
+
+    @Test
     void chunks_missing_from_the_grading_count_as_insufficient() {
         var node = new GradeNode((q, c) -> new GradeResult(List.of(), null), 0, 0.5);
 
