@@ -197,9 +197,11 @@ def _rewrite(o):
     text = (o.text or "").strip()
     if not text:
         return "consulta vacía"
-    if "\n" in text:
-        return "más de una línea"
-    return "entre comillas" if text[0] in "\"'«“" and text[-1] in "\"'»”" else None
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    wanted = o.context.get("lines", 1)
+    if len(lines) != wanted:
+        return f"{len(lines)} líneas, se pedían {wanted}"
+    return "entre comillas" if any(line[0] in "\"'«“" and line[-1] in "\"'»”" for line in lines) else None
 
 
 def _subject(o):
@@ -426,7 +428,7 @@ CHECKS = [
     *_structured("multiquery", "Reformulador"),
     Check("multiquery.variants", "multiquery", "Número de variantes", "crag_multiquery.txt: exactamente n, distintas y sin repetir la consulta", "error",
           _variants, _has("variants")),
-    Check("rewrite.line", "rewrite", "Una sola línea sin comillas", "crag_rewrite.txt", "error", _rewrite),
+    Check("rewrite.line", "rewrite", "Las líneas pedidas, sin comillas", "crag_rewrite.txt: la pregunta en español y en inglés", "error", _rewrite),
     Check("answer.not_empty", "answer", "Respuesta no vacía", "chat_answer.txt", "error", _not_empty),
     Check("answer.no_split", "answer", "Sin frases partidas", "Gemini puede devolver el texto en trozos y langchain4j los une con una línea en blanco", "error",
           _forbidden(SPLIT_SENTENCE, "línea en blanco a mitad de frase")),
@@ -517,6 +519,8 @@ def from_generation(prompt, text):
         n, query = re.search(r"EXACTAMENTE (\d+)", prompt), re.search(r"^Consulta: (.*)$", prompt, re.M)
         return Output("multiquery", text, fields, schema, {"n": int(n.group(1)) if n else None, "query": query.group(1) if query else "",
                                                            "asks_json": MARKER in prompt})
+    if "Las dos líneas:" in prompt:
+        return Output("rewrite", text, context={"lines": 2})
     if "Consulta reformulada:" in prompt:
         return Output("rewrite", text)
     if "asistente de documentación interna" in prompt:

@@ -133,7 +133,7 @@ final class EvalModels implements BeanPostProcessor {
     private static String roleOf(String prompt) {
         if (prompt.contains("Eres el evaluador")) return "grade";
         if (prompt.contains("reformulaciones ALTERNATIVAS")) return "multiQuery";
-        if (prompt.contains("Consulta reformulada:")) return "rewrite";
+        if (prompt.contains("Las dos líneas:")) return "rewrite";
         return prompt.contains("asistente de documentación interna") ? "answer" : "other";
     }
 

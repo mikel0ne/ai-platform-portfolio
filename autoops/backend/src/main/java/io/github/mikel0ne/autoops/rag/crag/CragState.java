@@ -10,6 +10,7 @@ public class CragState extends AgentState {
 
     public static final String QUERY = "query";
     public static final String CURRENT_QUERY = "currentQuery";
+    public static final String SEARCHES = "searches";
     public static final String K = "k";
     public static final String CANDIDATES = "candidates";
     public static final String RAW_CANDIDATES = "rawCandidates";
@@ -34,6 +35,11 @@ public class CragState extends AgentState {
 
     public String currentQuery() {
         return this.<String>value(CURRENT_QUERY).orElseGet(this::query);
+    }
+
+    // What the next retrieval searches for: the rewrite gives the same question in Spanish and in English.
+    public List<String> searches() {
+        return this.<List<String>>value(SEARCHES).orElseGet(() -> List.of(currentQuery()));
     }
 
     public int k() {

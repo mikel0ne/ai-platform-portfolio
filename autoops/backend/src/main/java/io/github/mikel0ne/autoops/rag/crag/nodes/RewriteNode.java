@@ -8,11 +8,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.bsc.langgraph4j.action.NodeAction;
 
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
 public class RewriteNode implements NodeAction<CragState> {
+
+    private static final int LINES = 2;
 
     private final ChatModel chatModel;
     private final String promptTemplate;
@@ -24,19 +28,22 @@ public class RewriteNode implements NodeAction<CragState> {
         String prompt = PromptTemplates.render(promptTemplate, Map.of(
                 "original_query", state.query(),
                 "current_query", state.currentQuery(),
-                "missing", state.missingParts().isEmpty() ? state.query() : String.join("; ", state.missingParts())));
-        String rewritten = rewrite(prompt, state.currentQuery());
+                "missing", state.missingParts().isEmpty() ? state.query() : String.join("; ", state.missingParts()),
+                "found", state.candidates().stream().map(chunk -> "- " + chunk.section()).collect(Collectors.joining("\n"))));
+        List<String> searches = rewrite(prompt, state.searches());
         int widenedK = Math.min(state.k() + kStep, kMax);
         return Map.of(
-                CragState.CURRENT_QUERY, rewritten,
+                CragState.CURRENT_QUERY, searches.get(0),
+                CragState.SEARCHES, searches,
                 CragState.K, widenedK,
                 CragState.ITERATIONS, state.iterations() + 1);
     }
 
-    private String rewrite(String prompt, String current) {
+    private List<String> rewrite(String prompt, List<String> current) {
         try {
             String rewritten = chatModel.chat(prompt);
-            return rewritten == null || rewritten.isBlank() ? current : rewritten.trim();
+            return rewritten == null || rewritten.isBlank() ? current
+                    : rewritten.lines().map(String::strip).filter(line -> !line.isEmpty()).limit(LINES).toList();
         } catch (LangChain4jException e) {
             log.warn("Rewriting model unavailable, widening the same search: {}", e.getClass().getSimpleName());
             return current;

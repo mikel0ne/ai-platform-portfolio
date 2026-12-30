@@ -220,6 +220,7 @@ public class CragState extends AgentState {
 
     public String query();                   // consulta original
     public String currentQuery();            // la reformulada en los reintentos (por defecto, la original)
+    public List<String> searches();          // lo que busca retrieve: la reescrita en español y en inglés
     public int k();                          // sube en cada reintento (kStep, tope kMax)
     public List<DocChunk> candidates();      // candidatos vigentes (tras grade, solo los no descartados)
     public List<DocChunk> rawCandidates();   // top-k antes de calificar; respaldo si nada es relevante
@@ -238,7 +239,7 @@ public class CragState extends AgentState {
 
 - **`multiQuery`** — solo en la primera vuelta (entra desde `START`, nunca desde el camino de reintentos): ver
   §3.2bis.
-- **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25) sobre `currentQuery()`. Solo se usa en los reintentos (entra desde `rewrite`); la primera vuelta la hace
+- **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25) sobre cada una de las `searches()`. Solo se usa en los reintentos (entra desde `rewrite`); la primera vuelta la hace
   `multiQuery`. **Fusiona** (RRF, deduplicando por fuente+sección+texto: `DocChunk` no tiene id propio) los
   resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos, y con el reranker activo ordena
   el conjunto entero contra la pregunta original.
@@ -271,7 +272,9 @@ public class CragState extends AgentState {
   fragmentos nuevos, sin contar los ya aprobados ni los de otra parte (`(kMax - aprobados) / partes`); si no caben en
   `kMax`, se quitan los últimos aprobados. Si con eso tampoco basta, el segundo reintento reescribe como siempre.
 - **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular la consulta, una
-  sola reformulación secuencial (pregunta lo mismo con otras palabras, sin añadir temas; recibe las partes sin cubrir) **y aumenta `k`**
+  sola llamada por reintento que devuelve la misma pregunta en dos líneas, en español y en inglés (recibe las partes sin cubrir y los
+  títulos de las secciones ya leídas, para usar su vocabulario sin añadir temas). `retrieve` busca las dos y el reranker ordena todo
+  contra la pregunta original (ADR-017). Además **aumenta `k`**
   (`kStep` por vuelta, tope `kMax`): cada reintento mira más lejos en el ranking, no solo cambia las palabras. No
   abre un abanico de variantes — eso solo ocurre una vez, en `multiQuery`.
 

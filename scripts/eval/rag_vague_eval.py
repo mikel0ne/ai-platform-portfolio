@@ -88,10 +88,12 @@ def replay(case, row, engine):
     calls = [c for c in row["calls"] if c["role"] in ("grade", "rewrite")]
     for previous, call in zip(calls, calls[1:] + [None]):
         if previous["role"] == "rewrite":
-            text = previous["output"].strip() or pending or query
+            lines = [line.strip() for line in previous["output"].splitlines() if line.strip()][:2] or [pending or query]
+            text = lines[0]
             k = min(k + K_STEP, K_MAX)
-            fresh = engine.search(text, max(k, READ + READ_STEP * (len(rounds) + 1)))
-            merged = rrf([state, fresh])
+            found = [engine.search(line, max(k, READ + READ_STEP * (len(rounds) + 1))) for line in lines]
+            fresh = rrf(found)
+            merged = rrf([state, *found])
             state = engine.rerank(query, merged)[:k]
             rounds.append({"kind": "rewrite", "text": text, "k": k, "searchRank": rank(case, fresh), "rerankedByRewrite": rank(case, engine.rerank(text, fresh)),
                            "mergedRank": rank(case, merged), "rank": rank(case, state), "top": [f"{c['source']} · {c['section']}" for c in state[:K]]})

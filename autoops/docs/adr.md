@@ -207,3 +207,18 @@ detail. The numbers match.
 - **Not confirmed.** The format gains with badly phrased questions and loses a little in the first ten with well-phrased ones. The effect on the answers of the other question sets is not measured.
 - **Consequences.** The whole index has to be ingested again after deploying (done: 685 chunks). Horizon, when it stands in, reads up to about 40 chunks in the last retry: at about 0.26 s each that
   is close to its 15 s limit, and past it the search order stands.
+
+## ADR-017: the retry rewrite names the concept and searches in Spanish and English
+
+- **Context.** A badly phrased question often lacks the technical name of what it asks about, and part of the documentation is in English,
+  where not even the well-phrased Spanish question finds it. The previous rewrite only tidied up the wording.
+- **Decision.** The rewrite receives the section titles of the chunks already read, infers the name of the concept, uses a name from those
+  titles only if it means exactly that, and returns two lines: the question in Spanish and in English. Both are searched, everything is
+  merged with what was already found and ordered against the original question.
+- **Evidence.** 60 new questions, with the deployed embeddings, reranker and chat model; the first search misses 12. Found by the first
+  retry among the 8 chunks read: same question 2, previous prompt 3, previous prompt plus its translation 6, new prompt with its Spanish
+  line alone 6, with both lines 10. Against the previous prompt, 7 gained and none lost (p = .016); against the previous prompt plus
+  translation, 4 gained (p = .12, not shown). One of the 10 was found by a wrong name. One sample per prompt.
+- **Not confirmed.** Only 3 of those 12 questions trigger a retry in the whole loop. Three words of the prompt changed after measuring
+  («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
+- **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.

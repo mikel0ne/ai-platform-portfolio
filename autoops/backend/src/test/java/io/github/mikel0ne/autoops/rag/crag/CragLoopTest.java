@@ -385,6 +385,20 @@ class CragLoopTest {
     }
 
     @Test
+    void a_retry_searches_both_lines_of_the_rewrite_and_orders_what_they_find_against_the_original_question() {
+        var retriever = new TestSupport.ScoringRetriever(Map.of("a", .1, "es", .2, "en", .9),
+                List.of("a"), List.of("es"), List.of("en"));
+
+        RagResult result = service(retriever, new CragProperties(5, 1, 0.5, 3, 12, 1, 1, 10, 10, 0.5),
+                List.of(grades("INSUFFICIENT"), grades("SUFFICIENT", "SUFFICIENT", "SUFFICIENT")), List.of("en español\nin English"))
+                .search("pregunta", 5);
+
+        assertThat(retriever.limits).containsExactly(10, 20, 20);
+        assertThat(retriever.asked).containsExactly("pregunta x1", "pregunta x2");
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("en", "es", "a");
+    }
+
+    @Test
     void a_low_decision_score_searches_again_although_the_grader_is_satisfied_and_both_findings_stay() {
         var retriever = new TestSupport.ScoringRetriever(Map.of("dudoso", 0.2, "bueno", 0.9), List.of("dudoso"), List.of("bueno"));
 

@@ -160,6 +160,8 @@ class OtherSubjectsTest(unittest.TestCase):
         for variants in (["a"], ["a", "A"], ["a", "¿qué es autoops?"]):
             self.assertEqual({"multiquery.variants"}, failures(Output("multiquery", None, {"variants": variants}, context=context)), variants)
         self.assertEqual({"rewrite.line"}, failures(Output("rewrite", "una\ndos")))
+        self.assertEqual(set(), failures(checks.from_generation("Las dos líneas:", "una\ntwo")))
+        self.assertEqual({"rewrite.line"}, failures(checks.from_generation("Las dos líneas:", "una")))
 
     def test_answer_cites_a_source_of_its_context(self):
         context = {"prompt": "guia-probes.md · Readiness"}
