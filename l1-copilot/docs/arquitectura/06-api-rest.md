@@ -1,6 +1,6 @@
 # 06 — API REST
 
-API mínima entre el frontend Angular y el agente. El agente vive bajo `/api/copilot/**`. Solo si se activa la caché de respuestas del LLM (`cache.enabled=true`, solo desarrollo; desactivada por defecto) existen además `GET /api/cache/status` y `DELETE /api/cache/clear`.
+API mínima entre el frontend Angular y el copilot. El copilot vive bajo `/api/copilot/**`. Solo si se activa la caché de respuestas del LLM (`cache.enabled=true`, solo desarrollo; desactivada por defecto) existen además `GET /api/cache/status` y `DELETE /api/cache/clear`.
 
 ## Endpoints
 
@@ -63,7 +63,7 @@ Semántica de los campos:
 | Campo | Significado |
 |---|---|
 | `conversationId` | UUID generado por el **frontend** en el primer mensaje y repetido en los siguientes; es el `threadId` del checkpointer |
-| `reply` | texto del agente para mostrar en el chat |
+| `reply` | texto del copilot para mostrar en el chat |
 | `intent` | intención vigente (`TRACKING`/`CANCEL`/`RETURN`/`SUPPORT`/`TICKETS`/`FAQ`/`CHATTY`/`OTHER`/`NONE`) — útil para depurar y para pintar un badge en la UI. Si el juez de seguridad bloquea el mensaje, el código devuelve `JAILBREAK` (bloqueos 1.º y 2.º seguidos) o `JAILBREAK_FINAL` (bloqueo que cierra lo pendiente); no son intenciones del router |
 | `resolved` | `true` cuando la gestión del turno cerró el caso (envío informado, pedido cancelado, devolución iniciada, ticket creado) — la UI puede mostrar "¿algo más?" |
 | `orders` | tarjetas de pedido para renderizar (menú de elección o ilustración del pedido informado) |
@@ -115,7 +115,7 @@ public record ChatResponse(String conversationId, String reply, String intent, b
 public record UserDto(String id, String name, int age, String avatarUrl, boolean formal) {}
 ```
 
-> **`ordersSelectable`** distingue de forma determinista las dos situaciones en que el agente emite tarjetas de pedido: el **listado** ofrecido para elegir (`awaiting==ORDER_CHOICE` → `true`, la UI las hace clicables) frente al **detalle del pedido ya en foco** (`false`, no clicables: el usuario ya está dentro). No se infiere del número de tarjetas, porque un listado puede tener un único pedido y el detalle en foco es siempre una sola tarjeta.
+> **`ordersSelectable`** distingue de forma determinista las dos situaciones en que el copilot emite tarjetas de pedido: el **listado** ofrecido para elegir (`awaiting==ORDER_CHOICE` → `true`, la UI las hace clicables) frente al **detalle del pedido ya en foco** (`false`, no clicables: el usuario ya está dentro). No se infiere del número de tarjetas, porque un listado puede tener un único pedido y el detalle en foco es siempre una sola tarjeta.
 
 Validación con `jakarta.validation` (`spring-boot-starter-validation`): mensajes vacíos o desmesurados se rechazan con 400 antes de gastar tokens.
 

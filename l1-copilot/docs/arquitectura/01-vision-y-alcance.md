@@ -16,7 +16,7 @@ El objetivo del prototipo es demostrar dominio de: enrutamiento semántico, cicl
 
 ### 1. Seguimiento de pedidos — informacional (`TRACKING`)
 
-El usuario pregunta dónde está su paquete. El agente:
+El usuario pregunta dónde está su paquete. El copilot:
 
 1. Detecta la intención `TRACKING`.
 2. Comprueba en su estado si ya conoce el `orderId`.
@@ -25,17 +25,17 @@ El usuario pregunta dónde está su paquete. El agente:
 
 ### 2. Cancelación / modificación — transaccional (`CANCEL`)
 
-El usuario quiere cancelar un pedido. El agente:
+El usuario quiere cancelar un pedido. El copilot:
 
 1. Detecta la intención `CANCEL`.
 2. Resuelve el `orderId` igual que en seguimiento (con el mismo subflujo reutilizable de desambiguación).
-3. Valida **reglas de negocio en código Java** (no en el prompt): solo se puede cancelar si el pedido está en estado `CREATED` o `PAID`. Si ya está `SHIPPED`, la tool devuelve el motivo del rechazo (la vía es esperar y devolver); si ya está `DELIVERED`, el agente reconduce hacia una **devolución**.
+3. Valida **reglas de negocio en código Java** (no en el prompt): solo se puede cancelar si el pedido está en estado `CREATED` o `PAID`. Si ya está `SHIPPED`, la tool devuelve el motivo del rechazo (la vía es esperar y devolver); si ya está `DELIVERED`, el copilot reconduce hacia una **devolución**.
 4. Pide **confirmación explícita** antes de ejecutar la cancelación (acción destructiva → human-in-the-loop).
 5. Ejecuta `cancelOrder(orderId)` y confirma el resultado.
 
 ### 3. Devolución — transaccional (`RETURN`)
 
-El usuario quiere **devolver un pedido que ya ha recibido**. Es el espejo de la cancelación para la otra punta del ciclo de vida. El agente:
+El usuario quiere **devolver un pedido que ya ha recibido**. Es el espejo de la cancelación para la otra punta del ciclo de vida. El copilot:
 
 1. Detecta la intención `RETURN` (distinta de CANCEL: "cancelar" un pedido ya entregado se trata como devolución; un producto recibido **defectuoso** es `SUPPORT`, no una devolución normal).
 2. Resuelve el `orderId` con el mismo subflujo de desambiguación.
@@ -45,7 +45,7 @@ El usuario quiere **devolver un pedido que ya ha recibido**. Es el espejo de la 
 
 ### 4. Soporte técnico / incidencias — escalado (`SUPPORT`)
 
-El usuario reporta un problema (producto roto, no funciona…). El agente:
+El usuario reporta un problema (producto roto, no funciona…). El copilot:
 
 1. Detecta la intención `SUPPORT`.
 2. Recopila en varios turnos la información mínima del ticket: pedido afectado (opcional), descripción del problema.
@@ -84,9 +84,9 @@ sin intención todavía detectada.)
 ## Escenario de referencia (el que debe funcionar de punta a punta)
 
 > **Usuario:** "¿Dónde está mi pedido?"
-> **Agente** *(router → TRACKING; falta orderId; tool `getRecentOrders`)*: "Veo que tienes dos pedidos recientes: un portátil (Pedido #123) y un ratón (Pedido #456). ¿Sobre cuál quieres consultar el estado?"
+> **Copilot** *(router → TRACKING; falta orderId; tool `getRecentOrders`)*: "Veo que tienes dos pedidos recientes: un portátil (Pedido #123) y un ratón (Pedido #456). ¿Sobre cuál quieres consultar el estado?"
 > **Usuario:** "El portátil"
-> **Agente** *(mapea "portátil" → #123; tool `trackShipment("123")`)*: "Tu pedido #123 (portátil) está EN REPARTO y llegará mañana, 12 de junio."
+> **Copilot** *(mapea "portátil" → #123; tool `trackShipment("123")`)*: "Tu pedido #123 (portátil) está EN REPARTO y llegará mañana, 12 de junio."
 
 Este escenario ejercita: enrutamiento, detección de información faltante, ejecución proactiva de tools, ciclo de clarificación (el grafo termina el turno con una pregunta y **se reanuda** en el siguiente mensaje gracias al checkpointer) y resolución de referencias ("el portátil" → #123) usando el contexto del estado.
 
@@ -99,7 +99,7 @@ Este escenario ejercita: enrutamiento, detección de información faltante, ejec
 | Persistencia | H2 en `dev` para arrancar sin nada instalado; PostgreSQL en despliegue Kubernetes |
 | Memoria conversacional | `BoundedMemorySaver` (en memoria, con tope) en el prototipo; el diseño deja el `BaseCheckpointSaver` como punto de extensión para persistirlo |
 | Observabilidad | Logs estructurados por nodo del grafo (`---ROUTER---`, `---TRACKING---`…), Actuator health |
-| Idioma | El agente conversa en español (prompt de sistema), aunque entiende entradas en otros idiomas |
+| Idioma | El copilot conversa en español (prompt de sistema), aunque entiende entradas en otros idiomas |
 
 ## Fuera de alcance (explícitamente)
 
