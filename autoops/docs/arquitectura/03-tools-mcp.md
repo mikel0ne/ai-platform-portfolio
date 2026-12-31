@@ -236,6 +236,9 @@ public class CragState extends AgentState {
 
 ### 3.2 Los nodos (resumen)
 
+- **`translate`** — antes de la primera búsqueda traduce la pregunta al otro idioma, de español a inglés o de inglés a español
+  (`rag_translate.txt`), para buscar las dos versiones (ADR-019). Usa su propio modelo (`autoops.translation.model`), sin reintentos: si falla,
+  se queda sin cuota o la traducción es la propia pregunta, se busca solo una vez. Sin reranker no se ejecuta.
 - **`retrieve`** — búsqueda híbrida de Weaviate (vector+BM25) sobre cada una de las `searches()`. Hace la primera vuelta y las de los reintentos (entra desde
   `rewrite`). **Fusiona** (RRF, deduplicando por fuente+sección+texto: `DocChunk` no tiene id propio) los
   resultados nuevos con los candidatos que ya hubiera en el estado en vez de sobreescribirlos, y con el reranker activo ordena
@@ -285,6 +288,7 @@ final lo decide él contra la pregunta original.
 
 ```java
 return new StateGraph<>(CragState::new)
+        .addNode("translate",  node_async(translate))
         .addNode("retrieve",   node_async(new RetrieveNode(retriever, props)))
         .addNode("topK",       node_async(new TopKNode()))
         .addNode("grade",      node_async(grade))
@@ -292,7 +296,8 @@ return new StateGraph<>(CragState::new)
         .addNode("rewrite",    node_async(rewrite))
         .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
-        .addEdge(START, "retrieve")
+        .addEdge(START, props.rerankCandidates() > 0 ? "translate" : "retrieve")
+        .addEdge("translate", "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
 

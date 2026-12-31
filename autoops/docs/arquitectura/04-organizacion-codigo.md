@@ -176,6 +176,7 @@ io.github.mikel0ne.autoops
 src/main/resources/
 ├── application.yml                  # + application-k8s.yml
 └── prompts/                         # plantillas (nunca prompts hardcodeados)
+    ├── rag_translate.txt            # traducir la pregunta al otro idioma antes de la primera búsqueda
     ├── crag_rewrite.txt             # reformular/expandir consulta
     ├── crag_grade.txt               # calificar relevancia (GradeNode, siempre vía LLM)
     └── chat_answer.txt              # redacción del chat

@@ -62,7 +62,8 @@ final class RagEvalSupport {
         @Bean
         static EvalModels evalModels(Environment environment) {
             return new EvalModels(work().resolve("cache"), environment.getRequiredProperty("autoops.llm.chat-model-name"),
-                    environment.getRequiredProperty("autoops.llm.embedding-model-name"));
+                    environment.getRequiredProperty("autoops.llm.embedding-model-name"),
+                    environment.getRequiredProperty("autoops.translation.model"));
         }
 
         // Any OpenAI-compatible endpoint, to compare two designs when the daily quota of the deployed model is gone.

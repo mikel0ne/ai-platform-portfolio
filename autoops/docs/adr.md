@@ -268,3 +268,29 @@ detail. The numbers match.
   say the question is answered. Most of the unsupported answers were made on purpose, and there are only 12 real ones. Part of both second halves had
   been seen before the cut-offs were fixed.
 - **Consequences.** One more request per `/search` answer. `search_docs` does not write, so it is not judged.
+
+## ADR-019: the first search also looks for the question in the other language, and eight chunks are read
+
+- **Context.** The documentation is partly in Spanish and partly in English, and a question in one language seldom finds what is written in the
+  other, not even when it is well phrased.
+- **Decision.**
+  1. Before the first search the question is translated into the other language (`rag_translate.txt`): Spanish, with or without accents, into
+     English, and English into Spanish. The question and the translation take 10 candidates each, the reranker orders both lists, without repeated
+     chunks, against the original question, and 8 are read instead of 5.
+  2. The translation has its own model (`autoops.translation.model`, `gemini-3.1-flash-lite`), so it does not spend the daily quota of the chat
+     model. It is asked once, with no retry and no backup: if it fails or its quota is spent, only the question as asked is searched.
+- **Evidence.** Search and reranking only, with the deployed embeddings and `gemini-decision-2`. Questions whose right section is among the chunks
+  read, before (10 candidates, 5 read) and after:
+
+  | Question | Answer written in | Before | After |
+  |---|---|---|---|
+  | Spanish | English | 36 of 66 | 59 of 66 |
+  | Spanish | Spanish | 40 of 51 | 44 of 51 |
+  | English | Spanish | 30 of 35 | 33 of 35 |
+  | English | English | 28 of 29 | 28 of 29 |
+
+  None got worse. Reading 8 without translating gives 37, 40, 30 and 28: nearly all the gain comes from the translation.
+- **Not confirmed.** The translations measured were made in batches at temperature 0 and with a prompt that did not mention accents; the
+  application asks for one at a time with its configured temperature. Only 51 of the 101 Spanish questions answered in Spanish were translated with
+  this prompt before the daily quota ran out. The effect on the answers is not measured.
+- **Consequences.** Each question makes one more model request, one more embedding and search, and the grader and the writer read three more chunks.

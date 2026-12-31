@@ -15,6 +15,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.output.Response;
 import dev.langchain4j.model.output.TokenUsage;
+import io.github.mikel0ne.autoops.rag.crag.TranslationModel;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 import java.io.IOException;
@@ -49,6 +50,7 @@ final class EvalModels implements BeanPostProcessor {
     private final Path cache;
     private final String chatModelName;
     private final String embeddingModelName;
+    private final String translationModelName;
     private final List<Exchange> exchanges = new ArrayList<>();
     private Map<String, Reformulations> pinned = Map.of();
     private Reformulations current;
@@ -61,16 +63,20 @@ final class EvalModels implements BeanPostProcessor {
     private int calls;
     private IllegalStateException unavailable;
 
-    EvalModels(Path cache, String chatModelName, String embeddingModelName) {
+    EvalModels(Path cache, String chatModelName, String embeddingModelName, String translationModelName) {
         this.cache = cache;
         this.chatModelName = chatModelName;
         this.embeddingModelName = embeddingModelName;
+        this.translationModelName = translationModelName;
     }
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String beanName) {
         if (bean instanceof ChatModel chat) {
-            return new RecordingChatModel(chat);
+            return new RecordingChatModel(chat, chatModelName);
+        }
+        if (bean instanceof TranslationModel translation) {
+            return new TranslationModel(new RecordingChatModel(translation.chat(), translationModelName));
         }
         if (bean instanceof EmbeddingModel embedding) {
             return new CachedEmbeddingModel(embedding, beanName.startsWith("query") ? "query" : "doc");
@@ -160,7 +166,10 @@ final class EvalModels implements BeanPostProcessor {
 
         private final ChatModel delegate;
 
-        private RecordingChatModel(ChatModel delegate) {
+        private final String modelName;
+
+        private RecordingChatModel(ChatModel delegate, String modelName) {
+            this.modelName = modelName;
             this.delegate = delegate;
         }
 
@@ -181,7 +190,7 @@ final class EvalModels implements BeanPostProcessor {
             if (rewrite != null) {
                 return ChatResponse.builder().aiMessage(AiMessage.from(rewrite.output())).build();
             }
-            Path file = cache.resolve("chat-whole").resolve(sha(chatModelName + "|" + prompt + "|" + request.responseFormat()) + ".json");
+            Path file = cache.resolve("chat-whole").resolve(sha(modelName + "|" + prompt + "|" + request.responseFormat()) + ".json");
             try {
                 if (Files.exists(file)) {
                     JsonNode saved = JSON.readTree(file.toFile());

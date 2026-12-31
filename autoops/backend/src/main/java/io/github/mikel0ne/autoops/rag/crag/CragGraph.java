@@ -13,6 +13,7 @@ import io.github.mikel0ne.autoops.rag.crag.nodes.RetrieveNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RewriteNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.SearchPartsNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.TopKNode;
+import io.github.mikel0ne.autoops.rag.crag.nodes.TranslateNode;
 import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.context.Scope;
@@ -36,6 +37,7 @@ public class CragGraph {
 
     private final DocRetriever retriever;
     private final ObjectProvider<ChatModel> chatModel;
+    private final ObjectProvider<TranslationModel> translationModel;
     private final CragProperties props;
     private final PromptLoader prompts;
     private final LangfuseTracing tracing;
@@ -62,9 +64,13 @@ public class CragGraph {
         GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations(), props.minDecisionScore());
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
+        TranslateNode translate = new TranslateNode(translationModel.getObject().chat(), prompts.load("rag_translate.txt"));
+        // Two searches only pay off when a reranker orders what both found.
+        String first = props.rerankCandidates() > 0 ? "translate" : "retrieve";
         try {
             return new StateGraph<>(CragState::new)
                     .addWrapCallNodeHook(nodeSpanHook(tracing))
+                    .addNode("translate", node_async(translate))
                     .addNode("retrieve", node_async(new RetrieveNode(retriever, props)))
                     .addNode("topK", node_async(new TopKNode()))
                     .addNode("grade", node_async(grade))
@@ -72,7 +78,8 @@ public class CragGraph {
                     .addNode("rewrite", node_async(rewrite))
                     .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
-                    .addEdge(START, "retrieve")
+                    .addEdge(START, first)
+                    .addEdge("translate", "retrieve")
                     .addEdge("retrieve", "topK")
                     .addEdge("topK", "grade")
 
@@ -119,7 +126,7 @@ public class CragGraph {
 
     private static String observationType(String nodeId) {
         return switch (nodeId) {
-            case "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
+            case "translate", "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
             case "retrieve", "searchParts" -> LangfuseAttributes.TYPE_RETRIEVER;
             default -> LangfuseAttributes.TYPE_SPAN;
         };

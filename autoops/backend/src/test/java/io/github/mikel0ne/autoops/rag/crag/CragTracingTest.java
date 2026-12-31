@@ -102,7 +102,7 @@ class CragTracingTest {
                 chat, t.chatListener("internal"));
         LangfuseTracing tracing = t.tracing();
         var props = new CragProperties(5, 2, 0.5, 3, 12);
-        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(instrumented), props,
+        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(instrumented), TestSupport.translator(instrumented), props,
                 prompts, tracing);
         return new RagService(graph, props, tracing, LangfuseTestTracing.noopScores());
     }

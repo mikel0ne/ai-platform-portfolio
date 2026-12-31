@@ -37,7 +37,7 @@ public class CragState extends AgentState {
         return this.<String>value(CURRENT_QUERY).orElseGet(this::query);
     }
 
-    // What the next retrieval searches for: the rewrite gives the same question in Spanish and in English.
+    // What the next retrieval searches for: the same question in the language it was asked and in the other one.
     public List<String> searches() {
         return this.<List<String>>value(SEARCHES).orElseGet(() -> List.of(currentQuery()));
     }

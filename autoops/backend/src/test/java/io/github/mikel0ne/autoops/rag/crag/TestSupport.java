@@ -147,6 +147,8 @@ final class TestSupport {
         private final Deque<String> gradeResponses;
         private final Deque<String> rewriteResponses;
 
+        String translation = "";
+
         ScriptedChatModel(List<String> gradeResponses, List<String> rewriteResponses) {
             this.gradeResponses = new ArrayDeque<>(gradeResponses);
             this.rewriteResponses = new ArrayDeque<>(rewriteResponses);
@@ -158,7 +160,9 @@ final class TestSupport {
                     .map(UserMessage::singleText)
                     .orElse("");
             String next;
-            if (prompt.contains("Veredictos")) {
+            if (prompt.startsWith("Translate")) {
+                next = translation;
+            } else if (prompt.contains("Veredictos")) {
                 next = gradeResponses.isEmpty() ? grades("INSUFFICIENT") : gradeResponses.poll();
             } else {
                 next = rewriteResponses.isEmpty() ? "consulta reformulada" : rewriteResponses.poll();
@@ -206,6 +210,10 @@ final class TestSupport {
         return IntStream.range(0, values.size())
                 .mapToObj(i -> "{\"index\":" + (i + 1) + ",\"" + field + "\":\"" + values.get(i) + "\"}")
                 .collect(Collectors.joining(","));
+    }
+
+    static ObjectProvider<TranslationModel> translator(ChatModel chat) {
+        return provider(new TranslationModel(chat));
     }
 
     static <T> ObjectProvider<T> provider(T value) {

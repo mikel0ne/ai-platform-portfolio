@@ -32,6 +32,9 @@ concreto.**
 | `dev.langchain4j.model.embedding.EmbeddingModel` | `GoogleAiEmbeddingModel` (`gemini-embedding-2`) |
 | `dev.langchain4j.model.chat.ChatModel` | `GoogleAiGeminiChatModel` (`gemini-3.1-flash-lite` en local, `gemini-3.5-flash-lite` en el clúster) |
 
+La traducción de la pregunta antes de la primera búsqueda usa un segundo `ChatModel`, envuelto en `TranslationModel`, con su propio
+modelo (`autoops.translation.model`, siempre Gemini, sin reintentos ni respaldo; ADR-019).
+
 > El modelo de embeddings real es **`gemini-embedding-2`**, no `text-embedding-004`: este último **no está
 > disponible en el free tier** de Google AI Studio (lección de despliegue real, ver guía de infraestructura
 > `03-weaviate.md`). La dimensión del vector la fija el modelo configurado, no un valor fijo en el código.

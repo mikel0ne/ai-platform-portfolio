@@ -54,6 +54,9 @@ autoops:
     model: gemini-3.1-flash-lite
     failure-threshold: 3
     open-duration: 5m
+  # Translates the question into the other language (Spanish, English) before the first search, on its own quota.
+  translation:
+    model: gemini-3.1-flash-lite
   # Every outbound REST client (GitHub, Loki, Wiki.js).
   http:
     connect-timeout: 5s
@@ -69,7 +72,7 @@ autoops:
     host: localhost
     port: 3100
   crag:
-    k: 5
+    k: 8
     max-iterations: 2
     alpha: 0.65            # hybrid search weight: 1 = vector only, 0 = BM25 only
     k-step: 3
