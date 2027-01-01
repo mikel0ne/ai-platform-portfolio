@@ -114,7 +114,8 @@ search_docs | search                       root
 │  │  └─ rerank                           retriever   RerankingRetriever; metadata `reranker` = who ordered
 │  └─ expand                              weaviate.fullSection / weaviate.neighboursInSection
 └─ compose (only /search)                 chain       AnswerComposer
-   └─ gemini.chat                         generation
+   ├─ gemini.chat                         generation
+   └─ support-judge                       generation  SupportJudge; output = P(supported)
 ```
 
 Root metadata: `confidence`, `iterations`, `k`, `chunks`, `coverage`, `front`. Scores:

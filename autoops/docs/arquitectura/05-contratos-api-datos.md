@@ -125,7 +125,8 @@ public record DocChunk(String text, String title, String source, String section,
                        double score, String docId, int sectionChars, int order) {}
 
 public record SearchRequest(@NotBlank @Size(max = 2000) String query) {}
-// confidence es la de la respuesta: la de la búsqueda, rebajada a low si el texto no conserva ninguna cita válida,
+// confidence es la de la respuesta: la de la búsqueda, rebajada a low si el texto no conserva ninguna cita válida
+// o si el juez de respaldo ve algo que no sale de los fragmentos (ADR-018),
 // y none (sin fuentes) si el redactor marca con [0] que ningún fragmento contesta
 // confidence es null cuando los modelos no han contestado
 // cited: la respuesta lleva llamadas ¹ ² ³ y la cita n-ésima es la llamada n. Sin ellas, una respuesta redactada no lista fuentes

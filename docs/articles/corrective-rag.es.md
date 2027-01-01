@@ -137,7 +137,8 @@ ninguna consulta más, porque el tamaño viaja con el trozo.
 
 La cobertura final se convierte en una confianza: `high`, `medium`, `low` o `none`. Viaja con las pruebas hasta el cliente
 MCP, y el chat de búsqueda la muestra. Con `none`, el código responde que la documentación no cubre la pregunta y ningún
-modelo escribe nada. Un prompt que pide abstenerse funciona hasta que deja de hacerlo.
+modelo escribe nada. Un prompt que pide abstenerse funciona hasta que deja de hacerlo. Cuando sí hay con qué escribir, un modelo de decisión pequeño compara la respuesta terminada con
+los trozos que leyó el que escribe, y baja la confianza si dice algo que no está en ellos.
 
 La confianza tampoco es perfecta: en las preguntas difíciles, las once sin respuesta se rechazaron, pero dos declaraban
 más confianza de la que debían.

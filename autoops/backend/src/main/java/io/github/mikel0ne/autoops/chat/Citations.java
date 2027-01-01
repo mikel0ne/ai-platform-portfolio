@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,15 +36,24 @@ final class Citations {
         // Without a list of sources a footnote would point nowhere, so a declined answer keeps none.
         List<DocChunk> citable = declined ? List.of() : chunks;
         Map<String, DocChunk> cited = new LinkedHashMap<>();
+        String text = outsideCode(answer, prose -> resolveProse(prose, citable, cited)).strip();
+        return new Resolved(text, List.copyOf(cited.values()), declined);
+    }
+
+    /** What the writer states, without the numbers it cites. */
+    static String withoutNumbers(String answer) {
+        return outsideCode(answer, prose -> NUMBERS.matcher(prose).replaceAll("")).strip();
+    }
+
+    private static String outsideCode(String answer, UnaryOperator<String> change) {
         StringBuilder out = new StringBuilder();
         int from = 0;
         Matcher code = CODE.matcher(answer);
         while (code.find()) {
-            out.append(resolveProse(answer.substring(from, code.start()), citable, cited)).append(code.group());
+            out.append(change.apply(answer.substring(from, code.start()))).append(code.group());
             from = code.end();
         }
-        String text = out.append(resolveProse(answer.substring(from), citable, cited)).toString().strip();
-        return new Resolved(text, List.copyOf(cited.values()), declined);
+        return out.append(change.apply(answer.substring(from))).toString();
     }
 
     private static String resolveProse(String text, List<DocChunk> chunks, Map<String, DocChunk> cited) {

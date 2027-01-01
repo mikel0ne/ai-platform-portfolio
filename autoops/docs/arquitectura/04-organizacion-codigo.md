@@ -143,7 +143,8 @@ io.github.mikel0ne.autoops
 │   ├── SearchController.java        # POST /search
 │   ├── SearchRequest.java  SearchResponse.java
 │   ├── SearchRateLimiter.java  SearchProperties.java   # tope global en memoria de peticiones por minuto (una réplica)
-│   └── AnswerComposer.java          # redacción con LLM interno (anti-alucinación)
+│   ├── AnswerComposer.java  Citations.java   # redacción con LLM interno (anti-alucinación) y citas puestas por código
+│   └── SupportJudge.java  SupportJudgeConfig.java  SupportJudgeProperties.java   # ¿sale la respuesta de los fragmentos? Solo baja la confianza (ADR-018)
 ├── k8s/                       # inspección read-only del clúster
 │   ├── K8sClientConfig.java         # fabric8 (in-cluster / kubeconfig)
 │   ├── K8sInspectionService.java    # dossiers: diagnose(), logs(), events()...
@@ -161,6 +162,7 @@ io.github.mikel0ne.autoops
 │                              # Untrusted limitan lo que devuelven las tools (docs/threat-model.md)
 ├── llm/provider/              # abstracción de proveedor (doc 06) — única clase que conoce el vendor
 │   └── GeminiModelConfig.java
+├── llm/decision/              # GeminiDecisionClient: API de decisiones de Gemini, para el reordenador y el juez de respaldo
 ├── config/                    # configuración tipada transversal
 │   ├── LlmProperties.java           # (no en llm/: es config leída por GeminiModelConfig, no parte del SPI de proveedor)
 │   ├── CacheProperties.java  CacheConfig.java   # caché de respuestas LLM solo para desarrollo (CachingChatModel y FileCacheManager viven en platform-commons)

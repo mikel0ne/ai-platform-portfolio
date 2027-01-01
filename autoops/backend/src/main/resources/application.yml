@@ -87,6 +87,12 @@ autoops:
     timeout: 15s             # Horizon: holds a request (about 4 s) that finds others waiting in its queue
     failure-threshold: 5     # failures in a row (timeout, connection, 5xx; not a 429 or 503) before a reranker is skipped
     cooldown: 30s            # how long it is skipped before one call tries it again
+  # Reads the written answer of /search against the passages the writer read. It only lowers the confidence to low, never
+  # changes or blocks the answer; if it fails or has no quota the confidence stays as the search left it.
+  support-judge:
+    model: gemini-decision-1   # uses llm.api-key and its own quota, apart from the reranker's. Empty skips it
+    timeout: 3s                # measured p99 0.7 s
+    min-support: 0.7           # P(supported) below which the confidence drops to low (ADR-018)
   # /search runs several LLM calls per query and has no authentication.
   search:
     max-requests-per-minute: 30

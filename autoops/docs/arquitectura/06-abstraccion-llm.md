@@ -6,7 +6,7 @@ LLM interno. La implementación por defecto es **Gemini (Google AI Studio, capa 
 ## 1. Dónde usa AutoOps un modelo (y dónde no)
 
 AutoOps es un servidor MCP: **el razonamiento de cara al usuario lo hace el cliente** (Claude Code/Copilot).
-El servidor solo usa modelos en dos puntos **internos**:
+El servidor solo usa modelos en puntos **internos**:
 
 | Uso | Interfaz LangChain4j | Por qué |
 |---|---|---|
@@ -14,6 +14,7 @@ El servidor solo usa modelos en dos puntos **internos**:
 | **Embeddings al consultar** (retrieve) | `EmbeddingModel` (`@Qualifier("queryEmbeddingModel")`) | Calcular el vector de la consulta del usuario. |
 | **LLM interno** del bucle CRAG (`grade`, `rewrite`) | `ChatModel` | Calificar fragmentos y cobertura de cada parte de la pregunta, y reformular la consulta cuando la recuperación es floja. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
+| **Modelos de decisión** (reordenar y juzgar la respuesta) | ninguna: `GeminiDecisionClient`, por HTTP | `gemini-decision-2` ordena los fragmentos (ADR-015) y `gemini-decision-1` mira si la respuesta del chat sale de ellos (ADR-018). |
 
 Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que se manda a otros
 modelos de Google pero no a `gemini-embedding-2`, que no lo admite. Este lee la tarea en el propio texto, y se lo pone `EmbeddingInput`: la pregunta va como

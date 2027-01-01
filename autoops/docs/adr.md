@@ -224,3 +224,34 @@ detail. The numbers match.
   («técnico» to «especializado», so that the prompt does not assume what the documentation is about). The second retry was not measured.
 - **Removed.** The query variants before the first search, off since they measured no better.
 - **Consequences.** A retry with a rewrite makes one more embedding request and search, and gives the reranker up to twice as many new chunks.
+
+## ADR-018: the writer always answers, and a judge only lowers the confidence
+
+- **Context.** The writer prompt gave it a way out («la documentación interna no cubre esto») and the deployed model took it with the answer in
+  front of it: of 10 badly phrased questions it failed having the passage, 5 were refusals.
+- **Decision.**
+  1. The prompt no longer offers that exit: the writer gives the best answer the passages allow, only from them, and says what a fact refers to when it is
+     about something else. The code still refuses without calling the writer when the search finds nothing, and still honours a `[0]`.
+  2. After writing, `gemini-decision-1` gets the question, the same passages and the answer without its citation numbers, and says whether everything in it
+     comes from them. Below 0.7 the confidence drops to `low`. The answer and its sources are shown the same.
+  3. It is not called when the confidence is already `low`. Without a key or a model, on a 429, an error or after 3 s, the confidence stays as the search left it.
+- **Why `gemini-decision-1`.** It only sets a label, so it does not spend the quota of `gemini-decision-2`, which reranks and verifies.
+- **Alternatives.** Letting the judge withhold the answer: a mistake of the judge would hide a good answer. Sharing the client with L1 Copilot:
+  `platform-commons` is Spring-free and both clients use Spring's `RestClient`; inside AutoOps the reranker and the judge share one.
+- **Evidence.** 291 saved answers, with their labels fixed before asking. Wording and cut-off chosen on one half of the questions, then applied to the other:
+
+  | | Chosen on | The other half |
+  |---|---|---|
+  | Right answers marked as unreliable | 1 of 108 | 0 of 67 |
+  | Figure changed or sentence added | 24 of 24 | 21 of 22 |
+  | Small change: a negation, a name, a condition | 14 of 17 | 12 of 14 |
+  | Right answer over passages without the fact | 7 of 8 | 7 of 7 |
+  | Invented by hand | 7 of 7 | 2 of 5 |
+  | Real answers that say of one thing what the passages say of another | 4 of 5 | 5 of 7 |
+  | **All the unsupported ones** | **56 of 61** | **47 of 55** |
+
+  The call takes 0.44 s (median; p99 0.7 s) and about 1,800 tokens.
+- **Limits.** It checks the source, not whether the question is answered: a true fact that answers something else keeps its confidence. That case is more
+  frequent with the new prompt, when the grader accepts passages that do not hold the answer. Most of the unsupported answers were made on purpose, and there are
+  only 12 real ones. Part of the second half had been seen when the cut-off was fixed.
+- **Consequences.** One more request per `/search` answer. `search_docs` does not write, so it is not judged.

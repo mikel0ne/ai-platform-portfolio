@@ -66,7 +66,8 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
   cap sits on the graph edge, so the loop terminates whatever the grader says.
 - **Section auto-merging**: a section is returned whole, or as each hit plus its neighbours when it is too large.
 - **It says "I don't know"**: every answer carries a confidence (`high | medium | low | none`) and its sources. With `none` the chat says the
-  documents do not cover it, from code, without calling the model.
+  documents do not cover it, from code, without calling the model. A judge (`gemini-decision-1`) compares the written answer with the passages
+  and lowers the confidence if it states something they do not say; the answer itself is never touched.
 - **Citations written by code**: the model cites a fragment number and
   [`Citations.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/chat/Citations.java) turns it into the
   document and its link, so a source it never saw cannot appear.

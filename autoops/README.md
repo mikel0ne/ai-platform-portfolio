@@ -72,6 +72,9 @@ flowchart LR
   code and without calling the model.
 - **An unbacked answer is never shown as confident**: if the written answer keeps no valid citation, its confidence
   drops to `low`; if the writer itself marks that no fragment answers (`[0]`), it is `none` and no source is listed.
+- **A last judge checks the answer against its sources**: `gemini-decision-1` reads the written answer and the passages the writer had, and if
+  something in it does not come from them the confidence drops to `low`. It never changes or blocks the answer, and if it fails nothing
+  changes ([ADR-018](docs/adr.md#adr-018-the-writer-always-answers-and-a-judge-only-lowers-the-confidence)).
 - **Citations written by code**: the model cites a fragment number and code turns it into a footnote linked to the
   document, with the sources listed under the same numbers, so a source cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.
 - **Always answers in Spanish**, the language of the documents.
@@ -216,6 +219,8 @@ The full text is in [`docs/adr.md`](docs/adr.md):
 | 014 | The missing parts of a compound question are searched one by one. |
 | 015 | `gemini-decision-2` reranks, the self-hosted model is the backup. |
 | 016 | Wider retries, a retry on a low score, and the documented `gemini-embedding-2` format. |
+| 017 | The retry rewrite names the concept and searches in Spanish and English. |
+| 018 | The writer always gives its best answer, and a judge only lowers the confidence. |
 
 ## Security notes
 

@@ -131,7 +131,8 @@ very large one got less context than the medium one, which made no sense. The de
 
 The final coverage becomes a confidence: `high`, `medium`, `low` or `none`. It travels with the evidence to the MCP client and the search chat shows it.
 With `none`, the code answers that the documentation does not cover the question and no model writes anything. A prompt that asks the
-model to abstain works until it does not.
+model to abstain works until it does not. When there is something to write from, a small decision model compares the finished answer with the
+passages the writer read, and lowers the confidence if it says something they do not.
 
 Confidence is not perfect either. On the hard question set all eleven unanswerable questions were refused, but two of those refusals
 declared more confidence than they should.

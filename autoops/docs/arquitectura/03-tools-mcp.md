@@ -200,6 +200,9 @@ Estrategias, por orden de retorno:
 6. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
    proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
    número que no existe se borra. La respuesta es siempre en español.
+7. **Juez de respaldo** (`SupportJudge`, solo en `/search`) — `gemini-decision-1` lee la respuesta ya escrita y los mismos fragmentos que leyó
+   el redactor, y dice si todo sale de ellos. Si la probabilidad de que sí no llega a 0,7 (`autoops.support-judge.min-support`), la confianza
+   baja a `low`. Nunca cambia ni bloquea la respuesta, y si falla o no tiene cuota la confianza se queda como estaba (ADR-018).
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero
@@ -334,7 +337,7 @@ el LLM interno (instrucción anti-alucinación: "si los documentos no contienen 
 | Unitario (nodos CRAG) | `rewrite`, `grade` y el resto de nodos aislados | `DocRetriever` y `ChatModel` falsos; aserciones sobre el delta de estado (`RewriteNodeTest`, `GradeNodeTest`). |
 | Integración (CRAG) | El bucle converge, escala `k` y termina; los fragmentos buenos sobreviven a los reintentos; auto-merging de sección en `expand`; las dos líneas de la reescritura se buscan y se fusionan con RRF; trazas por nodo | Retrievers programados con lotes de relevancia mixta (`CragLoopTest`, `CragTracingTest`). |
 | Unitario (ingesta y fuentes) | `Chunker` (heading+recursivo, núcleo + `sectionChars`), `GitHubMarkdownSource` (permalink sin red), `GitHubGateway`, `IngestionService`, esquema de Weaviate | Fixtures en memoria y servidores simulados (`IngestionChunkingTest`, `IngestionServiceTest`, `GitHubMarkdownSourceTest`, `GitHubGatewayTest`, `WeaviateGatewayTest`). |
-| Chat y seguridad | `/search` (validación, límite global de peticiones, 429/503), `AnswerComposer`, filtro de token de `/admin` y `/mcp`, carga de prompts, `CharsetGuard` | `SearchControllerTest`, `SearchEndpointTest` (429 sin llamar al LLM, 503 si el modelo falla o agota la cuota), `SearchRateLimiterTest`, `AnswerComposerTest`, `AdminTokenFilterTest`, `PromptLoaderTest`, `CharsetGuardTest`. |
+| Chat y seguridad | `/search` (validación, límite global de peticiones, 429/503), `AnswerComposer`, `SupportJudge`, filtro de token de `/admin` y `/mcp`, carga de prompts, `CharsetGuard` | `SearchControllerTest`, `SearchEndpointTest` (429 sin llamar al LLM, 503 si el modelo falla o agota la cuota), `SearchRateLimiterTest`, `AnswerComposerTest`, `SupportJudgeTest`, `AdminTokenFilterTest`, `PromptLoaderTest`, `CharsetGuardTest`. |
 | Contexto Spring | El contexto arranca y registra las nueve tools MCP | `ApplicationContextTest` (`@SpringBootTest`: solo corre en Linux en este entorno, vía `scripts/verify-in-docker.sh`). |
 | Evaluación (opt-in) | hit@k, MRR, abstención y seguridad del RAG contra el modelo y un Weaviate reales | `RagEvalTest` (`RAG_EVAL=true`); `RagGoldenSetTest` valida el set sin red en cada build. |
 

@@ -65,4 +65,9 @@ class CitationsTest {
         assertThat(Citations.resolve(answer, CHUNKS).text())
                 .isEqualTo("Ejecuta¹:\n\n```bash\necho ${a[1]}\n```\n\nListo¹");
     }
+
+    @Test
+    void the_judge_reads_the_answer_without_the_numbers_it_cites() {
+        assertThat(Citations.withoutNumbers("El puerto es 8080 [1][2], como `args[0]` [3].")).isEqualTo("El puerto es 8080, como `args[0]`.");
+    }
 }
