@@ -81,14 +81,12 @@ autoops:
     rerank-candidates-step: 10  # more results in each retry: 20, then 25
     rerank-candidates-max: 25   # most results one search gives the reranker, however many retries
     min-decision-score: 0.65  # only when the chat model grades: best gemini-decision-2 score below which it retries even if it is satisfied. 0 turns it off
-  # Finds the questions that ask for several things, before the first search: each part then gets its own search, order and grading. Code
-  # cuts the obvious ones; the decision model checks that the pieces stand alone and finds the rest; split-model writes the parts of those
-  # that cannot be cut. If anything fails the question is searched whole.
+  # Finds the questions that ask for several things, before the first search: each part then gets its own search, order and grading. The
+  # decision model finds them and split-model writes the parts. If either is unavailable the question is searched whole.
   question-parts:
-    decision-model: gemini-decision-1   # uses llm.api-key. Empty: only what code cuts, always written by split-model
+    decision-model: gemini-decision-1   # uses llm.api-key. Empty: every question is searched whole
     timeout: 3s
     min-several: 0.6           # P(asks for several things) from which the question is split (ADR-020)
-    max-dependent: 0.5         # P(a piece needs the others to be understood) above which split-model writes the parts (ADR-020)
     split-model: gemini-3.1-flash-lite
   # Decides whether the chunks answer the question (ADR-020). If the decision model fails or has no quota, the chat model grades.
   grader:

@@ -22,7 +22,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -31,7 +30,6 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class QuestionSplitterTest {
 
     private static final String URL = "https://generativelanguage.googleapis.com/v1beta/decisions";
-    private static final String INDEPENDENT = "¿Qué puerto usa Postgres y cuántos días guarda Loki los logs?";
     private static final String DEPENDENT = "¿Qué hace el reordenador y cuándo se usa?";
 
     private final RestClient.Builder builder = RestClient.builder();
@@ -53,15 +51,11 @@ class QuestionSplitterTest {
             }
         };
         return new QuestionSplitter(model, () -> chat, new PromptLoader().load("rag_split.txt"),
-                new QuestionPartsProperties("gemini-decision-1", Duration.ofSeconds(3), 0.6, 0.5, "gemini-3.1-flash-lite")).parts(question);
+                new QuestionPartsProperties("gemini-decision-1", Duration.ofSeconds(3), 0.6, "gemini-3.1-flash-lite")).parts(question);
     }
 
     private void decides(String answers) {
         gemini.expect(requestTo(URL)).andRespond(withSuccess("{\"answers\":{" + answers + "}}", MediaType.APPLICATION_JSON));
-    }
-
-    private static String yes(String id, double probability) {
-        return "\"" + id + "\":{\"probabilities\":{\"YES\":" + probability + "}}";
     }
 
     private static String several(double probability) {
@@ -69,45 +63,30 @@ class QuestionSplitterTest {
     }
 
     @Test
-    void pieces_that_are_understood_alone_are_searched_as_cut_without_a_chat_model() {
+    void the_chat_model_writes_the_parts_of_a_question_that_asks_for_several_things() {
         gemini.expect(requestTo(URL))
-                .andExpect(jsonPath("$.questions.needs0.instructions").value(containsString("«¿Qué puerto usa Postgres»")))
-                .andExpect(jsonPath("$.questions.needs1.instructions").value(containsString("«cuántos días guarda Loki los logs?»")))
-                .andRespond(withSuccess("{\"answers\":{" + yes("needs0", .1) + "," + yes("needs1", .5) + "}}", MediaType.APPLICATION_JSON));
-
-        assertThat(parts(decisions, INDEPENDENT)).containsExactly("¿Qué puerto usa Postgres", "cuántos días guarda Loki los logs?");
-        assertThat(written).isEmpty();
-    }
-
-    @Test
-    void pieces_that_need_the_rest_of_the_question_are_written_by_the_chat_model() {
-        decides(yes("needs0", .1) + "," + yes("needs1", .6));
+                .andExpect(jsonPath("$.input").value("PREGUNTA:\n" + DEPENDENT + "\n"))
+                .andExpect(jsonPath("$.questions.kind.criteria.SEVERAL").exists())
+                .andRespond(withSuccess("{\"answers\":{" + several(.6) + "}}", MediaType.APPLICATION_JSON));
         writes = "¿Qué hace el reordenador?\n\n¿Cuándo se usa el reordenador?";
 
         assertThat(parts(decisions, DEPENDENT)).containsExactly("¿Qué hace el reordenador?", "¿Cuándo se usa el reordenador?");
         assertThat(written).singleElement().asString().contains(DEPENDENT);
+        gemini.verify();
     }
 
     @Test
-    void what_code_does_not_cut_is_split_only_if_the_decision_model_sees_several_questions() {
+    void only_the_decision_model_says_whether_a_question_is_split_however_it_is_punctuated() {
         decides(several(.59));
-        assertThat(parts(decisions, "Explica el puerto y el formato de los logs")).containsExactly("Explica el puerto y el formato de los logs");
-        assertThat(written).isEmpty();
 
-        gemini.reset();
-        decides(several(.6));
-        writes = "Explica el puerto de los logs\nExplica el formato de los logs";
-        assertThat(parts(decisions, "Explica el puerto y el formato de los logs")).hasSize(2);
+        assertThat(parts(decisions, "¿Usamos service mesh? ¿Por qué?")).containsExactly("¿Usamos service mesh? ¿Por qué?");
+        assertThat(written).isEmpty();
     }
 
     @Test
-    void a_piece_too_short_to_be_a_question_is_not_cut_off() {
-        decides(several(.1));
-        decides(several(.1));
-
-        assertThat(parts(DecisionModel.NONE, "¿Qué es una probe?")).containsExactly("¿Qué es una probe?");
-        writes = "una sola";
-        assertThat(parts(decisions, "¿Usamos service mesh? ¿Por qué?")).containsExactly("¿Usamos service mesh? ¿Por qué?");
+    void without_a_decision_model_the_question_is_searched_whole() {
+        assertThat(parts(DecisionModel.NONE, DEPENDENT)).containsExactly(DEPENDENT);
+        assertThat(written).isEmpty();
     }
 
     @Test
@@ -127,12 +106,12 @@ class QuestionSplitterTest {
     }
 
     @Test
-    void whatever_fails_the_question_is_searched_whole() {
+    void if_either_model_fails_the_question_is_searched_whole() {
         gemini.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
-        gemini.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        decides(several(.9));
         writes = null;
 
-        assertThat(parts(decisions, "¿Qué es una probe?")).containsExactly("¿Qué es una probe?");
+        assertThat(parts(decisions, DEPENDENT)).containsExactly(DEPENDENT);
         assertThat(written).isEmpty();
         assertThat(parts(decisions, DEPENDENT)).containsExactly(DEPENDENT);
         assertThat(written).hasSize(1);
