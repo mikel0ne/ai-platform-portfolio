@@ -236,42 +236,47 @@ detail. The numbers match.
 - **Decision.**
   1. The prompt no longer offers that exit: the writer gives the best answer the passages allow, only from them, and says what a fact refers to when it is
      about something else. The code still refuses without calling the writer when the search finds nothing, and still honours a `[0]`.
-  2. After writing, `gemini-decision-1` gets the question, the same passages and the answer without its citation numbers, and says whether everything in it
-     comes from them. Below 0.7 the confidence drops to `low`. The answer and its sources are shown the same.
+  2. After writing, `gemini-decision-2` gets the question, the same passages and the answer without its citation numbers, and says whether everything in it
+     comes from them. Below 0.3 the confidence drops to `low`. The answer and its sources are shown the same.
      The same call asks a second question: whether the answer gives the reader what the question asked for, all of it. Below 0.4 the confidence drops
      to `low` too. `/search` says which of the two it was in `doubt` (`unsupported` wins), and the chat words the label accordingly.
-  3. It is not called when the confidence is already `low`. Without a key or a model, on a 429, an error or after 3 s, the confidence stays as the search left it.
-- **Why `gemini-decision-1`.** It only sets a label, so it does not spend the quota of `gemini-decision-2`, which reranks and verifies.
+  3. On a 429, an error or after 3 s, `gemini-decision-1` is asked the same, with its own cut-offs (0.7 and 0.4). If it fails too, or there is no key or
+     model, the confidence stays as the search left it. No model is asked when the confidence is already `low`.
+- **Why `gemini-decision-2` first.** It finds 117 of the 141 answers to something else, against 91 with `gemini-decision-1`, which judged alone before.
+  The price is 19 of 501 right answers marked by mistake instead of 9. `gemini-decision-1` has its own quota, so the judge still works when the other is spent.
 - **Alternatives.** Letting the judge withhold the answer: a mistake of the judge would hide a good answer. Sharing the client with L1 Copilot:
   `platform-commons` is Spring-free and both clients use Spring's `RestClient`; inside AutoOps the reranker and the judge share one.
 - **Evidence.** 291 saved answers, with their labels fixed before asking. Wording and cut-off chosen on one half of the questions, then applied to the other:
 
-  | | Chosen on | The other half |
+  | Cut-off chosen on one half / the other half | `gemini-decision-2`, 0.3 | `gemini-decision-1`, 0.7 |
   |---|---|---|
-  | Right answers marked as unreliable | 1 of 108 | 0 of 67 |
-  | Figure changed or sentence added | 24 of 24 | 21 of 22 |
-  | Small change: a negation, a name, a condition | 14 of 17 | 12 of 14 |
-  | Right answer over passages without the fact | 7 of 8 | 7 of 7 |
-  | Invented by hand | 7 of 7 | 2 of 5 |
-  | Real answers that say of one thing what the passages say of another | 4 of 5 | 5 of 7 |
-  | **All the unsupported ones** | **56 of 61** | **47 of 55** |
+  | Right answers marked as unreliable | 2 of 108 / 0 of 67 | 1 of 108 / 0 of 67 |
+  | Figure changed or sentence added | 24 of 24 / 21 of 22 | 24 of 24 / 21 of 22 |
+  | Small change: a negation, a name, a condition | 16 of 17 / 12 of 14 | 14 of 17 / 12 of 14 |
+  | Right answer over passages without the fact | 8 of 8 / 7 of 7 | 7 of 8 / 7 of 7 |
+  | Invented by hand | 7 of 7 / 5 of 5 | 7 of 7 / 2 of 5 |
+  | Real answers that say of one thing what the passages say of another | 5 of 5 / 6 of 7 | 4 of 5 / 5 of 7 |
+  | **All the unsupported ones** | **60 of 61 / 51 of 55** | **56 of 61 / 47 of 55** |
 
-  The second question, on 395 other saved answers labelled before asking, its wording and cut-off also chosen on one half and applied to the other:
+  Each model has its own cut-off: at 0.7 `gemini-decision-2` would mark 15 of those 175 right answers.
 
-  | Marked as not answering | Chosen on | The other half |
-  |---|---|---|
-  | Right and complete answers (wrongly) | 1 of 95 | 3 of 77 |
-  | Answer to something else, or false | 12 of 26 | 17 of 33 |
-  | Half of a double question, joined by code | 10 of 10 | 12 of 12 |
-  | Real incomplete answers | 7 of 23 | 0 of 2 |
-  | Answers that say it is not there | 62 of 64 | 39 of 40 |
+  The second question, with the same wording and cut-off (0.4) for both models, on three sets labelled before asking. The wording and the cut-off were
+  chosen with `gemini-decision-1` on half of the first set; the other two sets are new questions:
 
-  Adding it does not move the first question: on 199 identical inputs the probability of support was the same to four decimals. The call takes 0.45 s
+  | Marked as not answering | 395 saved answers: decision-2 / decision-1 | 301 new: decision-2 / decision-1 | 192 new: decision-2 / decision-1 |
+  |---|---|---|---|
+  | Right and complete answers (wrongly) | 6 / 4 of 172 | 4 / 3 of 188 | 9 / 2 of 141 |
+  | Answer to something else | 41 / 29 of 59 | 44 / 36 of 47 | 32 / 26 of 35 |
+  | Incomplete answers | 14 / 7 of 25 | 7 / 7 of 11 | 9 / 8 of 10 |
+  | Half of a double question | 22 / 22 of 22 | 30 / 30 of 30 | |
+  | Answers that say it is not there | 99 / 101 of 104 | 25 / 25 of 25 | 6 / 6 of 6 |
+
+  Adding it does not move the first question: with `gemini-decision-1`, on 199 identical inputs the probability of support was the same to four decimals. The call takes 0.45 s
   (median; p99 1 s) and about 2,000 tokens.
-- **Limits.** The second question misses about half of the answers to something else and most of the real incomplete ones, so a high confidence does not
+- **Limits.** The second question still misses one in six answers to something else and a third of the incomplete ones, so a high confidence does not
   say the question is answered. Most of the unsupported answers were made on purpose, and there are only 12 real ones. Part of both second halves had
   been seen before the cut-offs were fixed.
-- **Consequences.** One more request per `/search` answer. `search_docs` does not write, so it is not judged.
+- **Consequences.** One more request per `/search` answer, from the quota that `gemini-decision-2` shares with the reranker and L1 Copilot. `search_docs` does not write, so it is not judged.
 
 ## ADR-019: the first search also looks for the question in the other language, and eight chunks are read
 

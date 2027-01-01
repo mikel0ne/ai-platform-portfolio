@@ -4,10 +4,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.time.Duration;
+import java.util.List;
 
+/** The models are asked in order: each one only if the previous one fails. */
 @ConfigurationProperties("autoops.answer-judge")
-public record AnswerJudgeProperties(@DefaultValue("gemini-decision-1") String model,
-                                     @DefaultValue("3s") Duration timeout,
-                                     @DefaultValue("0.7") double minSupport,
-                                    @DefaultValue("0.4") double minAnswers) {
+public record AnswerJudgeProperties(@DefaultValue("3s") Duration timeout, @DefaultValue List<Model> models) {
+
+    public record Model(String name, double minSupport, double minAnswers) {
+    }
 }

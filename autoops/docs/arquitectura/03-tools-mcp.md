@@ -201,10 +201,10 @@ Estrategias, por orden de retorno:
 7. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
    proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
    número que no existe se borra. La respuesta es siempre en español.
-8. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-1` lee la respuesta ya escrita y los mismos fragmentos que leyó
+8. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-2`, o `gemini-decision-1` si falla o no tiene cuota, lee la respuesta ya escrita y los mismos fragmentos que leyó
    el redactor, y contesta en una sola llamada dos preguntas: si todo sale de ellos y si resuelve entero lo que se preguntaba. Si la probabilidad
-   de lo primero no llega a 0,7 (`autoops.answer-judge.min-support`) o la de lo segundo a 0,4 (`min-answers`), la confianza baja a `low` y
-   `/search` dice cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si falla o no tiene cuota la confianza se queda como
+   de lo primero no llega a 0,3 (0,7 con el de respaldo; `min-support`, uno por modelo en `autoops.answer-judge.models`) o la de lo segundo a 0,4 (`min-answers`), la confianza baja a `low` y
+   `/search` dice cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si fallan los dos la confianza se queda como
    estaba (ADR-018).
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
