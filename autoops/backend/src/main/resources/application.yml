@@ -108,14 +108,21 @@ autoops:
   # Reads the written answer of /search against the question and the passages the writer read. It only lowers the confidence to low, never
   # changes or blocks the answer; if it fails or has no quota the confidence stays as the search left it.
   answer-judge:
-    timeout: 3s                # of each model; measured p99 0.7 s
-    models:                    # asked in order, the next one only if the previous fails; they use llm.api-key. Empty skips the judge
-      - name: gemini-decision-2   # shares its quota with the reranker and with L1
-        min-support: 0.3          # P(supported) below which the confidence drops to low (ADR-018)
-        min-answers: 0.4          # P(answers the question) below which it drops to low too (ADR-018)
-      - name: gemini-decision-1
-        min-support: 0.7
-        min-answers: 0.4
+    timeout: 3s                  # of each model; measured p99 0.7 s
+    first:                       # judges every answer; they use llm.api-key. An empty name skips the model
+      name: gemini-decision-1
+      min-support: 0.7           # P(supported) below which the confidence drops to low, when this model decides alone (ADR-018)
+      min-answers: 0.4           # P(answers the question) below which it drops to low too
+    second:                      # asked only when the first one doubts or fails; shares its quota with the reranker and with L1
+      name: gemini-decision-2
+      min-support: 0.3
+      min-answers: 0.5
+    support-doubt:               # P(supported) of the first model: below `from` it drops, from `to` on it stays, in between the second decides
+      from: 0.7
+      to: 0.9
+    answers-doubt:               # the same with P(answers the question)
+      from: 0.3
+      to: 0.93
   # /search runs several LLM calls per query and has no authentication.
   search:
     max-requests-per-minute: 30

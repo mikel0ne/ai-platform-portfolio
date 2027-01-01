@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
 
 import java.time.Duration;
-import java.util.List;
 
 @Configuration
 class AnswerJudgeConfig {
@@ -20,10 +19,12 @@ class AnswerJudgeConfig {
     @Bean
     AnswerJudge answerJudge(AnswerJudgeProperties properties, LlmProperties llm, LangfuseTracing tracing) {
         HttpClientProperties http = new HttpClientProperties(CONNECT_TIMEOUT, properties.timeout());
-        List<AnswerJudge.Judge> judges = properties.models().stream()
-                .filter(model -> StringUtils.hasText(llm.apiKey()) && StringUtils.hasText(model.name()))
-                .map(model -> new AnswerJudge.Judge(new GeminiDecisionClient(llm.apiKey(), model.name(), RestClients.builder(http)), model))
-                .toList();
-        return new AnswerJudge(judges, tracing);
+        return new AnswerJudge(judge(properties.first(), llm, http), judge(properties.second(), llm, http),
+                properties.supportDoubt(), properties.answersDoubt(), tracing);
+    }
+
+    private static AnswerJudge.Judge judge(AnswerJudgeProperties.Model model, LlmProperties llm, HttpClientProperties http) {
+        boolean configured = StringUtils.hasText(llm.apiKey()) && StringUtils.hasText(model.name());
+        return new AnswerJudge.Judge(configured ? new GeminiDecisionClient(llm.apiKey(), model.name(), RestClients.builder(http)) : null, model);
     }
 }

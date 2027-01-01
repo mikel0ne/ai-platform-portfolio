@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 
 /**
  * Asks a decision model, in one call, whether the written answer comes from the passages the writer read and whether it answers
- * the question. It never touches the answer.
+ * the question; a second model, with a smaller quota, only settles what the first one doubts. It never touches the answer.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -31,44 +31,68 @@ class AnswerJudge {
             "answers", choice("Quien hizo la PREGUNTA solo lee la RESPUESTA. ¿Le resuelve lo que quería? No juzgues si es verdad.",
                     answersCriteria()));
 
-    private final List<Judge> judges;
+    private final Judge first;
+    private final Judge second;
+    private final AnswerJudgeProperties.Band supportDoubt;
+    private final AnswerJudgeProperties.Band answersDoubt;
     private final LangfuseTracing tracing;
 
+    /** Without a client the model counts as unavailable. */
     record Judge(GeminiDecisionClient client, AnswerJudgeProperties.Model model) {
+
+        private Optional<Doubt> doubt(Scores scores) {
+            return doubt(scores, true, true);
+        }
+
+        private Optional<Doubt> doubt(Scores scores, boolean judgeSupport, boolean judgeAnswers) {
+            if (judgeSupport && scores.supported() < model.minSupport()) {
+                return Optional.of(Doubt.UNSUPPORTED);
+            }
+            return judgeAnswers && scores.answers() < model.minAnswers() ? Optional.of(Doubt.UNANSWERED) : Optional.empty();
+        }
     }
 
-    /**
-     * Empty unless the model doubts the answer; unsupported wins over unanswered. A model that fails passes the answer to the next
-     * one, and when none is left the answer keeps its confidence.
-     */
+    private record Scores(double supported, double answers) {
+    }
+
+    /** Empty unless a model doubts the answer; unsupported wins over unanswered. When no model answers, the answer keeps its confidence. */
     Optional<Doubt> doubt(String query, List<DocChunk> chunks, String answer) {
         String input = input(query, chunks, answer);
-        for (Judge judge : judges) {
-            try {
-                return ask(judge, input);
-            } catch (RuntimeException e) {
-                log.warn("Answer judge {} unavailable: {}", judge.model().name(), e.getClass().getSimpleName());
-            }
-        }
-        return Optional.empty();
+        Optional<Scores> scores = ask(first, input);
+        return scores.isPresent() ? settle(scores.get(), input) : ask(second, input).flatMap(second::doubt);
     }
 
-    private Optional<Doubt> ask(Judge judge, String input) {
+    private Optional<Doubt> settle(Scores scores, String input) {
+        if (scores.supported() < supportDoubt.from()) {
+            return Optional.of(Doubt.UNSUPPORTED);
+        }
+        if (scores.answers() < answersDoubt.from()) {
+            return Optional.of(Doubt.UNANSWERED);
+        }
+        boolean doubtsSupport = scores.supported() < supportDoubt.to();
+        boolean doubtsAnswers = scores.answers() < answersDoubt.to();
+        if (!doubtsSupport && !doubtsAnswers) {
+            return Optional.empty();
+        }
+        return ask(second, input).map(settled -> second.doubt(settled, doubtsSupport, doubtsAnswers)).orElseGet(() -> first.doubt(scores));
+    }
+
+    private Optional<Scores> ask(Judge judge, String input) {
+        if (judge.client() == null) {
+            return Optional.empty();
+        }
         Span span = tracing.child("answer-judge", LangfuseAttributes.TYPE_GENERATION);
         span.setAttribute(LangfuseAttributes.MODEL_NAME, judge.model().name());
         try {
             tracing.input(span, input);
             GeminiDecisionClient.Decisions decisions = judge.client().decide(input, QUESTIONS);
-            double supported = decisions.probability("support", "SUPPORTED");
-            double answers = decisions.probability("answers", "YES");
-            tracing.output(span, "supported=" + supported + " answers=" + answers);
-            if (supported < judge.model().minSupport()) {
-                return Optional.of(Doubt.UNSUPPORTED);
-            }
-            return answers < judge.model().minAnswers() ? Optional.of(Doubt.UNANSWERED) : Optional.empty();
+            Scores scores = new Scores(decisions.probability("support", "SUPPORTED"), decisions.probability("answers", "YES"));
+            tracing.output(span, "supported=" + scores.supported() + " answers=" + scores.answers());
+            return Optional.of(scores);
         } catch (RuntimeException e) {
             tracing.fail(span, e);
-            throw e;
+            log.warn("Answer judge {} unavailable: {}", judge.model().name(), e.getClass().getSimpleName());
+            return Optional.empty();
         } finally {
             span.end();
         }
