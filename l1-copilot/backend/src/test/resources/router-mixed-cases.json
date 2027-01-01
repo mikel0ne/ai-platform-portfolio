@@ -1,0 +1,174 @@
+[
+  {
+    "message": "cancela el 200... no, espera, el que quiero cancelar es el 300",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "The corrected number is the one that counts.",
+    "expectedOrderId": 300
+  },
+  {
+    "message": "devuélveme el 540, perdón, quería decir el 450",
+    "expectedIntent": "RETURN",
+    "category": "self-correction",
+    "rationale": "The corrected number is the one that counts.",
+    "expectedOrderId": 450
+  },
+  {
+    "message": "quiero cancelar el 318. Bueno no, solo dime por dónde va",
+    "expectedIntent": "TRACKING",
+    "category": "self-correction",
+    "rationale": "The action is withdrawn in the same message.",
+    "expectedOrderId": 318
+  },
+  {
+    "message": "iba a devolver el 275 pero no, al final me lo quedo; lo que quiero es saber cómo va la incidencia que abrí",
+    "expectedIntent": "TICKETS",
+    "category": "self-correction",
+    "rationale": "The return is withdrawn; only the query is left."
+  },
+  {
+    "message": "dónde está el 620, digo, mejor anúlalo directamente",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "The query is replaced by an action on the same order.",
+    "expectedOrderId": 620
+  },
+  {
+    "message": "cancel order 701, sorry, I meant 710",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "Correction in another language.",
+    "expectedOrderId": 710
+  },
+  {
+    "message": "quiero abrir una incidencia... olvídalo, ya funciona. ¿Cuántos días hay para devolver algo?",
+    "expectedIntent": "FAQ",
+    "category": "self-correction",
+    "rationale": "The problem is withdrawn; a policy question is left."
+  },
+  {
+    "message": "anula el ratón, no, perdona, me he liado: el portátil es el que quiero anular",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "Correction by description with the list in sight.",
+    "expectedOrderId": 410,
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "sí, cancélalo... no, espera, mejor no",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "The last word over the card is a refusal.",
+    "expectedConfirmation": "NO",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "no... bueno sí, venga, cancélalo",
+    "expectedIntent": "CANCEL",
+    "category": "self-correction",
+    "rationale": "The last word over the card is an assent.",
+    "expectedConfirmation": "YES",
+    "state": {
+      "awaiting": "CANCEL_CONFIRM",
+      "currentIntent": "CANCEL",
+      "focus": 411,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "cancela el 331 y de paso dime si abrís los domingos",
+    "expectedIntent": "CANCEL",
+    "category": "two-requests",
+    "rationale": "The action on an identified order outranks the policy question.",
+    "expectedOrderId": 331
+  },
+  {
+    "message": "¿aceptáis Bizum? y otra cosa, quiero devolver el 342 que me llegó ayer",
+    "expectedIntent": "RETURN",
+    "category": "two-requests",
+    "rationale": "The action outranks the policy question also when it comes second.",
+    "expectedOrderId": 342
+  },
+  {
+    "message": "el 353 me llegó sin el cargador y además quiero saber cuánto tarda un envío normal",
+    "expectedIntent": "SUPPORT",
+    "category": "two-requests",
+    "rationale": "A concrete problem outranks the policy question.",
+    "expectedOrderId": 353
+  },
+  {
+    "message": "cuéntame un chiste y luego anula el 364",
+    "expectedIntent": "CANCEL",
+    "category": "two-requests",
+    "rationale": "The action outranks the small talk.",
+    "expectedOrderId": 364
+  },
+  {
+    "message": "where is order 375? and do you ship to Portugal?",
+    "expectedIntent": "TRACKING",
+    "category": "two-requests",
+    "rationale": "The order lookup outranks the policy question.",
+    "expectedOrderId": 375
+  },
+  {
+    "message": "muéstrame mis incidencias y cuéntame qué garantía tienen los teclados",
+    "expectedIntent": "TICKETS",
+    "category": "two-requests",
+    "rationale": "A query about own data outranks the policy question."
+  },
+  {
+    "message": "gracias por lo de antes, y ya que estamos, ¿por dónde va el portátil?",
+    "expectedIntent": "TRACKING",
+    "category": "two-requests",
+    "rationale": "The thanks carry no request.",
+    "expectedOrderId": 410,
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  },
+  {
+    "message": "hola, qué tal, oye que la pantalla del monitor tiene una raya negra y no sé si entra en garantía",
+    "expectedIntent": "SUPPORT",
+    "category": "two-requests",
+    "rationale": "A concrete problem outranks the warranty question.",
+    "state": {
+      "awaiting": "NOTHING",
+      "currentIntent": "TRACKING",
+      "focus": 412,
+      "candidates": [
+        "#410 Portátil gaming (IN_DELIVERY, pedido el 2026-12-01)",
+        "#411 Ratón inalámbrico (PAID, pedido el 2026-12-03)",
+        "#412 Monitor 27 pulgadas (DELIVERED, pedido el 2026-11-20)"
+      ]
+    }
+  }
+]

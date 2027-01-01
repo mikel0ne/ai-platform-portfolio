@@ -138,6 +138,7 @@ Los califica el código de `checks.py`. El nombre del resultado lleva la huella 
 $env:ROUTER_EVAL='true'; $env:ROUTER_EVAL_VARIANT='r2'; ./mvnw test -Dtest=RouterEvalTest       # deja una caché en target/
 $env:ROUTER_EVAL_CASES='router-blind-cases.json'                                                # los 48 mensajes ciegos: una sola vez, con otra variante
 $env:ROUTER_EVAL_CASES='router-focus-cases.json'                                                # 26 casos de desarrollo: otra petición con una tarjeta pendiente, «un pedido» frente a «el pedido»
+$env:ROUTER_EVAL_CASES='router-mixed-cases.json'                                                # 18 casos: dos peticiones en un mensaje y correcciones a mitad (18/18 con gemini-3.1-flash-lite, 01/01/2027)
 $env:CONVERSATION_EVAL='true'; $env:CONVERSATION_EVAL_OUT='<ruta>/conversations-<modelo>.json'; ./mvnw test -Dtest=ConversationEvalTest
 # en la raíz
 python scripts/eval/router_result.py --help                                                     # pasa la caché del router a results/ (--set blind o blind2 para los ciegos)
