@@ -236,14 +236,21 @@ detail. The numbers match.
 - **Decision.**
   1. The prompt no longer offers that exit: the writer gives the best answer the passages allow, only from them, and says what a fact refers to when it is
      about something else. The code still refuses without calling the writer when the search finds nothing, and still honours a `[0]`.
-  2. After writing, `gemini-decision-2` gets the question, the same passages and the answer without its citation numbers, and says whether everything in it
-     comes from them. Below 0.3 the confidence drops to `low`. The answer and its sources are shown the same.
-     The same call asks a second question: whether the answer gives the reader what the question asked for, all of it. Below 0.4 the confidence drops
-     to `low` too. `/search` says which of the two it was in `doubt` (`unsupported` wins), and the chat words the label accordingly.
-  3. On a 429, an error or after 3 s, `gemini-decision-1` is asked the same, with its own cut-offs (0.7 and 0.4). If it fails too, or there is no key or
-     model, the confidence stays as the search left it. No model is asked when the confidence is already `low`.
-- **Why `gemini-decision-2` first.** It finds 117 of the 141 answers to something else, against 91 with `gemini-decision-1`, which judged alone before.
-  The price is 19 of 501 right answers marked by mistake instead of 9. `gemini-decision-1` has its own quota, so the judge still works when the other is spent.
+  2. After writing, `gemini-decision-1` gets the question, the same passages and the answer without its citation numbers, and is asked two things in one call:
+     whether everything in the answer comes from the passages, and whether it gives the reader what the question asked for, all of it. If either fails, the
+     confidence drops to `low`. The answer and its sources are shown the same, `/search` says which of the two it was in `doubt` (`unsupported` wins),
+     and the chat words the label accordingly.
+  3. What that model is sure of ends there. Only when it doubts is `gemini-decision-2` asked the same, and it settles the check in doubt, not the other one:
+
+     | `gemini-decision-1` | Fails | Asks `gemini-decision-2` | Passes |
+     |---|---|---|---|
+     | Comes from the passages | below 0.7 | 0.7 to 0.9: fails below 0.3 | 0.9 or more |
+     | Answers the question | below 0.3 | 0.3 to 0.93: fails below 0.5 | 0.93 or more |
+
+  4. If `gemini-decision-2` fails or takes over 3 s, `gemini-decision-1` decides alone, with cut-offs of 0.7 and 0.4. If `gemini-decision-1` is the one that fails,
+     `gemini-decision-2` judges alone, with 0.3 and 0.5. Without either, the confidence stays as the search left it. No model is asked when the confidence is already `low`.
+- **Why two steps.** `gemini-decision-2` judges better, but it shares its quota per minute with the reranker. Asked only in the doubtful cases it was needed for 26 of 188
+  right answers in one set of new questions and 38 of 141 in the other, and the result is as good as asking it always, with no more right answers marked by mistake.
 - **Alternatives.** Letting the judge withhold the answer: a mistake of the judge would hide a good answer. Sharing the client with L1 Copilot:
   `platform-commons` is Spring-free and both clients use Spring's `RestClient`; inside AutoOps the reranker and the judge share one.
 - **Evidence.** 291 saved answers, with their labels fixed before asking. Wording and cut-off chosen on one half of the questions, then applied to the other:
@@ -260,23 +267,33 @@ detail. The numbers match.
 
   Each model has its own cut-off: at 0.7 `gemini-decision-2` would mark 15 of those 175 right answers.
 
-  The second question, with the same wording and cut-off (0.4) for both models, on three sets labelled before asking. The wording and the cut-off were
-  chosen with `gemini-decision-1` on half of the first set; the other two sets are new questions:
+  Asking `gemini-decision-2` when `gemini-decision-1` says 0.7 to 0.9 finds 59 of 61 and 50 of 55 (109 of 116 in all, against 103), with the same right answer marked,
+  1 of 175. It adds the call in only 4 of those 175, because in the other 4 doubtful ones the second question asks for it anyway. What it gains was made on purpose: of the
+  12 real unsupported answers it finds 9, the same as `gemini-decision-1` alone. Widening the doubt up to 0.97 finds all 12 only with a stricter cut (0.5), marks 5 right answers
+  and asks about 65 of the 175, so it stays at 0.9. The band was chosen with both halves in view.
 
-  | Marked as not answering | 395 saved answers: decision-2 / decision-1 | 301 new: decision-2 / decision-1 | 192 new: decision-2 / decision-1 |
-  |---|---|---|---|
-  | Right and complete answers (wrongly) | 6 / 4 of 172 | 4 / 3 of 188 | 9 / 2 of 141 |
-  | Answer to something else | 41 / 29 of 59 | 44 / 36 of 47 | 32 / 26 of 35 |
-  | Incomplete answers | 14 / 7 of 25 | 7 / 7 of 11 | 9 / 8 of 10 |
-  | Half of a double question | 22 / 22 of 22 | 30 / 30 of 30 | |
-  | Answers that say it is not there | 99 / 101 of 104 | 25 / 25 of 25 | 6 / 6 of 6 |
+  The second question, with the same wording for both models, on two sets of new questions labelled before asking. The limits of the doubt (0.3 and 0.93) were fixed on earlier
+  answers, the 301 among them, and before asking about the 192:
+
+  | Marked as not answering | 301: decision-1 (0.4) / decision-2 (0.5) / **two steps** | 192: decision-1 (0.4) / decision-2 (0.5) / **two steps** |
+  |---|---|---|
+  | Right and complete answers (wrongly) | 3 / 5 / **5** of 188 | 2 / 10 / **7** of 141 |
+  | Answer to something else | 36 / 45 / **44** of 47 | 26 / 33 / **33** of 35 |
+  | Incomplete answers | 7 / 8 / **8** of 11 | 8 / 10 / **10** of 10 |
+  | Half of a double question | 30 / 30 / **30** of 30 | |
+  | Answers that say it is not there | 25 / 25 / **25** of 25 | 6 / 6 / **6** of 6 |
+
+  The cut of 0.5 for `gemini-decision-2` in the doubtful cases was settled with the 192 in view; at 0.4 the two steps mark 5 right answers of 141 and find 40 of the 45 wrong ones
+  instead of 43. On 234 older answers, the ones that served to choose the wording, it is weaker: 43 of 59 answers to something else and 14 of 25 incomplete ones, with 8 of 150 right ones
+  marked, and it asks `gemini-decision-2` about 68 of those 150.
 
   Adding it does not move the first question: with `gemini-decision-1`, on 199 identical inputs the probability of support was the same to four decimals. The call takes 0.45 s
   (median; p99 1 s) and about 2,000 tokens.
-- **Limits.** The second question still misses one in six answers to something else and a third of the incomplete ones, so a high confidence does not
+- **Limits.** The second question still misses some answers to something else and some incomplete ones, so a high confidence does not
   say the question is answered. Most of the unsupported answers were made on purpose, and there are only 12 real ones. Part of both second halves had
-  been seen before the cut-offs were fixed.
-- **Consequences.** One more request per `/search` answer, from the quota that `gemini-decision-2` shares with the reranker and L1 Copilot. `search_docs` does not write, so it is not judged.
+  been seen before the cut-offs were fixed. The two steps were computed from saved answers of both models, not from the running application.
+- **Consequences.** One more request per `/search` answer, from the quota that `gemini-decision-1` shares with the splitting and the grading, and in the doubtful ones another
+  from the quota that `gemini-decision-2` shares with the reranker and L1 Copilot. `search_docs` does not write, so it is not judged.
 
 ## ADR-019: the first search also looks for the question in the other language, and eight chunks are read
 
@@ -309,16 +326,15 @@ detail. The numbers match.
 - **Context.** The LLM grader read the whole question and the chunks and wrote a verdict per chunk and per part. It asked for retries nobody needed and accepted half answers.
   A question that asks for two things was searched whole first, so one half hid the other, and its parts were searched apart only if the grader noticed.
 - **Decision.**
-  1. **Split first.** Before anything is searched, code cuts the obvious double questions (a question after another, or an "and" followed by a question word) and
-     `gemini-decision-1` says whether each piece can be searched without the others. If one cannot, or if code finds nothing to cut but the model sees several questions
-     (probability of 0.6 or more), a chat model writes the parts (`rag_split.txt`, `autoops.question-parts.split-model`). Single questions cost one decision call and nothing else.
+  1. **Split first.** Before anything is searched, `gemini-decision-1` says whether the question asks for several things. From a probability of 0.6 a chat model writes the parts
+     (`rag_split.txt`, `autoops.question-parts.split-model`). Single questions cost one decision call and nothing else.
   2. **Each part runs the whole loop on its own**: translation, search, order, grading and retries, with up to five chunks in its first round. The findings are merged in
      turns, without repeats and up to `k-max`, and the writer reads them with the question as it was asked. Three parts at most; what exceeds them shares the last one.
   3. **`gemini-decision-1` grades**, in one call: do the chunks answer this, talk about something else, or have nothing to do with it? It searches again when
      `0.7 × P(answer) + 0.3 × best reranker score` is 0.7 or less. Without scores (another reranker gave the order) the probability decides alone.
   4. **When no retry is left** only the probability counts: above 0.5 it is an answer, whatever the score. Otherwise it is read with caution, and it is refused only if, besides, no chunk is useful.
   5. **The writer gets every chunk the reranker scored 0.02 or more.** If none reaches it and the model still sees the answer, it gets them all.
-  6. **If the decision model fails or has no quota** the chat model grades as before, with its retry on a best score below 0.65. If the splitting fails, the question is searched whole.
+  6. **If the decision model fails or has no quota** the chat model grades as before, with its retry on a best score below 0.65. If the model that detects or the one that splits is unavailable, the question is searched whole.
 - **Evidence for the grader.** Chunks saved from the first search and labelled by hand. "Missed" is a retry that was needed and not asked for. The weight and the cut were
   chosen on the first set and applied to the second.
 
@@ -333,14 +349,15 @@ detail. The numbers match.
   The separate threshold of 0.65 no longer earns its place and is gone from this path. It stays in the backup, where the LLM alone misses 6 of 15 and with the score 3.
   The larger model is level, also on the 222 parts of the double questions (7 and 6 needless retries of 187), and its quota is shared with the reranker and L1 Copilot.
   In the 205 covered questions kept aside, the filter of point 5 never drops the chunk with the fact (150 facts checked).
-- **Evidence for the split.** Detecting by code finds 149 of 159 double questions, and the model finds all 159, with 3 false ones in 355 that do ask for two things. On the 111 double
-  questions of ADR-014, both sections are read without any retry in 80, against 45 with one search. Those join two unrelated questions; in 41 of the 49 that people wrote and code can
-  cut, the second piece means nothing alone ("and who uses it?"). The check lets 2 of those 41 through, and sends 15 of 68 good cuts to the chat model, which costs one call.
+- **Evidence for the split.** The model finds all 159 double questions, with 3 false ones in 355 that do ask for two things. On the 111 double
+  questions of ADR-014, both sections are read without any retry in 80, against 45 with one search. Those join two unrelated questions, and they were cut by code.
+- **Removed: cutting by code.** The first version cut a question after another, or an "and" followed by a question word, and asked the decision model whether each piece stood alone.
+  It found 149 of the 159, none that the model missed, and in 41 of the 49 written by people that it could cut the second piece meant nothing alone ("and who uses it?"). It was a second
+  mechanism that only saved the call that writes the parts.
 - **With eight chunks.** The rule was tuned with the best five, and a single question reads eight. On 109 covered questions that raises the needless retries from 4 to 7.
   All 22 questions whose answer is not in the documents still retry. An extra retry costs time and never loses what was found, so the cut stays.
 - **Not confirmed.** The whole loop and the answers have not been measured with this design. The splitting prompt was read by hand on 49 double
   questions written by `gemma-4-26b`: none loses a part, and a few read oddly. `gemini-3.1-flash-lite`, the production model, had no quota left that day. It also
-  translates the searches, so once its quota is spent the questions that code cannot cut safely are searched whole. The cut of the piece check was not validated on
-  questions kept aside.
-- **Consequences.** A single question makes two decision calls of about 0.3 and 0.5 s and saves the LLM grading. A double one costs about twice a single one, in time and quota: its parts
+  translates the searches, so once its quota is spent the double questions are searched whole.
+- **Consequences.** A single question makes two decision calls of about 0.3 and 0.5 s and saves the LLM grading. A double one adds the call that writes its parts and then costs about twice a single one, in time and quota: the parts
   run one after the other.

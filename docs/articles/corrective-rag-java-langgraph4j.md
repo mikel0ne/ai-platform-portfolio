@@ -102,8 +102,8 @@ List<CragState> states = splitter.parts(query).stream().map(part -> invokeGraph(
 With the current embeddings, both sections are read without any retry in 80 of the 111, against 45 with a single search.
 
 Splitting has a trap. Code can cut "what is X, and how many days does Y keep the logs?" at the "and", and on the joined test questions that looked perfect. Real people write
-"what is X, and who uses it?", and the second piece means nothing alone. So a small decision model checks that each piece can be understood without the others, and finds the double
-questions with nothing to cut by. Only when a piece depends on the rest does a chat model write the parts.
+"what is X, and who uses it?", and the second piece means nothing alone. The first version cut by code and had a model check the pieces, but the code found nothing the model missed,
+so it went: a small decision model says whether the question asks for several things, and only then does a chat model write the parts. If either is unavailable, the question is searched whole.
 
 ## A grader that returns a probability
 

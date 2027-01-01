@@ -59,8 +59,8 @@ flowchart LR
   CPU only) behind it; if that fails too, the search order stands. Gemini was chosen on the same questions used to compare, so its gain
   still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 - **A question that asks for several things is split before searching.** One vector for two things lets one hide the other, so each part (three at most) has its own
-  search, order, grading and retries, and the writer gets the findings of all of them. Code cuts the obvious ones, `gemini-decision-1` finds the rest and checks that
-  the pieces make sense alone, and a chat model writes only the parts that do not ([numbers](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)).
+  search, order, grading and retries, and the writer gets the findings of all of them. `gemini-decision-1` finds those
+  questions and a chat model writes the parts; if either is unavailable the question is searched whole ([numbers](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)).
 - **One rewrite per retry**, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 25), merged with what earlier passes found. Chunks already scored are not scored again.
 - **A decision model grades** ([ADR-020](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)): `gemini-decision-1` says how likely it is that the chunks answer the question as
   it was asked. The best reranker score weighs 30 % in whether to search again, but it never decides alone: a high score is not a reliable proxy for relevance, and a low one neither
@@ -71,8 +71,8 @@ flowchart LR
   code and without calling the model.
 - **An unbacked answer is never shown as confident**: if the written answer keeps no valid citation, its confidence
   drops to `low`; if the writer itself marks that no fragment answers (`[0]`), it is `none` and no source is listed.
-- **A last judge checks the answer**: `gemini-decision-2`, or `gemini-decision-1` when it fails or has no quota, reads the question, the written answer and the passages the writer had, and if
-  something in it does not come from them, or it may not answer what was asked, the confidence drops to `low` and the chat says which. It never changes or blocks the answer, and if both fail nothing
+- **A last judge checks the answer**: `gemini-decision-1` reads the question, the written answer and the passages the writer had, and `gemini-decision-2` settles only what the first one doubts. If
+  something in the answer does not come from them, or it may not answer what was asked, the confidence drops to `low` and the chat says which. It never changes or blocks the answer, and if both fail nothing
   changes ([ADR-018](docs/adr.md#adr-018-the-writer-always-answers-and-a-judge-only-lowers-the-confidence)).
 - **Citations written by code**: the model cites a fragment number and code turns it into a footnote linked to the
   document, with the sources listed under the same numbers, so a source cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.

@@ -464,8 +464,8 @@ what it would cost on the paid tiers, at the list prices of late 2026.
 | `gemini-3.5-flash-lite` | Router, replies and RAG in the cluster | $0.30 / M tokens | $2.50 / M tokens |
 | `gemini-3.1-flash-lite` | Fallback of L1 Copilot and of the AutoOps chat model, and development | $0.25 / M tokens | $1.50 / M tokens |
 | `clef-2` (Cloudflare) | Safety judge | $0.24 / M tokens | not charged |
-| `gemini-decision-2` | Reranker of AutoOps, verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
-| `gemini-decision-1` | Judge of the answers of the AutoOps search chat | $0.10 / M tokens | not charged |
+| `gemini-decision-2` | Reranker of AutoOps, doubtful answers of its search chat, verifier, and fallback of the safety judge | $0.10 / M tokens | not charged |
+| `gemini-decision-1` | Split, grading and judge of the answers in AutoOps | $0.10 / M tokens | not charged |
 | `gemini-embedding-2` | Search vectors | $0.20 / M tokens | free |
 
 | Operation | Tokens (in / out) | With 3.5 | With 3.1 |

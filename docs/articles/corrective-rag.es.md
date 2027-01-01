@@ -106,8 +106,8 @@ List<CragState> states = splitter.parts(query).stream().map(part -> invokeGraph(
 Con los embeddings actuales, las dos secciones se leen sin ningún reintento en 80 de las 111, frente a 45 con una sola búsqueda.
 
 Separar tiene una trampa. El código puede cortar «¿qué es X y cuántos días guarda Y los logs?» por la «y», y con las preguntas de prueba, unidas a propósito, parecía perfecto. La gente escribe
-«¿qué es X y quién lo usa?», y el segundo trozo no significa nada solo. Por eso un modelo de decisión pequeño comprueba que cada trozo se entiende sin los demás, y encuentra las preguntas dobles
-que no tienen por dónde cortarse. Solo cuando un trozo depende del resto, un modelo de chat escribe las partes.
+«¿qué es X y quién lo usa?», y el segundo trozo no significa nada solo. La primera versión cortaba por código y un modelo comprobaba los trozos, pero el código no encontraba nada que se le escapara al modelo,
+así que lo quité: un modelo de decisión pequeño dice si la pregunta pide varias cosas, y solo entonces un modelo de chat escribe las partes. Si falta cualquiera de los dos, la pregunta se busca entera.
 
 ## Un calificador que devuelve una probabilidad
 

@@ -183,11 +183,10 @@ Estrategias, por orden de retorno:
    Las notas de `gemini-decision-2` se guardan en el estado y solo se puntúan los fragmentos nuevos; Horizon, en cambio, los puntúa todos, porque
    sus notas no son comparables (ADR-016). Hay una llamada por vuelta del bucle, nunca varias en paralelo dentro de una consulta. El texto de la petición es el medido
    (ADR-015): cambiarlo invalida las cifras. `autoops.reranker.decision-model` vacío deja solo Horizon.
-3. **Separar las preguntas dobles antes de buscar** (`QuestionSplitter`, ADR-020) — un solo vector para dos cosas tapa una de ellas. El código corta
-   las evidentes (otra pregunta tras un signo de cierre, o «y» seguida de un interrogativo), `gemini-decision-1` comprueba que cada trozo se entiende sin los demás
-   y busca las dobles que el código no ve, y un modelo de texto (`autoops.question-parts.split-model`) escribe las partes solo cuando los trozos no
-   se entienden solos o no hay corte. Cada parte (3 como mucho; lo que sobra va junto en la última) recorre el bucle entero por su cuenta, con 3 a 5 fragmentos en la primera
-   vuelta, y `RagService` junta lo encontrado por turnos, sin repetir y hasta `k-max`. Si algo falla, la pregunta se busca entera.
+3. **Separar las preguntas dobles antes de buscar** (`QuestionSplitter`, ADR-020) — un solo vector para dos cosas tapa una de ellas. `gemini-decision-1`
+   dice si la pregunta pide varias cosas y, desde una probabilidad de 0,6 (`min-several`), un modelo de texto (`autoops.question-parts.split-model`) escribe las partes.
+   Cada parte (3 como mucho; lo que sobra va junto en la última) recorre el bucle entero por su cuenta, con 3 a 5 fragmentos en la primera
+   vuelta, y `RagService` junta lo encontrado por turnos, sin repetir y hasta `k-max`. Si falta cualquiera de los dos modelos, la pregunta se busca entera.
 4. **Calificador + bucle correctivo** (`DecisionGrader`, ADR-020) — `gemini-decision-1` dice, en una llamada, la probabilidad de que los fragmentos contesten a la
    pregunta. La confianza es `0,7 × esa probabilidad + 0,3 × la mejor nota del reordenador`; si no pasa de 0,7 y quedan iteraciones, **reformula** la consulta **y sube
    el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un
@@ -201,10 +200,10 @@ Estrategias, por orden de retorno:
 7. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
    proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
    número que no existe se borra. La respuesta es siempre en español.
-8. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-2`, o `gemini-decision-1` si falla o no tiene cuota, lee la respuesta ya escrita y los mismos fragmentos que leyó
-   el redactor, y contesta en una sola llamada dos preguntas: si todo sale de ellos y si resuelve entero lo que se preguntaba. Si la probabilidad
-   de lo primero no llega a 0,3 (0,7 con el de respaldo; `min-support`, uno por modelo en `autoops.answer-judge.models`) o la de lo segundo a 0,4 (`min-answers`), la confianza baja a `low` y
-   `/search` dice cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si fallan los dos la confianza se queda como
+8. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-1` lee la respuesta ya escrita y los mismos fragmentos que leyó
+   el redactor, y contesta en una sola llamada dos preguntas: si todo sale de ellos y si resuelve entero lo que se preguntaba. Lo que tiene claro se queda ahí: suspende por debajo de
+   0,7 en la primera y de 0,3 en la segunda, y aprueba desde 0,9 y 0,93. En medio (`support-doubt` y `answers-doubt`) decide `gemini-decision-2`, con cortes de 0,3 y 0,5. Si este falla, decide el primero con
+   0,7 y 0,4; si falla el primero, juzga el segundo solo (`autoops.answer-judge`). Al suspender, la confianza baja a `low` y `/search` dice por cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si fallan los dos la confianza se queda como
    estaba (ADR-018).
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez

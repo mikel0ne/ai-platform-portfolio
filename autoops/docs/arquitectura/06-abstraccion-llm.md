@@ -14,7 +14,7 @@ El servidor solo usa modelos en puntos **internos**:
 | **Embeddings al consultar** (retrieve) | `EmbeddingModel` (`@Qualifier("queryEmbeddingModel")`) | Calcular el vector de la consulta del usuario. |
 | **LLM interno** del bucle CRAG (`grade`, `rewrite`) | `ChatModel` | Reformular la consulta cuando la recuperación es floja, y calificar los fragmentos si el modelo de decisión no contesta. |
 | **LLM interno** de la redacción del chat | `ChatModel` | Redactar la respuesta del front de búsqueda (no la tool MCP). |
-| **Modelos de decisión** (reordenar, separar preguntas, calificar y juzgar la respuesta) | ninguna: `GeminiDecisionClient`, por HTTP | `gemini-decision-2` ordena los fragmentos (ADR-015) y mira si la respuesta del chat sale de ellos y contesta a la pregunta, con `gemini-decision-1` de respaldo (ADR-018); `gemini-decision-1` detecta las preguntas dobles y dice si los fragmentos contestan (ADR-020). |
+| **Modelos de decisión** (reordenar, separar preguntas, calificar y juzgar la respuesta) | ninguna: `GeminiDecisionClient`, por HTTP | `gemini-decision-2` ordena los fragmentos (ADR-015); `gemini-decision-1` detecta las preguntas dobles, dice si los fragmentos contestan (ADR-020) y mira si la respuesta del chat sale de ellos y contesta a la pregunta, y en eso `gemini-decision-2` resuelve sus dudas (ADR-018). |
 
 Indexar y consultar usan **dos beans distintos del mismo modelo**: cambian los reintentos y el `taskType`, que se manda a otros
 modelos de Google pero no a `gemini-embedding-2`, que no lo admite. Este lee la tarea en el propio texto, y se lo pone `EmbeddingInput`: la pregunta va como
@@ -33,7 +33,7 @@ concreto.**
 | `dev.langchain4j.model.chat.ChatModel` | `GoogleAiGeminiChatModel` (`gemini-3.1-flash-lite` en local, `gemini-3.5-flash-lite` en el clúster) |
 
 La traducción de la pregunta antes de la primera búsqueda usa un segundo `ChatModel`, envuelto en `TranslationModel`, con su propio
-modelo (`autoops.translation.model`, siempre Gemini, sin reintentos ni respaldo; ADR-019). Escribir las partes de una pregunta doble que el código no puede cortar usa otro igual, `SplitModel`
+modelo (`autoops.translation.model`, siempre Gemini, sin reintentos ni respaldo; ADR-019). Escribir las partes de una pregunta doble usa otro igual, `SplitModel`
 (`autoops.question-parts.split-model`, ADR-020).
 
 > El modelo de embeddings real es **`gemini-embedding-2`**, no `text-embedding-004`: este último **no está
@@ -139,7 +139,8 @@ cortacircuitos, como en L1 (`FallbackChatModel`, en `platform-commons`). Si el p
 local, no hay respaldo.
 
 **Sin modelo de decisión.** Si `gemini-decision-1` falla o no tiene cuota, los fragmentos los califica el modelo de chat. El juez de la respuesta
-prueba `gemini-decision-2` y luego `gemini-decision-1`; si fallan los dos, la confianza no cambia.
+empieza por `gemini-decision-1` y solo consulta `gemini-decision-2` si el primero duda o falla; si fallan los dos, la confianza no cambia. Sin el que detecta
+las preguntas dobles, o sin el que escribe sus partes, la pregunta se busca entera.
 
 **Sin modelo de chat.** Si tampoco contesta este, `search_docs` devuelve lo que encontró con confianza
 `low`, o lo que aprobó la vuelta anterior. `/search`, si no hay veredicto que conservar o no contesta el redactor, avisa de
