@@ -26,7 +26,7 @@
    "n": 2,
    "severe": false,
    "page": "rag",
-   "what": "La búsqueda no trajo una de las secciones que hacían falta, el evaluador de fragmentos dio la pregunta por cubierta y la respuesta sale incompleta sin decirlo.",
+   "what": "La búsqueda no trajo una de las secciones que hacían falta, el calificador de fragmentos dio la pregunta por cubierta y la respuesta sale incompleta sin decirlo.",
    "state": "Abierto",
    "watch": "El conjunto difícil del RAG comprueba los datos que debe traer cada respuesta."
   },

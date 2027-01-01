@@ -96,7 +96,7 @@ def outcome(case, r, judged):
     s = stages(case, r, judged)
     if s["facts"] is False:
         if not s["kept"]:
-            return "descartado por el evaluador" if s["found"] else "no recuperado"
+            return "descartado por el calificador" if s["found"] else "no recuperado"
         if abstains(r["answer"]):
             return "abstención indebida"
         return "dato incompleto" if not s["complete"] else "dato erróneo"

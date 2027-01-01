@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 from evalkit import checks, load  # noqa: E402
 
 PAGE = HERE / "evalkit/trace_review.html"
-ROLES = {"router": "Router", "verifier": "Verificador", "ticket": "Redactor de incidencias", "grade": "Evaluador de fragmentos",
+ROLES = {"router": "Router", "verifier": "Verificador", "ticket": "Redactor de incidencias", "grade": "Calificador de fragmentos",
          "rewrite": "Reescritura de la búsqueda", "answer": "Respuesta", "responder": "Responder", None: "Otra llamada"}
 
 

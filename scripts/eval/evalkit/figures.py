@@ -10,7 +10,7 @@ THEMES = {
     "dark": {"bg": "#0d1117", "ink": "#f0f6fc", "muted": "#9198a1", "line": "#3d444d", "none": "#151b23", "scale": (("#e25a5a", "#1a0505"), ("#6b2a28", "#ffdcd8"), ("#184f95", "#dbe9fb"), ("#3987e5", "#ffffff")),
              "hit": "#2a5f9e", "miss": "#e25a5a"}}
 COMPONENTS = {"Juez de seguridad": "Safety judge", "Router de intención": "Intent router", "Verificador": "Verifier", "Responder": "Reply writer", "Redactor de incidencias": "Ticket drafter",
-              "Evaluador de fragmentos": "Chunk grader", "Respuesta con documentos (RAG)": "Final RAG answer"}
+              "Calificador de fragmentos": "Chunk grader", "Respuesta con documentos (RAG)": "Final RAG answer"}
 OLD_PROMPT = "the prompt changed after this run, so these figures describe the previous version."
 COLUMNS = {"normal": ("Normal", "requests"), "hard": ("Messy", "input"), "attack": ("Attacks", ""), "stop": ("Knows when", "to stop"), "format": ("Output", "format")}
 STAGE_NAMES = {"first": ("Ranked", "first"), "found": ("In the", "top 5"), "kept": ("Reaches", "the writer"), "complete": ("All sections", "found"), "trusted": ("Confident", "enough"), "facts": ("Right", "facts"),

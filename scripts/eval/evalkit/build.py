@@ -317,7 +317,7 @@ def build(results, traces=None, config=None):
     config = {**config, "router_run": next((r["id"] for r in router["runs"] if r.get("app")), "sin-medir")}
     responder, skipped = load.load_responder(results)
     contract = check_section("contract", "Formato de las salidas estructuradas",
-                             "JSON del router, veredictos del verificador y coherencia del evaluador CRAG, en las respuestas guardadas de cada medición.",
+                             "JSON del router, veredictos del verificador y coherencia del calificador CRAG, en las respuestas guardadas de cada medición.",
                              load.contract_outputs(router_contract, grade_contract, verifiers))
     sections = [contract, check_section("responder-saved", "Respuestas del Responder",
                                         "Textos guardados de trece turnos difíciles, medidos entre el 20 y el 23 de diciembre con el prompt de entonces, con tres niveles de razonamiento y con o sin la regla 12, que prohíbe contar el razonamiento. Lo desplegado usa MEDIUM sin esa regla.", responder, SAVED_TURNS)]

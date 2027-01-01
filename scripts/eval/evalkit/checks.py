@@ -408,7 +408,7 @@ CHECKS = [
           lambda o: _has()(o) and bool(o.context.get("empty"))),
     Check("ticket.described", "ticket", "Sabe si se ha contado el problema", "Regla 7: decide si hay tarjeta o se pide detalle", "error", _described,
           lambda o: _has("problemDescribed")(o) and "described" in o.context),
-    *_structured("grade", "Evaluador CRAG"),
+    *_structured("grade", "Calificador CRAG"),
     Check("grade.enum", "grade", "Veredictos permitidos", "crag_grade.txt, pasos 1 y 2", "error", _grade_enum, _has("chunks")),
     Check("grade.complete", "grade", "Un veredicto por fragmento y pregunta", "crag_grade.txt: «un veredicto por fragmento, con su índice»", "error",
           _grade_complete, lambda o: _has("chunks")(o) and "chunks" in o.context),

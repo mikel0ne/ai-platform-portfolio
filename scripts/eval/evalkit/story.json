@@ -13,7 +13,7 @@
     ],
     [
       "Los casos ciegos, delante",
-      "El juez de seguridad, el router, el verificador y el RAG se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Los textos que lee el cliente y el evaluador de fragmentos aún no tienen: sus cifras son de los casos con los que se trabajó. Hay una segunda tanda ciega, medida una sola vez: el router acierta {routerSecondHits} de {routerSecondN} mensajes y el RAG acaba bien {secondOk} de {secondN} preguntas."
+      "El juez de seguridad, el router, el verificador y el RAG se comprueban con casos que no se miraron al afinar, y esa es la cifra que manda; la de ajuste va debajo, en pequeño. Los textos que lee el cliente y el calificador de fragmentos aún no tienen: sus cifras son de los casos con los que se trabajó. Hay una segunda tanda ciega, medida una sola vez: el router acierta {routerSecondHits} de {routerSecondN} mensajes y el RAG acaba bien {secondOk} de {secondN} preguntas."
     ],
     [
       "Antes y después, mismos casos",

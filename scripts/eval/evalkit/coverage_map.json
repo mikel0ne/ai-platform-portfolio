@@ -8,6 +8,6 @@
   {"component": "Responder", "app": "L1 Copilot", "checks": ["responder-saved", "responder-cases"], "how": "Reglas del prompt comprobadas por código"},
   {"component": "Redactor de incidencias", "app": "L1 Copilot", "checks": ["ticket-cases"], "how": "Datos que debe recoger y órdenes que no debe obedecer"},
   {"component": "Tráfico real", "app": "Ambas", "checks": ["traces"], "how": "Las mismas comprobaciones sobre las trazas de Langfuse"},
-  {"component": "Evaluador CRAG", "app": "AutoOps", "suites": ["autoops", "autoops-coverage"], "how": "Sección correcta y distractor por pregunta"},
+  {"component": "Calificador CRAG", "app": "AutoOps", "suites": ["autoops", "autoops-coverage"], "how": "Sección correcta y distractor por pregunta"},
   {"component": "Respuesta con documentos", "app": "AutoOps", "rag": true, "how": "Búsqueda, datos y abstención, por código; respaldo de cada afirmación, por un modelo juez"}
 ]

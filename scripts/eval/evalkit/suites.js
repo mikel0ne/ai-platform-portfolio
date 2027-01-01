@@ -218,7 +218,7 @@ function suitePage(s) {
 }
 
 function checksPage(s) {
-  const v = view[s.id] ??= { pick: null }, groups = s.groups, subjects = { router: "Router", verifier: "Verificador", ticket: "Redactor de tickets", grade: "Evaluador CRAG", rewrite: "Reescritura", answer: "Respuesta de AutoOps", responder: "Responder" };
+  const v = view[s.id] ??= { pick: null }, groups = s.groups, subjects = { router: "Router", verifier: "Verificador", ticket: "Redactor de tickets", grade: "Calificador CRAG", rewrite: "Reescritura", answer: "Respuesta de AutoOps", responder: "Responder" };
   const areas = {};
   for (const g of groups) { const a = areas[s.period ? g.id.split(" · ")[0] : ""] ??= [0, 0]; a[0] += g.clean[0]; a[1] += g.n; }
   const fails = v.pick ? s.fails.filter(f => f.check === v.pick.check && f.group === v.pick.group) : [];

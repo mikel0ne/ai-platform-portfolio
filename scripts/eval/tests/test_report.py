@@ -293,7 +293,7 @@ class LoadTest(unittest.TestCase):
         data = build.build(RESULTS)
         self.assertEqual({"Juez de seguridad": ("clef-2", "gemini-decision-2"), "Router de intención": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
                           "Verificador": ("gemini-decision-2", "clef-2"), "Responder": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
-                          "Redactor de incidencias": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"), "Evaluador de fragmentos": ("gemini-3.5-flash-lite", None),
+                          "Redactor de incidencias": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"), "Calificador de fragmentos": ("gemini-3.5-flash-lite", None),
                           "Reformular y contestar": ("gemini-3.5-flash-lite", None), "Vectores de búsqueda": ("gemini-embedding-2", None)},
                          {r["name"]: (r["main"]["model"], r["spare"] and r["spare"]["model"]) for r in data["roles"]})
         self.assertEqual([], [r["name"] for r in data["roles"] if not r["main"]["score"]])

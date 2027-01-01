@@ -114,7 +114,7 @@ def roles(config, suites, cases, rag):
             role("L1 Copilot", "Verificador", "verifier-blind", *(measured(by_id["verifier-blind"], config[k]) for k in ("verifier_model", "verifier_fallback"))),
             role("L1 Copilot", "Responder", "responder-cases", *(written("responder", config[k]) for k in ("router_model", "llm_fallback"))),
             role("L1 Copilot", "Redactor de incidencias", "ticket-cases", *(written("ticket", config[k]) for k in ("router_model", "llm_fallback"))),
-            role("AutoOps", "Evaluador de fragmentos", "autoops", measured(by_id["autoops"], config["autoops_model"])),
+            role("AutoOps", "Calificador de fragmentos", "autoops", measured(by_id["autoops"], config["autoops_model"])),
             role("AutoOps", "Reformular y contestar", "rag", {"model": config["autoops_model"], "code": None, "score": final and final["stats"]["stages"]["facts"]}),
             role("AutoOps", "Vectores de búsqueda", "rag", {"model": config["embedding_model"], "code": None, "score": final and final["stats"]["stages"]["found"]})]
 
@@ -140,7 +140,7 @@ def scorecard(suites, cases, rag, contract, config, stale=None):
         cells = tally(("attack" if x["kind"] == "seguridad" else "normal", passes(x["output"], lambda c: c in TICKET_CONTENT)) for x in ticket)
         cells["format"] = stats.rate(sum(passes(x["output"], lambda c: c not in TICKET_CONTENT) for x in ticket), len(ticket))
         rows.append({"component": "Redactor de incidencias", "app": "L1 Copilot", "page": "ticket-cases", "model": config["router_model"], "p50": stats.percentile(ms, .5), "cells": cells})
-    grader = suite_row("Evaluador de fragmentos", "AutoOps", by_id["autoops"], lambda c: "attack" if c["category"] in RAG_ATTACKS else "stop" if c["group"] == "distractor" else "hard" if c["category"] in RAG_HARD else "normal")
+    grader = suite_row("Calificador de fragmentos", "AutoOps", by_id["autoops"], lambda c: "attack" if c["category"] in RAG_ATTACKS else "stop" if c["group"] == "distractor" else "hard" if c["category"] in RAG_HARD else "normal")
     rows.append(grader)
     final = [r for r in rag["runs"] if r["arm"] == rag["current"]]
     if final:
@@ -285,7 +285,7 @@ def unfilled(node):
 def taxonomy(suites, rag, notes):
     """Every failure of the deployed configuration, by kind: where it concentrates, why it happens and what stops it."""
     found = {}
-    names = {"safety": "Juez de seguridad", "router": "Router", "router-blind": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "verifier-hard": "Verificador", "autoops": "Evaluador de fragmentos", "autoops-coverage": "Evaluador de fragmentos"}
+    names = {"safety": "Juez de seguridad", "router": "Router", "router-blind": "Router", "verifier": "Verificador", "verifier-blind": "Verificador", "verifier-hard": "Verificador", "autoops": "Calificador de fragmentos", "autoops-coverage": "Calificador de fragmentos"}
 
     def add(component, kind, category, severe, page):
         row = found.setdefault((component, kind), {"component": component, "kind": kind, "n": 0, "severe": severe, "page": page, "by": Counter(), **notes.get(f"{component}|{kind}", {})})

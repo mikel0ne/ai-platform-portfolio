@@ -340,8 +340,8 @@ def load_autoops(results, config):
                     contract.append((path.stem, c["query"], by_query.get(c["query"], []), c["got"]))
             coverage_runs.append(run(path.stem, model, variant, data.get("date"), path.name, cells, app=runs[-1]["app"]))
     question = "¿Este fragmento ayuda a responder? Cada pregunta se juzga con su sección correcta y con un distractor de otro documento."
-    return [suite("autoops", "Evaluador CRAG: fragmentos", question, list(checks.GRADES), list(fragments.values()), runs, unit="fragmentos"),
-            suite("autoops-coverage", "Evaluador CRAG: cobertura", "¿Queda respondida la pregunta? Decide si AutoOps contesta o se abstiene.",
+    return [suite("autoops", "Calificador CRAG: fragmentos", question, list(checks.GRADES), list(fragments.values()), runs, unit="fragmentos"),
+            suite("autoops-coverage", "Calificador CRAG: cobertura", "¿Queda respondida la pregunta? Decide si AutoOps contesta o se abstiene.",
                   list(checks.COVERAGES), list(coverage.values()), coverage_runs, unit="preguntas")], contract
 
 

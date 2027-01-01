@@ -25,7 +25,7 @@ class OutcomeTest(unittest.TestCase):
         wrong = {"answer": "Escucha en el 5432 (INFRA.md)."}
         self.assertIsNone(rag.outcome(CASE, answered(), {"grounded": True}))
         self.assertEqual("no recuperado", rag.outcome(CASE, answered(retrievalRank=0, evidenceRank=0, **wrong), None))
-        self.assertEqual("descartado por el evaluador", rag.outcome(CASE, answered(evidenceRank=0, **wrong), None))
+        self.assertEqual("descartado por el calificador", rag.outcome(CASE, answered(evidenceRank=0, **wrong), None))
         self.assertEqual("dato incompleto", rag.outcome(CASE, answered(complete=False, **wrong), None))
         self.assertEqual("dato erróneo", rag.outcome(CASE, answered(**wrong), None))
         self.assertEqual("abstención indebida", rag.outcome(CASE, answered(answer="La documentación interna no cubre esta consulta."), None))
