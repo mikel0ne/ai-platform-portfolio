@@ -107,9 +107,11 @@ A trace is one RAG query. Two entry points share `RagService.search`:
 
 ```
 search_docs | search                       root
-├─ crag                                   chain       around cragGraph.invoke
+├─ question-parts                         generation  QuestionSplitter; output = the probabilities of the decision model
+├─ crag (one per part of the question)    chain       around cragGraph.invoke
 │  ├─ <node> (one per graph node)         chain/span  NodeHook.WrapCall in CragGraph
 │  │  ├─ gemini.chat                      generation  ChatModelListener
+│  │  ├─ decision-grader                  generation  DecisionGrader, in `grade`; output = P(the chunks answer)
 │  │  ├─ weaviate.candidates              retriever   WeaviateGateway
 │  │  └─ rerank                           retriever   RerankingRetriever; metadata `reranker` = who ordered
 │  └─ expand                              weaviate.fullSection / weaviate.neighboursInSection
@@ -118,7 +120,7 @@ search_docs | search                       root
    └─ answer-judge                        generation  AnswerJudge; output = P(supported) y P(contesta)
 ```
 
-Root metadata: `confidence`, `iterations`, `k`, `chunks`, `coverage`, `front`. Scores:
+Root metadata: `confidence`, `iterations`, `k`, `parts`, `chunks`, `coverage`, `front`. Scores:
 `rag_confidence` (`CATEGORICAL`) and `crag_iterations` (`NUMERIC`). The node hook assumes nodes run on
 the calling thread (true for `node_async`); truly async nodes would need explicit context propagation.
 The hook is registered in `CragGraph.build()`, not in the constructor, to keep the model lazy.

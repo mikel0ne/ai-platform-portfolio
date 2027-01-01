@@ -32,7 +32,7 @@ ANSWERS = HERE / "results/rag-{}-compound.json"
 VECTORS = HERE / "out/rag/cache/embeddings"
 MODEL, CLASS, ALPHA, READ, K = "gemini-embedding-2", "RagEvalTitled", .65, 10, 5
 SEED, JOINED = 20261228, 80
-# What SearchPartsNode.java reads and keeps in the retry.
+# What the retry of ADR-014 read and kept.
 PART_READ, K_MAX, MIN_PER_PART, MAX_PER_PART = 20, 12, 3, 5
 ARMS = ("search", "deployed", "split, reranked whole", "split", "missing parts", "missing parts, quota")
 LABELS = {"search": "Una búsqueda, sin reordenar", "deployed": "Una búsqueda, reordenada con la pregunta entera", "split, reranked whole": "Una búsqueda por parte, reordenadas con la pregunta entera",

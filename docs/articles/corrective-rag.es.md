@@ -26,19 +26,17 @@ new StateGraph<>(CragState::new)
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
-        .addNode("searchParts", node_async(searchParts))
         .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
             if (s.ungraded()) return "ok";
-            if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
+            if (s.sufficient() && s.confident()) return "ok";
             if (s.iterations() >= props.maxIterations()) return "ok";
-            return SearchPartsNode.applies(s) ? "parts" : "retry";
-        }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
+            return "retry";
+        }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").build())
         .addEdge("expand", END)
         .addEdge("rewrite", "retrieve")
-        .addEdge("searchParts", "topK")
         .compile();
 ```
 
@@ -77,13 +75,13 @@ con las que se eligió, y falta confirmarlo con otras nuevas. Las cifras del reo
 
 Hay una segunda tentación con un reordenador: usar su puntuación como veredicto, porque no cuesta una llamada al modelo.
 La puntuación dice qué trozo se parece *más* a la pregunta que los otros, no que la responda. Cuando la documentación no
-tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo evalúa cada trozo. La puntuación sí hace una cosa por sí sola: una mejor nota de `gemini-decision-2` por debajo
-de 0,65 pide otra búsqueda aunque el calificador esté conforme, sin quitar lo que este había aceptado.
+tiene nada del tema, algún trozo sigue quedando primero. Por eso un modelo lee los trozos y dice si contestan. La puntuación solo inclina los casos dudosos: pesa un 30 % en la decisión
+de volver a buscar, y nunca basta por sí sola para negar una respuesta ni para ponerle un aviso.
 
 ## Evaluar la pregunta del usuario, no tus variantes
 
 «¿Cómo hago rollback de un despliegue y quién lo aprueba?» puede traer cinco trozos excelentes sobre rollback. Todos son
-relevantes, y la mitad de la pregunta queda sin responder. Por eso una llamada al calificador de fragmentos devuelve dos cosas: un
+relevantes, y la mitad de la pregunta queda sin responder. El primer calificador de fragmentos era un LLM cuya llamada devolvía dos cosas: un
 veredicto por trozo (`SUFFICIENT`, `AMBIGUOUS`, `INSUFFICIENT`) y una cobertura por pregunta (`COVERED`, `PARTIAL`, `NOT_COVERED`).
 
 En qué preguntas van en esa lista me equivoqué. La primera pasada ya generaba variantes de búsqueda, así que las reutilicé
@@ -91,34 +89,41 @@ como lista de comprobación. Parecía gratis y fue un error: una variante se esc
 quiere el usuario. Una que se desviaba («políticas de *health check*» para una pregunta sobre *readiness probes*) podía
 bajar la confianza de una respuesta correcta o provocar un reintento inútil.
 
-Ahora el propio calificador separa la pregunta, en la misma llamada: devuelve cada parte con su cobertura.
+Después el propio calificador separaba la pregunta, en la misma llamada. Iba mejor, pero llegaba tarde: la búsqueda ya se había hecho con las dos mitades en una frase.
 
 ## Dos preguntas en una
 
-Saber qué mitad falta sirve para algo más. Una pregunta doble se convierte en un solo vector, a medio camino entre las dos, y el reordenador también la lee
+Una pregunta doble se convierte en un solo vector, a medio camino entre las dos, y el reordenador también la lee
 entera: una mitad tapa a la otra. En 111 preguntas dobles, las dos secciones llegaban al modelo en 30.
 
-Las variantes no lo arreglan, porque dicen lo mismo con otras palabras y mantienen las dos mitades en la frase. Lo que funciona es darle a cada parte que falta
-su propia búsqueda y su propia reordenación: 81 de 111, con un calificador que no se deje nada. No cuesta ninguna llamada al modelo, porque las partes ya vienen separadas, y cada una aporta de tres a cinco trozos nuevos:
+Las variantes no lo arreglan, porque dicen lo mismo con otras palabras y mantienen las dos mitades en la frase. Lo que funciona es darle a cada parte
+su propia búsqueda y su propia reordenación. Primero lo hice en el reintento, con las partes que el calificador echaba en falta. Ahora la pregunta se separa antes de buscar y cada parte recorre el grafo entero:
 
 ```java
-List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
-        .map(part -> ranked(part, retriever.candidates(part, pool)))
-        .toList();
+List<CragState> states = splitter.parts(query).stream().map(part -> invokeGraph(part, partK)).toList();
 ```
 
-De principio a fin la mejora es sobre todo de trabajo ahorrado: en 31 preguntas, de 3,1 a 2,5 llamadas al modelo, y de 24 a 25 respuestas correctas. La reescritura ya
-recuperaba casi todas, solo que más caro. Lo que queda abierto es el calificador de fragmentos, que a veces da por buena media respuesta.
+Con los embeddings actuales, las dos secciones se leen sin ningún reintento en 80 de las 111, frente a 45 con una sola búsqueda.
+
+Separar tiene una trampa. El código puede cortar «¿qué es X y cuántos días guarda Y los logs?» por la «y», y con las preguntas de prueba, unidas a propósito, parecía perfecto. La gente escribe
+«¿qué es X y quién lo usa?», y el segundo trozo no significa nada solo. Por eso un modelo de decisión pequeño comprueba que cada trozo se entiende sin los demás, y encuentra las preguntas dobles
+que no tienen por dónde cortarse. Solo cuando un trozo depende del resto, un modelo de chat escribe las partes.
+
+## Un calificador que devuelve una probabilidad
+
+El calificador LLM escribía un JSON con sus veredictos. Un modelo de decisión contesta preguntas cerradas con la probabilidad de cada opción, y no hay salida que interpretar.
+Ahora se le pregunta si los trozos contestan a la pregunta, hablan de otra cosa o no tienen que ver. En 283 casos apartados pide 4 reintentos de más
+de 205 y se le escapan 4 de los 78 que hacen falta. El modelo grande de la misma familia no lo hace mejor (4 y 3), así que se queda el pequeño. Si falla, califica el LLM como antes.
 
 Dos detalles llevaron más tiempo que el grafo:
 
 - **Un reintento no debe perder lo que ya era bueno.** Hasta la última vuelta el calificador no descarta nada definitivamente,
   así que un trozo mal juzgado una vez tiene una segunda oportunidad.
-- **Una respuesta rota del calificador cuenta como insuficiente**, nunca como correcta. Cuesta un reintento y no deshace lo
+- **Una respuesta rota del calificador LLM cuenta como insuficiente**, nunca como correcta. Cuesta un reintento y no deshace lo
   que una vuelta anterior ya había juzgado. Lo contrario entregaría al lector pruebas sin revisar como si estuvieran revisadas.
   Si no se puede llegar al modelo, los resultados de la búsqueda vuelven marcados como no evaluados, con confianza baja.
 
-Cada reintento lanza una pregunta reescrita, que se busca en español y en inglés, o una búsqueda por cada parte que falta, con una `k` mayor
+Cada reintento lanza una pregunta reescrita, que se busca en español y en inglés, con una `k` mayor
 y más candidatos para el reordenador (10, luego 20 y luego 25). Los trozos ya puntuados no se vuelven a puntuar. Como mucho hay dos reintentos,
 lo que acota el peor caso: en este tipo de sistema el coste está en el ciclo.
 

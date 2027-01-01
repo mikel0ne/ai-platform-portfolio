@@ -141,6 +141,8 @@ detail. The numbers match.
 
 ## ADR-014: a compound question is searched part by part, and only when a part is missing
 
+*Superseded by ADR-020: the question is now split before the first search.*
+
 - **Context.** A question that asks for two things becomes one vector, and the reranker reads it whole: one half hides the other. On 111 compound
   questions both sections reached the model in 30. The rewrite recovered many of them, one more model call each time.
 - **Decision.** The first retry of a question of several parts gives each missing part its own search and its own reranking (three at most), with no
@@ -172,6 +174,8 @@ detail. The numbers match.
   passages go to Google (the grader already sends them). Beyond the per-minute limit of the free tier, searches are ordered by Horizon.
 
 ## ADR-016: wider retries, a retry on a low score, and the embedding format Google documents
+
+*Point 3, the retry on a low score, is superseded by ADR-020: it only applies when the chat model grades.*
 
 - **Context.** With badly phrased questions the first search is what fails: the right section is among the ten candidates in 42 of 72. The grader does not
   always notice, a retry read ten candidates again and cut them before ordering them, and the vectors were built without the format that
@@ -294,3 +298,44 @@ detail. The numbers match.
   application asks for one at a time with its configured temperature. Only 51 of the 101 Spanish questions answered in Spanish were translated with
   this prompt before the daily quota ran out. The effect on the answers is not measured.
 - **Consequences.** Each question makes one more model request, one more embedding and search, and the grader and the writer read three more chunks.
+
+## ADR-020: a decision model grades, and a question that asks for several things is split before searching
+
+- **Context.** The LLM grader read the whole question and the chunks and wrote a verdict per chunk and per part. It asked for retries nobody needed and accepted half answers.
+  A question that asks for two things was searched whole first, so one half hid the other, and its parts were searched apart only if the grader noticed.
+- **Decision.**
+  1. **Split first.** Before anything is searched, code cuts the obvious double questions (a question after another, or an "and" followed by a question word) and
+     `gemini-decision-1` says whether each piece can be searched without the others. If one cannot, or if code finds nothing to cut but the model sees several questions
+     (probability of 0.6 or more), a chat model writes the parts (`rag_split.txt`, `autoops.question-parts.split-model`). Single questions cost one decision call and nothing else.
+  2. **Each part runs the whole loop on its own**: translation, search, order, grading and retries, with up to five chunks in its first round. The findings are merged in
+     turns, without repeats and up to `k-max`, and the writer reads them with the question as it was asked. Three parts at most; what exceeds them shares the last one.
+  3. **`gemini-decision-1` grades**, in one call: do the chunks answer this, talk about something else, or have nothing to do with it? It searches again when
+     `0.7 × P(answer) + 0.3 × best reranker score` is 0.7 or less. Without scores (another reranker gave the order) the probability decides alone.
+  4. **When no retry is left** only the probability counts: above 0.5 it is an answer, whatever the score. Otherwise it is read with caution, and it is refused only if, besides, no chunk is useful.
+  5. **The writer gets every chunk the reranker scored 0.02 or more.** If none reaches it and the model still sees the answer, it gets them all.
+  6. **If the decision model fails or has no quota** the chat model grades as before, with its retry on a best score below 0.65. If the splitting fails, the question is searched whole.
+- **Evidence for the grader.** Chunks saved from the first search and labelled by hand. "Missed" is a retry that was needed and not asked for. The weight and the cut were
+  chosen on the first set and applied to the second.
+
+  | Rule | Tuning (187): missed of 15 | needless of 172 | Kept aside (283): missed of 78 | needless of 205 |
+  |---|---|---|---|---|
+  | P(answer) alone | 1 | 16 | 6 | 7 |
+  | P(answer), and always retry on a score below 0.65 | 0 | 19 | 3 | 9 |
+  | **Score averaged in** | **0** | **13** | **4** | **4** |
+  | Score averaged in, and always retry below 0.65 | 0 | 16 | 3 | 5 |
+  | The chosen rule with `gemini-decision-2` | 0 | 13 | 3 | 4 |
+
+  The separate threshold of 0.65 no longer earns its place and is gone from this path. It stays in the backup, where the LLM alone misses 6 of 15 and with the score 3.
+  The larger model is level, also on the 222 parts of the double questions (7 and 6 needless retries of 187), and its quota is shared with the reranker and L1 Copilot.
+  In the 205 covered questions kept aside, the filter of point 5 never drops the chunk with the fact (150 facts checked).
+- **Evidence for the split.** Detecting by code finds 149 of 159 double questions, and the model finds all 159, with 3 false ones in 355 that do ask for two things. On the 111 double
+  questions of ADR-014, both sections are read without any retry in 80, against 45 with one search. Those join two unrelated questions; in 41 of the 49 that people wrote and code can
+  cut, the second piece means nothing alone ("and who uses it?"). The check lets 2 of those 41 through, and sends 15 of 68 good cuts to the chat model, which costs one call.
+- **With eight chunks.** The rule was tuned with the best five, and a single question reads eight. On 109 covered questions that raises the needless retries from 4 to 7.
+  All 22 questions whose answer is not in the documents still retry. An extra retry costs time and never loses what was found, so the cut stays.
+- **Not confirmed.** The whole loop and the answers have not been measured with this design. The splitting prompt was read by hand on 49 double
+  questions written by `gemma-4-26b`: none loses a part, and a few read oddly. `gemini-3.1-flash-lite`, the production model, had no quota left that day. It also
+  translates the searches, so once its quota is spent the questions that code cannot cut safely are searched whole. The cut of the piece check was not validated on
+  questions kept aside.
+- **Consequences.** A single question makes two decision calls of about 0.3 and 0.5 s and saves the LLM grading. A double one costs about twice a single one, in time and quota: its parts
+  run one after the other.

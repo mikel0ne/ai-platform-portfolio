@@ -69,7 +69,7 @@ def parsed(text):
 
 
 def missing_parts(query, grade, count):
-    """What GradeNode hands to SearchPartsNode: the kept chunks and the parts that no chunk answers."""
+    """What the grader handed to the search by parts of ADR-014: the kept chunks and the parts that no chunk answers."""
     verdicts = {}
     for v in grade.get("chunks") or []:
         verdicts.setdefault(v["index"], v["verdict"])

@@ -80,7 +80,24 @@ autoops:
     rerank-candidates: 10     # results of the first search the reranker reads; its order is the final one. 0 skips it
     rerank-candidates-step: 10  # more results in each retry: 20, then 25
     rerank-candidates-max: 25   # most results one search gives the reranker, however many retries
-    min-decision-score: 0.65  # best gemini-decision-2 score below which it retries even if the grader is satisfied. 0 leaves it to the grader
+    min-decision-score: 0.65  # only when the chat model grades: best gemini-decision-2 score below which it retries even if it is satisfied. 0 turns it off
+  # Finds the questions that ask for several things, before the first search: each part then gets its own search, order and grading. Code
+  # cuts the obvious ones; the decision model checks that the pieces stand alone and finds the rest; split-model writes the parts of those
+  # that cannot be cut. If anything fails the question is searched whole.
+  question-parts:
+    decision-model: gemini-decision-1   # uses llm.api-key. Empty: only what code cuts, always written by split-model
+    timeout: 3s
+    min-several: 0.6           # P(asks for several things) from which the question is split (ADR-020)
+    max-dependent: 0.5         # P(a piece needs the others to be understood) above which split-model writes the parts (ADR-020)
+    split-model: gemini-3.1-flash-lite
+  # Decides whether the chunks answer the question (ADR-020). If the decision model fails or has no quota, the chat model grades.
+  grader:
+    decision-model: gemini-decision-1   # uses llm.api-key. Empty: the chat model always grades
+    timeout: 3s
+    min-answer: 0.5            # P(the chunks answer) above which they count as an answer when no retry is left
+    score-weight: 0.3          # share of the best reranker score in the confidence; 0 leaves it out
+    min-confidence: 0.7        # confidence up to which it searches again
+    min-chunk-score: 0.02      # reranker score below which a chunk does not reach the writer
   # Reads rerank-candidates and decides their order: gemini-decision-2 (one call per reranking), else Horizon small in the
   # cluster, else the search order stands. A 429 or a timeout of one passes to the next with no retry.
   reranker:

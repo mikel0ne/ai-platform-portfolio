@@ -22,6 +22,7 @@ public class CragState extends AgentState {
     public static final String SCORES = "scores";
     public static final String DECISION_SCORE = "decisionScore";
     public static final String SUFFICIENT = "sufficient";
+    public static final String CONFIDENT = "confident";
     public static final String UNGRADED = "ungraded";
     public static final String ITERATIONS = "iterations";
 
@@ -76,7 +77,7 @@ public class CragState extends AgentState {
         return !judgedCoverage().isEmpty();
     }
 
-    // What a round accepted as a full answer: a later one, launched by a low score, must not take it away.
+    // What a round accepted as a full answer: a later one, launched by a doubt, must not take it away.
     public boolean accepted() {
         return judged() && judgedCoverage().stream().allMatch(Coverage.COVERED::equals);
     }
@@ -91,8 +92,9 @@ public class CragState extends AgentState {
         return this.<Double>value(DECISION_SCORE).orElse(Double.NaN);
     }
 
-    public boolean lowScore(double min) {
-        return decisionScore() < min;
+    // Whether the last grading leaves nothing worth another search.
+    public boolean confident() {
+        return this.<Boolean>value(CONFIDENT).orElse(false);
     }
 
     public double bestScore() {

@@ -2,6 +2,7 @@ package io.github.mikel0ne.autoops.rag.eval;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
@@ -15,7 +16,10 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.output.Response;
 import dev.langchain4j.model.output.TokenUsage;
+import io.github.mikel0ne.autoops.llm.decision.DecisionModel;
+import io.github.mikel0ne.autoops.llm.decision.GeminiDecisionClient.Decisions;
 import io.github.mikel0ne.autoops.rag.crag.TranslationModel;
+import io.github.mikel0ne.autoops.rag.parts.SplitModel;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 import java.io.IOException;
@@ -51,6 +55,8 @@ final class EvalModels implements BeanPostProcessor {
     private final String chatModelName;
     private final String embeddingModelName;
     private final String translationModelName;
+    private final String splitModelName;
+    private final Map<String, String> decisionModelNames;
     private final List<Exchange> exchanges = new ArrayList<>();
     private Map<String, Reformulations> pinned = Map.of();
     private Reformulations current;
@@ -63,11 +69,14 @@ final class EvalModels implements BeanPostProcessor {
     private int calls;
     private IllegalStateException unavailable;
 
-    EvalModels(Path cache, String chatModelName, String embeddingModelName, String translationModelName) {
+    EvalModels(Path cache, String chatModelName, String embeddingModelName, String translationModelName, String splitModelName,
+               Map<String, String> decisionModelNames) {
         this.cache = cache;
         this.chatModelName = chatModelName;
         this.embeddingModelName = embeddingModelName;
         this.translationModelName = translationModelName;
+        this.splitModelName = splitModelName;
+        this.decisionModelNames = decisionModelNames;
     }
 
     @Override
@@ -77,6 +86,12 @@ final class EvalModels implements BeanPostProcessor {
         }
         if (bean instanceof TranslationModel translation) {
             return new TranslationModel(new RecordingChatModel(translation.chat(), translationModelName));
+        }
+        if (bean instanceof SplitModel split) {
+            return new SplitModel(new RecordingChatModel(split.chat(), splitModelName));
+        }
+        if (bean instanceof DecisionModel decisions && decisions.available()) {
+            return new RecordingDecisionModel(decisions, decisionModelNames.get(beanName));
         }
         if (bean instanceof EmbeddingModel embedding) {
             return new CachedEmbeddingModel(embedding, beanName.startsWith("query") ? "query" : "doc");
@@ -256,6 +271,50 @@ final class EvalModels implements BeanPostProcessor {
                         saved.path("out").asInt(), text));
             }
             return ChatResponse.builder().aiMessage(AiMessage.from(text)).build();
+        }
+    }
+
+    // The product grades with the chat model when the decision one fails: measured together, the two would be told apart by nobody.
+    private final class RecordingDecisionModel implements DecisionModel {
+
+        private static final ObjectMapper SORTED = new ObjectMapper().configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
+        private final DecisionModel delegate;
+        private final String modelName;
+
+        private RecordingDecisionModel(DecisionModel delegate, String modelName) {
+            this.delegate = delegate;
+            this.modelName = modelName;
+        }
+
+        @Override
+        public Decisions decide(String step, String input, Map<String, Object> questions) {
+            try {
+                Path file = cache.resolve("decisions").resolve(sha(modelName + "|" + input + "|" + SORTED.writeValueAsString(questions)) + ".json");
+                if (!Files.exists(file)) {
+                    Decisions answered = ask(step, input, questions);
+                    Files.createDirectories(file.getParent());
+                    JSON.writeValue(file.toFile(), answered);
+                }
+                return JSON.readValue(file.toFile(), Decisions.class);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        private Decisions ask(String step, String input, Map<String, Object> questions) {
+            for (int attempt = 1; ; attempt++) {
+                try {
+                    return delegate.decide(step, input, questions);
+                } catch (RuntimeException e) {
+                    if (attempt == MAX_ATTEMPTS) {
+                        synchronized (EvalModels.this) {
+                            unavailable = new IllegalStateException("decision model unavailable (PerDay): " + e.getMessage(), e);
+                            throw unavailable;
+                        }
+                    }
+                    sleep(20_000L * attempt);
+                }
+            }
         }
     }
 

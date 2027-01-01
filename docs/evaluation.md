@@ -330,16 +330,19 @@ joined by code from the generated ones), only one of the two reached the model i
 | Both sections reach the model | Written by hand (31) | Joined, same project (31) | Joined, other project (49) | All (111) |
 |---|---|---|---|---|
 | One search, no reranker | 16 | 9 | 7 | 32 |
-| One search, reranked with the whole question (until now) | 13 | 11 | 6 | 30 |
+| One search, reranked with the whole question (until then) | 13 | 11 | 6 | 30 |
 | One search per part, reranked with the whole question | 20 | 13 | 20 | 53 |
 | One search and one reranking per part | 25 | 17 | 27 | 69 |
-| **First the whole question, then each missing part on its own** (now) | **26** | **20** | **35** | **81** |
+| **First the whole question, then each missing part on its own** (design of 28 December) | **26** | **20** | **35** | **81** |
 
-The last row adds up to three fragments to the five of the others, as every retry did then (now each missing part brings three to
-five new ones, up to twelve in all; these figures were not measured with that rule). Splitting from the start and reading the same eight gives 76.
+> **Design replaced.** The question is now split before the first search and each part goes through the whole loop, with up to five fragments of its own. Search
+> only, with the current embeddings: both sections are read without any retry in 80 of 111, against 45 with one search
+> ([ADR-020](../autoops/docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)). The answers have not been measured with it.
 
-The grader already splits the question into its parts and says which are missing, in any language and with no extra call. So the first retry of a compound question
-searches each missing part instead of rewriting the question. Single questions are not affected: the grader split none of the 72 measured.
+The last row adds up to three fragments to the five of the others, as every retry did then. Splitting from the start and reading the same eight gives 76.
+
+The grader of that design split the question into its parts and said which were missing, in any language and with no extra call. So the first retry of a compound question
+searched each missing part instead of rewriting the question. Single questions are not affected: the grader split none of the 72 measured.
 
 **In the answer, the main gain is work saved.** The 31 written questions went through the whole loop before and after, with `gemini-3.1-flash-lite`:
 

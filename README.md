@@ -60,9 +60,9 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 - **Hybrid search** (BM25 + vectors) in Weaviate, and a reranker that orders the first ten results: `gemini-decision-2`, with **a
   self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
-- **CRAG loop**: an LLM grades each chunk and the coverage of each sub-question, so a compound question is not
-  "answered" by covering half of it. When a part is missing, that part gets a search of its own; otherwise, one rewritten query, searched in Spanish and
-  English, with a wider `k` and more candidates. A low reranker score also retries, even if the grader is satisfied. The iteration
+- **CRAG loop**: a question that asks for several things is split before searching, and each part goes through the loop on its own, so it is not
+  "answered" by covering half of it. A decision model (`gemini-decision-1`) says whether the chunks answer, and together with the reranker score decides if it
+  is worth another search: one rewritten query, in Spanish and English, with a wider `k` and more candidates. If that model is unavailable, an LLM grades. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
 - **Section auto-merging**: a section is returned whole, or as each hit plus its neighbours when it is too large.
 - **It says "I don't know"**: every answer carries a confidence (`high | medium | low | none`) and its sources. With `none` the chat says the
@@ -74,10 +74,9 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
 
 ```mermaid
 flowchart LR
-    start((question)) --> mq[hybrid search<br/>+ reranker]
-    mq --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per sub-question}
+    start((question)) --> split[split<br/>one loop per part] --> mq[hybrid search<br/>+ reranker]
+    mq --> topK[topK<br/>best k] --> grade{grade<br/>do the chunks<br/>answer?}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((evidence +<br/>confidence))
-    grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> mq
 ```
 

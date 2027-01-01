@@ -7,9 +7,11 @@ import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.listener.ChatModelListener;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import io.github.mikel0ne.autoops.llm.decision.DecisionModel;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.DocRetriever;
 import io.github.mikel0ne.autoops.rag.Ranking;
+import io.github.mikel0ne.autoops.rag.parts.QuestionSplitter;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.ArrayDeque;
@@ -210,6 +212,22 @@ final class TestSupport {
         return IntStream.range(0, values.size())
                 .mapToObj(i -> "{\"index\":" + (i + 1) + ",\"" + field + "\":\"" + values.get(i) + "\"}")
                 .collect(Collectors.joining(","));
+    }
+
+    // Without a decision model the chat model grades and the question is never split: what most of these tests script.
+    static final DecisionGrader CHAT_MODEL_GRADES = new DecisionGrader(DecisionModel.NONE, null);
+
+    static QuestionSplitter whole() {
+        return splitting(Map.of());
+    }
+
+    static QuestionSplitter splitting(Map<String, List<String>> parts) {
+        return new QuestionSplitter(DecisionModel.NONE, null, "", null) {
+            @Override
+            public List<String> parts(String question) {
+                return parts.getOrDefault(question, List.of(question));
+            }
+        };
     }
 
     static ObjectProvider<TranslationModel> translator(ChatModel chat) {

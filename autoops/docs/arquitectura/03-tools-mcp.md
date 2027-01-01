@@ -140,13 +140,11 @@ y en la guía de infraestructura `02-topologia-kubernetes.md` (RBAC).
 
 ```mermaid
 flowchart TB
-    START((START)) --> retrieve[retrieve<br/>búsqueda híbrida<br/>fusiona con las vueltas previas]
+    START((una pregunta, o una parte)) --> retrieve[retrieve<br/>búsqueda híbrida<br/>fusiona con las vueltas previas]
     retrieve --> topK[topK<br/>recorta a k]
-    topK --> grade[grade<br/>LLM: veredicto por fragmento<br/>+ cobertura por subpregunta]
-    grade -->|ok: todo cubierto, o iter agotadas| expand[expand<br/>auto-merging de sección]
-    grade -->|parts: falta parte de una pregunta compuesta · iter = 0| searchParts[searchParts<br/>una búsqueda y una reordenación<br/>por parte que falta]
-    grade -->|retry: cobertura incompleta o nota baja · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
-    searchParts --> topK
+    topK --> grade[grade<br/>¿los fragmentos contestan?<br/>modelo de decisión, o LLM si falla]
+    grade -->|ok: contestada con seguridad, o iter agotadas| expand[expand<br/>auto-merging de sección]
+    grade -->|retry: no contesta o hay duda · iter < max| rewrite[rewrite<br/>reformular + ampliar k]
     rewrite --> retrieve
     expand --> END((END))
 ```
@@ -170,7 +168,7 @@ aplicación (`gemini-embedding-2`, medido el 28-12-2026) el orden de los diseño
 cinco, las respuestas correctas pasan de 18 a 24 sin perder ninguna (p = 0,03); en las otras 48 medidas quedan a la par (gana 2, pierde 3). Con él, `alpha` 0,75 no mejora a 0,65 (132 y 191), así que se queda en 0,65. En las 33 difíciles
 la búsqueda ya lo encuentra casi todo y quedan a la par: 28 primeras en vez de 25, y 30 entre cinco en vez de 32. Las variantes de la
 consulta antes de la primera búsqueda se quitaron: medidas con lo desplegado, no cambiaban nada en 90 preguntas sencillas, y en las dobles
-dejaban las dos mitades en la misma frase. Lo que ayuda en esas es buscar cada parte por separado (`searchParts`, ADR-014).
+dejaban las dos mitades en la misma frase. Lo que ayuda en esas es buscar cada parte por separado, desde el principio (ADR-020).
 
 Estrategias, por orden de retorno:
 
@@ -183,24 +181,27 @@ Estrategias, por orden de retorno:
    reintentos. Tras 5 fallos seguidos (tiempo agotado, conexión o 5xx; un 429 o un 503 no cuentan) un reranker se salta durante 30 s y
    luego una sola llamada lo prueba (`autoops.reranker.failure-threshold` y `cooldown`). Si fallan los dos, queda el orden de la búsqueda.
    Las notas de `gemini-decision-2` se guardan en el estado y solo se puntúan los fragmentos nuevos; Horizon, en cambio, los puntúa todos, porque
-   sus notas no son comparables (ADR-016). Hay una llamada por vuelta del bucle (una por parte en `searchParts`), nunca varias en paralelo dentro de una consulta. El texto de la petición es el medido
+   sus notas no son comparables (ADR-016). Hay una llamada por vuelta del bucle, nunca varias en paralelo dentro de una consulta. El texto de la petición es el medido
    (ADR-015): cambiarlo invalida las cifras. `autoops.reranker.decision-model` vacío deja solo Horizon.
-3. **Calificador por fragmento y por parte de la pregunta + bucle correctivo** — una sola llamada al LLM puntúa cada
-   fragmento (`SUFFICIENT`/`AMBIGUOUS`/`INSUFFICIENT`), separa la pregunta en las partes que la componen y da la cobertura
-   (`COVERED`/`PARTIAL`/`NOT_COVERED`) de cada una. El resultado es *suficiente* solo si **todas** las partes están cubiertas, de modo que una pregunta compuesta no se da por respondida con la
-   mitad. Si no lo es, o si la mejor nota de `gemini-decision-2` no llega a 0,65 (`min-decision-score`), y quedan iteraciones, busca por separado las partes que faltan (`searchParts`) o, si la pregunta es una sola o ya se
-   han buscado, **reformula** la consulta hacia lo que falta (una reformulación por reintento, sin abanico) **y sube el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los
-   candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un fragmento bueno que no vuelva
-   a salir en el nuevo top-k.
-4. **Auto-merging de sección** (`expand`) — los fragmentos confirmados se amplían a su sección completa o, si es muy grande, a sus
+3. **Separar las preguntas dobles antes de buscar** (`QuestionSplitter`, ADR-020) — un solo vector para dos cosas tapa una de ellas. El código corta
+   las evidentes (otra pregunta tras un signo de cierre, o «y» seguida de un interrogativo), `gemini-decision-1` comprueba que cada trozo se entiende sin los demás
+   y busca las dobles que el código no ve, y un modelo de texto (`autoops.question-parts.split-model`) escribe las partes solo cuando los trozos no
+   se entienden solos o no hay corte. Cada parte (3 como mucho; lo que sobra va junto en la última) recorre el bucle entero por su cuenta, con 3 a 5 fragmentos en la primera
+   vuelta, y `RagService` junta lo encontrado por turnos, sin repetir y hasta `k-max`. Si algo falla, la pregunta se busca entera.
+4. **Calificador + bucle correctivo** (`DecisionGrader`, ADR-020) — `gemini-decision-1` dice, en una llamada, la probabilidad de que los fragmentos contesten a la
+   pregunta. La confianza es `0,7 × esa probabilidad + 0,3 × la mejor nota del reordenador`; si no pasa de 0,7 y quedan iteraciones, **reformula** la consulta **y sube
+   el `k`** a la vez, y reintenta con `retrieve`, que **fusiona** (RRF) los candidatos nuevos con los de vueltas anteriores, deduplicados, para no perder un
+   fragmento bueno que no vuelva a salir en el nuevo top-k. En la última vuelta solo cuenta la probabilidad (`min-answer`, 0,5): la nota nunca basta para avisar ni para negarse.
+   Si el modelo falla o no tiene cuota, califica el LLM como antes (`crag_grade.txt`), que también reintenta si la mejor nota no llega a 0,65 (`min-decision-score`).
+5. **Auto-merging de sección** (`expand`) — los fragmentos confirmados se amplían a su sección completa o, si es muy grande, a sus
    vecinos dentro de ella (§3.2), nunca al documento entero.
-5. **Confianza explícita** — `RagService` deriva `high | medium | low | none` de la cobertura final y la
+6. **Confianza explícita** — `RagService` deriva `high | medium | low | none` de la cobertura final y la
    devuelve junto a los fragmentos. Con `none`, el chat responde que la documentación no lo cubre **sin llamar
    al LLM**: abstenerse es una decisión del código.
-6. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
+7. **Citas puestas por el código** (`Citations`) — cada fragmento llega al redactor con un número y su ruta, que dice de qué
    proyecto es. El modelo cita el número y el código lo cambia por el documento: no puede inventar un título ni una ruta, y un
    número que no existe se borra. La respuesta es siempre en español.
-7. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-1` lee la respuesta ya escrita y los mismos fragmentos que leyó
+8. **Juez de la respuesta** (`AnswerJudge`, solo en `/search`) — `gemini-decision-1` lee la respuesta ya escrita y los mismos fragmentos que leyó
    el redactor, y contesta en una sola llamada dos preguntas: si todo sale de ellos y si resuelve entero lo que se preguntaba. Si la probabilidad
    de lo primero no llega a 0,7 (`autoops.answer-judge.min-support`) o la de lo segundo a 0,4 (`min-answers`), la confianza baja a `low` y
    `/search` dice cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si falla o no tiene cuota la confianza se queda como
@@ -230,6 +231,7 @@ public class CragState extends AgentState {
     public double decisionScore();           // la mejor de esta vuelta; NaN si no ordenó gemini-decision-2
     public boolean accepted();               // una vuelta anterior ya lo dio todo por cubierto
     public boolean sufficient();
+    public boolean confident();              // no merece la pena otra búsqueda
     public int iterations();
 }
 ```
@@ -245,19 +247,15 @@ public class CragState extends AgentState {
   el conjunto entero contra la pregunta original.
 - **`topK`** — los candidatos llegan ya ordenados; este nodo recorta a `k` y
   guarda ese top-k también como `rawCandidates`.
-- **`grade`** — el **LLM interno** evalúa en una sola llamada (prompt `crag_grade.txt`, salida estructurada vía
-  `AiServices`: un `GradeResult` con un veredicto por fragmento y el texto y la cobertura de cada parte; una respuesta
-  no parseable cuenta como todo insuficiente). Un veredicto ausente se trata como `INSUFFICIENT`. Ninguna parte
-  puede quedar mejor cubierta que el mejor fragmento (sin ningún `SUFFICIENT` no hay `COVERED`): lo impone el código.
-  `sufficient` es verdadero cuando todas las partes están `COVERED`.
-  **Solo la última vuelta filtra de verdad** `candidates` a los fragmentos `SUFFICIENT`/`AMBIGUOUS` (los demás nunca
-  llegan a `AnswerComposer`): en las vueltas intermedias se conservan todos, para que un fragmento mal calificado
-  una vez se reevalúe en el reintento. Una nota alta nunca evita la calificación: el score no es un
-  proxy fiable de relevancia (en producción se vio un fragmento irrelevante con score muy alto y uno relevante con
-  score muy bajo). Una nota baja sí pide otra búsqueda, aunque el calificador esté conforme, y solo si ordenó
-  `gemini-decision-2`. Lo que ya había aceptado se conserva: si el reintento encuentra otra respuesta completa, van las dos; si no
-  la encuentra, o falla la búsqueda o el calificador, queda la aceptada. Lo mismo con una respuesta parcial: una vuelta posterior que
-  no da por cubierta ninguna parte, ni en parte, no la borra.
+- **`grade`** — pregunta a `gemini-decision-1` si los fragmentos contestan a la pregunta (`ANSWER`, `OTHER` o `NOTHING`). Con `ANSWER` por encima de 0,5 la
+  parte queda `COVERED`; si no, `PARTIAL`, o `NOT_COVERED` cuando además no queda ningún fragmento útil. Se descartan solo los claramente inútiles: los que el
+  reordenador puntuó por debajo de 0,02 (`min-chunk-score`), y ninguno si todos lo están pero el modelo ve la respuesta. Si no ordenó `gemini-decision-2` no hay notas: decide
+  la probabilidad sola y se conservan todos. Si la llamada falla, califica el **LLM interno** (prompt `crag_grade.txt`, un `GradeResult` con un veredicto por
+  fragmento y la cobertura de cada parte): un veredicto ausente se trata como `INSUFFICIENT` y ninguna parte queda mejor cubierta que el mejor fragmento.
+  **Solo la última vuelta filtra de verdad** `candidates` (los descartados nunca llegan a `AnswerComposer`): en las intermedias se conservan todos, para que un
+  fragmento mal calificado una vez se reevalúe en el reintento. Lo que ya se había aceptado se conserva: si el reintento encuentra otra respuesta completa, van las
+  dos; si no la encuentra, o falla la búsqueda o el calificador, queda la aceptada. Lo mismo con una respuesta parcial: una vuelta posterior que no da por cubierta
+  ninguna parte, ni en parte, no la borra.
 - **`expand`** — solo si `sufficient`. Aplica **auto-merging acotado a la sección** (patrón
   Parent-Document/Auto-Merging): agrupa los fragmentos por `(docId, section)` y decide por grupo de forma
   **determinista y sin consultar**, usando `sectionChars` (el tamaño de la sección, que ya viaja con cada
@@ -265,12 +263,6 @@ public class CragState extends AgentState {
   entera; si es mayor, vuelve cada acierto con sus vecinos ±`NEIGHBOUR_RADIUS` (=1) **acotados a la sección**
   (`DocRetriever.neighboursInSection`, fetch dirigido por rango de `order`), unidos en su orden y sin repetir. Solo se
   consulta Weaviate con lookups filtrados por índice, no búsquedas semánticas. No actúa si `grade` no dio el visto bueno.
-- **`searchParts`** — en el primer reintento de una pregunta de **varias partes**, busca y reordena **cada parte que falta por
-  separado** (3 como mucho, con 20 candidatos cada una), sin llamar al LLM: las partes ya las ha separado `grade`. Un solo
-  vector para dos cosas, y un reranker que lee la pregunta entera, favorecen a una de ellas y tapan la otra. Van primero los
-  fragmentos que ya se habían dado por buenos y detrás los de cada parte, por turnos. Cada parte aporta de 3 a 5
-  fragmentos nuevos, sin contar los ya aprobados ni los de otra parte (`(kMax - aprobados) / partes`); si no caben en
-  `kMax`, se quitan los últimos aprobados. Si con eso tampoco basta, el segundo reintento reescribe como siempre.
 - **`rewrite`** — usa el **LLM interno** (prompt `crag_rewrite.txt`) para reformular la consulta, una
   sola llamada por reintento que devuelve la misma pregunta en dos líneas, en español y en inglés (recibe las partes sin cubrir y los
   títulos de las secciones ya leídas, para usar su vocabulario sin añadir temas). `retrieve` busca las dos y el reranker ordena todo
@@ -294,7 +286,6 @@ return new StateGraph<>(CragState::new)
         .addNode("grade",      node_async(grade))
         .addNode("expand",     node_async(new ExpandNode(retriever)))
         .addNode("rewrite",    node_async(rewrite))
-        .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
         .addEdge(START, props.rerankCandidates() > 0 ? "translate" : "retrieve")
         .addEdge("translate", "retrieve")
@@ -305,15 +296,14 @@ return new StateGraph<>(CragState::new)
         .addConditionalEdges("grade",
                 edge_async(s -> {
                     if (s.ungraded()) return "ok";
-                    if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
+                    if (s.sufficient() && s.confident()) return "ok";
                     if (s.iterations() >= props.maxIterations()) return "ok";
-                    return SearchPartsNode.applies(s) ? "parts" : "retry";
+                    return "retry";
                 }),
-                EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
+                EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").build())
 
         .addEdge("expand", END)
         .addEdge("rewrite", "retrieve")
-        .addEdge("searchParts", "topK")
         .compile();
 ```
 

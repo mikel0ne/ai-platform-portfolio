@@ -24,19 +24,17 @@ new StateGraph<>(CragState::new)
         .addNode("grade", node_async(grade))
         .addNode("expand", node_async(new ExpandNode(retriever)))
         .addNode("rewrite", node_async(rewrite))
-        .addNode("searchParts", node_async(searchParts))
         .addEdge(START, "retrieve")
         .addEdge("retrieve", "topK")
         .addEdge("topK", "grade")
         .addConditionalEdges("grade", edge_async(s -> {
             if (s.ungraded()) return "ok";
-            if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
+            if (s.sufficient() && s.confident()) return "ok";
             if (s.iterations() >= props.maxIterations()) return "ok";
-            return SearchPartsNode.applies(s) ? "parts" : "retry";
-        }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").to("searchParts", "parts").build())
+            return "retry";
+        }), EdgeMappings.builder().to("expand", "ok").to("rewrite", "retry").build())
         .addEdge("expand", END)
         .addEdge("rewrite", "retrieve")
-        .addEdge("searchParts", "topK")
         .compile();
 ```
 
@@ -74,46 +72,53 @@ choose it, which still has to be confirmed on new ones. The reranker figures in 
 
 There is a second temptation with a reranker: using its score as a verdict, which needs no model call. The score says which chunk is *closer* to
 the question than the others, not that the chunk answers it. When the documentation has nothing on the topic, some chunk still comes first. So a model
-grades each chunk. The score does one thing on its own: a best `gemini-decision-2` score below 0.65 asks for another search
-even if the grader is satisfied, without taking away what the grader had accepted.
+reads the chunks and says whether they answer. The score only tips the doubtful cases: it weighs 30 % in the decision to search again, and it never
+refuses an answer or puts a caution on it by itself.
 
 ## Grade the question the user asked, not your own variants
 
 "How do I roll back a deployment, and who approves it?" can bring back five excellent chunks about rollback. Every one of them is relevant, and half of the
-question is unanswered. So one call to the grader returns two things: a verdict per chunk (`SUFFICIENT`, `AMBIGUOUS`, `INSUFFICIENT`) and a
+question is unanswered. The first grader was an LLM whose call returned two things: a verdict per chunk (`SUFFICIENT`, `AMBIGUOUS`, `INSUFFICIENT`) and a
 coverage per question (`COVERED`, `PARTIAL`, `NOT_COVERED`).
 
 Which questions go on that list is where I got it wrong. The first pass already produced search variants, so I reused them as the checklist. It looked
 like a free win, and it was a mistake: a variant is written to search better, not to say what the user wants. One that drifted ("health check policies" for a question
 about readiness probes) could lower the confidence of a correct answer, or trigger a retry nobody needed.
 
-Now the grader splits the question itself, in the same call: it returns each part of the question with its coverage.
+Then the grader split the question itself, in the same call. It worked better, and it was still late: the search had already been made with both halves in one sentence.
 
 ## Two questions in one
 
-Knowing which half is missing is good for something else. A question that asks for two things becomes one vector, halfway between them, and the reranker reads it whole
+A question that asks for two things becomes one vector, halfway between them, and the reranker reads it whole
 too: one half hides the other. On 111 such questions, both sections reached the model in 30.
 
-Variants do not fix it, because they say the same in other words and keep both halves in the sentence. What works is giving each missing part its own search and its own
-reranking: 81 of 111, with a grader that misses nothing. It needs no model call, because the parts are already separated, and each part brings three to five new chunks:
+Variants do not fix it, because they say the same in other words and keep both halves in the sentence. What works is giving each part its own search and its own
+reranking. First I did it in the retry, for the parts the grader found missing. Now the question is split before searching, and each part runs the whole graph on its own:
 
 ```java
-List<List<DocChunk>> found = state.missingParts().stream().limit(MAX_PARTS)
-        .map(part -> ranked(part, retriever.candidates(part, pool)))
-        .toList();
+List<CragState> states = splitter.parts(query).stream().map(part -> invokeGraph(part, partK)).toList();
 ```
 
-End to end, the gain is mostly work saved: over 31 questions, from 3.1 to 2.5 model calls, and from 24 to 25 right answers. The rewrite was already recovering nearly
-all of them, at a higher price. What stays open is the grader, which sometimes accepts half an answer.
+With the current embeddings, both sections are read without any retry in 80 of the 111, against 45 with a single search.
+
+Splitting has a trap. Code can cut "what is X, and how many days does Y keep the logs?" at the "and", and on the joined test questions that looked perfect. Real people write
+"what is X, and who uses it?", and the second piece means nothing alone. So a small decision model checks that each piece can be understood without the others, and finds the double
+questions with nothing to cut by. Only when a piece depends on the rest does a chat model write the parts.
+
+## A grader that returns a probability
+
+The LLM grader wrote a JSON with its verdicts. A decision model answers closed questions with the probability of each option, and needs no output to parse.
+The one that is asked now is whether the chunks answer the question, talk about something else, or have nothing to do with it. On 283 cases kept aside it asks for 4 needless
+retries of 205 and misses 4 of the 78 that need one. The larger model of the same family does no better (4 and 3), so the small one stays. If it fails, the LLM grades as before.
 
 Two details took longer than the graph itself:
 
 - **A retry must not lose what was already good.** Until the last round the grader discards nothing for good, so a chunk misjudged once gets a second look.
-- **A broken answer from the grader counts as insufficient**, never as fine. An unparseable verdict costs one retry, and it does
+- **A broken answer from the LLM grader counts as insufficient**, never as fine. An unparseable verdict costs one retry, and it does
   not undo what an earlier round had judged. The opposite default would hand unchecked evidence to the reader as checked. If the
   model cannot be reached at all, the search results go back marked as unjudged, with low confidence.
 
-Each retry runs one rewritten query, searched in Spanish and in English, or one search per missing part, with a larger `k` and more
+Each retry runs one rewritten query, searched in Spanish and in English, with a larger `k` and more
 candidates for the reranker (10, then 20, then 25). Chunks already scored are not scored again. There are two retries at most, which keeps the
 worst case bounded: in this kind of system the cost is in the loop.
 

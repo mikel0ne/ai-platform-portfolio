@@ -15,6 +15,8 @@ import io.github.mikel0ne.autoops.config.TranslationProperties;
 import io.github.mikel0ne.autoops.observability.langfuse.LangfuseProperties;
 import io.github.mikel0ne.autoops.rag.EmbeddingInput;
 import io.github.mikel0ne.autoops.rag.crag.TranslationModel;
+import io.github.mikel0ne.autoops.rag.parts.QuestionPartsProperties;
+import io.github.mikel0ne.autoops.rag.parts.SplitModel;
 import io.github.mikel0ne.platform.commons.cache.CachingChatModel;
 import io.github.mikel0ne.platform.commons.cache.FileCacheManager;
 import io.github.mikel0ne.platform.commons.langfuse.LangfuseChatModelListener;
@@ -99,6 +101,16 @@ public class GeminiModelConfig {
         var listener = new LangfuseChatModelListener(langfuseTracer, "internal", langfuseProps.isCaptureContent());
         ChatModel model = gemini(props, translation.model(), listener);
         return new TranslationModel(cacheProps.isCacheEnabled() ? new CachingChatModel(model, cache) : model);
+    }
+
+    // No retry and no backup: a question that is not split is searched whole.
+    @Bean
+    @Lazy
+    public SplitModel splitModel(LlmProperties props, QuestionPartsProperties parts, CacheProperties cacheProps,
+                                 FileCacheManager cache, Tracer langfuseTracer, LangfuseProperties langfuseProps) {
+        var listener = new LangfuseChatModelListener(langfuseTracer, "internal", langfuseProps.isCaptureContent());
+        ChatModel model = gemini(props, parts.splitModel(), listener);
+        return new SplitModel(cacheProps.isCacheEnabled() ? new CachingChatModel(model, cache) : model);
     }
 
     // One retry policy only: the client's own retries give up within seconds and would multiply these.

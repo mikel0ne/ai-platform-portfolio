@@ -30,8 +30,8 @@ class CragLoopTest {
     private RagService service(DocRetriever retriever, CragProperties props,
                                 List<String> gradeResponses, List<String> rewriteResponses) {
         var chat = new TestSupport.ScriptedChatModel(gradeResponses, rewriteResponses);
-        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), props, prompts, LangfuseTestTracing.noop());
-        return new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores());
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
+        return new RagService(TestSupport.whole(), graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores());
     }
 
     @Test
@@ -69,9 +69,9 @@ class CragLoopTest {
             }
         };
         var props = new CragProperties(5, 2, 0.5, 3, 12);
-        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(down), TestSupport.translator(down), props, prompts, LangfuseTestTracing.noop());
+        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(down), TestSupport.translator(down), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
 
-        RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 5);
+        RagResult result = new RagService(TestSupport.whole(), graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 5);
 
         assertThat(result.chunks()).isNotEmpty();
         assertThat(result.confidence()).isEqualTo(Confidence.LOW);
@@ -158,9 +158,9 @@ class CragLoopTest {
         var chat = new TestSupport.ScriptedChatModel(
                 List.of(grades(List.of("SUFFICIENT", "INSUFFICIENT"), List.of("COVERED", "NOT_COVERED"))),
                 List.of());
-        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), props, prompts, LangfuseTestTracing.noop());
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
 
-        RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("pregunta compuesta", 0);
+        RagResult result = new RagService(TestSupport.whole(), graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("pregunta compuesta", 0);
 
         assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
         assertThat(result.chunks()).containsExactly(n1);
@@ -201,9 +201,9 @@ class CragLoopTest {
         var props = new CragProperties(5, 2, 0.5, 3, 12);
 
         var chat = new TestSupport.ScriptedChatModel(List.of(grades("SUFFICIENT")), List.of());
-        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), props, prompts, LangfuseTestTracing.noop());
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
 
-        RagResult result = new RagService(graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 0);
+        RagResult result = new RagService(TestSupport.whole(), graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("probes", 0);
 
         assertThat(retriever.calls).isEqualTo(1);
         assertThat(retriever.receivedQueries).containsExactly("probes");
@@ -335,35 +335,6 @@ class CragLoopTest {
     }
 
     @Test
-    void each_missing_part_of_a_compound_question_is_searched_on_its_own() {
-        var retriever = new TestSupport.FakeRetriever(0.9);
-
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12),
-                List.of(grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED", "PARTIAL")),
-                        grades(List.of("SUFFICIENT", "SUFFICIENT", "SUFFICIENT"), List.of("COVERED", "COVERED", "COVERED"))),
-                List.of("no debe usarse")).search("a, b y c", 5);
-
-        assertThat(retriever.receivedQueries).containsExactly("a, b y c", "parte 2", "parte 3");
-        assertThat(result.chunks()).extracting(DocChunk::text)
-                .containsExactly("texto para: a, b y c", "texto para: parte 2", "texto para: parte 3");
-        assertThat(result.iterations()).isEqualTo(1);
-        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
-    }
-
-    @Test
-    void a_part_its_own_search_did_not_find_is_rewritten_next() {
-        var retriever = new TestSupport.FakeRetriever(0.9);
-        String half = grades(List.of("SUFFICIENT"), List.of("COVERED", "NOT_COVERED"));
-
-        RagResult result = service(retriever, new CragProperties(5, 2, 0.5, 3, 12), List.of(half, half, half), List.of("b con otras palabras"))
-                .search("a y b", 5);
-
-        assertThat(retriever.receivedQueries).containsExactly("a y b", "parte 2", "b con otras palabras");
-        assertThat(result.iterations()).isEqualTo(2);
-        assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
-    }
-
-    @Test
     void a_retry_searches_both_lines_of_the_rewrite_and_orders_what_they_find_against_the_original_question() {
         var retriever = new TestSupport.ScoringRetriever(Map.of("a", .1, "es", .2, "en", .9),
                 List.of("a"), List.of("es"), List.of("en"));
@@ -430,9 +401,9 @@ class CragLoopTest {
                 return scripted.chat(request);
             }
         };
-        var graph = new CragGraph(retriever, TestSupport.provider(downAfterRewrite), TestSupport.translator(downAfterRewrite), SCORED, prompts, LangfuseTestTracing.noop());
+        var graph = new CragGraph(retriever, TestSupport.provider(downAfterRewrite), TestSupport.translator(downAfterRewrite), TestSupport.CHAT_MODEL_GRADES, SCORED, prompts, LangfuseTestTracing.noop());
 
-        RagResult result = new RagService(graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("q", 5);
+        RagResult result = new RagService(TestSupport.whole(), graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("q", 5);
 
         assertThat(result.iterations()).isEqualTo(1);
         assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
@@ -494,11 +465,56 @@ class CragLoopTest {
         assertThat(retriever.limits).containsExactly(10);
     }
 
+    private RagResult searchParts(TestSupport.FakeRetriever retriever, List<String> gradeResponses, String... parts) {
+        var chat = new TestSupport.ScriptedChatModel(gradeResponses, List.of("otras palabras"));
+        var props = new CragProperties(8, 1, 0.5, 3, 12);
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
+        return new RagService(TestSupport.splitting(Map.of("doble", List.of(parts))), graph, props, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores())
+                .search("doble", 0);
+    }
+
+    @Test
+    void each_part_has_its_own_search_and_grading_and_only_the_one_without_an_answer_is_searched_again() {
+        var retriever = new TestSupport.FakeRetriever(0.9);
+
+        RagResult result = searchParts(retriever, List.of(grades("SUFFICIENT"), grades("INSUFFICIENT"), grades("SUFFICIENT")), "a", "b");
+
+        assertThat(retriever.receivedQueries).containsExactly("a", "b", "otras palabras");
+        assertThat(retriever.receivedKs).containsExactly(5, 5, 8);
+        assertThat(result.chunks()).extracting(DocChunk::text).contains("texto para: a");
+        assertThat(result.iterations()).isEqualTo(1);
+        assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+    }
+
+    @Test
+    void a_part_that_is_never_found_leaves_the_other_with_medium_confidence() {
+        RagResult result = searchParts(new TestSupport.FakeRetriever(0.9), List.of(grades("SUFFICIENT"), grades("INSUFFICIENT"), grades("INSUFFICIENT")), "a", "b");
+
+        assertThat(result.chunks()).extracting(DocChunk::text).containsExactly("texto para: a");
+        assertThat(result.confidence()).isEqualTo(Confidence.MEDIUM);
+    }
+
+    @Test
+    void the_parts_take_turns_and_what_two_of_them_find_is_read_once() {
+        var shared = new DocChunk("común", "T", "s.md", "S", "", "test", 0.9, "", 0, 0);
+        var a = new DocChunk("solo a", "T", "s.md", "S", "", "test", 0.8, "", 0, 0);
+        var b = new DocChunk("solo b", "T", "s.md", "S", "", "test", 0.7, "", 0, 0);
+        var retriever = new TestSupport.MultiChunkRetriever(List.of(List.of(shared, a), List.of(b, shared)));
+        var chat = new TestSupport.ScriptedChatModel(List.of(grades("SUFFICIENT", "SUFFICIENT"), grades("SUFFICIENT", "SUFFICIENT")), List.of());
+        var props = new CragProperties(8, 1, 0.5, 3, 12);
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, props, prompts, LangfuseTestTracing.noop());
+
+        RagResult result = new RagService(TestSupport.splitting(Map.of("doble", List.of("a", "b"))), graph, props, LangfuseTestTracing.noop(),
+                LangfuseTestTracing.noopScores()).search("doble", 0);
+
+        assertThat(result.chunks()).containsExactly(shared, b, a);
+    }
+
     private RagResult searchTranslated(DocRetriever retriever, String translation, List<String> gradeResponses) {
         var chat = new TestSupport.ScriptedChatModel(gradeResponses, List.of());
         chat.translation = translation;
-        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), SCORED, prompts, LangfuseTestTracing.noop());
-        return new RagService(graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("la pregunta", 0);
+        var graph = new CragGraph(retriever, TestSupport.provider(chat), TestSupport.translator(chat), TestSupport.CHAT_MODEL_GRADES, SCORED, prompts, LangfuseTestTracing.noop());
+        return new RagService(TestSupport.whole(), graph, SCORED, LangfuseTestTracing.noop(), LangfuseTestTracing.noopScores()).search("la pregunta", 0);
     }
 
     private static DocChunk chunk(String text, double score, int sectionChars, int order) {

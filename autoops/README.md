@@ -43,15 +43,14 @@ flowchart LR
 
 ### Corrective RAG (CRAG) loop
 
-`search_docs` and `/search` share one retrieval core: a LangGraph4j subgraph that keeps searching until an LLM
-grader confirms that the chunks cover every aspect of the question, or the iteration cap is reached.
+`search_docs` and `/search` share one retrieval core: a LangGraph4j subgraph that keeps searching until a
+grader confirms that the chunks answer the question, or the iteration cap is reached. A question that asks for several things runs it once per part.
 
 ```mermaid
 flowchart LR
-    start((start)) --> first[retrieve<br/>hybrid search]
-    first --> topK[topK<br/>best k] --> grade{grade<br/>LLM per chunk<br/>+ per question}
+    start((start)) --> split[split<br/>one loop per part] --> first[retrieve<br/>hybrid search]
+    first --> topK[topK<br/>best k] --> grade{grade<br/>do the chunks<br/>answer?}
     grade -- covered or cap reached --> expand[expand<br/>section auto-merging] --> done((end))
-    grade -- a part is missing --> parts[searchParts<br/>one search per part] --> topK
     grade -- retry --> rewrite[rewrite<br/>query + wider k] --> first
 ```
 
@@ -59,13 +58,13 @@ flowchart LR
   one call per ordering, with **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) behind it; if that fails too, the search order stands. Gemini was chosen on the same questions used to compare, so its gain
   still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
-- **A question that asks for two things is searched part by part.** One vector for both lets one hide the other, so the first retry searches and reranks
-  each missing part on its own, with no model call ([numbers](../docs/evaluation.md#two-questions-in-one)).
-- **One rewrite per retry** otherwise, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 25), merged with what earlier passes found. Chunks already scored are not scored again.
-- **It also retries on a low score**: a best `gemini-decision-2` score below 0.65 searches again even if the grader is satisfied, without ever losing what the
-  grader had accepted ([ADR-016](docs/adr.md#adr-016-wider-retries-a-retry-on-a-low-score-and-the-embedding-format-google-documents)).
-- **LLM grading, never the raw score**: a high rerank score is not a reliable proxy for relevance. Coverage is
-  judged on the original question and its parts, so a compound question is not "answered" by covering one half of it.
+- **A question that asks for several things is split before searching.** One vector for two things lets one hide the other, so each part (three at most) has its own
+  search, order, grading and retries, and the writer gets the findings of all of them. Code cuts the obvious ones, `gemini-decision-1` finds the rest and checks that
+  the pieces make sense alone, and a chat model writes only the parts that do not ([numbers](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)).
+- **One rewrite per retry**, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 25), merged with what earlier passes found. Chunks already scored are not scored again.
+- **A decision model grades** ([ADR-020](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)): `gemini-decision-1` says how likely it is that the chunks answer the question as
+  it was asked. The best reranker score weighs 30 % in whether to search again, but it never decides alone: a high score is not a reliable proxy for relevance, and a low one neither
+  refuses nor cautions an answer. If the model fails or has no quota, the chat model grades as before.
 - **Section auto-merging** after grading: a section of up to 8,000 characters is returned whole;
   a larger one, each hit with its neighbours, bounded to the section.
 - **Four confidence levels** (`high | medium | low | none`). With `none` the chat says the docs do not cover it, in

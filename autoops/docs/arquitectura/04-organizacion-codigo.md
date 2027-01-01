@@ -134,11 +134,13 @@ io.github.mikel0ne.autoops
 │   ├── WeaviateGateway.java         # esquema + ingesta + búsqueda híbrida (query GraphQL a mano)
 │   ├── WeaviateProperties.java
 │   ├── rerank/                      # RerankingRetriever + FallbackReranker: gemini-decision-2 y, si falla, Horizon (clúster)
+│   ├── parts/                       # QuestionSplitter: separa las preguntas dobles antes de buscar (ADR-020)
 │   └── crag/                        # bucle correctivo (LangGraph4j)
 │       ├── CragState.java  CragGraph.java  CragProperties.java   # k/maxIterations/alpha/kStep/kMax
 │       ├── ChunkVerdict.java  Coverage.java
-│       ├── llm/ (Grader, GradeResult)   # AiService del calificador
-│       └── nodes/ (RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, SearchPartsNode, RrfFusion, DocChunkDedup)
+│       ├── DecisionGrader.java  GraderProperties.java  RagDecisionConfig.java   # calificador: ¿los fragmentos contestan? (ADR-020)
+│       ├── llm/ (Grader, GradeResult)   # AiService del calificador de respaldo
+│       └── nodes/ (RetrieveNode, TopKNode, GradeNode, ExpandNode, RewriteNode, TranslateNode, RrfFusion, DocChunkDedup)
 ├── chat/                      # front secundario de búsqueda
 │   ├── SearchController.java        # POST /search
 │   ├── SearchRequest.java  SearchResponse.java

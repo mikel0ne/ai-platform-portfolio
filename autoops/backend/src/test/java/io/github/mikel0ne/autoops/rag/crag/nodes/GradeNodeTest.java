@@ -6,10 +6,12 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.output.OutputParsingException;
+import io.github.mikel0ne.autoops.llm.decision.DecisionModel;
 import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.crag.ChunkVerdict;
 import io.github.mikel0ne.autoops.rag.crag.Coverage;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
+import io.github.mikel0ne.autoops.rag.crag.DecisionGrader;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.ChunkGrade;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.PartGrade;
@@ -25,6 +27,8 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class GradeNodeTest {
+
+    private static final DecisionGrader CHAT_MODEL_GRADES = new DecisionGrader(DecisionModel.NONE, null);
 
     private static final DocChunk A = chunk("A");
     private static final DocChunk B = chunk("B");
@@ -43,7 +47,7 @@ class GradeNodeTest {
 
     @Test
     void keeps_sufficient_and_ambiguous_chunks_on_the_terminal_round() {
-        var node = new GradeNode((q, c) -> new GradeResult(
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> new GradeResult(
                 List.of(new ChunkGrade(1, ChunkVerdict.SUFFICIENT), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
                 List.of()), 0, 0.5);
 
@@ -56,7 +60,7 @@ class GradeNodeTest {
 
     @Test
     void a_question_with_an_unanswered_part_is_not_sufficient_and_says_what_is_missing() {
-        var node = new GradeNode((q, c) -> new GradeResult(
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> new GradeResult(
                 List.of(new ChunkGrade(1, ChunkVerdict.SUFFICIENT)),
                 List.of(new PartGrade("memory", Coverage.COVERED), new PartGrade("holidays", Coverage.NOT_COVERED))), 2, 0.5);
 
@@ -70,7 +74,7 @@ class GradeNodeTest {
 
     @Test
     void a_part_is_never_better_covered_than_the_best_chunk() {
-        var node = new GradeNode((q, c) -> new GradeResult(
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> new GradeResult(
                 List.of(new ChunkGrade(1, ChunkVerdict.AMBIGUOUS), new ChunkGrade(2, ChunkVerdict.INSUFFICIENT)),
                 List.of(new PartGrade("q", Coverage.COVERED))), 0, 0.5);
 
@@ -82,7 +86,7 @@ class GradeNodeTest {
 
     @Test
     void a_round_that_rejects_everything_does_not_undo_an_earlier_partial_answer() {
-        var node = new GradeNode((q, c) -> new GradeResult(List.of(), List.of(new PartGrade("q", Coverage.NOT_COVERED))), 2, 0.5);
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> new GradeResult(List.of(), List.of(new PartGrade("q", Coverage.NOT_COVERED))), 2, 0.5);
 
         Map<String, Object> retry = node.apply(afterPartialRound(1));
         Map<String, Object> last = node.apply(afterPartialRound(2));
@@ -102,7 +106,7 @@ class GradeNodeTest {
 
     @Test
     void chunks_missing_from_the_grading_count_as_insufficient() {
-        var node = new GradeNode((q, c) -> new GradeResult(List.of(), null), 0, 0.5);
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> new GradeResult(List.of(), null), 0, 0.5);
 
         Map<String, Object> out = node.apply(state(0));
 
@@ -114,7 +118,7 @@ class GradeNodeTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "{}", "null"})
     void an_empty_answer_of_the_grading_model_degrades_like_an_unparseable_one(String text) {
-        var node = new GradeNode(AiServices.create(Grader.class, answering(text)), 0, 0.5);
+        var node = new GradeNode(CHAT_MODEL_GRADES, AiServices.create(Grader.class, answering(text)), 0, 0.5);
 
         Map<String, Object> out = node.apply(state(0));
 
@@ -124,7 +128,7 @@ class GradeNodeTest {
 
     @Test
     void a_grading_model_that_answers_without_text_does_not_fail_the_search() {
-        var node = new GradeNode(AiServices.create(Grader.class, answering(null)), 0, 0.5);
+        var node = new GradeNode(CHAT_MODEL_GRADES, AiServices.create(Grader.class, answering(null)), 0, 0.5);
 
         assertThat(node.apply(state(0))).containsEntry("sufficient", false);
     }
@@ -140,7 +144,7 @@ class GradeNodeTest {
 
     @Test
     void unparseable_grading_is_retried_while_rounds_are_left_and_then_leaves_the_documents_unjudged() {
-        var node = new GradeNode((q, c) -> {
+        var node = new GradeNode(CHAT_MODEL_GRADES, (q, c) -> {
             throw new OutputParsingException("not json", new IllegalArgumentException("unexpected token"));
         }, 1, 0.5);
 

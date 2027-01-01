@@ -42,7 +42,7 @@ flowchart LR
 - [x] Redactar 4-6 documentos de `corpus/` (estándares ficticios pero realistas: convención de microservicios,
       política de recursos, guía de probes…).
 - [x] `CragGraph` (LangGraph4j): nodos `retrieve`/`topK`/`grade`/`expand`/`rewrite` (la primera
-      versión tenía `retrieve`/`rerank`/`grade`/`rewrite`). Con el score, el edge solo pide otra búsqueda cuando es bajo (ADR-016):
+      versión tenía `retrieve`/`rerank`/`grade`/`rewrite`). Ahora califica un modelo de decisión y el LLM es su respaldo (ADR-020); antes,
       `grade` llama siempre al LLM (`crag_grade.txt`) y evalúa la cobertura de cada subpregunta; `rewrite` reformula
       con `crag_rewrite.txt` y amplía `k` (`kStep`/`kMax`).
 - [x] `RagService.search(query, k)` + tool `search_docs`.

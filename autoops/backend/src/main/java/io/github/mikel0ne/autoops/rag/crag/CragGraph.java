@@ -11,7 +11,6 @@ import io.github.mikel0ne.autoops.rag.crag.nodes.ExpandNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.GradeNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RetrieveNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.RewriteNode;
-import io.github.mikel0ne.autoops.rag.crag.nodes.SearchPartsNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.TopKNode;
 import io.github.mikel0ne.autoops.rag.crag.nodes.TranslateNode;
 import io.github.mikel0ne.platform.commons.json.ControlCharTolerantChatModel;
@@ -38,6 +37,7 @@ public class CragGraph {
     private final DocRetriever retriever;
     private final ObjectProvider<ChatModel> chatModel;
     private final ObjectProvider<TranslationModel> translationModel;
+    private final DecisionGrader decisionGrader;
     private final CragProperties props;
     private final PromptLoader prompts;
     private final LangfuseTracing tracing;
@@ -61,7 +61,7 @@ public class CragGraph {
     private CompiledGraph<CragState> build() {
         ChatModel llm = chatModel.getObject();
         ChatModel tolerant = ControlCharTolerantChatModel.joining(llm);
-        GradeNode grade = new GradeNode(AiServices.create(Grader.class, tolerant), props.maxIterations(), props.minDecisionScore());
+        GradeNode grade = new GradeNode(decisionGrader, AiServices.create(Grader.class, tolerant), props.maxIterations(), props.minDecisionScore());
         RewriteNode rewrite = new RewriteNode(
                 llm, prompts.load("crag_rewrite.txt"), props.kStep(), props.kMax());
         TranslateNode translate = new TranslateNode(translationModel.getObject().chat(), prompts.load("rag_translate.txt"));
@@ -76,7 +76,6 @@ public class CragGraph {
                     .addNode("grade", node_async(grade))
                     .addNode("expand", node_async(new ExpandNode(retriever)))
                     .addNode("rewrite", node_async(rewrite))
-                    .addNode("searchParts", node_async(new SearchPartsNode(retriever, props)))
 
                     .addEdge(START, first)
                     .addEdge("translate", "retrieve")
@@ -87,19 +86,17 @@ public class CragGraph {
                     .addConditionalEdges("grade",
                             edge_async(s -> {
                                 if (s.ungraded()) return "ok";
-                                if (s.sufficient() && !s.lowScore(props.minDecisionScore())) return "ok";
+                                if (s.sufficient() && s.confident()) return "ok";
                                 if (s.iterations() >= props.maxIterations()) return "ok";
-                                return SearchPartsNode.applies(s) ? "parts" : "retry";
+                                return "retry";
                             }),
                             EdgeMappings.builder()
                                     .to("expand", "ok")
                                     .to("rewrite", "retry")
-                                    .to("searchParts", "parts")
                                     .build())
 
                     .addEdge("expand", END)
                     .addEdge("rewrite", "retrieve")
-                    .addEdge("searchParts", "topK")
                     .compile();
         } catch (GraphStateException e) {
             throw new IllegalStateException("Could not compile the CRAG graph", e);
@@ -127,7 +124,7 @@ public class CragGraph {
     private static String observationType(String nodeId) {
         return switch (nodeId) {
             case "translate", "grade", "rewrite" -> LangfuseAttributes.TYPE_CHAIN;
-            case "retrieve", "searchParts" -> LangfuseAttributes.TYPE_RETRIEVER;
+            case "retrieve" -> LangfuseAttributes.TYPE_RETRIEVER;
             default -> LangfuseAttributes.TYPE_SPAN;
         };
     }

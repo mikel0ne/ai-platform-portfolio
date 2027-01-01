@@ -6,6 +6,8 @@ import io.github.mikel0ne.autoops.rag.DocChunk;
 import io.github.mikel0ne.autoops.rag.crag.ChunkVerdict;
 import io.github.mikel0ne.autoops.rag.crag.Coverage;
 import io.github.mikel0ne.autoops.rag.crag.CragState;
+import io.github.mikel0ne.autoops.rag.crag.DecisionGrader;
+import io.github.mikel0ne.autoops.rag.crag.DecisionGrader.Grading;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult;
 import io.github.mikel0ne.autoops.rag.crag.llm.GradeResult.PartGrade;
 import io.github.mikel0ne.autoops.rag.crag.llm.Grader;
@@ -18,11 +20,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @Slf4j
 @RequiredArgsConstructor
 public class GradeNode implements NodeAction<CragState> {
 
+    private final DecisionGrader decisionGrader;
     private final Grader grader;
     private final int maxIterations;
     private final double minDecisionScore;
@@ -38,10 +42,10 @@ public class GradeNode implements NodeAction<CragState> {
                     CragState.COVERAGE, List.of(Coverage.NOT_COVERED), CragState.MISSING_PARTS, List.of(state.query()));
         }
 
-        // Relevance is always judged by the LLM: a high hybrid/rerank score is not a reliable proxy for it.
-        GradeResult result;
+        // Relevance is always judged by a model: a high hybrid/rerank score is not a reliable proxy for it.
+        Grading grading;
         try {
-            result = grade(state.query(), candidates);
+            grading = decide(state, candidates).orElseGet(() -> read(state, candidates));
         } catch (LangChain4jException e) {
             log.warn("Grading model unavailable, returning the search results unjudged: {}", e.getClass().getSimpleName());
             List<DocChunk> found = state.judged() ? state.judgedCandidates() : candidates;
@@ -49,6 +53,7 @@ public class GradeNode implements NodeAction<CragState> {
                     CragState.CANDIDATES, found,
                     CragState.COVERAGE, state.judged() ? state.judgedCoverage() : List.of(Coverage.PARTIAL));
         }
+        GradeResult result = grading.result();
         // No round could be read: after the last one the documents are still unjudged, not rejected.
         if (result == GradeResult.UNGRADED && !state.judged() && state.iterations() >= maxIterations) {
             return Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, false, CragState.UNGRADED, true,
@@ -99,10 +104,10 @@ public class GradeNode implements NodeAction<CragState> {
         List<DocChunk> approved = state.accepted() ? DocChunkDedup.merge(kept, state.judgedCandidates()) : kept;
 
         // Only the last round filters for good: a chunk misgraded once gets re-evaluated on the next retry.
-        boolean terminal = last || sufficient && !state.lowScore(minDecisionScore);
+        boolean terminal = last || sufficient && grading.confident();
         List<DocChunk> outputCandidates = terminal ? approved : candidates;
 
-        Map<String, Object> update = new HashMap<>(Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, sufficient,
+        Map<String, Object> update = new HashMap<>(Map.of(CragState.BEST_SCORE, best, CragState.SUFFICIENT, sufficient, CragState.CONFIDENT, grading.confident(),
                 CragState.CANDIDATES, outputCandidates, CragState.COVERAGE, coverage, CragState.MISSING_PARTS, missing));
         if (result != GradeResult.UNGRADED) {
             update.put(CragState.JUDGED_CANDIDATES, approved);
@@ -119,6 +124,23 @@ public class GradeNode implements NodeAction<CragState> {
     // The model may call a part covered while rejecting every chunk; a part is never better covered than the best chunk.
     private static Coverage supported(Coverage graded, Coverage ceiling) {
         return graded == null || graded.ordinal() < ceiling.ordinal() ? ceiling : graded;
+    }
+
+    private Optional<Grading> decide(CragState state, List<DocChunk> candidates) {
+        if (!decisionGrader.available()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(decisionGrader.grade(state.query(), candidates, buildContext(candidates), state.scores(), state.decisionScore()));
+        } catch (RuntimeException e) {
+            log.warn("Decision model unavailable, the chat model grades: {}", e.getClass().getSimpleName());
+            return Optional.empty();
+        }
+    }
+
+    // The chat model is sure of too much: a low best score searches again even when it is satisfied.
+    private Grading read(CragState state, List<DocChunk> candidates) {
+        return new Grading(grade(state.query(), candidates), !(state.decisionScore() < minDecisionScore));
     }
 
     private GradeResult grade(String question, List<DocChunk> candidates) {

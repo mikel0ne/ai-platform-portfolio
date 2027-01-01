@@ -102,9 +102,9 @@ class CragTracingTest {
                 chat, t.chatListener("internal"));
         LangfuseTracing tracing = t.tracing();
         var props = new CragProperties(5, 2, 0.5, 3, 12);
-        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(instrumented), TestSupport.translator(instrumented), props,
+        var graph = new CragGraph(new TestSupport.FakeRetriever(0.9), TestSupport.provider(instrumented), TestSupport.translator(instrumented), TestSupport.CHAT_MODEL_GRADES, props,
                 prompts, tracing);
-        return new RagService(graph, props, tracing, LangfuseTestTracing.noopScores());
+        return new RagService(TestSupport.whole(), graph, props, tracing, LangfuseTestTracing.noopScores());
     }
 
     private static String type(SpanData span) {
