@@ -16,10 +16,16 @@ final class RankedCandidates {
 
     // Always against what the user asked, whatever query found them: that is what lets a score serve in later rounds.
     static Map<String, Object> of(CragState state, DocRetriever retriever, List<DocChunk> found) {
-        Ranking ranking = retriever.rank(state.query(), found, state.scores());
-        Map<String, Double> scores = new HashMap<>(state.scores());
+        Ranking ranking = retriever.rank(state.query(), found, state.scores(), state.scorer());
+        // The scores of two models are never mixed: those of the one that ordered now replace the others.
+        boolean replaces = ranking.scorer() != null && !ranking.scorer().equals(state.scorer());
+        Map<String, Double> scores = new HashMap<>(replaces ? Map.of() : state.scores());
         scores.putAll(ranking.scores());
-        return Map.of(CragState.CANDIDATES, ranking.chunks().stream().limit(state.k()).toList(),
-                CragState.SCORES, scores, CragState.DECISION_SCORE, ranking.best());
+        Map<String, Object> update = new HashMap<>(Map.of(CragState.CANDIDATES, ranking.chunks().stream().limit(state.k()).toList(),
+                CragState.SCORES, scores, CragState.DECISION_SCORE, ranking.best()));
+        if (ranking.scorer() != null) {
+            update.put(CragState.SCORER, ranking.scorer());
+        }
+        return update;
     }
 }

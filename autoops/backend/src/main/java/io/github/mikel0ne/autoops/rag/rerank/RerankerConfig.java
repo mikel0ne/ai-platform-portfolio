@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Configuration
 class RerankerConfig {
@@ -25,10 +26,11 @@ class RerankerConfig {
     @Bean
     FallbackReranker reranker(RerankerProperties properties, LlmProperties llm) {
         List<Reranker> rerankers = new ArrayList<>();
-        if (StringUtils.hasText(llm.apiKey()) && StringUtils.hasText(properties.decisionModel())) {
-            Reranker decision = new GeminiDecisionReranker(llm.apiKey(), properties.decisionModel(),
-                    RestClients.builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.decisionTimeout())));
-            rerankers.add(breaker(decision, properties));
+        if (StringUtils.hasText(llm.apiKey())) {
+            Stream.of(properties.decisionModel(), properties.backupDecisionModel()).filter(StringUtils::hasText).distinct()
+                    .map(model -> new GeminiDecisionReranker(llm.apiKey(), model,
+                            RestClients.builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.decisionTimeout()))))
+                    .forEach(decision -> rerankers.add(breaker(decision, properties)));
         }
         Reranker horizon = new HorizonReranker(properties.url(), RestClients.http1Builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.timeout())));
         rerankers.add(breaker(horizon, properties));

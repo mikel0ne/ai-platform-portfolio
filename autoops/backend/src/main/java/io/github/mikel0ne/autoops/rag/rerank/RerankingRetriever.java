@@ -28,13 +28,13 @@ public class RerankingRetriever implements DocRetriever {
     }
 
     @Override
-    public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
+    public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known, String scorer) {
         if (chunks.size() < 2) {
             return Ranking.unscored(chunks);
         }
         Span span = tracing.child("rerank", LangfuseAttributes.TYPE_RETRIEVER);
         try (Scope ignored = span.makeCurrent()) {
-            Ranking ranked = reranker.rank(question, chunks, known);
+            Ranking ranked = reranker.rank(question, chunks, known, scorer);
             tracing.output(span, ranked.chunks().stream().map(DocChunk::section).toList().toString());
             return ranked;
         } catch (RuntimeException e) {

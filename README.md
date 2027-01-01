@@ -58,8 +58,8 @@ one turn each. The customer has the full reply in 3.2 s (median) ([estimate and 
 Part of [AutoOps](autoops/README.md), shared by its `search_docs` MCP tool and its search chat. A plain
 top-k search returns chunks that look relevant and answers anyway; this one judges what it retrieved.
 
-- **Hybrid search** (BM25 + vectors) in Weaviate, and a reranker that orders the first ten results: `gemini-decision-2`, with **a
-  self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
+- **Hybrid search** (BM25 + vectors) in Weaviate, and a reranker that orders the first ten results: `gemini-decision-2`, with
+  `gemini-decision-1` and then **a self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
 - **CRAG loop**: a question that asks for several things is split before searching, and each part goes through the loop on its own, so it is not
   "answered" by covering half of it. A decision model (`gemini-decision-1`) says whether the chunks answer, and together with the reranker score decides if it
   is worth another search: one rewritten query, in Spanish and English, with a wider `k` and more candidates. If that model is unavailable, an LLM grades. The iteration
@@ -91,7 +91,7 @@ harder set. A second blind set of 30, mostly unanswerable and run once, gives 27
 model reads in 195 instead of 177 (both p < .001). It reaches the answer too: in the 24 questions where it decides whether the model sees the right
 section, right answers go from 18 to 24 with none lost (p = .03). It fixes answers that failed for lack of the information; on the other 48
 measured they stay level (2 gained, 3 lost). [How it was measured](docs/evaluation.md#does-the-reranker-improve-the-answer).
-These figures are of the self-hosted model, now the backup: `gemini-decision-2` did better on the same questions, which still has to be
+These figures are of the self-hosted model, now the last backup: `gemini-decision-2` did better on the same questions, which still has to be
 confirmed on new ones ([ADR-015](autoops/docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 
 Every search is a Langfuse trace with the CRAG nodes as spans:

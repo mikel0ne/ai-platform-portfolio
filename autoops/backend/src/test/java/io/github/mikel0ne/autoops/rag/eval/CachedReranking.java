@@ -71,8 +71,8 @@ final class CachedReranking implements DocRetriever {
     }
 
     @Override
-    public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
-        return order.rank(question, chunks, known);
+    public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known, String scorer) {
+        return order.rank(question, chunks, known, scorer);
     }
 
     List<Double> score(String question, List<DocChunk> chunks) {

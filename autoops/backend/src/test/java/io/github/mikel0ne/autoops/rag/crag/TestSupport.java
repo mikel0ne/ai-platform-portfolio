@@ -125,13 +125,13 @@ final class TestSupport {
         }
 
         @Override
-        public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known) {
+        public Ranking rank(String question, List<DocChunk> chunks, Map<String, Double> known, String scorer) {
             if (scores.isEmpty()) {
                 return Ranking.unscored(chunks);
             }
             asked.add(question + " x" + chunks.stream().filter(c -> !known.containsKey(c.contentId())).count());
             return new Ranking(chunks.stream().sorted(Comparator.comparing((DocChunk c) -> scores.get(c.text())).reversed()).toList(),
-                    chunks.stream().collect(Collectors.toMap(DocChunk::contentId, c -> scores.get(c.text()))));
+                    chunks.stream().collect(Collectors.toMap(DocChunk::contentId, c -> scores.get(c.text()))), "scorer");
         }
 
         @Override

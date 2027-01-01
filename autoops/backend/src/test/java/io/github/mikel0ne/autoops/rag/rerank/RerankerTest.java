@@ -128,7 +128,7 @@ class RerankerTest {
         decisions.expect(ExpectedCount.once(), method(HttpMethod.POST)).andExpect(jsonPath("$.questions.length()").value(1))
                 .andRespond(withSuccess(scored(0.5), MediaType.APPLICATION_JSON));
 
-        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.1, chunks.get(2).contentId(), 0.9));
+        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.1, chunks.get(2).contentId(), 0.9), "gemini-decision-2");
 
         assertThat(texts(ranking.chunks())).containsExactly("c", "b", "a");
         assertThat(ranking.scores()).hasSize(3).containsEntry(chunks.get(1).contentId(), 0.5);
@@ -140,7 +140,7 @@ class RerankerTest {
     void nothing_is_asked_when_every_chunk_is_already_scored() {
         List<DocChunk> chunks = chunks("a", "b");
 
-        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.1, chunks.get(1).contentId(), 0.9));
+        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.1, chunks.get(1).contentId(), 0.9), "gemini-decision-2");
 
         assertThat(texts(ranking.chunks())).containsExactly("b", "a");
         assertThat(ranking.best()).isEqualTo(0.9);
@@ -153,11 +153,31 @@ class RerankerTest {
         horizon.expect(method(HttpMethod.POST)).andExpect(jsonPath("$.documents.length()").value(3))
                 .andRespond(withSuccess("{\"scores\":[-3,-1,-2]}", MediaType.APPLICATION_JSON));
 
-        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.99));
+        Ranking ranking = retriever(decision(), horizon()).rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.99), "gemini-decision-2");
 
         assertThat(texts(ranking.chunks())).containsExactly("b", "c", "a");
         assertThat(ranking.scores()).isEmpty();
         assertThat(ranking.best()).isNaN();
+        horizon.verify();
+    }
+
+    @Test
+    void the_backup_decision_model_decides_when_the_first_one_is_out_of_quota_and_scores_every_chunk() {
+        List<DocChunk> chunks = chunks("a", "b", "c");
+        decisions.expect(ExpectedCount.once(), method(HttpMethod.POST)).andExpect(jsonPath("$.model").value("gemini-decision-2"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        decisions.expect(ExpectedCount.once(), method(HttpMethod.POST)).andExpect(jsonPath("$.model").value("gemini-decision-1"))
+                .andExpect(jsonPath("$.questions.length()").value(3))
+                .andRespond(withSuccess(scored(0.1, 0.9, 0.5), MediaType.APPLICATION_JSON));
+        Reranker backup = new GeminiDecisionReranker("key", "gemini-decision-1", decisionBuilder);
+
+        Ranking ranking = retriever(decision(), backup, horizon())
+                .rank("puerto", chunks, Map.of(chunks.get(0).contentId(), 0.99), "gemini-decision-2");
+
+        assertThat(texts(ranking.chunks())).containsExactly("b", "c", "a");
+        assertThat(ranking.scorer()).isEqualTo("gemini-decision-1");
+        assertThat(ranking.best()).isEqualTo(0.9);
+        decisions.verify();
         horizon.verify();
     }
 

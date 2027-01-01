@@ -158,20 +158,27 @@ detail. The numbers match.
 
 ## ADR-015: `gemini-decision-2` reranks, the self-hosted model is the backup
 
+*Point 2 is amended: `gemini-decision-1` now stands between the two.*
+
 - **Context.** Horizon small does not read code well: when the passage with the answer is a command, a table or a diagram it often leaves it
   down. Cleaning the markup and storing descriptions of the code did not improve it.
 - **Decision.**
   1. `gemini-decision-2` gets the question and the ten passages in one call, with one yes/no question per passage, and P(yes) orders them.
-  2. On a 429, a timeout (3 s) or any other failure Horizon small orders them at once, with no retry; if it fails too, the search order stands.
+  2. On a 429, a timeout (3 s) or any other failure `gemini-decision-1` gets the same request at once, with no retry; if it fails too, Horizon small
+     orders them, and last the search order stands. A 429 does not open the circuit breaker, so the next search asks `gemini-decision-2` again.
   3. The language-model reranker (`gemini-3.1-flash-lite`, a prompt and a daily cap) is removed: it would only act with both down, and it
      spent the quota of the chat fallback model.
 - **Evidence.** On the 238 generated questions the right section comes first in 151 instead of 134 with Horizon (43 gained, 26 lost,
   p = .053) and is in the top five in 200 instead of 195 (9 gained, 4 lost, p = .27). Where the answer is in code (86), first in 65 instead
   of 48. On the 33 hard questions: 28 and 28 first, 32 and 30 in the top five. p99 of the call, 0.7 s.
+- **Backup.** `gemini-decision-1` on the same candidates, against Horizon and `gemini-decision-2`. Right section in the top five of the 238:
+  199, 195 and 200; in the top eight, which is what is read: 202, 201 and 204. First: 138, 134 and 151. On the 33 hard questions, 32 in the top
+  five and eight, as `gemini-decision-2`, and 25 first instead of 28. It is as good as Horizon or better, and only clearly behind `gemini-decision-2`
+  in the first place. Its quota per minute is shared with the split, the grader and the answer judge.
 - **Not confirmed.** The model was chosen on these same questions, among several candidates: the gain has to be measured again on new ones,
   and its effect on the final answer has not been measured. The evaluation harness still runs Horizon alone.
 - **Consequences.** Each reranking spends one request of a quota shared with the verifier and the safety judge of L1 Copilot, and the
-  passages go to Google (the grader already sends them). Beyond the per-minute limit of the free tier, searches are ordered by Horizon.
+  passages go to Google (the grader already sends them). Beyond the per-minute limit of the free tier, searches are ordered by `gemini-decision-1`.
 
 ## ADR-016: wider retries, a retry on a low score, and the embedding format Google documents
 
@@ -183,8 +190,8 @@ detail. The numbers match.
 - **Decision.**
   1. The first search keeps 10 candidates, the first retry 20 and the second 25 (30 until it was lowered), also in the search of each missing part. Everything merged is ordered; nothing is cut before.
   2. The scores of `gemini-decision-2` are kept for the rest of the question, because it is always asked about the original one: a retry sends only the new
-     chunks. If it fails, Horizon scores all of them: scores of the two are never mixed in one order.
-  3. It also retries when the grader is satisfied but the best score is below 0.65 (0.5 until it was raised). Only when `gemini-decision-2` gave the order; otherwise the grader alone decides.
+     chunks. If another model has to order, it scores all of them: scores of two models are never mixed in one order.
+  3. It also retries when the grader is satisfied but the best score is below 0.65 (0.5 until it was raised). Only when a decision model gave the order; otherwise the grader alone decides.
      What the grader had accepted is kept: such a retry can add chunks, never take the answer away. The cap is still two retries.
   4. A question is embedded as `task: search result | query: …` and a chunk as `title: <heading path> | text: …`, `none` without a title. Only for
      `gemini-embedding-2`, which does not take a task type, so none is sent to it. The stored text and the keyword query do not change.

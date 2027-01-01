@@ -55,7 +55,7 @@ flowchart LR
 ```
 
 - **Hybrid search** in Weaviate (vector + BM25), and a reranker that decides the order of what the search finds: **`gemini-decision-2`**,
-  one call per ordering, with **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
+  one call per ordering, with `gemini-decision-1` and then **a self-hosted cross-encoder** ([Horizon small](https://huggingface.co/Horizon-Labs/multilingual-reranker-small),
   CPU only) behind it; if that fails too, the search order stands. Gemini was chosen on the same questions used to compare, so its gain
   still has to be confirmed on new ones ([numbers](docs/adr.md#adr-015-gemini-decision-2-reranks-the-self-hosted-model-is-the-backup)).
 - **A question that asks for several things is split before searching.** One vector for two things lets one hide the other, so each part (three at most) has its own
