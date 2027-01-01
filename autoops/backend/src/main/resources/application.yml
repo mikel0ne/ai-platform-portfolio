@@ -80,7 +80,7 @@ autoops:
     rerank-candidates: 10     # results of the first search the reranker reads; its order is the final one. 0 skips it
     rerank-candidates-step: 10  # more results in each retry: 20, then 25
     rerank-candidates-max: 25   # most results one search gives the reranker, however many retries
-    min-decision-score: 0.65  # only when the chat model grades: best decision-model reranker score below which it retries even if it is satisfied. 0 turns it off
+    min-decision-score: 0.65  # only when the chat model grades: best gemini-decision-2 score below which it retries even if it is satisfied. 0 turns it off
   # Finds the questions that ask for several things, before the first search: each part then gets its own search, order and grading. Code
   # cuts the obvious ones; the decision model checks that the pieces stand alone and finds the rest; split-model writes the parts of those
   # that cannot be cut. If anything fails the question is searched whole.
@@ -98,11 +98,10 @@ autoops:
     score-weight: 0.3          # share of the best reranker score in the confidence; 0 leaves it out
     min-confidence: 0.7        # confidence up to which it searches again
     min-chunk-score: 0.02      # reranker score below which a chunk does not reach the writer
-  # Reads rerank-candidates and decides their order: gemini-decision-2 (one call per reranking), else gemini-decision-1, else
-  # Horizon small in the cluster, else the search order stands. A 429 or a timeout of one passes to the next with no retry.
+  # Reads rerank-candidates and decides their order: gemini-decision-2 (one call per reranking), else Horizon small in the
+  # cluster, else the search order stands. A 429 or a timeout of one passes to the next with no retry.
   reranker:
     decision-model: gemini-decision-2   # uses llm.api-key; its quota is shared with the L1 verifier and safety judge. Empty skips it
-    backup-decision-model: gemini-decision-1   # when the first one fails or is out of quota; it has its own, shared with the graders. Empty skips it
     decision-timeout: 3s                # measured p99 0.7 s
     url: http://localhost:8091
     timeout: 15s             # Horizon: holds a request (about 4 s) that finds others waiting in its queue

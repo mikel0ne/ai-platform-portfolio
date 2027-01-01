@@ -192,7 +192,7 @@ que se añade al final en el orden de la búsqueda.
 ## `gemini-decision-2` como reranker (28/12/2026)
 
 Una llamada por pregunta con los 10 candidatos: una pregunta sí/no por fragmento, P(sí) como puntuación (`scripts/eval/out/rerank-route/dec.py`, modo `batch`).
-Desde esta medición ordena en AutoOps; le respaldan `gemini-decision-1` y, detrás, Horizon small (ADR-015). Las cifras de «desplegado» de arriba son las de Horizon.
+Desde esta medición ordena en AutoOps, con Horizon small de respaldo (ADR-015); las cifras de «desplegado» de arriba son las de Horizon.
 
 | Sección correcta | Horizon | `gemini-decision-2` | Gana / pierde | McNemar |
 |---|---|---|---|---|
@@ -203,13 +203,3 @@ Desde esta medición ordena en AutoOps; le respaldan `gemini-decision-1` y, detr
 
 El modelo se eligió con las mismas preguntas con las que se compara y ninguna diferencia es concluyente: falta confirmarlo con preguntas nuevas
 y medir su efecto en la respuesta final.
-
-`gemini-decision-1`, con los mismos candidatos y la misma petición, como primer respaldo:
-
-| Sección correcta | Horizon | `gemini-decision-1` | `gemini-decision-2` |
-|---|---|---|---|
-| 1.ª (238 sintéticas) | 134 | 138 | 151 |
-| Entre las 5 (238) | 195 | 199 | 200 |
-| Entre las 8 (238) | 201 | 202 | 204 |
-| 1.ª (33 difíciles) | 28 | 25 | 28 |
-| Entre las 5 y entre las 8 (33) | 30 y 31 | 32 y 32 | 32 y 32 |

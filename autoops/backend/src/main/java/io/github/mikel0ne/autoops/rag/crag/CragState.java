@@ -20,7 +20,6 @@ public class CragState extends AgentState {
     public static final String JUDGED_COVERAGE = "judgedCoverage";
     public static final String BEST_SCORE = "bestScore";
     public static final String SCORES = "scores";
-    public static final String SCORER = "scorer";
     public static final String DECISION_SCORE = "decisionScore";
     public static final String SUFFICIENT = "sufficient";
     public static final String CONFIDENT = "confident";
@@ -81,11 +80,6 @@ public class CragState extends AgentState {
     // What a round accepted as a full answer: a later one, launched by a doubt, must not take it away.
     public boolean accepted() {
         return judged() && judgedCoverage().stream().allMatch(Coverage.COVERED::equals);
-    }
-
-    // The decision model that gave the scores; null until one of them orders.
-    public String scorer() {
-        return this.<String>value(SCORER).orElse(null);
     }
 
     // P(yes) of the decision model for the original question, by chunk id, over every round.

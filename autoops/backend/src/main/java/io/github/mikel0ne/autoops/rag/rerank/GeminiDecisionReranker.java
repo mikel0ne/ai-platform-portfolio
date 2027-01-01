@@ -15,11 +15,9 @@ public class GeminiDecisionReranker implements Reranker {
 
     private static final Map<String, String> CRITERIA = criteria();
 
-    private final String model;
     private final GeminiDecisionClient client;
 
     public GeminiDecisionReranker(String apiKey, String model, RestClient.Builder builder) {
-        this.model = model;
         this.client = new GeminiDecisionClient(apiKey, model, builder);
     }
 
@@ -39,11 +37,6 @@ public class GeminiDecisionReranker implements Reranker {
     @Override
     public boolean probability() {
         return true;
-    }
-
-    @Override
-    public String name() {
-        return model;
     }
 
     private static String passage(int number, DocChunk chunk) {
