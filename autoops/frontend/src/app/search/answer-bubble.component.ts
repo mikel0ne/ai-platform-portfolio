@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Origin, SearchMessage } from '../core/models';
+import { lowConfidenceLabel } from './low-confidence-label';
 
 @Component({
   selector: 'app-answer-bubble',
@@ -28,7 +29,7 @@ import { Origin, SearchMessage } from '../core/models';
                 <span class="icon" aria-hidden="true">❓</span> Cobertura parcial · contrasta antes de aplicar
               }
               @case ('low') {
-                <span class="icon" aria-hidden="true">⚠️</span> Información tangencial · verifica antes de aplicar
+                <span class="icon" aria-hidden="true">⚠️</span> {{ lowLabel() }} · verifica antes de aplicar
               }
               @case ('none') {
                 <span class="icon" aria-hidden="true">❌</span> Sin documentación interna · verifica obligatoriamente
@@ -217,6 +218,10 @@ export class AnswerBubbleComponent {
     wikijs: 'Wiki',
     'markdown-local': 'Local',
   };
+
+  lowLabel(): string {
+    return lowConfidenceLabel(this.msg.doubt);
+  }
 
   citationsHead(): string {
     return this.msg.cited ? 'Fuentes' : 'Documentos encontrados, sin comprobar';

@@ -28,7 +28,7 @@ public class AnswerComposer {
 
     private final ObjectProvider<ChatModel> chatModel;
     private final PromptLoader prompts;
-    private final SupportJudge supportJudge;
+    private final AnswerJudge answerJudge;
     private final LangfuseTracing tracing;
 
     static final String NOT_COVERED = "La documentación interna no cubre esta consulta.";
@@ -37,10 +37,11 @@ public class AnswerComposer {
 
     /**
      * The confidence is the final one: what the search found, lowered when the text cites none of it or states something the
-     * passages do not say. The sources are the cited ones, in the order of their footnotes. None means the documentation has no
+     * passages do not say or may not answer the question. The sources are the cited ones, in the order of their footnotes. None means the documentation has no
      * answer, whether the grader or the writer says so; a null confidence means the models did not answer. Neither lists anything.
+     * The doubt is set only when the judge is the one that lowered the confidence.
      */
-    public record Answer(String text, Confidence confidence, List<DocChunk> sources, boolean cited) {
+    public record Answer(String text, Confidence confidence, List<DocChunk> sources, boolean cited, Doubt doubt) {
     }
 
     public Answer compose(String query, RagResult rag) {
@@ -68,14 +69,18 @@ public class AnswerComposer {
             }
             Citations.Resolved answer = Citations.resolve(written, base);
             if (answer.declined()) {
-                Answer declined = answer.text().isEmpty() ? notCovered() : new Answer(answer.text(), Confidence.NONE, List.of(), false);
+                Answer declined = answer.text().isEmpty() ? notCovered() : new Answer(answer.text(), Confidence.NONE, List.of(), false, null);
                 tracing.output(span, declined.text());
                 return declined;
             }
             tracing.output(span, answer.text());
             // An uncited text shows no sources: listing them would present it as backed by them.
             boolean cited = !answer.sources().isEmpty();
-            return new Answer(answer.text(), cited ? supported(query, rag, written) : Confidence.LOW, answer.sources(), cited);
+            // The judge cannot lower a confidence that is already low.
+            Doubt doubt = cited && rag.confidence() != Confidence.LOW
+                    ? answerJudge.doubt(query, rag.chunks(), Citations.withoutNumbers(written)).orElse(null) : null;
+            Confidence confidence = cited && doubt == null ? rag.confidence() : Confidence.LOW;
+            return new Answer(answer.text(), confidence, answer.sources(), cited, doubt);
         } catch (LangChain4jException e) {
             log.warn("Writing model unavailable: {}", e.getClass().getSimpleName());
             tracing.fail(span, e);
@@ -88,19 +93,12 @@ public class AnswerComposer {
         }
     }
 
-    private Confidence supported(String query, RagResult rag, String written) {
-        if (rag.confidence() == Confidence.LOW) {
-            return Confidence.LOW;
-        }
-        return supportJudge.unsupported(query, rag.chunks(), Citations.withoutNumbers(written)) ? Confidence.LOW : rag.confidence();
-    }
-
     private static Answer unavailable() {
-        return new Answer(UNAVAILABLE, null, List.of(), false);
+        return new Answer(UNAVAILABLE, null, List.of(), false, null);
     }
 
     private static Answer notCovered() {
-        return new Answer(NOT_COVERED, Confidence.NONE, List.of(), false);
+        return new Answer(NOT_COVERED, Confidence.NONE, List.of(), false, null);
     }
 
     private static String warning(Confidence confidence) {

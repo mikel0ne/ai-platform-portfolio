@@ -12,15 +12,15 @@ import org.springframework.util.StringUtils;
 import java.time.Duration;
 
 @Configuration
-class SupportJudgeConfig {
+class AnswerJudgeConfig {
 
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
 
     @Bean
-    SupportJudge supportJudge(SupportJudgeProperties properties, LlmProperties llm, LangfuseTracing tracing) {
+    AnswerJudge answerJudge(AnswerJudgeProperties properties, LlmProperties llm, LangfuseTracing tracing) {
         boolean enabled = StringUtils.hasText(llm.apiKey()) && StringUtils.hasText(properties.model());
         GeminiDecisionClient client = enabled ? new GeminiDecisionClient(llm.apiKey(), properties.model(),
                 RestClients.builder(new HttpClientProperties(CONNECT_TIMEOUT, properties.timeout()))) : null;
-        return new SupportJudge(client, properties, tracing);
+        return new AnswerJudge(client, properties, tracing);
     }
 }

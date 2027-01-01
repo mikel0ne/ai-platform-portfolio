@@ -44,7 +44,7 @@ class SearchEndpointTest {
     @Test
     void answers_a_valid_query() throws Exception {
         when(ragService.search(anyString(), anyInt())).thenReturn(RagResult.empty(0));
-        when(answerComposer.compose(anyString(), any())).thenReturn(new AnswerComposer.Answer("respuesta", Confidence.NONE, List.of(), false));
+        when(answerComposer.compose(anyString(), any())).thenReturn(new AnswerComposer.Answer("respuesta", Confidence.NONE, List.of(), false, null));
 
         mockMvc.perform(post("/search").contentType(MediaType.APPLICATION_JSON).content("{\"query\":\"probes\"}"))
                 .andExpect(status().isOk())

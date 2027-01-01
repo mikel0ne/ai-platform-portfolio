@@ -115,7 +115,7 @@ search_docs | search                       root
 │  └─ expand                              weaviate.fullSection / weaviate.neighboursInSection
 └─ compose (only /search)                 chain       AnswerComposer
    ├─ gemini.chat                         generation
-   └─ support-judge                       generation  SupportJudge; output = P(supported)
+   └─ answer-judge                        generation  AnswerJudge; output = P(supported) y P(contesta)
 ```
 
 Root metadata: `confidence`, `iterations`, `k`, `chunks`, `coverage`, `front`. Scores:

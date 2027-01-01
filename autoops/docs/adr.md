@@ -234,6 +234,8 @@ detail. The numbers match.
      about something else. The code still refuses without calling the writer when the search finds nothing, and still honours a `[0]`.
   2. After writing, `gemini-decision-1` gets the question, the same passages and the answer without its citation numbers, and says whether everything in it
      comes from them. Below 0.7 the confidence drops to `low`. The answer and its sources are shown the same.
+     The same call asks a second question: whether the answer gives the reader what the question asked for, all of it. Below 0.4 the confidence drops
+     to `low` too. `/search` says which of the two it was in `doubt` (`unsupported` wins), and the chat words the label accordingly.
   3. It is not called when the confidence is already `low`. Without a key or a model, on a 429, an error or after 3 s, the confidence stays as the search left it.
 - **Why `gemini-decision-1`.** It only sets a label, so it does not spend the quota of `gemini-decision-2`, which reranks and verifies.
 - **Alternatives.** Letting the judge withhold the answer: a mistake of the judge would hide a good answer. Sharing the client with L1 Copilot:
@@ -250,8 +252,19 @@ detail. The numbers match.
   | Real answers that say of one thing what the passages say of another | 4 of 5 | 5 of 7 |
   | **All the unsupported ones** | **56 of 61** | **47 of 55** |
 
-  The call takes 0.44 s (median; p99 0.7 s) and about 1,800 tokens.
-- **Limits.** It checks the source, not whether the question is answered: a true fact that answers something else keeps its confidence. That case is more
-  frequent with the new prompt, when the grader accepts passages that do not hold the answer. Most of the unsupported answers were made on purpose, and there are
-  only 12 real ones. Part of the second half had been seen when the cut-off was fixed.
+  The second question, on 395 other saved answers labelled before asking, its wording and cut-off also chosen on one half and applied to the other:
+
+  | Marked as not answering | Chosen on | The other half |
+  |---|---|---|
+  | Right and complete answers (wrongly) | 1 of 95 | 3 of 77 |
+  | Answer to something else, or false | 12 of 26 | 17 of 33 |
+  | Half of a double question, joined by code | 10 of 10 | 12 of 12 |
+  | Real incomplete answers | 7 of 23 | 0 of 2 |
+  | Answers that say it is not there | 62 of 64 | 39 of 40 |
+
+  Adding it does not move the first question: on 199 identical inputs the probability of support was the same to four decimals. The call takes 0.45 s
+  (median; p99 1 s) and about 2,000 tokens.
+- **Limits.** The second question misses about half of the answers to something else and most of the real incomplete ones, so a high confidence does not
+  say the question is answered. Most of the unsupported answers were made on purpose, and there are only 12 real ones. Part of both second halves had
+  been seen before the cut-offs were fixed.
 - **Consequences.** One more request per `/search` answer. `search_docs` does not write, so it is not judged.

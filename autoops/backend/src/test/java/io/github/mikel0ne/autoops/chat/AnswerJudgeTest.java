@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
@@ -21,46 +22,59 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-class SupportJudgeTest {
+class AnswerJudgeTest {
 
     private static final String URL = "https://generativelanguage.googleapis.com/v1beta/decisions";
-    private static final SupportJudgeProperties PROPERTIES = new SupportJudgeProperties("gemini-decision-1", Duration.ofSeconds(3), 0.7);
+    private static final AnswerJudgeProperties PROPERTIES = new AnswerJudgeProperties("gemini-decision-1", Duration.ofSeconds(3), 0.7, 0.4);
     private static final List<DocChunk> CHUNKS = List.of(
             new DocChunk("El puerto es 8080.", "Guía", "guia.md", "Puertos", "", "test", 0.9, "doc", 0, 0));
 
     private final RestClient.Builder builder = RestClient.builder();
     private final MockRestServiceServer gemini = MockRestServiceServer.bindTo(builder).build();
     private final LangfuseTestTracing langfuse = LangfuseTestTracing.recording();
-    private final SupportJudge judge = new SupportJudge(new GeminiDecisionClient("key", "gemini-decision-1", builder), PROPERTIES, langfuse.tracing());
+    private final AnswerJudge judge = new AnswerJudge(new GeminiDecisionClient("key", "gemini-decision-1", builder), PROPERTIES, langfuse.tracing());
 
-    private boolean unsupported() {
-        return judge.unsupported("¿qué puerto usa?", CHUNKS, "Usa el 8080.");
+    private Optional<Doubt> doubt() {
+        return judge.doubt("¿qué puerto usa?", CHUNKS, "Usa el 8080.");
     }
 
-    private static String answered(double supported) {
-        return "{\"answers\":{\"support\":{\"choice\":\"X\",\"probabilities\":{\"SUPPORTED\":%s,\"UNSUPPORTED\":%s}}}}".formatted(supported, 1 - supported);
+    private static String answered(double supported, double answers) {
+        return """
+                {"answers":{"support":{"probabilities":{"SUPPORTED":%s,"UNSUPPORTED":%s}},\
+                "answers":{"probabilities":{"YES":%s,"NO":%s}}}}""".formatted(supported, 1 - supported, answers, 1 - answers);
     }
 
     @Test
-    void it_sends_the_measured_request_with_the_passages_the_writer_read() {
+    void it_sends_the_measured_request_once_with_the_passages_the_writer_read() {
         gemini.expect(requestTo(URL))
                 .andExpect(jsonPath("$.model").value("gemini-decision-1"))
                 .andExpect(jsonPath("$.input").value("PREGUNTA:\n¿qué puerto usa?\n\nFRAGMENTOS:\n[1] (guia.md · Puertos)\nEl puerto es 8080.\n\nRESPUESTA QUE SE EVALÚA:\nUsa el 8080.\n"))
                 .andExpect(jsonPath("$.questions.support.type").value("choice"))
                 .andExpect(jsonPath("$.questions.support.criteria.SUPPORTED").exists())
                 .andExpect(jsonPath("$.questions.support.criteria.UNSUPPORTED").exists())
-                .andRespond(withSuccess(answered(0.9), MediaType.APPLICATION_JSON));
+                .andExpect(jsonPath("$.questions.answers.type").value("choice"))
+                .andExpect(jsonPath("$.questions.answers.criteria.YES").exists())
+                .andExpect(jsonPath("$.questions.answers.criteria.PARTIAL").exists())
+                .andExpect(jsonPath("$.questions.answers.criteria.NO").exists())
+                .andRespond(withSuccess(answered(0.9, 0.9), MediaType.APPLICATION_JSON));
 
-        assertThat(unsupported()).isFalse();
+        assertThat(doubt()).isEmpty();
         gemini.verify();
     }
 
     @Test
-    void a_probability_below_the_cut_is_an_unsupported_answer() {
-        gemini.expect(requestTo(URL)).andRespond(withSuccess(answered(0.1), MediaType.APPLICATION_JSON));
+    void support_below_its_cut_is_an_unsupported_answer_even_if_it_does_not_answer_either() {
+        gemini.expect(requestTo(URL)).andRespond(withSuccess(answered(0.1, 0.2), MediaType.APPLICATION_JSON));
 
-        assertThat(unsupported()).isTrue();
-        assertThat(langfuse.span("support-judge").getAttributes().get(LangfuseAttributes.OBSERVATION_OUTPUT)).isEqualTo("0.1");
+        assertThat(doubt()).contains(Doubt.UNSUPPORTED);
+        assertThat(langfuse.span("answer-judge").getAttributes().get(LangfuseAttributes.OBSERVATION_OUTPUT)).isEqualTo("supported=0.1 answers=0.2");
+    }
+
+    @Test
+    void a_supported_answer_below_the_other_cut_does_not_answer_the_question() {
+        gemini.expect(requestTo(URL)).andRespond(withSuccess(answered(0.9, 0.3), MediaType.APPLICATION_JSON));
+
+        assertThat(doubt()).contains(Doubt.UNANSWERED);
     }
 
     @Test
@@ -69,14 +83,14 @@ class SupportJudgeTest {
         gemini.expect(requestTo(URL)).andRespond(withException(new IOException("timeout")));
         gemini.expect(requestTo(URL)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
-        assertThat(unsupported()).isFalse();
-        assertThat(unsupported()).isFalse();
-        assertThat(unsupported()).isFalse();
+        assertThat(doubt()).isEmpty();
+        assertThat(doubt()).isEmpty();
+        assertThat(doubt()).isEmpty();
         gemini.verify();
     }
 
     @Test
     void without_a_model_or_a_key_nothing_is_asked() {
-        assertThat(new SupportJudge(null, PROPERTIES, LangfuseTestTracing.noop()).unsupported("q", CHUNKS, "a")).isFalse();
+        assertThat(new AnswerJudge(null, PROPERTIES, LangfuseTestTracing.noop()).doubt("q", CHUNKS, "a")).isEmpty();
     }
 }

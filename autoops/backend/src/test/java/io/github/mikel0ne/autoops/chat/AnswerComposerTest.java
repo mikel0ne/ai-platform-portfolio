@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.when;
 class AnswerComposerTest {
 
     private final PromptLoader prompts = new PromptLoader();
-    private final SupportJudge acceptingJudge = mock(SupportJudge.class);
+    private final AnswerJudge acceptingJudge = mock(AnswerJudge.class);
 
     private static DocChunk chunk(String text, double score) {
         return new DocChunk(text, "Título", "fuente.md", "section", "", "test", score, "doc", 0, 0);
@@ -76,7 +77,7 @@ class AnswerComposerTest {
         var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.LOW, List.of());
 
         assertThat(composer.compose("¿qué probes hay?", rag))
-                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false, null));
     }
 
     @Test
@@ -86,7 +87,7 @@ class AnswerComposerTest {
         var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.LOW, List.of(), true);
 
         assertThat(composer.compose("¿qué probes hay?", rag))
-                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false, null));
         assertThat(chat.lastPrompt).isNull();
     }
 
@@ -94,7 +95,7 @@ class AnswerComposerTest {
         return writtenAs(text, confidence, acceptingJudge);
     }
 
-    private AnswerComposer.Answer writtenAs(String text, Confidence confidence, SupportJudge judge) {
+    private AnswerComposer.Answer writtenAs(String text, Confidence confidence, AnswerJudge judge) {
         ChatModel writer = new ChatModel() {
             @Override
             public ChatResponse chat(ChatRequest request) {
@@ -108,7 +109,7 @@ class AnswerComposerTest {
     @Test
     void a_valid_citation_keeps_the_confidence_of_the_search() {
         assertThat(writtenAs("Hay readiness [1].", Confidence.HIGH))
-                .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.HIGH, List.of(chunk("contenido", 0.9)), true));
+                .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.HIGH, List.of(chunk("contenido", 0.9)), true, null));
         assertThat(writtenAs("Hay readiness [1].", Confidence.MEDIUM).confidence()).isEqualTo(Confidence.MEDIUM);
     }
 
@@ -120,21 +121,23 @@ class AnswerComposerTest {
     @Test
     void a_citation_of_a_fragment_that_does_not_exist_does_not_back_the_answer() {
         assertThat(writtenAs("Hay readiness [7].", Confidence.HIGH))
-                .isEqualTo(new AnswerComposer.Answer("Hay readiness.", Confidence.LOW, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer("Hay readiness.", Confidence.LOW, List.of(), false, null));
     }
 
     @Test
-    void an_answer_the_passages_do_not_support_is_shown_whole_with_low_confidence() {
-        SupportJudge rejecting = mock(SupportJudge.class);
-        when(rejecting.unsupported("¿qué probes hay?", List.of(chunk("contenido", 0.9)), "Hay readiness.")).thenReturn(true);
+    void an_answer_the_judge_doubts_is_shown_whole_with_low_confidence_and_the_reason() {
+        for (Doubt doubt : Doubt.values()) {
+            AnswerJudge judge = mock(AnswerJudge.class);
+            when(judge.doubt("¿qué probes hay?", List.of(chunk("contenido", 0.9)), "Hay readiness.")).thenReturn(Optional.of(doubt));
 
-        assertThat(writtenAs("Hay readiness [1].", Confidence.HIGH, rejecting))
-                .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.LOW, List.of(chunk("contenido", 0.9)), true));
+            assertThat(writtenAs("Hay readiness [1].", Confidence.HIGH, judge))
+                    .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.LOW, List.of(chunk("contenido", 0.9)), true, doubt));
+        }
     }
 
     @Test
     void the_judge_is_not_asked_when_it_cannot_change_the_confidence() {
-        SupportJudge judge = mock(SupportJudge.class);
+        AnswerJudge judge = mock(AnswerJudge.class);
 
         writtenAs("Hay readiness.", Confidence.HIGH, judge);
         writtenAs("[0] No consta.", Confidence.HIGH, judge);
@@ -146,15 +149,15 @@ class AnswerComposerTest {
     @Test
     void an_empty_answer_of_the_writer_is_an_unavailable_service() {
         assertThat(writtenAs(null, Confidence.HIGH))
-                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.UNAVAILABLE, null, List.of(), false, null));
     }
 
     @Test
     void a_writer_that_declines_leaves_no_confidence_and_no_sources() {
         assertThat(writtenAs("[0] La documentación interna no cubre esto [1].", Confidence.HIGH))
-                .isEqualTo(new AnswerComposer.Answer("La documentación interna no cubre esto.", Confidence.NONE, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer("La documentación interna no cubre esto.", Confidence.NONE, List.of(), false, null));
         assertThat(writtenAs("[0]", Confidence.HIGH))
-                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.NOT_COVERED, Confidence.NONE, List.of(), false));
+                .isEqualTo(new AnswerComposer.Answer(AnswerComposer.NOT_COVERED, Confidence.NONE, List.of(), false, null));
     }
 
     @Test

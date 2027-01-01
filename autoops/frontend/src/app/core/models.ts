@@ -14,6 +14,9 @@ export interface DocCitation {
 
 export type Confidence = 'high' | 'medium' | 'low' | 'none';
 
+// Why the judge lowered the confidence.
+export type Doubt = 'unsupported' | 'unanswered';
+
 export interface SearchRequest {
   query: string;
 }
@@ -25,6 +28,8 @@ export interface SearchResponse {
   confidence: Confidence | null;
   // With it, the n-th citation is the footnote n of the answer.
   cited: boolean;
+  // Null when the judge did not lower the confidence.
+  doubt: Doubt | null;
 }
 
 export interface SearchMessage {
@@ -34,5 +39,6 @@ export interface SearchMessage {
   citations?: DocCitation[];
   confidence?: Confidence | null;
   cited?: boolean;
+  doubt?: Doubt | null;
   error?: boolean;
 }

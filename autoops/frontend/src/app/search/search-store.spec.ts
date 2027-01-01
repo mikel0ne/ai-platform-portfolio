@@ -41,6 +41,7 @@ describe('SearchStore', () => {
       }],
       confidence: 'high',
       cited: true,
+      doubt: null,
     };
     req.flush(body);
 

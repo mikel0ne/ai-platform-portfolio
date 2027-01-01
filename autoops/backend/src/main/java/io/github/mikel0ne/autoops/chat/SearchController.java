@@ -43,7 +43,7 @@ public class SearchController {
             tracing.traceMetadata(root, "answer_confidence",
                     answer.confidence() == null ? "unavailable" : answer.confidence().code());
             tracing.output(root, answer.text());
-            return new SearchResponse(answer.text(), groupBySection(answer.sources()), answer.confidence(), answer.cited());
+            return new SearchResponse(answer.text(), groupBySection(answer.sources()), answer.confidence(), answer.cited(), answer.doubt());
         } catch (RuntimeException e) {
             tracing.fail(root, e);
             throw e;
