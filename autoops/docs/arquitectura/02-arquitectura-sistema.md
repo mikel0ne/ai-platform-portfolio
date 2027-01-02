@@ -151,11 +151,10 @@ Versión en inglés: [`../adr.md`](../adr.md); al cambiar una decisión, actuali
   reformular/expandir → reintentar, acotado a N vueltas. Es un flujo **cíclico**, así que se implementa con
   **LangGraph4j** (la regla del repo aplica aquí, a diferencia del desaparecido ciclo de YAML).
 - **Razones:** el usuario quiere un RAG que **valide si los resultados son buenos** y reaccione. La calificación
-  la hace el LLM interno (juzga si los chunks responden a la pregunta; el score crudo del reranker/híbrido no
-  es un proxy fiable, así que no decide por sí solo); la reformulación también usa el LLM interno, y cada
-  reintento además **amplía `k`** y los candidatos de la búsqueda (10, 20 y 25). Una nota baja de `gemini-decision-2` también
-  provoca un reintento (ADR-016).
-- **Consecuencias:** el servidor incorpora un LLM pequeño de uso **interno** (calificar/reformular), distinto
+  la hace `gemini-decision-1` (¿los chunks contestan la pregunta?; ADR-020), ponderada con la mejor nota del reranker, que no
+  decide por sí sola; el LLM interno califica solo si ese modelo falla. La reformulación usa el LLM interno, y cada
+  reintento además **amplía `k`** y los candidatos de la búsqueda (10, 20 y 25).
+- **Consecuencias:** el servidor incorpora un LLM pequeño de uso **interno** (traducir/partir/reformular), distinto
   del razonamiento del cliente.
 
 ### ADR-008 — Transporte MCP Streamable HTTP

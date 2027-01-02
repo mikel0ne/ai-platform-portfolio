@@ -134,7 +134,8 @@ public record SearchRequest(@NotBlank @Size(max = 2000) String query) {}
 public record SearchResponse(String answer, List<DocChunk> citations, Confidence confidence, boolean cited, Doubt doubt) {}
 
 public record RagResult(List<DocChunk> chunks, int iterations, Confidence confidence,
-                        List<DocChunk> discardedCandidates) {}
+                        List<DocChunk> discardedCandidates,
+                        @JsonIgnore boolean unjudged, @JsonIgnore List<String> parts) {}
 
 public record PodDiagnosis(
         String phase, boolean ready, String reason,

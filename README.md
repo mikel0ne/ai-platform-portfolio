@@ -62,7 +62,7 @@ top-k search returns chunks that look relevant and answers anyway; this one judg
   self-hosted cross-encoder** on CPU behind it; if that fails too, the search order stands.
 - **CRAG loop**: a question that asks for several things is split before searching, and each part goes through the loop on its own, so it is not
   "answered" by covering half of it. A decision model (`gemini-decision-1`) says whether the chunks answer, and together with the reranker score decides if it
-  is worth another search: one rewritten query, in Spanish and English, with a wider `k` and more candidates. If that model is unavailable, an LLM grades. The iteration
+  is worth another search (the first one already looks for the question in Spanish and in English): one rewritten query, in both languages, with a wider `k` and more candidates. If that model is unavailable, an LLM grades. The iteration
   cap sits on the graph edge, so the loop terminates whatever the grader says.
 - **Section auto-merging**: a section is returned whole, or as each hit plus its neighbours when it is too large.
 - **It says "I don't know"**: every answer carries a confidence (`high | medium | low | none`) and its sources. With `none` the chat says the

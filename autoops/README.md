@@ -34,7 +34,7 @@ flowchart LR
     search --> rag
     rag --> crag
     crag --> weaviate[(Weaviate<br/>hybrid search)]
-    crag --> gemini[[Gemini<br/>grade / rewrite]]
+    crag --> gemini[[Gemini<br/>split / translate / grade / rewrite]]
     k8s -- read-only ServiceAccount --> api[[Kubernetes API]]
     lokigw --> loki[(Loki)]
     ingest --> github[[GitHub API]] & wikijs[Wiki.js GraphQL]
@@ -61,6 +61,7 @@ flowchart LR
 - **A question that asks for several things is split before searching.** One vector for two things lets one hide the other, so each part (three at most) has its own
   search, order, grading and retries, and the writer gets the findings of all of them. `gemini-decision-1` finds those
   questions and a chat model writes the parts; if either is unavailable the question is searched whole ([numbers](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)).
+- **The first search is made in Spanish and in English**: the question and its translation ([numbers](docs/adr.md#adr-019-the-first-search-also-looks-for-the-question-in-the-other-language-and-eight-chunks-are-read)).
 - **One rewrite per retry**, searched in Spanish and in English ([numbers](docs/adr.md#adr-017-the-retry-rewrite-names-the-concept-and-searches-in-spanish-and-english)), with a wider `k` and more candidates (10, then 20, then 25), merged with what earlier passes found. Chunks already scored are not scored again.
 - **A decision model grades** ([ADR-020](docs/adr.md#adr-020-a-decision-model-grades-and-a-question-that-asks-for-several-things-is-split-before-searching)): `gemini-decision-1` says how likely it is that the chunks answer the question as
   it was asked. The best reranker score weighs 30 % in whether to search again, but it never decides alone: a high score is not a reliable proxy for relevance, and a low one neither

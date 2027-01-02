@@ -140,7 +140,8 @@ y en la guía de infraestructura `02-topologia-kubernetes.md` (RBAC).
 
 ```mermaid
 flowchart TB
-    START((una pregunta, o una parte)) --> retrieve[retrieve<br/>búsqueda híbrida<br/>fusiona con las vueltas previas]
+    START((una pregunta, o una parte)) --> translate[translate<br/>al otro idioma]
+    translate --> retrieve[retrieve<br/>búsqueda híbrida<br/>fusiona con las vueltas previas]
     retrieve --> topK[topK<br/>recorta a k]
     topK --> grade[grade<br/>¿los fragmentos contestan?<br/>modelo de decisión, o LLM si falla]
     grade -->|ok: contestada con seguridad, o iter agotadas| expand[expand<br/>auto-merging de sección]
@@ -321,7 +322,7 @@ Puntos finos:
 ## 4. El chat reutiliza el mismo núcleo
 
 El endpoint `POST /search` (front secundario) llama al **mismo** `RagService` y añade un paso de redacción con
-el LLM interno (instrucción anti-alucinación: "si los documentos no contienen la respuesta, dilo"). La tool MCP
+el LLM interno, que redacta siempre la mejor respuesta que permitan los fragmentos, sin salirse de ellos (ADR-018). La tool MCP
 `search_docs`, en cambio, **no redacta**: devuelve los chunks y deja que el cliente MCP redacte.
 
 ## 5. Testing
