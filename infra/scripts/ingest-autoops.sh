@@ -46,14 +46,17 @@ sleep 3
 
 if [[ "$RESET" == "true" ]]; then
   step "Emptying the vector store..."
-  curl -fsS -X POST -H "X-Admin-Token: ${AUTOOPS_ADMIN_TOKEN}" "http://localhost:${LOCAL_PORT}/admin/vectorstore/drop" && echo
+  curl -fsS -X POST -H "X-Admin-Token: ${AUTOOPS_ADMIN_TOKEN}" "http://localhost:${LOCAL_PORT}/admin/vectorstore/drop" \
+    || fail "Vector store not emptied"
+  echo
   ok "Vector store emptied"
 fi
 
 step "Ingesting the Git repo (${GIT_REPO_URL}, default branch)..."
 curl -fsS -X POST -H "X-Admin-Token: ${AUTOOPS_ADMIN_TOKEN}" "http://localhost:${LOCAL_PORT}/admin/ingest/git?url=${GIT_REPO_URL}" \
   -H 'Content-Type: application/json' \
-  && echo
+  || fail "Git repo not ingested: the earlier index, if any, stays"
+echo
 ok "Git repo ingested"
 
 step "Ingesting the configured sources (Wiki.js)..."
