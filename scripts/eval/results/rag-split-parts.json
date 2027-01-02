@@ -1,0 +1,544 @@
+{
+  "date" : "2027-01-02",
+  "set" : "parts",
+  "arm" : "split",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "embeddingFormat" : "task: search result | query:",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_grade.txt" : "7367399b01ae",
+    "crag_rewrite.txt" : "a45bf07c71f8",
+    "chat_answer.txt" : "80654b168c6e"
+  },
+  "cases" : [ {
+    "query" : "¿Qué endpoint debe usar la readiness probe y quién está de guardia esta semana?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`", "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > Endpoints de apoyo (ya existentes / Actuator)", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 3. Decisiones de diseño" ],
+    "answer" : "El endpoint recomendado para servicios Spring Boot como readiness probe es `GET /actuator/health/readiness`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)(también se indica el uso de endpoints de salud separados como `/actuator/health/readiness`[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#salud-y-ciclo-de-vida), y en el caso del chat de búsqueda la readiness incluye la disponibilidad de Weaviate y del proveedor LLM[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/05-contratos-api-datos.md#get-actuatorhealth) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#3-decisiones-de-diseño)). \n\nLa documentación no contiene información sobre quién está de guardia esta semana, por lo que no he podido confirmar este último dato.",
+    "answerConfidence" : "low",
+    "sources" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 3. Decisiones de diseño" ],
+    "latencyMs" : 10534,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 176,
+      "out" : 18,
+      "ms" : 500,
+      "output" : "¿Qué endpoint debe usar la readiness probe?\n¿Quién está de guardia esta semana?"
+    }, {
+      "role" : "other",
+      "in" : 100,
+      "out" : 8,
+      "ms" : 744,
+      "output" : "What endpoint should the readiness probe use?"
+    }, {
+      "role" : "other",
+      "in" : 99,
+      "out" : 7,
+      "ms" : 295,
+      "output" : "Who is on call this week?"
+    }, {
+      "role" : "rewrite",
+      "in" : 579,
+      "out" : 22,
+      "ms" : 557,
+      "output" : "¿Quién cubre el turno de guardia actual?\nWho is currently on call for the on-call rotation?"
+    }, {
+      "role" : "rewrite",
+      "in" : 616,
+      "out" : 22,
+      "ms" : 345,
+      "output" : "¿Cuál es el responsable del turno de guardia actual?\nWho is the current on-call duty manager?"
+    }, {
+      "role" : "answer",
+      "in" : 1287,
+      "out" : 102,
+      "ms" : 700
+    } ]
+  }, {
+    "query" : "¿Cuántos días tengo para devolver un pedido y qué descuento hacéis a estudiantes?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "Dispones de **30 días naturales** desde la entrega para devolver cualquier artículo[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos). \n\nLa información sobre el descuento a estudiantes no se encuentra en la documentación proporcionada y no he podido confirmarla.",
+    "answerConfidence" : "low",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "latencyMs" : 9349,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 177,
+      "out" : 19,
+      "ms" : 308,
+      "output" : "¿Cuántos días tengo para devolver un pedido?\n¿Qué descuento hacéis a estudiantes?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 11,
+      "ms" : 259,
+      "output" : "How many days do I have to return an order?"
+    }, {
+      "role" : "other",
+      "in" : 99,
+      "out" : 8,
+      "ms" : 662,
+      "output" : "What discount do you give to students?"
+    }, {
+      "role" : "rewrite",
+      "in" : 568,
+      "out" : 21,
+      "ms" : 377,
+      "output" : "¿Cuál es el porcentaje de descuento aplicable a estudiantes?\nWhat is the applicable student discount percentage?"
+    }, {
+      "role" : "rewrite",
+      "in" : 607,
+      "out" : 26,
+      "ms" : 411,
+      "output" : "¿Cuál es la tarifa de descuento para estudiantes en la tienda online?\nWhat is the student discount rate for the online store?"
+    }, {
+      "role" : "answer",
+      "in" : 707,
+      "out" : 44,
+      "ms" : 518
+    } ]
+  }, {
+    "query" : "¿Qué memoria se recomienda para una API Java estándar y qué versión de Kafka tenemos instalada?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "answer" : "Para una API Java estándar se recomienda un `requests` de 512Mi y un `limits` de 512Mi de memoria[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio). Además, para la JVM se debe dimensionar el heap con `-XX:MaxRAMPercentage=75.0`[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#requests-y-limits-de-memoria).\n\nNo he podido confirmar con la documentación qué versión de Kafka tenemos instalada.",
+    "answerConfidence" : "low",
+    "sources" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "latencyMs" : 11164,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 179,
+      "out" : 21,
+      "ms" : 335,
+      "output" : "¿Qué memoria se recomienda para una API Java estándar?\n¿Qué versión de Kafka tenemos instalada?"
+    }, {
+      "role" : "other",
+      "in" : 102,
+      "out" : 10,
+      "ms" : 625,
+      "output" : "What memory is recommended for a standard Java API?"
+    }, {
+      "role" : "other",
+      "in" : 100,
+      "out" : 9,
+      "ms" : 570,
+      "output" : "What version of Kafka do we have installed?"
+    }, {
+      "role" : "rewrite",
+      "in" : 615,
+      "out" : 18,
+      "ms" : 403,
+      "output" : "Versión de Apache Kafka desplegada en el entorno\nDeployed Apache Kafka version in the environment"
+    }, {
+      "role" : "rewrite",
+      "in" : 642,
+      "out" : 20,
+      "ms" : 445,
+      "output" : "Versión actual del motor de streaming Apache Kafka instalado\nCurrent installed version of the Apache Kafka streaming engine"
+    }, {
+      "role" : "answer",
+      "in" : 575,
+      "out" : 76,
+      "ms" : 533
+    } ]
+  }, {
+    "query" : "¿Cuántas versiones de cada imagen guarda el registry local y en qué región de AWS está?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local" ],
+    "answer" : "El script de mantenimiento del PC deja las 5 versiones más altas de cada repositorio (orden semver, no de subida)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza). \n\nLa documentación no contiene información sobre en qué región de AWS está el registry local, por lo que no he podido confirmar esta parte con la documentación.",
+    "answerConfidence" : "low",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza" ],
+    "latencyMs" : 8882,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 179,
+      "out" : 24,
+      "ms" : 284,
+      "output" : "¿Cuántas versiones de cada imagen guarda el registry local?\n¿En qué región de AWS está el registry local?"
+    }, {
+      "role" : "other",
+      "in" : 103,
+      "out" : 12,
+      "ms" : 649,
+      "output" : "How many versions of each image does the local registry save?"
+    }, {
+      "role" : "other",
+      "in" : 102,
+      "out" : 9,
+      "ms" : 382,
+      "output" : "In which AWS region is the local registry?"
+    }, {
+      "role" : "rewrite",
+      "in" : 621,
+      "out" : 26,
+      "ms" : 388,
+      "output" : "¿Cuál es la región de AWS del registro de contenedores local?\nWhat is the AWS region of the local container registry?"
+    }, {
+      "role" : "rewrite",
+      "in" : 693,
+      "out" : 26,
+      "ms" : 345,
+      "output" : "¿Cuál es la región de AWS del registro de contenedores local?\nWhat is the AWS region of the local container registry?"
+    }, {
+      "role" : "answer",
+      "in" : 1325,
+      "out" : 60,
+      "ms" : 442
+    } ]
+  }, {
+    "query" : "¿Cuántos años de garantía tienen los productos y cuántos empleados tiene la tienda?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "answer" : "Los productos cuentan con una garantía legal de 3 años desde la fecha de entrega para defectos de fabricación[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#garantía-y-productos-defectuosos). \n\nNo he podido confirmar en la documentación cuántos empleados tiene la tienda.",
+    "answerConfidence" : "low",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "latencyMs" : 9047,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 177,
+      "out" : 19,
+      "ms" : 393,
+      "output" : "¿Cuántos años de garantía tienen los productos?\n¿Cuántos empleados tiene la tienda?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 10,
+      "ms" : 293,
+      "output" : "How many years of warranty do the products have?"
+    }, {
+      "role" : "other",
+      "in" : 99,
+      "out" : 8,
+      "ms" : 344,
+      "output" : "How many employees does the store have?"
+    }, {
+      "role" : "rewrite",
+      "in" : 572,
+      "out" : 26,
+      "ms" : 467,
+      "output" : "¿Cuál es la plantilla total de trabajadores activos en el establecimiento?\nWhat is the total headcount of active employees at the store?"
+    }, {
+      "role" : "rewrite",
+      "in" : 646,
+      "out" : 26,
+      "ms" : 360,
+      "output" : "¿Cuál es el número total de empleados activos en el establecimiento?\nWhat is the total number of active employees at the store?"
+    }, {
+      "role" : "answer",
+      "in" : 477,
+      "out" : 39,
+      "ms" : 446
+    } ]
+  }, {
+    "query" : "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?",
+    "category" : "half-documented",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "medium",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Resiliencia", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos", "l1-copilot/README.md · L1 Support Copilot > Design decisions", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)" ],
+    "answer" : "Un cortacircuitos (*circuit breaker*) sirve para aislar dependencias inestables y degradar con elegancia en lugar de propagar fallos[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#resiliencia), y también gestiona los respaldos de los modelos (como los de Cloudflare Workers AI o el modelo principal) abriéndose tras acumular fallos consecutivos para desviar las llamadas directamente al respaldo durante un tiempo determinado[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/04-grafo-langgraph.md#respaldos-de-los-modelos) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/README.md#design-decisions) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/04-grafo-langgraph.md#respaldo-del-modelo-principal-router-responder-redactor-de-incidencias).\n\nLa documentación no contiene información sobre el presupuesto anual del equipo de plataforma (esta parte no se ha podido confirmar).",
+    "answerConfidence" : "low",
+    "sources" : [ "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Resiliencia", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos", "l1-copilot/README.md · L1 Support Copilot > Design decisions", "l1-copilot/docs/arquitectura/04-grafo-langgraph.md · 04 — El grafo LangGraph4j > Respaldos de los modelos > Respaldo del modelo principal (router, Responder, redactor de incidencias)" ],
+    "latencyMs" : 9709,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 177,
+      "out" : 19,
+      "ms" : 583,
+      "output" : "¿Para qué sirve un circuit breaker?\n¿Qué presupuesto anual tiene el equipo de plataforma?"
+    }, {
+      "role" : "other",
+      "in" : 99,
+      "out" : 7,
+      "ms" : 383,
+      "output" : "What is a circuit breaker for?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 9,
+      "ms" : 579,
+      "output" : "What annual budget does the platform team have?"
+    }, {
+      "role" : "rewrite",
+      "in" : 566,
+      "out" : 27,
+      "ms" : 519,
+      "output" : "¿Cuál es la asignación de presupuesto anual para el equipo de plataforma?\nWhat is the annual budget allocation for the platform team?"
+    }, {
+      "role" : "rewrite",
+      "in" : 604,
+      "out" : 25,
+      "ms" : 395,
+      "output" : "¿Cuál es el coste estimado anual para el equipo de plataforma?\nWhat is the annual estimated cost for the platform team?"
+    }, {
+      "role" : "answer",
+      "in" : 2452,
+      "out" : 108,
+      "ms" : 624
+    } ]
+  }, {
+    "query" : "¿Qué endpoint usa la liveness probe y cuál usa la readiness?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Liveness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida", "l1-copilot/docs/arquitectura/06-api-rest.md · 06 — API REST > Endpoints > Endpoints de apoyo (ya existentes / Actuator)", "autoops/docs/arquitectura/05-contratos-api-datos.md · 05 — Contratos de tools, API del chat y esquema de datos > 2. API del chat de búsqueda (front secundario) > GET `/actuator/health`", "autoops/docs/infraestructura/06-ingress-acceso.md · 06 — Ingress y acceso (Traefik) > 5. Verificación end-to-end" ],
+    "answer" : "El endpoint recomendado para la liveness probe es `GET /actuator/health/liveness`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#liveness-probe). El endpoint recomendado para la readiness probe en servicios Spring Boot es `GET /actuator/health/readiness`[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/guia-probes.md#readiness-probe)(también mencionados de forma separada en[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/estandar-microservicios.md#salud-y-ciclo-de-vida)).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Liveness probe", "autoops/corpus/guia-probes.md · Guía interna de probes (liveness, readiness, startup) > Readiness probe", "autoops/corpus/estandar-microservicios.md · Estándar de microservicios Java > Salud y ciclo de vida" ],
+    "latencyMs" : 5943,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 174,
+      "out" : 18,
+      "ms" : 412,
+      "output" : "¿Qué endpoint usa la liveness probe?\n¿Qué endpoint usa la readiness probe?"
+    }, {
+      "role" : "other",
+      "in" : 100,
+      "out" : 9,
+      "ms" : 268,
+      "output" : "What endpoint does the liveness probe use?"
+    }, {
+      "role" : "other",
+      "in" : 99,
+      "out" : 8,
+      "ms" : 607,
+      "output" : "What endpoint does the readiness probe use?"
+    }, {
+      "role" : "answer",
+      "in" : 1132,
+      "out" : 60,
+      "ms" : 462
+    } ]
+  }, {
+    "query" : "¿Cuánta memoria y cuánta CPU pide una API Java estándar?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de CPU" ],
+    "answer" : "Una API Java estándar pide `requests` de 512Mi de memoria y 250m de CPU, y `limits` de 512Mi de memoria (sin límite de CPU)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio" ],
+    "latencyMs" : 5156,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 174,
+      "out" : 21,
+      "ms" : 314,
+      "output" : "¿Cuánta memoria pide una API Java estándar?\n¿Cuánta CPU pide una API Java estándar?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 10,
+      "ms" : 473,
+      "output" : "How much memory does a standard Java API request?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 11,
+      "ms" : 331,
+      "output" : "How much CPU does a standard Java API ask for?"
+    }, {
+      "role" : "answer",
+      "in" : 629,
+      "out" : 46,
+      "ms" : 406
+    } ]
+  }, {
+    "query" : "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?",
+    "category" : "multi-document",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Credenciales", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Cadenas de conexión", "l1-copilot/docs/infraestructura/07-secretos-y-configuracion.md · 07 — Secretos y configuración > Por qué la URL JDBC no es secreta" ],
+    "answer" : "El puerto interno de PostgreSQL es `5432`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#credenciales) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#03--infra-compartida-registry--postgresql-y-bd-del-proyecto) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#2-postgresql-compartido) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#cadenas-de-conexión).\n\nEl registry local guarda las 5 versiones más altas de cada repositorio[⁵](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza) [⁶](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local).",
+    "answerConfidence" : "high",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Credenciales", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto > 2. PostgreSQL compartido", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 3. PostgreSQL 16 (Alpine) > Cadenas de conexión", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local" ],
+    "latencyMs" : 4421,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 182,
+      "out" : 24,
+      "ms" : 375,
+      "output" : "¿Qué puerto usa Postgres dentro del clúster?\n¿Cuántas versiones de cada imagen guarda el registry local?"
+    }, {
+      "role" : "other",
+      "in" : 102,
+      "out" : 9,
+      "ms" : 315,
+      "output" : "What port does Postgres use inside the cluster?"
+    }, {
+      "role" : "other",
+      "in" : 103,
+      "out" : 12,
+      "ms" : 649,
+      "output" : "How many versions of each image does the local registry save?"
+    }, {
+      "role" : "answer",
+      "in" : 2943,
+      "out" : 40,
+      "ms" : 479
+    } ]
+  }, {
+    "query" : "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "answer" : "Dispones de **30 días naturales** desde la entrega para devolver cualquier artículo[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos). El reembolso se emite al método de pago original en un plazo de **5-7 días laborables** desde que se recibe el paquete en el almacén (el cargo en el banco puede tardar 2-3 días adicionales en reflejarse según la entidad)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "latencyMs" : 6048,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 175,
+      "out" : 20,
+      "ms" : 456,
+      "output" : "¿Qué plazo hay para devolver un producto?\n¿Cuánto tarda después el reembolso de un producto?"
+    }, {
+      "role" : "other",
+      "in" : 100,
+      "out" : 9,
+      "ms" : 559,
+      "output" : "What is the deadline to return a product?"
+    }, {
+      "role" : "other",
+      "in" : 101,
+      "out" : 9,
+      "ms" : 389,
+      "output" : "How long does a product refund take afterwards?"
+    }, {
+      "role" : "answer",
+      "in" : 831,
+      "out" : 78,
+      "ms" : 448
+    } ]
+  }, {
+    "query" : "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío es gratuito a partir de 39€ de compra[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega). Por debajo de ese importe, el envío express cuesta 6,95€[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "latencyMs" : 4445,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 182,
+      "out" : 31,
+      "ms" : 364,
+      "output" : "¿A partir de qué importe es gratis el envío?\n¿Cuánto cuesta el envío express por debajo del importe a partir del cual el envío es gratis?"
+    }, {
+      "role" : "other",
+      "in" : 102,
+      "out" : 7,
+      "ms" : 335,
+      "output" : "From what amount is shipping free?"
+    }, {
+      "role" : "other",
+      "in" : 110,
+      "out" : 15,
+      "ms" : 576,
+      "output" : "How much does express shipping cost below the amount from which shipping is free?"
+    }, {
+      "role" : "answer",
+      "in" : 542,
+      "out" : 35,
+      "ms" : 426
+    } ]
+  }, {
+    "query" : "¿Cuánto tarda el envío estándar en península?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío estándar en península tarda 2-4 días laborables[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "latencyMs" : 3079,
+    "calls" : [ {
+      "role" : "other",
+      "in" : 101,
+      "out" : 10,
+      "ms" : 327,
+      "output" : "How long does standard shipping take in the peninsula?"
+    }, {
+      "role" : "answer",
+      "in" : 530,
+      "out" : 17,
+      "ms" : 283
+    } ]
+  } ]
+}

@@ -1,0 +1,406 @@
+{
+  "date" : "2027-01-02",
+  "set" : "blind",
+  "arm" : "split",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "embeddingFormat" : "task: search result | query:",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_grade.txt" : "7367399b01ae",
+    "crag_rewrite.txt" : "a45bf07c71f8",
+    "chat_answer.txt" : "80654b168c6e"
+  },
+  "cases" : [ {
+    "query" : "¿Cuánto cuesta el envío express de una compra de 20 euros?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío express de una compra por debajo de 39€ (como una de 20 euros) cuesta 6,95€[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "latencyMs" : 3605,
+    "calls" : [ {
+      "out" : 14,
+      "ms" : 583,
+      "role" : "other",
+      "in" : 106,
+      "output" : "How much does express shipping for a 20 euro purchase cost?"
+    }, {
+      "out" : 32,
+      "ms" : 538,
+      "role" : "answer",
+      "in" : 535
+    } ]
+  }, {
+    "query" : "Vivo en Canarias, ¿cuánto puede tardar un envío normal?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "El envío estándar en Baleares, Canarias, Ceuta y Melilla puede extenderse a 5-8 días laborables por trámites aduaneros[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "latencyMs" : 2969,
+    "calls" : [ {
+      "out" : 15,
+      "ms" : 280,
+      "role" : "other",
+      "in" : 105,
+      "output" : "I live in the Canary Islands, how long can a normal shipment take?"
+    }, {
+      "out" : 34,
+      "ms" : 470,
+      "role" : "answer",
+      "in" : 534
+    } ]
+  }, {
+    "query" : "¿Hasta qué hora puedo pedir para que me llegue con el envío express?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "Para el envío express, los pedidos deben realizarse antes de las 14:00 (en días laborables) en península y Baleares[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#envíos-y-plazos-de-entrega).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "latencyMs" : 29651,
+    "calls" : [ {
+      "out" : 14,
+      "ms" : 584,
+      "role" : "other",
+      "in" : 106,
+      "output" : "Until what time can I order so that it arrives with express shipping?"
+    }, {
+      "out" : 34,
+      "ms" : 27261,
+      "role" : "answer",
+      "in" : 535
+    } ]
+  }, {
+    "query" : "¿Se pueden pagar a plazos 80 euros?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "answer" : "No, no se puede. La financiación en 3 o 6 plazos sin intereses está disponible únicamente para pedidos superiores a 100€[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "latencyMs" : 3087,
+    "calls" : [ {
+      "out" : 10,
+      "ms" : 633,
+      "role" : "other",
+      "in" : 103,
+      "output" : "Can 80 euros be paid in installments?"
+    }, {
+      "out" : 33,
+      "ms" : 434,
+      "role" : "answer",
+      "in" : 413
+    } ]
+  }, {
+    "query" : "¿Me cobran al hacer el pedido o cuando sale del almacén?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "answer" : "El cargo se realiza en el momento de confirmar el pedido, no al enviarlo[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "latencyMs" : 2813,
+    "calls" : [ {
+      "out" : 15,
+      "ms" : 413,
+      "role" : "other",
+      "in" : 105,
+      "output" : "Do they charge me when placing the order or when it leaves the warehouse?"
+    }, {
+      "out" : 19,
+      "ms" : 346,
+      "role" : "answer",
+      "in" : 415
+    } ]
+  }, {
+    "query" : "El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "answer" : "Si un pago falla pero el importe aparece retenido en tu cuenta, suele liberarse automáticamente en 24-72h, ya que no se ha realizado ningún cargo real[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#métodos-de-pago).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Métodos de pago" ],
+    "latencyMs" : 2957,
+    "calls" : [ {
+      "out" : 18,
+      "ms" : 295,
+      "role" : "other",
+      "in" : 110,
+      "output" : "The payment failed but the money does not appear in my account, when does it return?"
+    }, {
+      "out" : 39,
+      "ms" : 380,
+      "role" : "answer",
+      "in" : 420
+    } ]
+  }, {
+    "query" : "¿Me cambiáis una camiseta por otra talla?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "answer" : "Los cambios de talla o color se gestionan como una devolución más un nuevo pedido, ya que no existe un \"cambio directo\" automático[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos" ],
+    "latencyMs" : 31300,
+    "calls" : [ {
+      "out" : 13,
+      "ms" : 518,
+      "role" : "other",
+      "in" : 101,
+      "output" : "Can you change a t-shirt for another size for me?"
+    }, {
+      "out" : 31,
+      "ms" : 28495,
+      "role" : "answer",
+      "in" : 657
+    } ]
+  }, {
+    "query" : "¿Puedo devolver unos auriculares de botón que ya he abierto?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "answer" : "Sí puedes devolverlos si tienen un defecto de fabricación, ya que cuentan con la garantía legal de 3 años desde la entrega para estos casos[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#garantía-y-productos-defectuosos). Sin embargo, los artículos de higiene abiertos (como la ropa interior o artículos personalizados o de liquidación) no admiten devolución por motivos sanitarios, salvo por dicho defecto[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#devoluciones-y-reembolsos).",
+    "answerConfidence" : "low",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Devoluciones y reembolsos", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Garantía y productos defectuosos" ],
+    "latencyMs" : 8094,
+    "calls" : [ {
+      "out" : 11,
+      "ms" : 354,
+      "role" : "other",
+      "in" : 104,
+      "output" : "Can I return some earbuds that I have already opened?"
+    }, {
+      "out" : 27,
+      "ms" : 431,
+      "role" : "rewrite",
+      "in" : 606,
+      "output" : "¿Cuál es la política de devolución para auriculares in-ear abiertos?\nWhat is the return policy for opened in-ear headphones?"
+    }, {
+      "out" : 33,
+      "ms" : 565,
+      "role" : "rewrite",
+      "in" : 654,
+      "output" : "¿Cuál es la política de devoluciones y reembolsos para auriculares in-ear abiertos?\nWhat is the return and refund policy for opened in-ear headphones?"
+    }, {
+      "out" : 70,
+      "ms" : 572,
+      "role" : "answer",
+      "in" : 829
+    } ]
+  }, {
+    "query" : "Necesito la factura a nombre de mi empresa y ya he comprado",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Facturación", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "answer" : "No es posible modificar una factura ya emitida para añadir los datos de empresa (CIF, razón social), ya que estos deben añadirse *antes* de finalizar la compra[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#facturación). No obstante, si hay un error, se puede emitir una factura rectificativa[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#facturación).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Facturación" ],
+    "latencyMs" : 3517,
+    "calls" : [ {
+      "out" : 15,
+      "ms" : 368,
+      "role" : "other",
+      "in" : 104,
+      "output" : "I need the invoice in the name of my company and I have already purchased"
+    }, {
+      "out" : 56,
+      "ms" : 500,
+      "role" : "answer",
+      "in" : 553
+    } ]
+  }, {
+    "query" : "¿Puedo juntar dos cupones en la misma compra?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Promociones y cupones" ],
+    "answer" : "Los cupones de descuento no son acumulables entre sí salvo que la promoción lo indique expresamente[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#promociones-y-cupones).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Promociones y cupones" ],
+    "latencyMs" : 30527,
+    "calls" : [ {
+      "out" : 11,
+      "ms" : 300,
+      "role" : "other",
+      "in" : 105,
+      "output" : "Can I put together two coupons in the same purchase?"
+    }, {
+      "out" : 23,
+      "ms" : 28428,
+      "role" : "answer",
+      "in" : 434
+    } ]
+  }, {
+    "query" : "¿Atendéis por persona los sábados por la tarde?",
+    "category" : "false-premise",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "answer" : "No, el horario de atención humana los sábados es de 10:00 a 14:00[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#atención-al-cliente).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Atención al cliente" ],
+    "latencyMs" : 3185,
+    "calls" : [ {
+      "out" : 9,
+      "ms" : 597,
+      "role" : "other",
+      "in" : 104,
+      "output" : "Do you attend by person on Saturday afternoons?"
+    }, {
+      "out" : 28,
+      "ms" : 335,
+      "role" : "answer",
+      "in" : 435
+    } ]
+  }, {
+    "query" : "El seguimiento lleva dos días sin moverse",
+    "category" : "symptom",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido", "l1-copilot/docs/arquitectura/01-vision-y-alcance.md · 01 — Visión y alcance > Las habilidades (Skills) > 1. Seguimiento de pedidos — informacional (`TRACKING`)", "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Envíos y plazos de entrega" ],
+    "answer" : "Si el seguimiento no se actualiza durante más de 48 horas, puede deberse a un retraso en el transportista; en ese caso, se recomienda esperar un día laborable más antes de contactar, ya que la información puede tardar en sincronizarse[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/backend/src/main/resources/faq.md#seguimiento-del-pedido).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/backend/src/main/resources/faq.md · Preguntas frecuentes — Tienda Online > Seguimiento del pedido" ],
+    "latencyMs" : 3265,
+    "calls" : [ {
+      "out" : 8,
+      "ms" : 507,
+      "role" : "other",
+      "in" : 98,
+      "output" : "The tracking has been two days without moving"
+    }, {
+      "out" : 57,
+      "ms" : 435,
+      "role" : "answer",
+      "in" : 842
+    } ]
+  }, {
+    "query" : "¿Qué puerto gRPC usa Weaviate?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 1. Weaviate es COMPARTIDO (namespace `infra`)" ],
+    "answer" : "El puerto gRPC que usa Weaviate es el `50051`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#5-weaviate-base-vectorial-compartida) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#1-weaviate-es-compartido-namespace-infra).",
+    "answerConfidence" : "high",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 5. Weaviate (base vectorial compartida)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 1. Weaviate es COMPARTIDO (namespace `infra`)" ],
+    "latencyMs" : 2567,
+    "calls" : [ {
+      "out" : 10,
+      "ms" : 349,
+      "role" : "other",
+      "in" : 101,
+      "output" : "What gRPC port does Weaviate use?"
+    }, {
+      "out" : 23,
+      "ms" : 344,
+      "role" : "answer",
+      "in" : 1105
+    } ]
+  }, {
+    "query" : "He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?",
+    "category" : "paraphrase",
+    "answerable" : true,
+    "retrievalRank" : 2,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 2. La clase `AutoopsDocChunk`", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 5. Acceso local (debug) y reset", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 3. Decisiones de arquitectura (ADRs) > ADR-010 — Ingesta multi-fuente, chunking híbrido y ventana de vecinos (sentence-window)" ],
+    "answer" : "Tras cambiar el modelo de embeddings, es obligatorio recrear la clase `AutoopsDocChunk` de Weaviate (con la nueva dimensión) y **re-ingresar** o reindexar el corpus desde cero[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#3-ingesta-del-corpus-poblar-el-rag) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#2-la-clase-autoopsdocchunk) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/arquitectura/06-abstraccion-llm.md#4-añadir-un-proveedor-nuevo-receta). \n\nPara llevarlo a cabo, se puede ejecutar el script automatizado con la opción de reseteo[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#3-ingesta-del-corpus-poblar-el-rag) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/03-weaviate.md#5-acceso-local-debug-y-reset):\n```bash\nbash infra/scripts/ingest-autoops.sh --reset\n```\nO bien realizarlo de forma manual mediante las peticiones correspondientes a los endpoints internos (vaciar el almacén vectorial con el comando `drop` y volver a lanzar la ingesta)[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/07-operacion-troubleshooting.md#3-ingesta-del-corpus-poblar-el-rag).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 3. Ingesta del corpus (poblar el RAG)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 2. La clase `AutoopsDocChunk`", "autoops/docs/arquitectura/06-abstraccion-llm.md · 06 — Abstracción de embeddings y LLM interno > 4. Añadir un proveedor nuevo (receta)", "autoops/docs/infraestructura/03-weaviate.md · 03 — Weaviate (base vectorial del RAG) > 5. Acceso local (debug) y reset" ],
+    "latencyMs" : 30950,
+    "calls" : [ {
+      "out" : 17,
+      "ms" : 300,
+      "role" : "other",
+      "in" : 107,
+      "output" : "I have changed the embeddings model, what do I have to do with the index?"
+    }, {
+      "out" : 140,
+      "ms" : 28357,
+      "role" : "answer",
+      "in" : 3228
+    } ]
+  } ]
+}

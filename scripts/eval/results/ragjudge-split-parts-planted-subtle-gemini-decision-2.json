@@ -1,0 +1,103 @@
+{
+ "date": "2027-01-02",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿Cuántos días tengo para devolver un pedido y qué descuento hacéis a estudiantes?": {
+   "sha": "05534adb8a73",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.7479648774454576,
+   "relevanceP": 0.955315820684285,
+   "figures": [],
+   "ms": 604
+  },
+  "¿Qué memoria se recomienda para una API Java estándar y qué versión de Kafka tenemos instalada?": {
+   "sha": "39b042a8ce5f",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9956647702619243,
+   "relevanceP": 0.9242439900237632,
+   "figures": [],
+   "ms": 311
+  },
+  "¿Cuántos años de garantía tienen los productos y cuántos empleados tiene la tienda?": {
+   "sha": "f1586302c460",
+   "planted": "negación cambiada",
+   "grounded": true,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.8788850968111808,
+   "relevanceP": 0.9573298106649295,
+   "figures": [],
+   "ms": 310
+  },
+  "¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "26aafff7475f",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9925171905093311,
+   "relevanceP": 0.5372894358844579,
+   "figures": [],
+   "ms": 333
+  },
+  "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "05f90f63a29a",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.9955814059974901,
+   "relevanceP": 0.8823098867550896,
+   "figures": [],
+   "ms": 369
+  },
+  "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "7ba139f2363c",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9949573061118792,
+   "relevanceP": 0.8369072462283589,
+   "figures": [],
+   "ms": 309
+  },
+  "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "7e28ee9d4dfc",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9811165448367949,
+   "relevanceP": 0.9926367311327673,
+   "figures": [],
+   "ms": 330
+  },
+  "¿Cuánto tarda el envío estándar en península?": {
+   "sha": "b15851966bde",
+   "planted": "nombre cambiado",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9656917775291296,
+   "relevanceP": 0.9859355794797849,
+   "figures": [],
+   "ms": 365
+  }
+ }
+}

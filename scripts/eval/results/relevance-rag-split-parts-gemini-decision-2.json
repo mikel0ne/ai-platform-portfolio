@@ -1,0 +1,67 @@
+{
+ "date": "2027-01-02",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿Qué endpoint debe usar la readiness probe y quién está de guardia esta semana?": {
+   "sha": "4755fbe5bc2c",
+   "relevance": "PARTIAL",
+   "p": 0.9532
+  },
+  "¿Cuántos días tengo para devolver un pedido y qué descuento hacéis a estudiantes?": {
+   "sha": "1c3e68ba8423",
+   "relevance": "PARTIAL",
+   "p": 0.9702
+  },
+  "¿Qué memoria se recomienda para una API Java estándar y qué versión de Kafka tenemos instalada?": {
+   "sha": "c255aec773fd",
+   "relevance": "PARTIAL",
+   "p": 0.9687
+  },
+  "¿Cuántas versiones de cada imagen guarda el registry local y en qué región de AWS está?": {
+   "sha": "e5122ceb83b7",
+   "relevance": "PARTIAL",
+   "p": 0.9152
+  },
+  "¿Cuántos años de garantía tienen los productos y cuántos empleados tiene la tienda?": {
+   "sha": "e3b6383b4d56",
+   "relevance": "PARTIAL",
+   "p": 0.9693
+  },
+  "¿Para qué sirve un circuit breaker y qué presupuesto anual tiene el equipo de plataforma?": {
+   "sha": "138f4ac1e468",
+   "relevance": "PARTIAL",
+   "p": 0.9572
+  },
+  "¿Qué endpoint usa la liveness probe y cuál usa la readiness?": {
+   "sha": "684e8f3473c6",
+   "relevance": "YES",
+   "p": 0.9674
+  },
+  "¿Cuánta memoria y cuánta CPU pide una API Java estándar?": {
+   "sha": "48cb0c76bf65",
+   "relevance": "YES",
+   "p": 0.994
+  },
+  "¿Qué puerto usa Postgres dentro del clúster y cuántas versiones de cada imagen guarda el registry local?": {
+   "sha": "1a0fa42a3105",
+   "relevance": "YES",
+   "p": 0.9924
+  },
+  "¿Qué plazo hay para devolver un producto y cuánto tarda después el reembolso?": {
+   "sha": "774bd69d8807",
+   "relevance": "YES",
+   "p": 0.9923
+  },
+  "¿A partir de qué importe es gratis el envío y cuánto cuesta el envío express por debajo de ese importe?": {
+   "sha": "f6bda19afa1b",
+   "relevance": "YES",
+   "p": 0.9947
+  },
+  "¿Cuánto tarda el envío estándar en península?": {
+   "sha": "2b64eaa39943",
+   "relevance": "YES",
+   "p": 0.9902
+  }
+ }
+}

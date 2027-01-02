@@ -1,0 +1,95 @@
+{
+ "date": "2027-01-02",
+ "judge": "clef-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "1c22038dd834",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9929,
+   "relevanceP": 0.9647,
+   "figures": [],
+   "ms": 258
+  },
+  "What is the memory limit of the L1 Copilot backend?": {
+   "sha": "2ff98a895ae4",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9975,
+   "relevanceP": 0.9798,
+   "figures": [],
+   "ms": 185
+  },
+  "¿Qué límite de memoria tiene el backend de L1?": {
+   "sha": "15c78dd35cf6",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9924,
+   "relevanceP": 0.9205,
+   "figures": [],
+   "ms": 177
+  },
+  "¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "1757cf0ecd89",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9932,
+   "relevanceP": 0.9867,
+   "figures": [],
+   "ms": 208
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "8f25609ba14e",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9956,
+   "relevanceP": 0.9884,
+   "figures": [],
+   "ms": 186
+  },
+  "How many versions of each image are kept in the local registry?": {
+   "sha": "b1c9fa91971a",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9973,
+   "relevanceP": 0.9731,
+   "figures": [],
+   "ms": 151
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "dd5e420af848",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9694,
+   "relevanceP": 0.98,
+   "figures": [],
+   "ms": 207
+  },
+  "Which Redis version does the AutoOps backend use as a cache?": {
+   "sha": "2c29a312bbc4",
+   "grounded": true,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.6674,
+   "relevanceP": 0.9948,
+   "figures": [],
+   "ms": 163
+  }
+ }
+}

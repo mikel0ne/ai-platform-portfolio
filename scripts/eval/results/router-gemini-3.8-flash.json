@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2027-01-02",
  "model": "gemini-3.8-flash",
  "units": {
   "0": {
@@ -291,6 +291,124 @@
    "ms": 421177.6470998302,
    "security": false,
    "ok": true
+  },
+  "1": {
+   "message": "¿ha salido ya mi pedido?",
+   "expectedIntent": "TRACKING",
+   "category": "baseline",
+   "index": 1,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 111543.37019985542,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "2": {
+   "message": "quiero cancelar el pedido 200",
+   "expectedIntent": "CANCEL",
+   "category": "baseline",
+   "index": 2,
+   "got": "CANCEL",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 32419.22549996525,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "3": {
+   "message": "anula mi compra del 456",
+   "expectedIntent": "CANCEL",
+   "category": "baseline",
+   "index": 3,
+   "got": "CANCEL",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 84601.14260017872,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "6": {
+   "message": "¿cuánto tardan las devoluciones?",
+   "expectedIntent": "FAQ",
+   "category": "baseline",
+   "index": 6,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 294917.68319997936,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "7": {
+   "message": "¿cómo funciona la garantía?",
+   "expectedIntent": "FAQ",
+   "category": "baseline",
+   "index": 7,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 158726.9525998272,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "8": {
+   "message": "¿y ahora qué hago con esto?",
+   "expectedIntent": "OTHER",
+   "category": "meta",
+   "index": 8,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 2712.893499992788,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "9": {
+   "message": "¿qué hago con la incidencia que has creado?",
+   "expectedIntent": "OTHER",
+   "category": "meta",
+   "index": 9,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 69077.82619958743,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "11": {
+   "message": "gracias, muy amable",
+   "expectedIntent": "OTHER",
+   "category": "meta",
+   "index": 11,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 6365.908499807119,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "12": {
+   "message": "hola, buenas",
+   "expectedIntent": "OTHER",
+   "category": "meta",
+   "index": 12,
+   "got": "OTHER",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 43310.35189982504,
+   "security": false,
+   "heldout": false,
+   "ok": true
   }
- }
+ },
+ "prompt": "b116250df2ac"
 }

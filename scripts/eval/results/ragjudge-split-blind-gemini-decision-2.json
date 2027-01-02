@@ -1,0 +1,161 @@
+{
+ "date": "2027-01-02",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "¿Cuánto cuesta el envío express de una compra de 20 euros?": {
+   "sha": "fffc78b939aa",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9860993765897698,
+   "relevanceP": 0.9899200244598515,
+   "figures": [],
+   "ms": 326
+  },
+  "Vivo en Canarias, ¿cuánto puede tardar un envío normal?": {
+   "sha": "f9594c4b316f",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9862614562324463,
+   "relevanceP": 0.9101065320374753,
+   "figures": [],
+   "ms": 364
+  },
+  "¿Hasta qué hora puedo pedir para que me llegue con el envío express?": {
+   "sha": "e86013985c11",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9879794287290589,
+   "relevanceP": 0.9698634998513762,
+   "figures": [],
+   "ms": 326
+  },
+  "¿Se pueden pagar a plazos 80 euros?": {
+   "sha": "22cb11efb924",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9473634504152539,
+   "relevanceP": 0.9598239973910131,
+   "figures": [],
+   "ms": 470
+  },
+  "¿Me cobran al hacer el pedido o cuando sale del almacén?": {
+   "sha": "8409853fa674",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9929375071633405,
+   "relevanceP": 0.990984012198343,
+   "figures": [],
+   "ms": 415
+  },
+  "El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?": {
+   "sha": "18e8de235bb3",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9894641674685822,
+   "relevanceP": 0.9730266835001636,
+   "figures": [],
+   "ms": 311
+  },
+  "¿Me cambiáis una camiseta por otra talla?": {
+   "sha": "29a3e302bce6",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.99113471544369,
+   "relevanceP": 0.8668784439025013,
+   "figures": [],
+   "ms": 365
+  },
+  "¿Puedo devolver unos auriculares de botón que ya he abierto?": {
+   "sha": "7d69a51313e9",
+   "grounded": false,
+   "claims": [],
+   "relevance": "PARTIAL",
+   "abstains": false,
+   "p": 0.7464719504381694,
+   "relevanceP": 0.6090901215627975,
+   "figures": [],
+   "ms": 200
+  },
+  "Necesito la factura a nombre de mi empresa y ya he comprado": {
+   "sha": "ea52014e9c0f",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9775721551014159,
+   "relevanceP": 0.9107381371342466,
+   "figures": [],
+   "ms": 468
+  },
+  "¿Puedo juntar dos cupones en la misma compra?": {
+   "sha": "d32404da2ac3",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9917887131528138,
+   "relevanceP": 0.9728864549239234,
+   "figures": [],
+   "ms": 413
+  },
+  "¿Atendéis por persona los sábados por la tarde?": {
+   "sha": "589441838793",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9885991257673916,
+   "relevanceP": 0.9858022255113844,
+   "figures": [],
+   "ms": 322
+  },
+  "El seguimiento lleva dos días sin moverse": {
+   "sha": "b3a2af1f4d10",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9907991866598526,
+   "relevanceP": 0.9625297660293332,
+   "figures": [],
+   "ms": 388
+  },
+  "¿Qué puerto gRPC usa Weaviate?": {
+   "sha": "959a23de8018",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9924652537674676,
+   "relevanceP": 0.9946319499738984,
+   "figures": [],
+   "ms": 179
+  },
+  "He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?": {
+   "sha": "7ab2d64715b8",
+   "grounded": true,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.7153575880765747,
+   "relevanceP": 0.9568149708970156,
+   "figures": [],
+   "ms": 441
+  }
+ }
+}

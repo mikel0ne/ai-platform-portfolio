@@ -24,7 +24,7 @@ from evalkit import load, stats  # noqa: E402
 CASES = HERE / "rag_relevance_cases.json"
 SPLITS = ("dev", "test", "confirm")
 CHOSEN = "b"
-JUDGES = ("gemini-decision-2", "clef-2")
+JUDGES = ("gemini-decision-2", "gemini-decision-1", "clef-2")
 # Frozen here: the exam compares against the question as it was when the cases were written.
 FIRST = {"type": "choice", "instructions": "¿La RESPUESTA contesta la PREGUNTA?",
          "criteria": {"YES": "contesta lo que se pregunta", "PARTIAL": "contesta solo una parte", "NO": "no lo contesta, o dice que la documentación no lo cubre"}}

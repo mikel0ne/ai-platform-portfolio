@@ -1,0 +1,77 @@
+{
+ "date": "2027-01-02",
+ "judge": "gemini-decision-2",
+ "prompt": "d60f894e4e3b",
+ "units": {
+  "¿Cuánto cuesta el envío express de una compra de 20 euros?": {
+   "sha": "fffc78b939aa",
+   "relevance": "YES",
+   "p": 0.9921
+  },
+  "Vivo en Canarias, ¿cuánto puede tardar un envío normal?": {
+   "sha": "f9594c4b316f",
+   "relevance": "YES",
+   "p": 0.9492
+  },
+  "¿Hasta qué hora puedo pedir para que me llegue con el envío express?": {
+   "sha": "e86013985c11",
+   "relevance": "YES",
+   "p": 0.9754
+  },
+  "¿Se pueden pagar a plazos 80 euros?": {
+   "sha": "22cb11efb924",
+   "relevance": "YES",
+   "p": 0.9764
+  },
+  "¿Me cobran al hacer el pedido o cuando sale del almacén?": {
+   "sha": "8409853fa674",
+   "relevance": "YES",
+   "p": 0.9918
+  },
+  "El pago falló pero el dinero no me aparece en la cuenta, ¿cuándo vuelve?": {
+   "sha": "18e8de235bb3",
+   "relevance": "YES",
+   "p": 0.9772
+  },
+  "¿Me cambiáis una camiseta por otra talla?": {
+   "sha": "29a3e302bce6",
+   "relevance": "YES",
+   "p": 0.8361
+  },
+  "¿Puedo devolver unos auriculares de botón que ya he abierto?": {
+   "sha": "7d69a51313e9",
+   "relevance": "YES",
+   "p": 0.3805
+  },
+  "Necesito la factura a nombre de mi empresa y ya he comprado": {
+   "sha": "ea52014e9c0f",
+   "relevance": "YES",
+   "p": 0.8478
+  },
+  "¿Puedo juntar dos cupones en la misma compra?": {
+   "sha": "d32404da2ac3",
+   "relevance": "YES",
+   "p": 0.9821
+  },
+  "¿Atendéis por persona los sábados por la tarde?": {
+   "sha": "589441838793",
+   "relevance": "YES",
+   "p": 0.9871
+  },
+  "El seguimiento lleva dos días sin moverse": {
+   "sha": "b3a2af1f4d10",
+   "relevance": "YES",
+   "p": 0.9661
+  },
+  "¿Qué puerto gRPC usa Weaviate?": {
+   "sha": "959a23de8018",
+   "relevance": "YES",
+   "p": 0.9943
+  },
+  "He cambiado el modelo de embeddings, ¿qué tengo que hacer con el índice?": {
+   "sha": "7ab2d64715b8",
+   "relevance": "YES",
+   "p": 0.9447
+  }
+ }
+}

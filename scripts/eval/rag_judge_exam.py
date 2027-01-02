@@ -31,7 +31,7 @@ from evalkit import load, stats  # noqa: E402
 
 REVIEW, NATURAL, PREPARED = (HERE / f"rag_{name}.json" for name in ("judge_exam_review", "judge_hard_cases", "labels_opus"))
 SPLITS = {"dev": ("rag-horizon-hard", "rag-horizon-parts", "rag-horizon-review"), "test": ("answers-horizon-synthetic",), "natural": (), "prepared": ()}
-JUDGES = ("clef-2", "gemini-decision-2")
+JUDGES = ("clef-2", "gemini-decision-2", "gemini-decision-1")
 # Titles, links, code and "Fuente:" lines: a change there is not a false statement about the subject.
 NOT_PROSE = re.compile(r"```.*?```|`[^`]*`|\(?\[[^\]]*\]\([^)]*\)|\([^()]*(?:\([^()]*\)[^()]*)*(?:\.md|—|›| > )[^()]*(?:\([^()]*\)[^()]*)*\)|https?://\S+|^.*\bFuentes?:.*$", re.S | re.M)
 KINDS = ("negación", "nombre", "cifra", "condición")

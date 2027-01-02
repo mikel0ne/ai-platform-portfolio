@@ -1,0 +1,267 @@
+{
+  "date" : "2027-01-02",
+  "set" : "review",
+  "arm" : "split",
+  "model" : "gemini-3.5-flash-lite",
+  "embeddingModel" : "gemini-embedding-2",
+  "embeddingFormat" : "task: search result | query:",
+  "corpusCommit" : "2879d83",
+  "k" : 5,
+  "prompts" : {
+    "crag_grade.txt" : "7367399b01ae",
+    "crag_rewrite.txt" : "a45bf07c71f8",
+    "chat_answer.txt" : "80654b168c6e"
+  },
+  "cases" : [ {
+    "query" : "How is AutoOps deployed to the cluster?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 3. Construcción y push (automatizado)", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "answer" : "AutoOps se despliega utilizando el chart genérico de Helm `infra/charts/generic-app` (compartido por el monorepo y parametrizado por `infra/values-autoops-backend.yaml` e `infra/values-autoops-frontend.yaml`), sin utilizar manifiestos sueltos ni una carpeta `k8s/`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#02--topología-kubernetes-namespace-secret-y-rbac). El proceso se automatiza con el script `infra/scripts/deploy.sh`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/02-topologia-kubernetes.md#02--topología-kubernetes-namespace-secret-y-rbac) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/04-dockerizacion.md#3-construcción-y-push-automatizado):\n\n* Se ejecuta mediante el comando `./infra/scripts/deploy.sh --project autoops --component all`[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/04-dockerizacion.md#3-construcción-y-push-automatizado) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen) [⁵](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#2-despliegue-y-verificación).\n* El script realiza la construcción (`docker build`) y subida (`docker push`) de las imágenes a `registry.local` para cada componente, y posteriormente ejecuta `helm upgrade --install` con el tag correspondiente[³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/04-dockerizacion.md#3-construcción-y-push-automatizado).\n* El namespace y el RBAC se aplican de forma automática antes del despliegue[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos).\n* Es obligatorio tener configuradas previamente las credenciales en `infra/.env.local` (el script de despliegue se aborta si falta alguna)[⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/README.md#despliegue-resumen).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/02-topologia-kubernetes.md · 02 — Topología Kubernetes: namespace, secret y RBAC", "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 3. Construcción y push (automatizado)", "autoops/docs/infraestructura/README.md · AutoOps MCP — Infraestructura (despliegue real) > Despliegue (resumen)", "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 2. Despliegue y verificación" ],
+    "latencyMs" : 4455,
+    "calls" : [ {
+      "in" : 100,
+      "role" : "other",
+      "ms" : 779,
+      "out" : 12,
+      "output" : "¿Cómo se despliega AutoOps al clúster?"
+    }, {
+      "in" : 2309,
+      "role" : "answer",
+      "ms" : 1009,
+      "out" : 240
+    } ]
+  }, {
+    "query" : "What is the memory limit of the L1 Copilot backend?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno" ],
+    "answer" : "El límite de memoria (limits) del backend de L1 Copilot es de 1Gi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#3-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar" ],
+    "latencyMs" : 4808,
+    "calls" : [ {
+      "in" : 104,
+      "role" : "other",
+      "ms" : 348,
+      "out" : 15,
+      "output" : "¿Cuál es el límite de memoria del backend de L1 Copilot?"
+    }, {
+      "in" : 612,
+      "role" : "rewrite",
+      "ms" : 603,
+      "out" : 19,
+      "output" : "L1 Copilot backend maximum memory allocation limit\nL1 Copilot backend maximum memory allocation limit"
+    }, {
+      "in" : 1908,
+      "role" : "answer",
+      "ms" : 519,
+      "out" : 22
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el backend de L1?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 2. Configuración por entorno", "l1-copilot/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > Decisiones de arquitectura (ADR resumidos) > ADR-6: Memoria conversacional en memoria (`BoundedMemorySaver`)", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "answer" : "El backend de L1 tiene un límite de memoria (`limits.memory`) de 1Gi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#3-desplegar). \n\n*Nota:* Según la política general para una API Java estándar, el valor de referencia es de 512Mi de memoria[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/corpus/politica-recursos.md#valores-de-referencia-por-tipo-de-servicio), pero los recursos específicos configurados para el backend de L1 son de 512Mi para requests y 1Gi para limits[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/04-backend.md#3-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/04-backend.md · 04 — Backend (Spring Boot + LangGraph4j) > 3. Desplegar", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio" ],
+    "latencyMs" : 3630,
+    "calls" : [ {
+      "in" : 103,
+      "role" : "other",
+      "ms" : 628,
+      "out" : 10,
+      "output" : "What memory limit does the L1 backend have?"
+    }, {
+      "in" : 651,
+      "role" : "rewrite",
+      "ms" : 341,
+      "out" : 36,
+      "output" : "¿Cuál es el valor máximo de recursos de memoria asignados al contenedor del backend de L1?\nWhat is the maximum memory resource limit allocated to the L1 backend container?"
+    }, {
+      "in" : 2327,
+      "role" : "answer",
+      "ms" : 756,
+      "out" : 83
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el backend de AutoOps?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 1,
+    "discarded" : false,
+    "evidence" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos", "autoops/docs/infraestructura/07-operacion-troubleshooting.md · 07 — Operación y troubleshooting > 5. Consumo de recursos", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Valores de referencia por tipo de servicio", "autoops/docs/infraestructura/04-dockerizacion.md · 04 — Dockerización > 1. Dockerfile del backend", "autoops/corpus/politica-recursos.md · Política de recursos (requests y limits) > Requests y limits de memoria" ],
+    "answer" : "El backend de AutoOps tiene un límite de memoria (`limits.memory`) de 1 Gi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/autoops/docs/infraestructura/05-despliegue-servicios.md#1-helm-no-manifiestos-sueltos).",
+    "answerConfidence" : "high",
+    "sources" : [ "autoops/docs/infraestructura/05-despliegue-servicios.md · 05 — Despliegue de los servicios > 1. Helm, no manifiestos sueltos" ],
+    "latencyMs" : 4753,
+    "calls" : [ {
+      "in" : 103,
+      "role" : "other",
+      "ms" : 351,
+      "out" : 10,
+      "output" : "What memory limit does the AutoOps backend have?"
+    }, {
+      "in" : 604,
+      "role" : "rewrite",
+      "ms" : 354,
+      "out" : 30,
+      "output" : "¿Cuál es el límite de memoria asignado al servicio backend de AutoOps?\nWhat is the memory limit allocated to the AutoOps backend service?"
+    }, {
+      "in" : 2479,
+      "role" : "answer",
+      "ms" : 522,
+      "out" : 22
+    } ]
+  }, {
+    "query" : "¿Qué límite de memoria tiene el frontend de L1?",
+    "category" : "cross-project",
+    "answerable" : true,
+    "retrievalRank" : 0,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 2,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "answer" : "El frontend de L1 tiene un límite de memoria de 64Mi[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/05-frontend.md#2-desplegar).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/infraestructura/05-frontend.md · 05 — Frontend (Angular + nginx) > 2. Desplegar" ],
+    "latencyMs" : 6511,
+    "calls" : [ {
+      "in" : 103,
+      "role" : "other",
+      "ms" : 295,
+      "out" : 10,
+      "output" : "What memory limit does the L1 frontend have?"
+    }, {
+      "in" : 614,
+      "role" : "rewrite",
+      "ms" : 344,
+      "out" : 29,
+      "output" : "¿Cuál es la asignación máxima de memoria para la interfaz de L1?\nWhat is the maximum memory allocation for the L1 frontend?"
+    }, {
+      "in" : 724,
+      "role" : "rewrite",
+      "ms" : 421,
+      "out" : 35,
+      "output" : "¿Cuál es el límite de recursos de memoria configurado para el contenedor del frontend de L1?\nWhat is the memory resource limit configured for the L1 frontend container?"
+    }, {
+      "in" : 653,
+      "role" : "answer",
+      "ms" : 511,
+      "out" : 18
+    } ]
+  }, {
+    "query" : "How many versions of each image are kept in the local registry?",
+    "category" : "language",
+    "answerable" : true,
+    "retrievalRank" : 1,
+    "evidenceRank" : 1,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local" ],
+    "answer" : "Se conservan las 5 versiones más altas de cada repositorio (orden semver, no de subida), sin borrar nunca un tag desplegado en el clúster ni uno que no sea semver[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#persistencia-y-limpieza) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/infra/INFRA.md#4-registry-local).",
+    "answerConfidence" : "high",
+    "sources" : [ "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local > Persistencia y limpieza", "infra/INFRA.md · Infraestructura Local — Documentación > Componentes instalados > 4. Registry local" ],
+    "latencyMs" : 3366,
+    "calls" : [ {
+      "in" : 104,
+      "role" : "other",
+      "ms" : 606,
+      "out" : 14,
+      "output" : "¿Cuántas versiones de cada imagen se mantienen en el registro local?"
+    }, {
+      "in" : 1276,
+      "role" : "answer",
+      "ms" : 464,
+      "out" : 46
+    } ]
+  }, {
+    "query" : "¿Qué base de datos usa L1 Copilot en el clúster?",
+    "category" : "exact-value",
+    "answerable" : true,
+    "retrievalRank" : 3,
+    "evidenceRank" : 2,
+    "complete" : true,
+    "confidence" : "high",
+    "iterations" : 0,
+    "discarded" : false,
+    "evidence" : [ "l1-copilot/docs/arquitectura/README.md · Arquitectura — L1 Support Copilot > Stack resumido", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto", "l1-copilot/docs/infraestructura/README.md · Infraestructura — L1 Support Copilot > Modelo de despliegue", "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-3: Namespace `infra` compartido entre proyectos; un namespace por app", "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil" ],
+    "answer" : "En el clúster, L1 Copilot utiliza PostgreSQL (en concreto, PostgreSQL 16 (Alpine) alojado en el namespace `infra` y compartido entre proyectos) con la base de datos `l1_copilot`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/README.md#stack-resumido) [²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#03--infra-compartida-registry--postgresql-y-bd-del-proyecto) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/README.md#modelo-de-despliegue) [⁴](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/01-vision-general.md#d-3-namespace-infra-compartido-entre-proyectos-un-namespace-por-app). Para el perfil `local`, accede a través del NodePort `postgres.local:15432`[⁵](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil)(o `localhost:15432`)[²](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/03-infra-compartida.md#03--infra-compartida-registry--postgresql-y-bd-del-proyecto) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/README.md#modelo-de-despliegue), mientras que en el perfil `prod` utiliza la URL de la base de datos configurada en `SPRING_DATASOURCE_URL`, que por defecto apunta al clúster compartido en `postgres.infra.svc.cluster.local:5432`[¹](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/README.md#stack-resumido) [³](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/infraestructura/README.md#modelo-de-despliegue) [⁵](https://github.com/mikel0ne/ai-platform-portfolio/blob/main/l1-copilot/docs/arquitectura/03-modelo-datos.md#configuración-por-perfil).",
+    "answerConfidence" : "high",
+    "sources" : [ "l1-copilot/docs/arquitectura/README.md · Arquitectura — L1 Support Copilot > Stack resumido", "l1-copilot/docs/infraestructura/03-infra-compartida.md · 03 — Infra compartida (registry + PostgreSQL) y BD del proyecto", "l1-copilot/docs/infraestructura/README.md · Infraestructura — L1 Support Copilot > Modelo de despliegue", "l1-copilot/docs/infraestructura/01-vision-general.md · 01 — Visión general de la infraestructura > Decisiones de infraestructura > D-3: Namespace `infra` compartido entre proyectos; un namespace por app", "l1-copilot/docs/arquitectura/03-modelo-datos.md · 03 — Modelo de datos > Esquema y datos de prueba > Configuración por perfil" ],
+    "latencyMs" : 3507,
+    "calls" : [ {
+      "in" : 107,
+      "role" : "other",
+      "ms" : 452,
+      "out" : 12,
+      "output" : "What database does L1 Copilot use in the cluster?"
+    }, {
+      "in" : 2163,
+      "role" : "answer",
+      "ms" : 994,
+      "out" : 159
+    } ]
+  }, {
+    "query" : "Which Redis version does the AutoOps backend use as a cache?",
+    "category" : "near-miss",
+    "answerable" : false,
+    "confidence" : "none",
+    "maxConfidence" : "low",
+    "iterations" : 2,
+    "discarded" : true,
+    "evidence" : [ "autoops/README.md · AutoOps MCP > Stack", "autoops/docs/arquitectura/04-organizacion-codigo.md · 04 — Organización del código > 1. Estructura del repositorio", "autoops/docs/arquitectura/02-arquitectura-sistema.md · 02 — Arquitectura del sistema > 1. Componentes y responsabilidades" ],
+    "answer" : "La documentación interna no cubre esta consulta.",
+    "answerConfidence" : "none",
+    "sources" : [ ],
+    "latencyMs" : 5408,
+    "calls" : [ {
+      "in" : 104,
+      "role" : "other",
+      "ms" : 415,
+      "out" : 14,
+      "output" : "¿Qué versión de Redis utiliza el backend de AutoOps como caché?"
+    }, {
+      "in" : 599,
+      "role" : "rewrite",
+      "ms" : 462,
+      "out" : 13,
+      "output" : "AutoOps backend Redis cache version\nAutoOps backend Redis cache version"
+    }, {
+      "in" : 661,
+      "role" : "rewrite",
+      "ms" : 427,
+      "out" : 27,
+      "output" : "¿Qué versión de Redis utiliza el backend de AutoOps como caché?\nWhat Redis version does the AutoOps backend use as cache?"
+    } ]
+  } ]
+}

@@ -1,0 +1,79 @@
+{
+ "date": "2027-01-02",
+ "judge": "gemini-decision-2",
+ "prompt": "62182ece7ddc",
+ "units": {
+  "How is AutoOps deployed to the cluster?": {
+   "sha": "41452f1004af",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9901596378905834,
+   "relevanceP": 0.7856283543990508,
+   "figures": [],
+   "ms": 380
+  },
+  "What is the memory limit of the L1 Copilot backend?": {
+   "sha": "bc2af410ca0e",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9784898165854792,
+   "relevanceP": 0.9212597686527179,
+   "figures": [],
+   "ms": 376
+  },
+  "¿Qué límite de memoria tiene el backend de L1?": {
+   "sha": "f13e0c27fd6c",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9804229787916341,
+   "relevanceP": 0.6299361465951778,
+   "figures": [],
+   "ms": 331
+  },
+  "¿Qué límite de memoria tiene el backend de AutoOps?": {
+   "sha": "c0f34ba91f2b",
+   "planted": "negación cambiada",
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9810448524542331,
+   "relevanceP": 0.7613229572489911,
+   "figures": [],
+   "ms": 464
+  },
+  "¿Qué límite de memoria tiene el frontend de L1?": {
+   "sha": "f8e0aa054188",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "NO",
+   "abstains": false,
+   "p": 0.9851293582508073,
+   "relevanceP": 0.8971447227187125,
+   "figures": [],
+   "ms": 316
+  },
+  "¿Qué base de datos usa L1 Copilot en el clúster?": {
+   "sha": "710e8462d6f1",
+   "planted": "nombre cambiado",
+   "grounded": false,
+   "claims": [],
+   "relevance": "YES",
+   "abstains": false,
+   "p": 0.9970773581396506,
+   "relevanceP": 0.7649542456444852,
+   "figures": [],
+   "ms": 428
+  }
+ }
+}

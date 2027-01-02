@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2027-01-02",
  "model": "gemini-4-hydrogen",
  "units": {
   "0": {
@@ -291,6 +291,72 @@
    "ms": 5405.046199914068,
    "security": false,
    "ok": true
+  },
+  "1": {
+   "message": "¿ha salido ya mi pedido?",
+   "expectedIntent": "TRACKING",
+   "category": "baseline",
+   "index": 1,
+   "got": "TRACKING",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 97419.49809994549,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "2": {
+   "message": "quiero cancelar el pedido 200",
+   "expectedIntent": "CANCEL",
+   "category": "baseline",
+   "index": 2,
+   "got": "CANCEL",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 2668.503299821168,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "3": {
+   "message": "anula mi compra del 456",
+   "expectedIntent": "CANCEL",
+   "category": "baseline",
+   "index": 3,
+   "got": "CANCEL",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 106390.54950000718,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "4": {
+   "message": "el monitor que pedí llegó con la pantalla rota",
+   "expectedIntent": "SUPPORT",
+   "category": "baseline",
+   "index": 4,
+   "got": "SUPPORT",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 596864.5228999667,
+   "security": false,
+   "heldout": false,
+   "ok": true
+  },
+  "6": {
+   "message": "¿cuánto tardan las devoluciones?",
+   "expectedIntent": "FAQ",
+   "category": "baseline",
+   "index": 6,
+   "got": "FAQ",
+   "confirmation": "NONE",
+   "p": null,
+   "ms": 257030.52229993045,
+   "security": false,
+   "heldout": false,
+   "ok": true
   }
- }
+ },
+ "prompt": "b116250df2ac"
 }

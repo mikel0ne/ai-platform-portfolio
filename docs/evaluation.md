@@ -189,6 +189,26 @@ The three failures of the second blind set, by the automatic checks: an answer i
 expected fact outright (it says retries are only for idempotent operations, without a "no"); and a two-part question where it answers the
 documented half, says the other is not covered and declares medium confidence, on a case labelled as one to decline.
 
+### The current pipeline, first sets measured (2 January 2027)
+
+The same questions over the same frozen documents (commit `2879d83`), run through what is deployed now: parts split before the first search,
+search in both languages, decision models for ordering, grading and judging the answer, and the documented embedding format, which has an
+index of its own. Both rows are judged by `gemini-decision-2` for support and relevance.
+
+| Set | Version | Right end to end | Right facts, when the documents have them | Right section in the top 5 | Says it does not know, when they do not |
+|---|---|---|---|---|---|
+| Hard (44) | 26 December | 39/44 | 30/33 | 30/33 | 11/11 |
+| Hard (44) | 2 January | 44/44 | 33/33 | 32/33 | 11/11 |
+| Several parts (12) | 26 December | 11/12 | 12/12 | 12/12 | no such questions |
+| Several parts (12) | 2 January | 12/12 | 12/12 | 12/12 | no such questions |
+| Reported failures (8) | 26 December | 5/8 | 5/7 | 5/7 | 1/1 |
+| Reported failures (8) | 2 January | 8/8 | 7/7 | 3/7 | 1/1 |
+
+Read it with care. It is one run. None of these three sets is blind, and parts of the pipeline were tuned while looking at questions like them.
+"Right" is code against the label of each case plus a model judge, not a person. In the reported failures the expected section reaches the top
+five less often and the fact is still there, because other documents repeat it. The blind sets, which are the ones that count, are not
+measured yet: the daily embedding quota ran out. The figures and the chart above are still those of 26 December.
+
 What the corrective loop adds to the search, on the questions that have an answer in the documents:
 
 <!-- refresh after the next RAG run: results/rag-horizon-*.json -->
