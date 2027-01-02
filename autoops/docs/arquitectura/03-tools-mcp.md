@@ -204,7 +204,7 @@ Estrategias, por orden de retorno:
    el redactor, y contesta en una sola llamada dos preguntas: si todo sale de ellos y si resuelve entero lo que se preguntaba. Lo que tiene claro se queda ahí: suspende por debajo de
    0,7 en la primera y de 0,3 en la segunda, y aprueba desde 0,9 y 0,93. En medio (`support-doubt` y `answers-doubt`) decide `gemini-decision-2`, con cortes de 0,3 y 0,5. Si este falla, decide el primero con
    0,7 y 0,4; si falla el primero, juzga el segundo solo (`autoops.answer-judge`). Al suspender, la confianza baja a `low` y `/search` dice por cuál de las dos fue (`doubt`). Nunca cambia ni bloquea la respuesta, y si fallan los dos la confianza se queda como
-   estaba (ADR-018).
+   estaba (ADR-018). Si la búsqueda separó la pregunta en partes, la misma llamada, con la pregunta entera, añade una pregunta por parte; la peor decide si contesta, con los mismos cortes.
 
 > **HyDE evaluado y descartado (2026-06-28):** generar una respuesta hipotética con el LLM y embeberla en vez
 > de la consulta exigiría separar el texto que se embebe del texto que se usa para BM25/reranking, pero

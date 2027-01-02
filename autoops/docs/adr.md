@@ -247,7 +247,10 @@ detail. The numbers match.
      | Comes from the passages | below 0.7 | 0.7 to 0.9: fails below 0.3 | 0.9 or more |
      | Answers the question | below 0.3 | 0.3 to 0.93: fails below 0.5 | 0.93 or more |
 
-  4. If `gemini-decision-2` fails or takes over 3 s, `gemini-decision-1` decides alone, with cut-offs of 0.7 and 0.4. If `gemini-decision-1` is the one that fails,
+  4. When the search split the question in two or three parts (ADR-020), the same call, still with the whole question, carries one more question per part: whether the answer gives
+     exactly what that part asks, something close or nothing. The worst part then takes the place of the second check, with the same limits and cut-offs in both models. A
+     question with one part is judged as before.
+  5. If `gemini-decision-2` fails or takes over 3 s, `gemini-decision-1` decides alone, with cut-offs of 0.7 and 0.4. If `gemini-decision-1` is the one that fails,
      `gemini-decision-2` judges alone, with 0.3 and 0.5. Without either, the confidence stays as the search left it. No model is asked when the confidence is already `low`.
 - **Why two steps.** `gemini-decision-2` judges better, but it shares its quota per minute with the reranker. Asked only in the doubtful cases it was needed for 26 of 188
   right answers in one set of new questions and 38 of 141 in the other, and the result is as good as asking it always, with no more right answers marked by mistake.
@@ -287,11 +290,25 @@ detail. The numbers match.
   instead of 43. On 234 older answers, the ones that served to choose the wording, it is weaker: 43 of 59 answers to something else and 14 of 25 incomplete ones, with 8 of 150 right ones
   marked, and it asks `gemini-decision-2` about 68 of those 150.
 
+  Asking part by part was measured on 155 double questions, all with two parts, with the wording and the cut-offs fixed on one half before asking about the other. Both columns are
+  the two steps:
+
+  | Marked as not answering | Other half: whole question / **by parts** | All 155: whole question / **by parts** |
+  |---|---|---|
+  | Right and complete answers (wrongly) | 0 / **1** of 44 | 3 / **6** of 80 |
+  | One part missed by the writer itself | 8 / **11** of 13 | 11 / **15** of 18 |
+  | One part replaced or dropped by hand | 22 / **22** of 22 | 37 / **37** of 37 |
+  | Partial answers | 10 / **10** of 10 | 20 / **20** of 20 |
+
+  It finds more of the writer's misses and marks some more right answers, and it asks `gemini-decision-2` about 18 of the 80 right ones instead of 6. A separate call per part did about the same
+  (16 of 18 misses, 4 of 80 right ones marked), but it repeats the passages in every call and asks `gemini-decision-2` about 43 of those 80.
+
   Adding it does not move the first question: with `gemini-decision-1`, on 199 identical inputs the probability of support was the same to four decimals. The call takes 0.45 s
   (median; p99 1 s) and about 2,000 tokens.
 - **Limits.** The second question still misses some answers to something else and some incomplete ones, so a high confidence does not
   say the question is answered. Most of the unsupported answers were made on purpose, and there are only 12 real ones. Part of both second halves had
   been seen before the cut-offs were fixed. The two steps were computed from saved answers of both models, not from the running application.
+  The questions by parts were measured without the first check in the call, never with three parts, and with only 18 misses of the writer itself, 14 of them built by joining two saved answers to single questions.
 - **Consequences.** One more request per `/search` answer, from the quota that `gemini-decision-1` shares with the splitting and the grading, and in the doubtful ones another
   from the quota that `gemini-decision-2` shares with the reranker and L1 Copilot. `search_docs` does not write, so it is not judged.
 

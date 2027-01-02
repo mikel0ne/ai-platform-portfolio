@@ -72,7 +72,7 @@ flowchart LR
 - **An unbacked answer is never shown as confident**: if the written answer keeps no valid citation, its confidence
   drops to `low`; if the writer itself marks that no fragment answers (`[0]`), it is `none` and no source is listed.
 - **A last judge checks the answer**: `gemini-decision-1` reads the question, the written answer and the passages the writer had, and `gemini-decision-2` settles only what the first one doubts. If
-  something in the answer does not come from them, or it may not answer what was asked, the confidence drops to `low` and the chat says which. It never changes or blocks the answer, and if both fail nothing
+  something in the answer does not come from them, or it may not answer what was asked, the confidence drops to `low` and the chat says which. A question split into parts is checked part by part, in the same call, and the worst part counts. It never changes or blocks the answer, and if both fail nothing
   changes ([ADR-018](docs/adr.md#adr-018-the-writer-always-answers-and-a-judge-only-lowers-the-confidence)).
 - **Citations written by code**: the model cites a fragment number and code turns it into a footnote linked to the
   document, with the sources listed under the same numbers, so a source cannot be made up. Every fragment carries its path, so a figure of one project is not given as the answer for another.

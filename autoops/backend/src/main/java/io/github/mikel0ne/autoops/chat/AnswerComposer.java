@@ -78,7 +78,7 @@ public class AnswerComposer {
             boolean cited = !answer.sources().isEmpty();
             // The judge cannot lower a confidence that is already low.
             Doubt doubt = cited && rag.confidence() != Confidence.LOW
-                    ? answerJudge.doubt(query, rag.chunks(), Citations.withoutNumbers(written)).orElse(null) : null;
+                    ? answerJudge.doubt(query, rag.parts(), rag.chunks(), Citations.withoutNumbers(written)).orElse(null) : null;
             Confidence confidence = cited && doubt == null ? rag.confidence() : Confidence.LOW;
             return new Answer(answer.text(), confidence, answer.sources(), cited, doubt);
         } catch (LangChain4jException e) {

@@ -96,6 +96,10 @@ class AnswerComposerTest {
     }
 
     private AnswerComposer.Answer writtenAs(String text, Confidence confidence, AnswerJudge judge) {
+        return writtenAs(text, "¿qué probes hay?", new RagResult(List.of(chunk("contenido", 0.9)), 0, confidence, List.of()), judge);
+    }
+
+    private AnswerComposer.Answer writtenAs(String text, String query, RagResult rag, AnswerJudge judge) {
         ChatModel writer = new ChatModel() {
             @Override
             public ChatResponse chat(ChatRequest request) {
@@ -103,7 +107,7 @@ class AnswerComposerTest {
             }
         };
         var composer = new AnswerComposer(provider(writer), prompts, judge, LangfuseTestTracing.noop());
-        return composer.compose("¿qué probes hay?", new RagResult(List.of(chunk("contenido", 0.9)), 0, confidence, List.of()));
+        return composer.compose(query, rag);
     }
 
     @Test
@@ -128,11 +132,21 @@ class AnswerComposerTest {
     void an_answer_the_judge_doubts_is_shown_whole_with_low_confidence_and_the_reason() {
         for (Doubt doubt : Doubt.values()) {
             AnswerJudge judge = mock(AnswerJudge.class);
-            when(judge.doubt("¿qué probes hay?", List.of(chunk("contenido", 0.9)), "Hay readiness.")).thenReturn(Optional.of(doubt));
+            when(judge.doubt("¿qué probes hay?", List.of(), List.of(chunk("contenido", 0.9)), "Hay readiness.")).thenReturn(Optional.of(doubt));
 
             assertThat(writtenAs("Hay readiness [1].", Confidence.HIGH, judge))
                     .isEqualTo(new AnswerComposer.Answer("Hay readiness¹.", Confidence.LOW, List.of(chunk("contenido", 0.9)), true, doubt));
         }
+    }
+
+    @Test
+    void the_judge_gets_the_parts_the_search_split_the_question_into() {
+        AnswerJudge judge = mock(AnswerJudge.class);
+        List<String> parts = List.of("¿qué probes hay?", "¿qué puerto usan?");
+        when(judge.doubt("¿qué probes hay y qué puerto usan?", parts, List.of(chunk("contenido", 0.9)), "Hay readiness.")).thenReturn(Optional.of(Doubt.UNANSWERED));
+        var rag = new RagResult(List.of(chunk("contenido", 0.9)), 0, Confidence.HIGH, List.of(), false, parts);
+
+        assertThat(writtenAs("Hay readiness [1].", "¿qué probes hay y qué puerto usan?", rag, judge).doubt()).isEqualTo(Doubt.UNANSWERED);
     }
 
     @Test

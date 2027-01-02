@@ -41,7 +41,22 @@ class AnswerJudgeTest {
     }
 
     private Optional<Doubt> doubt() {
-        return judge.doubt("¿qué puerto usa?", CHUNKS, "Usa el 8080.");
+        return judge.doubt("¿qué puerto usa?", List.of("¿qué puerto usa?"), CHUNKS, "Usa el 8080.");
+    }
+
+    private Optional<Doubt> doubtOfTwoParts() {
+        return judge.doubt("¿qué puerto usa y por qué?", List.of("¿qué puerto usa?", "¿por qué usa ese puerto?"), CHUNKS, "Usa el 8080.");
+    }
+
+    private void answersParts(AnswerJudgeProperties.Model model, double whole, double firstPart, double secondPart) {
+        gemini.expect(requestTo(URL)).andExpect(jsonPath("$.model").value(model.name()))
+                .andRespond(withSuccess(answeredParts(whole, firstPart, secondPart), MediaType.APPLICATION_JSON));
+    }
+
+    private static String answeredParts(double whole, double firstPart, double secondPart) {
+        return """
+                {"answers":{"support":{"probabilities":{"SUPPORTED":0.95}},"answers":{"probabilities":{"YES":%s}},\
+                "part1":{"probabilities":{"YES":%s}},"part2":{"probabilities":{"YES":%s}}}}""".formatted(whole, firstPart, secondPart);
     }
 
     private void answers(AnswerJudgeProperties.Model model, double supported, double answers) {
@@ -71,9 +86,50 @@ class AnswerJudgeTest {
                 .andExpect(jsonPath("$.questions.answers.criteria.YES").exists())
                 .andExpect(jsonPath("$.questions.answers.criteria.PARTIAL").exists())
                 .andExpect(jsonPath("$.questions.answers.criteria.NO").exists())
+                .andExpect(jsonPath("$.questions.length()").value(2))
                 .andRespond(withSuccess(answered(0.9, 0.93), MediaType.APPLICATION_JSON));
 
         assertThat(doubt()).isEmpty();
+        gemini.verify();
+    }
+
+    @Test
+    void a_question_of_several_parts_is_sent_whole_and_adds_one_question_per_part() {
+        gemini.expect(requestTo(URL))
+                .andExpect(jsonPath("$.input").value("PREGUNTA:\n¿qué puerto usa y por qué?\n\nFRAGMENTOS:\n[1] (guia.md · Puertos)\nEl puerto es 8080.\n\nRESPUESTA QUE SE EVALÚA:\nUsa el 8080.\n"))
+                .andExpect(jsonPath("$.questions.length()").value(4))
+                .andExpect(jsonPath("$.questions.support").exists())
+                .andExpect(jsonPath("$.questions.answers").exists())
+                .andExpect(jsonPath("$.questions.part1.instructions").value("¿Qué da la RESPUESTA sobre esta parte de la PREGUNTA: «¿qué puerto usa?»? No juzgues si es verdad."))
+                .andExpect(jsonPath("$.questions.part2.instructions").value("¿Qué da la RESPUESTA sobre esta parte de la PREGUNTA: «¿por qué usa ese puerto?»? No juzgues si es verdad."))
+                .andExpect(jsonPath("$.questions.part2.criteria.YES").exists())
+                .andExpect(jsonPath("$.questions.part2.criteria.NEAR").exists())
+                .andExpect(jsonPath("$.questions.part2.criteria.NONE").exists())
+                .andRespond(withSuccess(answeredParts(0.95, 0.93, 0.93), MediaType.APPLICATION_JSON));
+
+        assertThat(doubtOfTwoParts()).isEmpty();
+        gemini.verify();
+    }
+
+    @Test
+    void the_worst_part_decides_and_not_the_whole_question() {
+        answersParts(FIRST, 0.99, 0.99, 0.29);
+        answersParts(FIRST, 0.1, 0.95, 0.95);
+
+        assertThat(doubtOfTwoParts()).contains(Doubt.UNANSWERED);
+        assertThat(doubtOfTwoParts()).isEmpty();
+        gemini.verify();
+    }
+
+    @Test
+    void the_second_model_settles_a_doubtful_part_with_its_own_worst_part() {
+        answersParts(FIRST, 0.99, 0.5, 0.99);
+        answersParts(SECOND, 0.99, 0.9, 0.49);
+        answersParts(FIRST, 0.99, 0.5, 0.99);
+        answersParts(SECOND, 0.1, 0.5, 0.9);
+
+        assertThat(doubtOfTwoParts()).contains(Doubt.UNANSWERED);
+        assertThat(doubtOfTwoParts()).isEmpty();
         gemini.verify();
     }
 
@@ -184,6 +240,6 @@ class AnswerJudgeTest {
         AnswerJudge unconfigured = new AnswerJudge(new AnswerJudge.Judge(null, FIRST), new AnswerJudge.Judge(null, SECOND),
                 SUPPORT_DOUBT, ANSWERS_DOUBT, LangfuseTestTracing.noop());
 
-        assertThat(unconfigured.doubt("q", CHUNKS, "a")).isEmpty();
+        assertThat(unconfigured.doubt("q", List.of(), CHUNKS, "a")).isEmpty();
     }
 }

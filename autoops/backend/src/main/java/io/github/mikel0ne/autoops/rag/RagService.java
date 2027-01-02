@@ -60,7 +60,7 @@ public class RagService {
         publishTelemetry(effectiveK, parts.size(), chunks.size(), iterations, confidence, coverage);
         // Without a verdict of its own to keep, a failed grading says nothing about what the documentation covers.
         boolean unjudged = states.stream().allMatch(state -> state.ungraded() && (!state.judged() || confidenceOf(state.coverage()) == Confidence.NONE));
-        return new RagResult(chunks, iterations, confidence, discarded, unjudged);
+        return new RagResult(chunks, iterations, confidence, discarded, unjudged, parts);
     }
 
     // The best of each part first: a part with many findings must not push another one out.

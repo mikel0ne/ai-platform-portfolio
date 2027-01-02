@@ -484,6 +484,7 @@ class CragLoopTest {
         assertThat(result.chunks()).extracting(DocChunk::text).contains("texto para: a");
         assertThat(result.iterations()).isEqualTo(1);
         assertThat(result.confidence()).isEqualTo(Confidence.HIGH);
+        assertThat(result.parts()).containsExactly("a", "b");
     }
 
     @Test
