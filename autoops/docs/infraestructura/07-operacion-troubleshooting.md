@@ -81,7 +81,7 @@ curl "http://localhost:8088/v1/objects?class=AutoopsDocChunk&limit=1"
 ```
 
 > Re-ingestar con `--reset` es **obligatorio** si cambia el **modelo de embeddings** (cambia la dimensión del
-> vector), el **esquema** de `AutoopsDocChunk` (`ensureSchema()` es idempotente, no migra solo) o el corpus.
+> vector) o el **esquema** de `AutoopsDocChunk` (`ensureSchema()` es idempotente, no migra solo).
 
 ## 4. Actualizar la API key del LLM
 
