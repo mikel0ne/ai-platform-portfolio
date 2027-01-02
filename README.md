@@ -96,7 +96,7 @@ confirmed on new ones ([ADR-015](autoops/docs/adr.md#adr-015-gemini-decision-2-r
 
 Every search is a Langfuse trace with the CRAG nodes as spans:
 
-![Langfuse trace of one AutoOps search: crag, multiQuery, weaviate.candidates, rerank, topK, grade, expand and compose spans](docs/img/langfuse-autoops-trace.png)
+![Langfuse trace of one AutoOps search with a double question: split into two parts, each with its own CRAG loop (translate, retrieve, topK, grade, expand), then compose with the answer judge](docs/img/langfuse-autoops-trace.png)
 
 **What to look at**: [`CragGraph.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/CragGraph.java) (the subgraph and
 its cap), [`GradeNode.java`](autoops/backend/src/main/java/io/github/mikel0ne/autoops/rag/crag/nodes/GradeNode.java),
